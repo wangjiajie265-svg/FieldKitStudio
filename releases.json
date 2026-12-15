@@ -1,5 +1,33 @@
 [
   {
+    "name": "MoireRail",
+    "version": "0.1.0",
+    "revision": "cead9ab02d41cf484cd7aea7d2ed6ad7a2c7184a",
+    "sha256": "e7c3a0e68b2464917c3ff735f482ccd33ba1704378d8fbb98f9fbf6c1a806898",
+    "preview": "fbe1fc39bd6ecb73d752cfb5a10a2c1d6f6c605c14832d29db8179e1eee6acca"
+  },
+  {
+    "name": "WrapTreaty",
+    "version": "0.1.0",
+    "revision": "7eb089cf5dbc89f25f58dfbe9c9197b6bdce6d65",
+    "sha256": "c1a2fc3f225aa1b62d67877ef7146a4bce3dfef75972144a54f5eb7e07b001ba",
+    "preview": "ec9427f6d32b4137e4aed9cc32bde01e47fbbd58ff15980724e5884d68a530d6"
+  },
+  {
+    "name": "PlaidSpare",
+    "version": "0.1.0",
+    "revision": "b094828092a6a346f121304a9c15c15abaac2d8b",
+    "sha256": "06b63cf9aeff2faa71f311a36badaec953c8b3ae7b3567637a5e614ab68cc6d1",
+    "preview": "e1334004ee1cefe56c21df3f5983e0ad6dcd5e3b9902895f33a502e2213fc8b3"
+  },
+  {
+    "name": "ArcWitness",
+    "version": "0.1.0",
+    "revision": "a7a81d9abcaa1214e4fd1b86f7440b24e2630808",
+    "sha256": "4b570551775999f9312d310ad2643e85c8f2926343939d201e42632bde05f963",
+    "preview": "5557d65318cf16243146603a520f24a4fa31e8d27a31768228bea918fe645fcf"
+  },
+  {
     "name": "TapLoom",
     "version": "0.1.0",
     "revision": "3947a799451de53a192ae8e4f0aa750073c08a10",

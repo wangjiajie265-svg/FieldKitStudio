@@ -1,0 +1,1613 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WrapTreaty · 换行校准</title>
+    <style>
+      .measure {
+  position: fixed;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  left: -20000px;
+  top: 0;
+  width: 2000px;
+  contain: layout style;
+}
+.specimen {
+  box-sizing: content-box;
+  font-weight: 400;
+  font-style: normal;
+  font-kerning: normal;
+  line-height: 1.18;
+  letter-spacing: normal;
+  text-wrap: wrap;
+  overflow-wrap: normal;
+  white-space: normal;
+  word-break: normal;
+  hyphens: none;
+  text-align: left;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+:root {
+  --white: #fffefa;
+  --bg: #f4f2ec;
+  --ink: #1e1c23;
+  --blue: #3439cf;
+  --sub: #6b6870;
+  --line: #deddd6;
+  --mono: Consolas, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    system-ui,
+    sans-serif;
+  background: var(--bg);
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 7px;
+  border: 1px solid #d4d2ca;
+  color: inherit;
+  background: var(--white);
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+  font-weight: 550;
+}
+button {
+  white-space: nowrap;
+}
+button:hover,
+select:hover {
+  background: #f0effa;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.link {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--blue);
+  font-size: 13px;
+}
+button.link:hover {
+  text-decoration: underline;
+}
+button.dark {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+button.dark:hover {
+  background: var(--blue);
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #f38959;
+  outline-offset: 2px;
+}
+header {
+  border-bottom: 1px solid #dedbd2;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+.shell {
+  max-width: 1392px;
+  margin: auto;
+  padding: 0 36px;
+}
+.bar,
+.brand,
+.buttons,
+.line,
+.cap,
+.foot,
+.toggle,
+.legend,
+footer,
+.file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar,
+.line,
+.cap,
+.foot,
+footer,
+.file {
+  justify-content: space-between;
+}
+.bar {
+  height: 76px;
+}
+.brand {
+  font:
+    700 26px/1.4 Georgia,
+    serif;
+  letter-spacing: -1.4px;
+}
+.brand > span {
+  font:
+    700 21px/36px Georgia,
+    serif;
+  border-radius: 7px;
+  background: var(--blue);
+  color: white;
+  display: inline-block;
+  width: 37px;
+  text-align: center;
+  letter-spacing: -3px;
+}
+.brand span span {
+  font-size: 16px;
+  color: #ffccab;
+  vertical-align: -3px;
+}
+#about {
+  color: var(--ink);
+  margin-right: 9px;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  overflow: hidden;
+  background: var(--blue);
+  border-radius: 16px;
+  color: white;
+  margin: 24px 0;
+  padding: 27px 34px;
+  min-height: 176px;
+}
+.hero > div:first-child {
+  min-width: 0;
+  max-width: 63%;
+}
+.hero small {
+  color: #e2e3ff;
+  letter-spacing: 2px;
+  font: 700 12px/1.4 var(--mono);
+}
+h1 {
+  font-size: 34px;
+  line-height: 1.4;
+  margin: 10px 0 6px;
+  letter-spacing: 1px;
+}
+.hero p {
+  font:
+    15px/1.5 Georgia,
+    serif;
+  color: #eeedff;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.glyph {
+  position: absolute;
+  opacity: 0.18;
+  color: #d8d9ff;
+  font:
+    italic 260px/1 Georgia,
+    serif;
+  letter-spacing: -24px;
+  left: 50%;
+  top: -48px;
+  transform: rotate(-11deg);
+  z-index: -1;
+  user-select: none;
+}
+#heroScore {
+  font-size: 13px;
+  text-align: right;
+  color: #ffdcc4;
+}
+#heroScore b {
+  display: block;
+  font:
+    500 59px/1.1 Georgia,
+    serif;
+  letter-spacing: -2px;
+}
+#status:not(:empty) {
+  font-weight: 600;
+  color: var(--blue);
+  padding: 10px 0;
+}
+h2 {
+  font-size: 17px;
+}
+#title {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#width {
+  max-width: 150px;
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0 10px;
+}
+article,
+.paper {
+  padding: 20px 23px;
+  min-width: 0;
+  background: var(--white);
+  border-radius: 15px;
+  border: 1px solid var(--line);
+}
+article {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+article.winner {
+  border-color: #bfc1fd;
+  background: #eeedff;
+}
+.cap,
+.foot,
+.sub,
+.legend,
+#caption,
+#findings,
+footer {
+  font-size: 12px;
+  color: var(--sub);
+}
+.cap {
+  font-weight: 600;
+}
+.cap span {
+  font: 600 13px/1.45 var(--mono);
+  max-width: 58%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.winner .cap {
+  color: var(--blue);
+}
+.box {
+  overflow: hidden;
+  min-height: 111px;
+  padding: 3px 0;
+  position: relative;
+}
+.box > div {
+  transform-origin: top left;
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-shadow: inset -1px 0 #e6947a;
+}
+.winner .box > div {
+  box-shadow: inset -1px 0 #888be1;
+}
+.foot {
+  border-top: 1px solid #dedcd6;
+  padding-top: 12px;
+  margin-top: auto;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.foot b {
+  font-weight: 550;
+  color: var(--ink);
+}
+.foot i {
+  font-style: normal;
+  color: #bb4522;
+}
+.foot i.ok {
+  color: var(--blue);
+}
+.lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.73fr) minmax(350px, 1fr);
+  gap: 15px;
+  align-items: start;
+  margin-top: 23px;
+}
+.toggle {
+  border: 1px solid var(--line);
+  background: #f4f2ec;
+  padding: 3px;
+  border-radius: 9px;
+  gap: 0;
+}
+.toggle button {
+  border: none;
+  background: none;
+  font-size: 12px;
+  color: var(--sub);
+  padding: 5px 10px;
+}
+.toggle button.on {
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 1px 4px #201e371a;
+}
+#matrix {
+  display: grid;
+  grid-template-columns: 24px repeat(11, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+  margin: 19px 0 15px;
+}
+#matrix span {
+  font: 12px/1.5 var(--mono);
+  text-align: center;
+  color: var(--sub);
+}
+#matrix span.check {
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#matrix button {
+  height: 26px;
+  border: none;
+  padding: 0;
+  background: #797fe9;
+  border-radius: 4px;
+}
+#matrix button.diff {
+  background: #ffcb85;
+}
+#matrix button.height {
+  background: #ed7956;
+}
+#matrix button:hover {
+  filter: brightness(0.91);
+}
+#matrix button.active {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.legend {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.legend span:before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: #797fe9;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+.legend span:nth-child(2):before {
+  background: #ffcb85;
+}
+.legend span:nth-child(3):before {
+  background: #ed7956;
+}
+.legend span:last-child:before {
+  height: 3px;
+  border-radius: 0;
+  background: var(--blue);
+}
+#caption,
+#findings {
+  margin-top: 15px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+table {
+  font-size: 13px;
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 14px;
+}
+th,
+td {
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 3px;
+}
+th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sub);
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+tbody tr:last-child {
+  color: var(--blue);
+  font-weight: 700;
+}
+.code {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #20202c;
+  color: white;
+  margin: 16px 0 10px;
+}
+.code strong {
+  font: 14px/1.5 var(--mono);
+  color: #ffce9a;
+}
+.code .link {
+  color: white;
+}
+pre {
+  font: 12px/1.55 var(--mono);
+  overflow: auto;
+  max-height: 110px;
+  margin-bottom: 0;
+}
+footer {
+  margin: 21px 0 31px;
+  flex-wrap: wrap;
+}
+dialog {
+  color: var(--ink);
+  border: none;
+  background: var(--white);
+  padding: 22px;
+  border-radius: 16px;
+  box-shadow: 0 20px 80px #1e19353b;
+  width: min(510px, 95%);
+}
+dialog::backdrop {
+  background: #15172c80;
+  backdrop-filter: blur(4px);
+}
+dialog label {
+  display: block;
+  margin: 10px 0;
+  font-size: 13px;
+}
+dialog input,
+textarea {
+  display: block;
+  width: 100%;
+  margin: 5px 0 0;
+}
+textarea {
+  resize: vertical;
+}
+dialog p {
+  margin: 14px 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #545158;
+}
+form p {
+  font-size: 12px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.file label {
+  min-width: 0;
+  margin: 0;
+}
+#error {
+  color: #b44328;
+  margin-bottom: 9px;
+}
+#notice:not(:empty) {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 95vw;
+  background: var(--ink);
+  color: white;
+  border-radius: 10px;
+  padding: 12px 18px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1100px) {
+  .shell {
+    padding: 0 20px;
+  }
+  article,
+  .paper {
+    padding: 17px;
+  }
+  .compare {
+    gap: 9px;
+  }
+  .lower {
+    gap: 12px;
+  }
+  #matrix {
+    gap: 4px;
+  }
+  #matrix span {
+    font-size: 11px;
+  }
+  #title {
+    max-width: 260px;
+  }
+  h1 {
+    font-size: 29px;
+  }
+}
+@media (max-width: 900px) {
+  .lower {
+    grid-template-columns: 100%;
+  }
+  .hero {
+    padding: 22px;
+  }
+  .box {
+    min-height: 86px;
+  }
+  .compare article {
+    padding: 14px;
+    gap: 10px;
+  }
+  .glyph {
+    left: 42%;
+    opacity: 0.1;
+  }
+}
+@media (max-width: 730px) {
+  .shell {
+    padding: 0 12px;
+  }
+  .bar {
+    height: 64px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .brand > span {
+    width: 31px;
+    line-height: 31px;
+    font-size: 18px;
+  }
+  .buttons {
+    gap: 6px;
+  }
+  .buttons button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .buttons button span {
+    display: none;
+  }
+  #about {
+    margin-right: 0;
+  }
+  .hero {
+    padding: 18px;
+    min-height: 145px;
+    margin: 16px 0;
+  }
+  .hero > div:first-child {
+    max-width: 64%;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  .hero small {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .hero p {
+    font-size: 13px;
+  }
+  #heroScore b {
+    font-size: 34px;
+  }
+  #heroScore {
+    font-size: 11px;
+  }
+  .glyph {
+    font-size: 200px;
+  }
+  .compare {
+    grid-template-columns: 100%;
+  }
+  .box {
+    min-height: 0;
+  }
+  #result > .line {
+    flex-wrap: wrap;
+  }
+  #result > .line .buttons {
+    width: 100%;
+  }
+  #title {
+    max-width: none;
+    flex: 1;
+  }
+  #width {
+    width: 120px;
+  }
+  select {
+    font-size: 12px;
+    padding: 7px 4px;
+  }
+  article {
+    gap: 8px;
+  }
+  .box > div {
+    position: static;
+  }
+  .foot {
+    padding-top: 7px;
+  }
+  .paper {
+    padding: 14px;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  .legend {
+    font-size: 11px;
+    gap: 8px;
+  }
+  .toggle button {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  #matrix {
+    grid-template-columns: 17px repeat(11, minmax(0, 1fr));
+    gap: 4px 3px;
+  }
+  #matrix span {
+    font-size: 10px;
+  }
+  #matrix button {
+    height: 22px;
+  }
+}
+@media (max-width: 390px) {
+  .brand {
+    font-size: 18px;
+  }
+  .brand > span {
+    display: none;
+  }
+  .hero {
+    padding: 13px;
+    gap: 7px;
+  }
+  #heroScore b {
+    font-size: 29px;
+  }
+  .hero small {
+    letter-spacing: 0;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  .buttons button {
+    font-size: 11px;
+  }
+  .toggle button {
+    padding: 4px;
+  }
+  .paper {
+    padding: 10px;
+  }
+  #matrix span {
+    font-size: 9px;
+  }
+}
+
+hr {
+  margin: 18px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+#audit {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+#fullSummary,
+#exceptions {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--sub);
+}
+#exceptions {
+  max-height: 136px;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+#fullRows tr {
+  font-weight: 400;
+  color: var(--ink);
+}
+#fullRows .chosen {
+  color: var(--blue);
+  font-weight: bold;
+}
+@media (max-width: 430px) {
+  #fullResult th,
+  #fullResult td {
+    font-size: 11px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell bar">
+        <div class="brand">
+          <span>W<span>↵</span></span
+          >WrapTreaty
+        </div>
+        <div class="buttons">
+          <button id="about" class="link">原理</button><button id="edit">编辑<span>样本</span></button
+          ><button id="download" class="dark">导出 CSS ↓</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <small>FONT FALLBACK　/　换行校准</small>
+          <h1 id="heading">测量换行位置</h1>
+          <p id="families"></p>
+        </div>
+        <div class="glyph" aria-hidden="true">Aa</div>
+        <div id="heroScore"></div>
+      </section>
+      <div class="status" role="status" id="status">正在加载本机字体…</div>
+      <div id="result" hidden>
+        <div class="line">
+          <h2>标题对照</h2>
+          <div class="buttons">
+            <select id="title" aria-label="选择标题"></select
+            ><select id="width" aria-label="选择宽度"></select>
+          </div>
+        </div>
+        <section class="compare">
+          <article>
+            <div class="cap">01　主字体 <span id="master"></span></div>
+            <div class="box"><div class="specimen" id="mainText"></div></div>
+            <div class="foot" id="reference"></div>
+          </article>
+          <article>
+            <div class="cap">02　原始备用 <span>100%</span></div>
+            <div class="box"><div class="specimen" id="before"></div></div>
+            <div class="foot" id="raw"></div>
+          </article>
+          <article class="winner">
+            <div class="cap">03　校准备用 <span id="scale"></span></div>
+            <div class="box"><div class="specimen" id="after"></div></div>
+            <div class="foot" id="best"></div>
+          </article>
+        </section>
+        <p class="sub">预览在指定像素宽度下排版，再按屏幕空间等比缩放。彩色边线表示容器右边界。</p>
+        <div class="lower">
+          <section class="paper">
+            <div class="line">
+              <h2>每个宽度都测一次</h2>
+              <div class="toggle">
+                <button id="showRaw">原始</button><button id="showMean">平均字宽</button
+                ><button id="showBest" class="on">校准</button>
+              </div>
+            </div>
+            <div id="matrix"></div>
+            <div class="legend">
+              <span>完全同排</span><span>断点改变</span><span>行数改变</span><span>验证宽度</span>
+            </div>
+            <p id="caption"></p>
+            <hr />
+            <div class="line">
+              <h2>逐像素宽度复核</h2>
+              <button id="audit">开始复核</button>
+            </div>
+            <p id="fullSummary">
+              逐一测量最窄和最宽之间的整数像素宽度，比较原始、平均字宽、校准及其邻近方案。
+            </p>
+            <div id="fullResult" hidden>
+              <table>
+                <thead>
+                  <tr>
+                    <th>缩放</th>
+                    <th>完全同排</th>
+                    <th>行数差总和</th>
+                    <th>新增溢出 px</th>
+                  </tr>
+                </thead>
+                <tbody id="fullRows"></tbody>
+              </table>
+              <div id="exceptions"></div>
+              <div class="buttons">
+                <button id="denseCSS" class="dark">下载全宽 CSS</button
+                ><button id="denseReport" class="link">下载例外区间</button>
+              </div>
+            </div>
+          </section>
+          <section class="paper side">
+            <h2>实测结果</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>方法</th>
+                  <th>缩放</th>
+                  <th>调参</th>
+                  <th>验证</th>
+                </tr>
+              </thead>
+              <tbody id="scores"></tbody>
+            </table>
+            <p id="findings"></p>
+            <div class="code">
+              <div class="line">
+                <strong>size-adjust</strong><button class="link" id="copy">复制 CSS</button>
+              </div>
+              <pre id="code"></pre>
+            </div>
+            <button class="link" id="report">保存测量报告　↓</button>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <span>WrapTreaty　/　0.1.0</span><span>在本机浏览器测量 · 常规字重 400 · 仅评估横向换行</span>
+      </footer>
+    </main>
+    <dialog id="editor">
+      <div class="line">
+        <h2>字体与标题样本</h2>
+        <button class="close">关闭</button>
+      </div>
+      <form id="form">
+        <label>主字体名称<input type="text" id="family" maxlength="70" required /></label>
+        <div class="file">
+          <label>可选主字体文件<input type="file" id="font" accept=".otf,.ttf,.woff,.woff2" /></label
+          ><button id="detach" class="link" type="button">清除</button>
+        </div>
+        <label>备用字体的本机全名<input type="text" id="fallback" maxlength="70" required /></label>
+        <div class="fields">
+          <label>字号 px<input type="number" id="size" min="14" max="80" required /></label
+          ><label>最窄 px<input type="number" id="min" min="150" max="870" required /></label
+          ><label>最宽 px<input type="number" id="max" min="180" max="900" required /></label>
+        </div>
+        <label>标题样本，每行一条<textarea rows="7" id="lines" required></textarea></label>
+        <p>
+          最多 10
+          条标题。主字体可以使用本机全名或载入文件，备用字体使用本机已安装字体。请确认字体覆盖了所需文字。载入文件时，名称应与网站主字体
+          CSS 名称一致。
+        </p>
+        <div id="error" role="alert"></div>
+        <div class="line">
+          <button id="restore" type="button">载入示例</button
+          ><button class="dark" id="submit">重新测量</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="guide">
+      <div class="line">
+        <h2>如何使用这组 CSS</h2>
+        <button class="close">关闭</button>
+      </div>
+      <p>
+        主字体还没到达时，浏览器可能先显示本机备用字体。如果字宽不同，同一个标题可能多占一行。这里用真实浏览器测量每一行末尾的字符位置。
+      </p>
+      <p>
+        选 6 个容器宽度来调参，在每个宽度测试 80% 到 120% 的 81
+        个缩放值，再加入样本总字宽比例。先尽量减少新增溢出，再减少行数差，随后优先保持所有断点一致。最后在 5
+        个中间宽度上验证。
+      </p>
+      <p>
+        下载的 CSS 只声明本地备用字体和标题规则。请保留网站现有的主字体声明，并将 .headline
+        用在对应标题上。示例使用 400 字重，字号与行高固定。需要对每种字体和浏览器分别实测。
+      </p>
+      <p>
+        缺失的字形可能落到系统字体上。报告统计行数和断点，不测量页面布局偏移分数。自选字体文件和文本只在本机处理，下载的报告包含标题文本。
+      </p>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <script>
+      "use strict";
+const Wrap = (() => {
+  function testWidths(min, max) {
+    if (!Number.isInteger(min) || !Number.isInteger(max) || min < 150 || max > 900 || max - min < 30)
+      throw Error("容器宽度请选择 150–900 像素，跨度至少 30 像素");
+    return Array.from({ length: 11 }, (_, i) => Math.round(min + ((max - min) * i) / 10));
+  }
+  function candidates(ratio) {
+    if (!Number.isFinite(ratio) || ratio <= 0) throw Error("无法计算平均字宽比例");
+    const average = Math.round(ratio * 100) / 100;
+    return {
+      average,
+      scales: [...new Set([...Array.from({ length: 81 }, (_, i) => 80 + 0.5 * i), average])].sort(
+        (a, b) => a - b,
+      ),
+    };
+  }
+  function compare(reference, other) {
+    if (!reference.length || reference.length !== other.length) throw Error("测量数量不一致");
+    let exact = 0,
+      heights = 0,
+      moved = 0,
+      overflow = 0;
+    const cases = reference.map((r, i) => {
+      const o = other[i];
+      const equal = r.ends.length === o.ends.length;
+      const match = equal && r.ends.every((v, j) => v === o.ends[j]);
+      const extra = Math.max(0, o.overflow - r.overflow);
+      const delta = Math.abs(r.ends.length - o.ends.length);
+      const cost = Array.from({ length: Math.max(r.ends.length, o.ends.length) }, (_, j) =>
+        Math.abs((o.ends[j] ?? r.length) - (r.ends[j] ?? r.length)),
+      ).reduce((a, b) => a + b, 0);
+      moved += cost;
+      heights += delta;
+      if (match) exact++;
+      overflow += extra;
+      return { match, delta, cost, extra };
+    });
+    return { exact, heights, moved, overflow, cases, count: reference.length };
+  }
+  function rank(measurements, average) {
+    const sorted = measurements.slice().sort((a, b) => {
+      const x = a.fit,
+        y = b.fit;
+      return (
+        x.overflow - y.overflow ||
+        x.heights - y.heights ||
+        y.exact - x.exact ||
+        x.moved - y.moved ||
+        Math.abs(a.scale - average) - Math.abs(b.scale - average) ||
+        a.scale - b.scale
+      );
+    });
+    if (!sorted.length) throw Error("没有可比较的数据");
+    return sorted[0];
+  }
+  function label(text) {
+    return text.trim().replace(/\s+/gu, " ");
+  }
+  function validate(opt) {
+    const texts = opt.lines.split(/\r?\n/).map(label).filter(Boolean);
+    if (!texts.length || texts.length > 10 || texts.some((v) => v.length > 125))
+      throw Error("请填写 1–10 行标题，每行最多 125 个 UTF-16 单元");
+    const widths = testWidths(opt.min, opt.max);
+    if (!Number.isInteger(opt.size) || opt.size < 14 || opt.size > 80) throw Error("字号需为 14–80 的整数");
+    for (const s of [opt.family, opt.fallback])
+      if (!/^[\p{L}\p{N} _.-]{1,70}$/u.test(s) || !s.trim()) throw Error("请输入有效的本机字体名称");
+    return { ...opt, texts, widths };
+  }
+  const family = (v) => '"' + v.replaceAll("\\", "\\\\").replaceAll('"', '\\"') + '"';
+  function css(opt, scale) {
+    if (!Number.isFinite(scale) || scale <= 0) throw Error("无效缩放");
+    return [
+      "/* Load the primary family separately. Use the tested regular face. */",
+      "@font-face {",
+      '  font-family: "WrapTreaty Local";',
+      "  src: local(" + family(opt.fallback) + ");",
+      "  size-adjust: " + scale.toFixed(2) + "%;",
+      "  font-weight: 400;",
+      "  font-style: normal;",
+      "}",
+      ".headline {",
+      "  font-family: " + family(opt.family) + ', "WrapTreaty Local", sans-serif;',
+      "  font-size: " + opt.size + "px;",
+      "  font-style: normal;",
+      "  font-weight: 400;",
+      "  font-kerning: normal;",
+      "  line-height: 1.18;",
+      "  letter-spacing: normal;",
+      "  text-wrap: wrap;",
+      "  overflow-wrap: normal;",
+      "  white-space: normal;",
+      "  word-break: normal;",
+      "  hyphens: none;",
+      "}",
+    ].join("\n");
+  }
+  return { testWidths, candidates, compare, rank, validate, css };
+})();
+if (typeof module !== "undefined") module.exports = Wrap;
+
+    </script>
+    <script>
+      "use strict";
+const Layout = (() => {
+  let seq = 0;
+  function localSource(name) {
+    return 'local("' + name + '")';
+  }
+  async function trialFace(name) {
+    try {
+      const f = new FontFace("wtTest" + ++seq, localSource(name), { sizeAdjust: "97%" });
+      if (f.sizeAdjust !== "97%") throw Error();
+      await f.load();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function setLine(el, name, opt) {
+    el.style.fontFamily = '"' + name + '", sans-serif';
+    el.style.fontSize = opt.size + "px";
+    el.classList.add("specimen");
+  }
+  function pieces(text) {
+    const breaker = new Intl.Segmenter("und", { granularity: "grapheme" });
+    return [...breaker.segment(text)]
+      .filter((v) => v.segment !== " ")
+      .map((v) => [v.index, v.index + v.segment.length]);
+  }
+  // Keep one intact text node per case. Spans would alter shaping and wrapping.
+  function lines(el, segments, size) {
+    const text = el.firstChild;
+    const range = document.createRange(),
+      ends = [];
+    let top = NaN,
+      last = 0;
+    for (const [p, q] of segments) {
+      range.setStart(text, p);
+      range.setEnd(text, q);
+      const rect = range.getBoundingClientRect(),
+        center = (rect.top + rect.bottom) / 2;
+      if (!Number.isFinite(top)) top = center;
+      if (Math.abs(center - top) > 0.58 * size) {
+        ends.push(last);
+        top = center;
+      }
+      last = q;
+    }
+    ends.push(last);
+    return { length: text.length, ends, overflow: Math.max(0, el.scrollWidth - el.clientWidth) };
+  }
+  async function run(input, file, progress) {
+    if (!window.Intl.Segmenter) throw Error("需要支持 Intl.Segmenter 的现代浏览器");
+    const opt = Wrap.validate(input);
+    const loaded = [],
+      stage = document.createElement("div");
+    stage.className = "measure";
+    stage.setAttribute("aria-hidden", "true");
+    document.body.append(stage);
+    const release = () => loaded.forEach((f) => document.fonts.delete(f));
+    function create(source, scale) {
+      const f = new FontFace("wt" + ++seq, source, {
+        sizeAdjust: scale + "%",
+        weight: "400",
+        style: "normal",
+      });
+      if (Math.abs(parseFloat(f.sizeAdjust) - scale) > 0.002 || !f.sizeAdjust)
+        throw Error("当前浏览器不支持字体 size-adjust");
+      document.fonts.add(f);
+      loaded.push(f);
+      return f;
+    }
+    try {
+      const root = create(file ? await file.arrayBuffer() : localSource(opt.family), 100);
+      const normal = create(localSource(opt.fallback), 100);
+      try {
+        await root.load();
+      } catch {
+        throw Error("无法加载主字体，请核对名称或选择字体文件");
+      }
+      try {
+        await normal.load();
+      } catch {
+        throw Error("找不到备用字体，请检查本机安装的完整名称");
+      }
+      const segments = opt.texts.map(pieces);
+      const width = (face, text) => {
+        const d = document.createElement("div");
+        setLine(d, face.family, opt);
+        d.style.whiteSpace = "nowrap";
+        d.style.width = "max-content";
+        d.textContent = text;
+        stage.append(d);
+        const value = d.getBoundingClientRect().width;
+        d.remove();
+        return value;
+      };
+      const sum = (face) => opt.texts.reduce((a, text) => a + width(face, text), 0);
+      const ratio = (sum(root) / sum(normal)) * 100;
+      const { average, scales } = Wrap.candidates(ratio);
+      function blocks(face, type) {
+        const nodes = [];
+        opt.texts.forEach((text, i) =>
+          opt.widths.forEach((w, j) => {
+            if (j % 2 !== type) return;
+            const el = document.createElement("div");
+            setLine(el, face.family, opt);
+            el.style.width = w + "px";
+            el.textContent = text;
+            stage.append(el);
+            nodes.push({ el, i, j, w });
+          }),
+        );
+        return nodes;
+      }
+      function read(nodes) {
+        return nodes.map(({ el, i, j, w }) => ({ i, j, w, ...lines(el, segments[i], opt.size) }));
+      }
+      const readOne = (face, type) => {
+        const nodes = blocks(face, type),
+          data = read(nodes);
+        stage.replaceChildren();
+        return data;
+      };
+      const training = readOne(root, 0);
+      const trials = [];
+      for (let i = 0; i < scales.length; i += 6) {
+        const batch = scales
+          .slice(i, i + 6)
+          .map((s) => ({ scale: s, face: s === 100 ? normal : create(localSource(opt.fallback), s) }));
+        await Promise.all(batch.map((row) => row.face.load()));
+        const rendered = batch.map((row) => blocks(row.face, 0));
+        batch.forEach((row, k) => {
+          const data = read(rendered[k]);
+          trials.push({ ...row, fit: Wrap.compare(training, data), data });
+        });
+        stage.replaceChildren();
+        progress(Math.min(i + batch.length, scales.length), scales.length);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      const best = Wrap.rank(trials, average),
+        raw = trials.find((t) => t.scale === 100),
+        mean = trials.find((t) => t.scale === average);
+      // Hold out five interleaved widths until the fitted scale is frozen.
+      const check = readOne(root, 1);
+      for (const row of new Set([best, raw, mean])) {
+        row.unseen = readOne(row.face, 1);
+        row.test = Wrap.compare(check, row.unseen);
+      }
+      return { root, training, check, trials, best, raw, mean, opt, release };
+    } catch (e) {
+      release();
+      throw e;
+    } finally {
+      stage.remove();
+    }
+  }
+
+  // Dense checks include all widths, with the original holdout kept separate.
+  async function audit(result, progress = () => {}) {
+    const { opt, root, raw, best, mean, trials } = result;
+    const segments = opt.texts.map(pieces);
+    const finalists = trials.filter(
+      (v) =>
+        v === raw ||
+        v === mean ||
+        v === best ||
+        Math.abs(v.scale - best.scale) <= 0.5 ||
+        Math.abs(v.scale - mean.scale) <= 0.5,
+    );
+    const stage = document.createElement("div");
+    stage.className = "measure";
+    stage.setAttribute("aria-hidden", "true");
+    document.body.append(stage);
+    const span = opt.max - opt.min + 1,
+      all = opt.texts.length * span;
+    const values = Array.from({ length: 1 + finalists.length }, () => []);
+    try {
+      for (let begin = 0; begin < all; begin += 64) {
+        const batch = [];
+        for (const [index, face] of [root, ...finalists.map((v) => v.face)].entries()) {
+          for (let n = begin; n < Math.min(begin + 64, all); n++) {
+            const i = Math.floor(n / span),
+              w = opt.min + (n % span);
+            const el = document.createElement("div");
+            setLine(el, face.family, opt);
+            el.style.width = w + "px";
+            el.textContent = opt.texts[i];
+            stage.append(el);
+            batch.push({ index, i, w, el });
+          }
+        }
+        for (const { index, i, w, el } of batch)
+          values[index].push({ i, w, ...lines(el, segments[i], opt.size) });
+        stage.replaceChildren();
+        progress(Math.min(begin + 64, all), all);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      const rows = finalists.map(({ scale }, i) => ({
+        scale,
+        fit: Wrap.compare(values[0], values[i + 1]),
+      }));
+      const winner = Wrap.rank(rows, mean.scale);
+      function intervals(row) {
+        const exceptions = [];
+        row.fit.cases.forEach((v, n) => {
+          if (v.match && !v.extra) return;
+          const { i, w } = values[0][n],
+            prev = exceptions.at(-1);
+          const type = v.extra ? "overflow" : v.delta ? "line-count" : "line-break";
+          if (prev && prev.index === i && prev.to + 1 === w && prev.type === type) prev.to = w;
+          else exceptions.push({ index: i, type, from: w, to: w });
+        });
+        return exceptions;
+      }
+      return {
+        recommended: winner.scale,
+        scale: winner.scale,
+        count: all,
+        exceptions: intervals(winner),
+        rows: rows.map((v) => ({
+          scale: v.scale,
+          intervals: intervals(v),
+          exact: v.fit.exact,
+          heights: v.fit.heights,
+          overflow: v.fit.overflow,
+          moved: v.fit.moved,
+        })),
+      };
+    } finally {
+      stage.remove();
+    }
+  }
+  return { run, audit, trialFace, setLine, lines, pieces };
+})();
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const fields = ["family", "fallback", "size", "min", "max", "lines"];
+const lines = [
+  "The gardens we build after dark",
+  "A pocket atlas of forgotten islands",
+  "Twenty ways to sketch a window",
+  "Where the evening train turns inland",
+  "Letters from the last lighthouse",
+  "Small rituals of a winter studio",
+  "Quiet rooms for loud afternoons",
+  "What the old staircase remembers",
+].join("\n");
+const example = { family: "Georgia", fallback: "Times New Roman", size: 32, min: 240, max: 420, lines };
+const modes = { raw: "原始", mean: "平均字宽", best: "校准" };
+let run = null,
+  current = [0, 0],
+  mode = "raw",
+  timer,
+  mainFile = null;
+const percent = (n) => n.toFixed(2) + "%";
+const score = (v) => v.exact + " / " + v.count;
+function notice(t) {
+  clearTimeout(timer);
+  $("notice").textContent = t;
+  timer = setTimeout(() => ($("notice").textContent = ""), 4000);
+}
+function fill(data) {
+  for (let id of fields) $(id).value = data[id];
+}
+function settings() {
+  return Object.fromEntries(
+    fields.map((id) => [id, $(id).type === "number" ? Number($(id).value) : $(id).value.trim()]),
+  );
+}
+async function measure(opt, font) {
+  if (font?.size > 24 * 1024 * 1024) {
+    $("error").textContent = "主字体文件不能超过 24 MiB";
+    return;
+  }
+  const blocked = ["audit", "edit", "download", "submit", "restore", "copy", "report", "detach"];
+  blocked.forEach((id) => ($(id).disabled = true));
+  $("error").textContent = "";
+  try {
+    const next = await Layout.run(opt, font, (n, total) => {
+      $("status").textContent = `实测字体缩放方案　${n} / ${total}`;
+      $("submit").textContent = n + " / " + total;
+    });
+    const old = run;
+    run = next;
+    $("fullResult").hidden = true;
+    $("audit").textContent = "开始复核";
+    $("fullSummary").textContent =
+      "逐一测量 " + opt.min + "–" + opt.max + " px 的整数宽度，比较原始、平均字宽、校准及邻近方案。";
+    mainFile = font;
+    $("editor").close();
+    $("result").hidden = false;
+    $("status").textContent = "";
+    mode = "raw";
+    let select = run.training.find((v, i) => run.raw.fit.cases[i].delta && run.best.fit.cases[i].match);
+    select ??=
+      run.training.find((v, i) => !run.raw.fit.cases[i].match && run.best.fit.cases[i].match) ||
+      run.training[0];
+    current = [select.i, select.j];
+    populate();
+    draw();
+    old?.release();
+  } catch (e) {
+    $("status").textContent = run ? "" : "请选择浏览器可访问的字体。";
+    $("error").textContent = e.message;
+    if (!$("editor").open) $("editor").showModal();
+  } finally {
+    blocked.forEach((id) => ($(id).disabled = false));
+    $("download").disabled = !run;
+    $("submit").textContent = "重新测量";
+  }
+}
+function populate() {
+  const { opt, best, raw } = run;
+  $("heading").textContent = `${opt.texts.length} 条标题，11 个宽度`;
+  $("families").textContent = opt.family + "　→　" + opt.fallback + "　 /　" + opt.size + " px";
+  $("heroScore").innerHTML = `建议 size-adjust<b>${percent(best.scale)}</b>`;
+  $("title").replaceChildren(...opt.texts.map((s, i) => new Option(i + 1 + "　" + s, String(i))));
+  $("width").replaceChildren(
+    ...opt.widths.map((w, j) => new Option(w + " px " + (j % 2 ? "· 验证" : ""), String(j))),
+  );
+  $("scale").textContent = percent(best.scale);
+  $("master").textContent = opt.family;
+  $("scores").innerHTML = Object.keys(modes)
+    .map(
+      (k) =>
+        `<tr><td>${modes[k]}</td><td>${percent(run[k].scale)}</td><td>${score(run[k].fit)}</td><td>${score(run[k].test)}</td></tr>`,
+    )
+    .join("");
+  $("findings").textContent =
+    `完全同排的验证样本由 ${raw.test.exact} 个变为 ${best.test.exact} 个，共 ${best.test.count} 个。` +
+    (best.test.exact < run.mean.test.exact
+      ? "验证中平均字宽方案更好，建议增加样本复测。"
+      : "此结果只适用于当前字体和排版环境。");
+  $("code").textContent = Wrap.css(opt, best.scale);
+}
+function item(k, i, j) {
+  const subset = j % 2 ? "test" : "fit";
+  const n = i * (j % 2 ? 5 : 6) + Math.floor(j / 2);
+  const group = run[k];
+  return {
+    test: group[subset].cases[n],
+    reference: (j % 2 ? run.check : run.training)[n],
+    data: (j % 2 ? group.unseen : group.data)[n],
+  };
+}
+function resize() {
+  if (!run) return;
+  for (const el of document.querySelectorAll(".box .specimen")) {
+    const w = Number.parseInt(el.style.width),
+      s = Math.min(1, el.parentElement.clientWidth / w);
+    el.style.transform = "scale(" + s + ")";
+    el.parentElement.style.height = Math.ceil(el.offsetHeight * s) + 3 + "px";
+  }
+}
+function draw() {
+  const [i, j] = current,
+    { opt } = run;
+  $("title").value = i;
+  $("width").value = j;
+  const w = opt.widths[j];
+  const text = opt.texts[i];
+  for (const [k, id, info] of [
+    ["root", "mainText", "reference"],
+    ["raw", "before", "raw"],
+    ["best", "after", "best"],
+  ]) {
+    const el = $(id);
+    Layout.setLine(el, k === "root" ? run.root.family : run[k].face.family, opt);
+    el.style.width = w + "px";
+    el.textContent = text;
+    const { test, data, reference } = item(k === "root" ? "best" : k, i, j);
+    const row = k === "root" ? reference : data;
+    const label = row.overflow
+      ? "溢出 " + row.overflow + " px"
+      : k === "root"
+        ? w + " px"
+        : test.match
+          ? "断点一致"
+          : test.delta
+            ? "行数不同"
+            : "断点不同";
+    $(info).innerHTML =
+      `<b>${row.ends.length} 行</b><i class="${(k === "root" || test.match) && !row.overflow ? "ok" : ""}">${label}</i>`;
+  }
+  resize();
+  matrix();
+}
+function matrix() {
+  const { opt } = run;
+  let html =
+    "<span></span>" +
+    opt.widths.map((w, j) => `<span class="${j % 2 ? "check" : ""}">${w}</span>`).join("");
+  for (let i = 0; i < opt.texts.length; i++) {
+    html += "<span>" + (i + 1) + "</span>";
+    for (let j = 0; j < opt.widths.length; j++) {
+      const { test } = item(mode, i, j);
+      const tip = `第 ${i + 1} 条 / ${opt.widths[j]} px / ${test.match ? "完全同排" : test.delta ? "行数变化" : "断点变化"}`;
+      html += `<button aria-label="${tip}" title="${tip}" data-i="${i}" data-j="${j}" class="${test.match ? "" : test.delta ? "height" : "diff"} ${current[0] === i && current[1] === j ? "active" : ""}"></button>`;
+    }
+  }
+  $("matrix").innerHTML = html;
+  $("caption").textContent =
+    `当前查看「${modes[mode]}」的 ${opt.texts.length * 11} 个样本。点击任一格切换上方标题和宽度。带下划线的 5 个宽度不参与选值。`;
+  for (const k of Object.keys(modes))
+    $("show" + k[0].toUpperCase() + k.slice(1)).classList.toggle("on", mode === k);
+}
+for (const k of Object.keys(modes))
+  $("show" + k[0].toUpperCase() + k.slice(1)).onclick = () => {
+    mode = k;
+    matrix();
+  };
+$("matrix").onclick = (e) => {
+  if ("i" in e.target.dataset) {
+    current = [+e.target.dataset.i, +e.target.dataset.j];
+    draw();
+  }
+};
+$("width").onchange = $("title").onchange = () => {
+  current = [+$("title").value, +$("width").value];
+  draw();
+};
+window.addEventListener("resize", resize);
+function download(name, data, type) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([data], { type }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+}
+$("download").onclick = () => download("WrapTreaty.css", $("code").textContent, "text/css");
+$("report").onclick = () => {
+  const trials = run.trials.map(({ fit, scale }) => ({
+    scale,
+    exact: fit.exact,
+    heights: fit.heights,
+    overflow: fit.overflow,
+    moved: fit.moved,
+  }));
+  const table = Object.fromEntries(
+    Object.keys(modes).map((k) => [
+      k,
+      { scale: run[k].scale, training: run[k].data, validation: run[k].unseen },
+    ]),
+  );
+  download(
+    "WrapTreaty.json",
+    JSON.stringify(
+      {
+        version: 1,
+        options: run.opt,
+        reference: { training: run.training, validation: run.check },
+        table,
+        trials,
+      },
+      null,
+      2,
+    ),
+    "application/json",
+  );
+};
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("code").textContent);
+    notice("CSS 已复制");
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($("code"));
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    notice("代码已选中，可以直接复制。");
+  }
+};
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  measure(settings(), $("font").files[0] || null);
+};
+$("edit").onclick = () => {
+  fill(run?.opt || example);
+  $("error").textContent = "";
+  const dt = new DataTransfer();
+  if (mainFile) dt.items.add(mainFile);
+  $("font").files = dt.files;
+  $("editor").showModal();
+};
+$("about").onclick = () => $("guide").showModal();
+for (const b of document.querySelectorAll(".close")) b.onclick = () => b.closest("dialog").close();
+$("restore").onclick = () => {
+  fill(example);
+  $("font").value = "";
+};
+$("detach").onclick = () => ($("font").value = "");
+async function start() {
+  $("download").disabled = $("edit").disabled = true;
+  for (const [family, fallback] of [
+    ["Georgia", "Times New Roman"],
+    ["DejaVu Serif", "Liberation Sans"],
+    ["Liberation Serif", "Liberation Sans"],
+    ["Times", "Arial"],
+    ["Roboto", "Noto Sans"],
+  ]) {
+    if ((await Layout.trialFace(family)) && (await Layout.trialFace(fallback))) {
+      Object.assign(example, { family, fallback });
+      break;
+    }
+  }
+  fill(example);
+  await measure(example, null);
+}
+start();
+
+let dense;
+$("audit").onclick = async () => {
+  const btn = $("audit");
+  $("edit").disabled = btn.disabled = true;
+  try {
+    dense = await Layout.audit(run, (n, total) => (btn.textContent = Math.round((n / total) * 100) + "%"));
+    renderFull(dense.recommended);
+  } catch (e) {
+    notice(e.message);
+  } finally {
+    $("edit").disabled = btn.disabled = false;
+    btn.textContent = "重新复核";
+  }
+};
+$("denseCSS").onclick = () => download("WrapTreaty-range.css", Wrap.css(run.opt, dense.scale), "text/css");
+$("denseReport").onclick = () =>
+  download(
+    "WrapTreaty-range.json",
+    JSON.stringify({ version: 1, options: run.opt, ...dense }, null, 2),
+    "application/json",
+  );
+function renderFull(scale) {
+  dense.scale = scale;
+  const chosen = dense.rows.find((v) => v.scale === dense.scale);
+  $("fullSummary").textContent =
+    `建议 ${percent(dense.recommended)}，当前选用 ${percent(scale)}。${chosen.exact} / ${dense.count} 个样本完全同排。此处包含验证宽度。点击缩放值可切换方案并下载对应的 CSS。`;
+  $("fullRows").innerHTML = dense.rows
+    .map(
+      (v) =>
+        `<tr class="${v.scale === dense.scale ? "chosen" : ""}"><td><button class="link" data-scale="${v.scale}" aria-pressed="${v.scale === scale}">${percent(v.scale)}</button></td><td>${v.exact}</td><td>${v.heights}</td><td>${v.overflow}</td></tr>`,
+    )
+    .join("");
+  dense.exceptions = chosen.intervals;
+  const msg = { "line-break": "断点变化", "line-count": "行数改变", overflow: "新增溢出" };
+  $("exceptions").innerHTML =
+    dense.exceptions
+      .map((e) => `<div>标题 ${e.index + 1}　·　${e.from}–${e.to} px　·　${msg[e.type]}</div>`)
+      .join("") || "所有样本都完全同排。";
+  $("fullResult").hidden = false;
+
+  $("exceptions").scrollTop = 0;
+}
+$("fullRows").onclick = (e) => {
+  if (e.target.dataset.scale) renderFull(+e.target.dataset.scale);
+};
+
+    </script>
+  </body>
+</html>

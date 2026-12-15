@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ede7da" />
+    <title>PlaidSpare　格纹余地</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #fffaf0;
+  --bg: #f1ecdf;
+  --ink: #273936;
+  --sub: #706b5f;
+  --ox: #8c332e;
+  --rule: #d4c9b5;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    14px/1.5 "Microsoft YaHei UI",
+    "PingFang SC",
+    system-ui,
+    sans-serif;
+  background:
+    radial-gradient(#e3dece 0.65px, transparent 0.75px) 0 0/5px 5px,
+    var(--bg);
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: var(--paper);
+  padding: 8px 13px;
+  cursor: pointer;
+}
+button:hover:not(:disabled),
+select:hover {
+  border-color: var(--ink);
+  box-shadow: 0 2px 6px #3527121a;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.dark,
+.wide {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+  font-weight: 600;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #cc8045;
+  outline-offset: 2px;
+}
+main,
+header {
+  width: min(1290px, 94%);
+  margin: auto;
+}
+header,
+.brand,
+nav,
+.intro,
+.line,
+.tools,
+.key,
+.slip,
+.bill,
+.slot,
+footer,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  padding: 19px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  font:
+    700 27px Georgia,
+    serif;
+  letter-spacing: -1px;
+}
+.brand svg {
+  width: 40px;
+}
+.brand span {
+  letter-spacing: 2px;
+  font: 600 15px system-ui;
+  padding-left: 15px;
+  border-left: 1px solid var(--rule);
+  margin-left: 7px;
+}
+nav button:first-child,
+#undo,
+#clear,
+#resetSpot,
+#close {
+  background: none;
+  border-color: transparent;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+.intro {
+  padding: 25px 0 23px;
+  align-items: end;
+}
+small,
+.samples label,
+.slip,
+.key,
+footer,
+.line span {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--sub);
+}
+small {
+  font:
+    700 12px Georgia,
+    serif;
+  letter-spacing: 0.16em;
+  color: var(--ox);
+}
+h1 {
+  font:
+    700 clamp(28px, 3vw, 40px) / 1.35 "Songti SC",
+    SimSun,
+    serif;
+  letter-spacing: -0.025em;
+  margin: 6px 0;
+}
+.intro p {
+  color: var(--sub);
+}
+.samples label {
+  display: block;
+  margin-bottom: 5px;
+}
+.samples select {
+  min-width: 215px;
+  padding: 11px;
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 356px;
+  gap: 16px 20px;
+  align-items: start;
+}
+section,
+dialog {
+  border: 1px solid var(--rule);
+  border-radius: 15px;
+  background: var(--paper);
+  box-shadow: 0 3px 7px #44351809;
+}
+.board {
+  overflow: hidden;
+}
+.tools {
+  padding: 13px 18px;
+  font-size: 13px;
+}
+.tools #undo {
+  margin-left: auto;
+}
+#undo,
+#clear {
+  padding: 6px;
+}
+.switch {
+  padding: 4px;
+  background: #eee8dc;
+  border-radius: 9px;
+  display: flex;
+}
+.switch button {
+  border: 1px solid transparent;
+  background: transparent;
+  flex: 1;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+.switch button[aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: 0 1px 3px #48361928;
+  border-color: var(--rule);
+  font-weight: 600;
+  color: var(--ox);
+}
+.stage {
+  background: linear-gradient(130deg, #e9e2d3, #f1eade);
+  border-block: 1px solid var(--rule);
+  height: clamp(410px, 43vw, 585px);
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.key {
+  justify-content: flex-start;
+  padding: 14px 20px;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.key b {
+  margin-left: auto;
+  font-weight: 500;
+  font-family: Consolas, monospace;
+}
+.key i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: #173630;
+  border-radius: 3px;
+}
+.key span:nth-child(2) i {
+  background: #e7ad40;
+}
+.key span:nth-child(3) i {
+  border: 1px dashed var(--ink);
+  background: none;
+}
+.key span:nth-child(4) i {
+  background: #d34939;
+  border-radius: 50%;
+}
+aside {
+  display: grid;
+  gap: 16px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.plan,
+.adjust {
+  padding: 18px 21px;
+}
+.bill {
+  padding: 18px 0 6px;
+}
+.bill p {
+  font-weight: 600;
+}
+.bill strong {
+  font:
+    normal 60px/1 Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+}
+.bill span {
+  font:
+    italic 20px Georgia,
+    serif;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  transform: rotate(6deg);
+  border: 3px double var(--ox);
+  border-radius: 50%;
+  width: 85px;
+  height: 85px;
+  color: var(--ox);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.badge b {
+  font:
+    700 19px Georgia,
+    serif;
+}
+#message {
+  color: var(--sub);
+  min-height: 40px;
+  font-size: 13px;
+}
+#message.warn,
+#error {
+  color: var(--ox);
+}
+.slip {
+  margin: 12px -21px 2px;
+  padding: 12px 21px 4px;
+  border-top: 1px dashed var(--rule);
+}
+.slot {
+  padding: 6px 0;
+  font-size: 13px;
+}
+.slot b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: white;
+  font:
+    700 15px Georgia,
+    serif;
+}
+.slot b.b {
+  background: #f1c056;
+  color: #2e342c;
+}
+.slot b.c {
+  color: var(--ink);
+  background: none;
+  border: 1px dashed var(--ink);
+}
+.slot em {
+  margin-left: auto;
+  font:
+    16px Consolas,
+    monospace;
+}
+.slot.inactive {
+  opacity: 0.6;
+}
+.wide {
+  width: 100%;
+  margin-top: 12px;
+}
+h2 {
+  font-size: 16px;
+  letter-spacing: 0.05em;
+}
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  margin-top: 10px;
+  gap: 8px;
+}
+form label {
+  font-size: 12px;
+  color: var(--sub);
+}
+form input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  margin-top: 3px;
+  font:
+    16px/20px Consolas,
+    monospace;
+  color: var(--ink);
+  background: white;
+  cursor: text;
+}
+form button {
+  height: 34px;
+  padding: 0;
+}
+.adjust p {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 10px;
+}
+.lab {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background: #fcf3da;
+}
+.labicon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ddae73;
+  background: #f4d494;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 29px;
+}
+.lab p {
+  color: var(--sub);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.actions {
+  flex: none;
+  margin-left: auto;
+  gap: 0;
+}
+.actions button {
+  padding: 7px 11px;
+  font-size: 13px;
+}
+footer {
+  margin: 20px 0 40px;
+}
+dialog {
+  width: min(93%, 540px);
+  padding: 25px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #201c18a1;
+}
+#close {
+  float: right;
+}
+dialog p {
+  line-height: 1.8;
+  margin-top: 12px;
+}
+@media (max-width: 1050px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr) 318px;
+    gap: 14px;
+  }
+  .tools,
+  .key {
+    gap: 6px;
+    padding: 12px;
+  }
+  .tools button {
+    padding: 6px;
+  }
+  .lab {
+    flex-wrap: wrap;
+  }
+  .labicon {
+    display: none;
+  }
+  .actions {
+    margin-left: 0;
+  }
+  .key b {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  .studio {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  aside {
+    order: 3;
+    grid-template-columns: 1fr 1fr;
+  }
+  .brand span {
+    display: none;
+  }
+  .tools button {
+    padding: 6px 9px;
+  }
+  .key {
+    gap: 14px;
+  }
+  .lab {
+    padding: 13px;
+  }
+  .stage {
+    height: 63vw;
+  }
+}
+@media (max-width: 620px) {
+  aside {
+    grid-template-columns: 1fr;
+  }
+  header {
+    flex-wrap: wrap;
+    padding: 12px 0;
+    gap: 6px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 7px 6px;
+  }
+  .intro {
+    padding: 18px 0 12px;
+    flex-wrap: wrap;
+  }
+  .samples {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .samples label {
+    margin: 0;
+  }
+  .samples select {
+    min-width: 0;
+    font-size: 13px;
+    padding: 7px;
+  }
+  .stage {
+    height: 87vw;
+    min-height: 280px;
+  }
+  .tools {
+    padding: 8px;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .tools button {
+    font-size: 12px;
+    padding: 6px 5px;
+  }
+  .key {
+    gap: 10px;
+    font-size: 11px;
+    padding: 10px 8px;
+  }
+  .key span {
+    gap: 4px;
+  }
+  .key i {
+    width: 10px;
+    height: 10px;
+  }
+  footer {
+    flex-direction: column;
+    text-align: center;
+    font-size: 11px;
+  }
+}
+@media (max-width: 375px) {
+  nav {
+    width: 100%;
+  }
+  .brand span {
+    display: inline;
+  }
+  #tools {
+    width: 100%;
+  }
+}
+
+.exports {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.exports button {
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 9px 8px;
+}
+.exports .wide {
+  margin-top: 0;
+  width: auto;
+  flex: 1;
+}
+#pin[aria-pressed="true"] {
+  background: #ffd67c;
+  border-color: #c18920;
+}
+input:disabled,
+select:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="46" height="46" rx="7" fill="#8c332e" />
+          <path d="M3 11H45M3 37H45M11 3V45M37 3V45" stroke="#e99e79" stroke-width="4" />
+          <path stroke="#fff5d9" stroke-width="2" d="M2 18H46M2 30H46M18 2V46M30 2V46" />
+          <path d="M24 13L35 24L24 35L13 24Z" fill="#fff4d8" /></svg
+        >PlaidSpare <span>格纹余地</span>
+      </div>
+      <nav>
+        <button id="help">原理</button><button id="open">打开方案</button
+        ><input type="file" id="upload" accept=".json" hidden /><button id="save" class="dark">
+          保存方案 ↓
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <small>PATTERN ROOM　/　01</small>
+          <h1>给第二片，留个备选。</h1>
+          <p>从余布上裁一对同花口袋。先确认 A，再从 B 和 C 里选一片。</p>
+        </div>
+        <div class="samples">
+          <label for="example">试一块布样</label
+          ><select id="example">
+            <option value="0">01　松林格 · 旧衬衣</option>
+            <option value="1">02　莓果格 · 裙摆</option>
+            <option value="2">03　靛蓝格 · 窄条布</option>
+            <option value="3">自定义布料</option>
+          </select>
+        </div>
+      </div>
+      <div class="studio">
+        <section class="board">
+          <div class="tools">
+            <div class="switch" id="tools">
+              <button id="simulate" data-tool="spot" aria-pressed="true">试放新污渍</button
+              ><button data-tool="paint" id="paint">标记瑕疵</button
+              ><button data-tool="erase" id="erase">擦除</button>
+            </div>
+            <button id="undo" title="撤回上一次标记或参数修改">↶ 撤销</button
+            ><button id="clear">清空瑕疵</button>
+          </div>
+          <div class="stage">
+            <canvas
+              id="fabric"
+              aria-label="按厘米绘制的布料，可点击试放一处污渍，或切换工具标记已知瑕疵"
+            ></canvas>
+          </div>
+          <div class="key">
+            <span><i></i>第一片</span><span><i></i>第二片</span><span><i></i>备用位置</span
+            ><span><i></i>已知瑕疵</span><b id="dimensions"></b>
+          </div>
+        </section>
+        <aside>
+          <section class="plan">
+            <div class="switch" id="modes">
+              <button data-mode="chosen" id="reserve" aria-pressed="true">留有备选</button
+              ><button data-mode="compact" id="compact">最省长度</button>
+            </div>
+            <div class="bill">
+              <div>
+                <p>最少需用布长</p>
+                <strong id="length"></strong><span> cm</span>
+              </div>
+              <div class="badge" id="badge"></div>
+            </div>
+            <div id="message"></div>
+            <p class="slip"><span>左上角坐标　/　cm</span><span>横向 × 纵向</span></p>
+            <div id="pieces"></div>
+            <div class="exports">
+              <button id="pin" aria-pressed="false">锁定 A</button
+              ><button class="wide" id="svg">原尺寸 SVG 排版图 ↓</button>
+            </div>
+          </section>
+          <section class="adjust">
+            <div class="line">
+              <h2>布料与裁片</h2>
+              <span>1 格 = 1 cm</span>
+            </div>
+            <form id="params">
+              <label>布料　宽<input type="number" step="1" min="6" max="160" id="W" required /></label
+              ><label>长<input type="number" step="1" min="6" max="220" id="H" required /></label>
+              <label>裁片　宽<input type="number" step="1" min="2" max="160" id="w" required /></label
+              ><label>长<input type="number" step="1" min="2" max="220" id="h" required /></label>
+              <label>格纹　横周期<input type="number" step="1" min="1" max="160" id="rx" required /></label
+              ><label>纵周期<input type="number" step="1" min="1" max="220" id="ry" required /></label>
+              <label>新污渍　边长<input type="number" step="1" min="1" max="30" id="k" required /></label
+              ><button class="dark">重新排版</button>
+            </form>
+            <p id="error" role="alert"></p>
+            <p>裁片尺寸包含缝份。格纹周期填完整重复距离。缩小布幅会移除边界外标记，可撤销。</p>
+          </section>
+        </aside>
+        <section class="lab">
+          <div class="labicon" aria-hidden="true">✣</div>
+          <div>
+            <h2 id="labTitle">模拟新污渍</h2>
+            <p id="status" role="status"></p>
+          </div>
+          <div class="actions">
+            <button id="tryBad">试放在 B</button><button id="resetSpot">移除</button>
+          </div>
+        </section>
+      </div>
+      <footer><span id="stats"></span><span>PLAIDSPARE　/　0.1.0　·　在本机计算</span></footer>
+    </main>
+    <dialog id="guide">
+      <button id="close">关闭</button><small>FIELD NOTES</small>
+      <h2>裁前先量布</h2>
+      <p>
+        从左上角开始，横向向右、纵向向下量距。按整厘米向下取可用布幅，向上取含缝份裁片尺寸，标记瑕疵覆盖的所有格子，必要时扩大禁用区域。请先确认
+        A 完好，裁完 A 之后才使用备用位置。
+      </p>
+      <p>
+        各裁片方向固定，左上角相差横纵周期的整数倍。画面格纹只示意周期。布料拉伸、歪斜、斜纹和非整数周期需另行处理。单方向条纹在另一方向填
+        1。
+      </p>
+      <p>
+        留有备选模式找到满足要求的最短布长，再选保障范围最大的布局。如果目标太大，优先保住能达到的最大范围。最省长度模式先把布长压到最短。
+      </p>
+      <p>
+        新污渍按其触及的最小整格外框计算。假设只发现一处，横纵都至多 K 格。只要 B 和 C
+        在某方向的最近格相距至少 K，污渍就无法同时碰到两处。允许外框跨过已取走的
+        A。两处独立新瑕疵不在保证内。
+      </p>
+      <p>
+        蓝图包含两个候选位置，只取其中一个。缩放打印前请先核对尺寸。JSON
+        保存几何参数与已知瑕疵，打开时自动重新求解。锁定 A
+        后，只能模拟新污渍。保存的方案也会保留锁定状态和当前模拟位置。
+      </p>
+    </dialog>
+    <script>
+      "use strict";
+const Plaid = (() => {
+  function check(model) {
+    if (!model || typeof model !== "object") throw Error("未找到布料参数");
+    const { W, H, w, h, rx, ry, k, bad } = model;
+    for (const [v, min, max] of [
+      [W, 6, 160],
+      [H, 6, 220],
+      [w, 2, W],
+      [h, 2, H],
+      [rx, 1, 160],
+      [ry, 1, 220],
+      [k, 1, 30],
+    ])
+      if (!Number.isInteger(v) || v < min || v > max)
+        throw Error("请检查布幅、裁片及格纹尺寸，使用界面范围内的整数。");
+    if (
+      !Array.isArray(bad) ||
+      bad.length > W * H ||
+      bad.some((id) => !Number.isInteger(id) || id < 0 || id >= W * H)
+    )
+      throw Error("瑕疵标记超出布料范围");
+    return { W, H, w, h, rx, ry, k, bad: [...new Set(bad)].sort((a, b) => a - b) };
+  }
+  function overlap(a, b, w, h, d = w, e = h) {
+    return a.x < b.x + d && b.x < a.x + w && a.y < b.y + e && b.y < a.y + h;
+  }
+  // Integral image of the damaged cells. Each top-left anchor is tested once.
+  function index(m) {
+    const { W, H, w, h, rx, ry, bad } = m;
+    const stride = W + 1,
+      sum = new Int32Array((W + 1) * (H + 1));
+    for (const id of bad) sum[(Math.floor(id / W) + 1) * stride + (id % W) + 1] = 1;
+    for (let y = 1; y <= H; y++)
+      for (let x = 1; x <= W; x++) {
+        const i = y * stride + x;
+        sum[i] += sum[i - 1] + sum[i - stride] - sum[i - stride - 1];
+      }
+    const groups = new Map();
+    let count = 0;
+    for (let y = 0; y <= H - h; y++)
+      for (let x = 0; x <= W - w; x++) {
+        const i = y * stride + x;
+        if (sum[i] + sum[i + h * stride + w] !== sum[i + w] + sum[i + h * stride]) continue;
+        const phase = (y % ry) * rx + (x % rx);
+        if (!groups.has(phase)) groups.set(phase, { y: [] });
+        const a = groups.get(phase).y;
+        a.push({ x, y, id: a.length });
+        count++;
+      }
+    const active = [];
+    for (const g of groups.values()) {
+      if (g.y.length < 2) continue;
+      g.x = g.y.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+      active.push(g);
+    }
+    return { active, count, phases: groups.size };
+  }
+  const empty = () => ({ l: null, r: null, t: null, b: null });
+  function include(s, p) {
+    if (!s.l || s.l.x > p.x) s.l = p;
+    if (!s.r || s.r.x < p.x) s.r = p;
+    if (!s.t || s.t.y > p.y) s.t = p;
+    if (!s.b || s.b.y < p.y) s.b = p;
+  }
+  function merge(s, q) {
+    if (!q.l) return;
+    if (!s.l || s.l.x > q.l.x) s.l = q.l;
+    if (!s.r || s.r.x < q.r.x) s.r = q.r;
+    if (!s.t || s.t.y > q.t.y) s.t = q.t;
+    if (!s.b || s.b.y < q.b.y) s.b = q.b;
+  }
+  // Each sweep contributes one half-plane of eligible second anchors to every first.
+  // The excluded overlap rectangle's complement is exactly their union.
+  function sweep(anchors, key, distance, direction, sets) {
+    const acc = empty(),
+      start = direction > 0 ? 0 : anchors.length - 1,
+      end = direction > 0 ? anchors.length : -1;
+    let j = start;
+    for (let i = start; i !== end; i += direction) {
+      const a = anchors[i];
+      while (j !== end && (a[key] - anchors[j][key]) * direction >= distance) {
+        include(acc, anchors[j]);
+        j += direction;
+      }
+      merge(sets[a.id], acc);
+    }
+  }
+  const order = (a, b) => a.y - b.y || a.x - b.x;
+  function solve(input) {
+    const m = check(input),
+      { w, h, H, k } = m;
+    const { active, count, phases } = index(m);
+    const pos = (p) => ({ x: p.x, y: p.y });
+    function find(length) {
+      let best = null;
+      for (const group of active) {
+        const ys = group.y.filter((p) => p.y + h <= length);
+        if (ys.length < 2) continue;
+        const xs = group.x.filter((p) => p.y + h <= length);
+        // y order is unchanged by the length cutoff, so IDs are a contiguous prefix.
+        const sets = ys.map(empty);
+        for (const dir of [1, -1]) {
+          sweep(ys, "y", h, dir, sets);
+          sweep(xs, "x", w, dir, sets);
+        }
+        for (const a of ys) {
+          const s = sets[a.id];
+          if (!s.l) continue;
+          const dx = s.r.x - s.l.x - w + 1,
+            dy = s.b.y - s.t.y - h + 1;
+          const limit = Math.max(0, dx, dy);
+          if (best && (best.limit > limit || (best.limit === limit && order(a, best.a) >= 0))) continue;
+          const pair = limit === 0 ? [s.t] : dx >= dy ? [s.l, s.r] : [s.t, s.b];
+          pair.sort(order);
+          best = {
+            a: pos(a),
+            b: pos(pair[0]),
+            c: pair[1] ? pos(pair[1]) : null,
+            limit,
+            length,
+            axis: limit === 0 ? null : dx >= dy ? "x" : "y",
+          };
+        }
+      }
+      return best;
+    }
+    const strongest = find(H),
+      memo = new Map([[H, strongest]]);
+    function shortest(required) {
+      if (!strongest || strongest.limit < required) return null;
+      let lo = h - 1,
+        hi = H;
+      while (lo + 1 < hi) {
+        const mid = (lo + hi) >> 1;
+        if (!memo.has(mid)) memo.set(mid, find(mid));
+        if ((memo.get(mid)?.limit ?? -1) >= required) hi = mid;
+        else lo = mid;
+      }
+      return memo.get(hi);
+    }
+    const compact = shortest(0),
+      maxLimit = strongest?.limit ?? 0;
+    const chosen = shortest(Math.min(k, maxLimit));
+    return { count, phases, compact, chosen, maxLimit, met: !!chosen && chosen.limit >= k };
+  }
+  function hit(m, plan, spot) {
+    if (!plan) return null;
+    const unsafe = (p) => !!(spot && overlap(p, spot, m.w, m.h, m.k, m.k));
+    if (!unsafe(plan.b)) return "b";
+    if (plan.c && !unsafe(plan.c)) return "c";
+    return null;
+  }
+  return { check, solve, hit, overlap };
+})();
+if (typeof module !== "undefined") module.exports = Plaid;
+
+    </script>
+    <script>
+      "use strict";
+const Cloth = (() => {
+  const colors = [
+    ["#29605a", "#122f31", "#bd5b42", "#eabd72", "#f9ddaf"],
+    ["#94444c", "#491e39", "#d28272", "#f7bf72", "#efd4b4"],
+    ["#47659d", "#162d50", "#6188a9", "#f0ba5d", "#ededdb"],
+  ];
+  let cachedKey, tile;
+  function textile(ctx, m, size, theme) {
+    const key = [m.rx, m.ry, size, theme].join(".");
+    if (key !== cachedKey) {
+      const [base, low, red, honey, milk] = colors[theme];
+      tile = document.createElement("canvas");
+      tile.width = tile.height = 384;
+      const g = tile.getContext("2d");
+      g.fillStyle = base;
+      g.fillRect(0, 0, 384, 384);
+      for (let pass = 0; pass < 2; pass++) {
+        for (const [x, w, c, a] of [
+          [0, 95, low, 0.72],
+          [302, 82, low, 0.72],
+          [117, 31, red, 0.83],
+          [235, 31, red, 0.83],
+          [51, 7, honey, 0.88],
+          [333, 5, honey, 0.88],
+          [163, 5, milk, 0.77],
+          [217, 5, milk, 0.77],
+          [8, 2, milk, 0.56],
+          [187, 11, low, 0.55],
+          [179, 2, honey, 0.6],
+          [203, 2, honey, 0.6],
+        ]) {
+          g.globalAlpha = a;
+          g.fillStyle = c;
+          g.fillRect(x, 0, w, 384);
+        }
+        g.translate(384, 0);
+        g.rotate(Math.PI / 2);
+      }
+      g.globalAlpha = 1;
+      for (let n = 0; n < 384; n += 4) {
+        g.fillStyle = "#f7ead420";
+        g.fillRect(n, 0, 1, 384);
+        g.fillStyle = "#00000021";
+        g.fillRect(0, n, 384, 1);
+      }
+      cachedKey = key;
+    }
+    const pattern = ctx.createPattern(tile, "repeat");
+    pattern.setTransform(new DOMMatrix().scale((m.rx * size) / 384, (m.ry * size) / 384));
+    return pattern;
+  }
+  function draw(canvas, m, q, spot, theme) {
+    const ctx = canvas.getContext("2d");
+    const width = canvas.clientWidth,
+      height = canvas.clientHeight,
+      D = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * D);
+    canvas.height = Math.round(height * D);
+    ctx.scale(D, D);
+    const textSize = width < 550 ? 10 : 12;
+    const size = Math.min((width - 52) / m.W, (height - 53) / m.H);
+    const w = size * m.W,
+      h = size * m.H,
+      x0 = (width - w) / 2 + 6,
+      y0 = (height - h) / 2 + 7;
+    ctx.save();
+    ctx.translate(x0, y0);
+    ctx.shadowColor = "#241b136b";
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = "#273a36";
+    ctx.fillRect(0, 0, w, h);
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = textile(ctx, m, size, theme);
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#ffead815";
+    for (let i = 0; i < w; i += 2.25) ctx.fillRect(i, 0, 0.7, h);
+    ctx.fillStyle = "#17100f26";
+    for (let j = 0; j < h; j += 2.25) ctx.fillRect(0, j, w, 0.7);
+    ctx.font = textSize + "px Consolas, monospace";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    for (const horizontal of [true, false]) {
+      const limit = horizontal ? m.W : m.H;
+      const gap = [1, 2, 5, 10, 20, 25, 50, 100].find((v) => v * size >= 28) || 100;
+      for (let i = 0; i <= limit; i++) {
+        const major = i % gap === 0,
+          x = i * size;
+        ctx.fillStyle = "#797061";
+        if (major || size > 4) {
+          if (horizontal) ctx.fillRect(x, -2, 1, major ? -6 : -3);
+          else ctx.fillRect(-2, x, major ? -6 : -3, 1);
+        }
+        if ((major && (limit - i) * size >= 18) || i === limit)
+          ctx.fillText(i, horizontal ? x : -18, horizontal ? -16 : x);
+      }
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.clip();
+    if (q) {
+      ctx.fillStyle = "#e8e1cc55";
+      ctx.fillRect(0, q.length * size, w, h);
+      if (m.H - q.length >= 2) {
+        ctx.setLineDash([7, 4]);
+        ctx.strokeStyle = "#ffebc2";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, q.length * size);
+        ctx.lineTo(w, q.length * size);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    for (const id of m.bad) {
+      const x = (id % m.W) * size,
+        y = Math.floor(id / m.W) * size;
+      ctx.fillStyle = "#9e3129";
+      ctx.fillRect(x, y, size + 0.6, size + 0.6);
+      ctx.strokeStyle = "#ffc5a9";
+      ctx.lineWidth = Math.min(1.5, size * 0.15);
+      ctx.beginPath();
+      ctx.moveTo(x + 0.17 * size, y + 0.17 * size);
+      ctx.lineTo(x + 0.83 * size, y + 0.83 * size);
+      ctx.moveTo(x + 0.17 * size, y + 0.83 * size);
+      ctx.lineTo(x + 0.83 * size, y + 0.17 * size);
+      ctx.stroke();
+    }
+    if (q)
+      for (const tag of ["a", "b", "c"]) {
+        const p = q[tag];
+        if (!p) continue;
+        const x = p.x * size,
+          y = p.y * size,
+          W = m.w * size,
+          H = m.h * size,
+          active = tag === "a" || tag === Plaid.hit(m, q, spot);
+        const ink = tag === "a" ? "#fff6de" : active ? "#ffce54" : "#fff0d0";
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = tag === "a" ? "#e8fff52e" : active ? "#ffd56042" : "#17121448";
+        ctx.fillRect(0, 0, W, H);
+        ctx.lineWidth = active ? 2.5 : 1.8;
+        ctx.strokeStyle = ink;
+        if (!active) ctx.setLineDash([6, 5]);
+        ctx.strokeRect(1.5, 1.5, W - 3, H - 3);
+        if (active && Math.min(W, H) > 55) {
+          ctx.setLineDash([3, 4]);
+          ctx.lineWidth = 1;
+          ctx.strokeRect(6.5, 6.5, W - 13, H - 13);
+        }
+        ctx.setLineDash([]);
+        const r = Math.min(width < 500 ? 14 : 20, Math.min(W, H) * 0.32);
+        ctx.fillStyle = tag === "a" ? "#173b37" : ink;
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, r, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = ink;
+        ctx.stroke();
+        ctx.font = "bold " + r * 1.25 + "px Georgia,serif";
+        ctx.fillStyle = tag === "a" ? ink : "#28372e";
+        ctx.fillText(tag.toUpperCase(), W / 2, H / 2 + 1);
+        ctx.restore();
+      }
+    if (spot) {
+      const x = spot.x * size,
+        y = spot.y * size,
+        S = size * m.k;
+      ctx.fillStyle = "#f35d3c95";
+      ctx.fillRect(x, y, S, S);
+      ctx.strokeStyle = "#ffe3ac";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, S, S);
+      ctx.beginPath();
+      ctx.moveTo(x + S * 0.25, y + S * 0.25);
+      ctx.lineTo(x + S * 0.75, y + S * 0.75);
+      ctx.moveTo(x + S * 0.75, y + S * 0.25);
+      ctx.lineTo(x + S * 0.25, y + S * 0.75);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
+    return { x0, y0, size };
+  }
+  function svg(m, q, spot) {
+    const next = Plaid.hit(m, q, spot);
+    const box = (p, W, H, style) => `<rect x="${p.x}" y="${p.y}" width="${W}" height="${H}" ${style}/>`;
+    const out = [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${m.W * 10}mm" height="${m.H * 10}mm" viewBox="0 0 ${m.W} ${m.H}">`,
+      `<title>PlaidSpare | A + ${next ? next.toUpperCase() : "unresolved"} | cut ONE second only | cm | ${m.w} x ${m.h}</title>`,
+      `<defs><pattern id="grid" width="${m.rx}" height="${m.ry}" patternUnits="userSpaceOnUse"><path d="M0 ${m.ry}V0H${m.rx}" stroke="#aaa" stroke-width=".05" fill="none"/></pattern></defs>`,
+      box({ x: 0, y: 0 }, m.W, m.H, 'fill="url(#grid)" stroke="#444" stroke-width=".05"'),
+    ];
+    for (const id of m.bad) out.push(box({ x: id % m.W, y: Math.floor(id / m.W) }, 1, 1, 'fill="#be5d49"'));
+    out.push(
+      `<path d="M0 ${q.length}H${m.W}" stroke="#777" stroke-width=".035" stroke-dasharray=".3 .2"/>`,
+    );
+    for (const tag of ["a", "b", "c"]) {
+      const p = q[tag];
+      if (!p) continue;
+      const active = tag === "a" || tag === next;
+      out.push(
+        box(
+          p,
+          m.w,
+          m.h,
+          active
+            ? 'fill="none" stroke="#122f2a" stroke-width=".04"'
+            : 'fill="none" stroke="#8e8170" stroke-width=".03" stroke-dasharray=".2 .2"',
+        ),
+      );
+      out.push(
+        `<text x="${p.x + m.w / 2}" y="${p.y + m.h / 2}" text-anchor="middle" font-size="${Math.min(0.7, m.w / 11)}" fill="${active ? "#122f2a" : "#8e8170"}">${tag.toUpperCase()} ${active ? "CUT" : "SKIP"}</text>`,
+      );
+    }
+    if (spot) out.push(box(spot, m.k, m.k, 'fill="#e47d42" opacity=".4"'));
+    return out.join("\n") + "\n</svg>";
+  }
+  return { draw, svg };
+})();
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const parts = ["W", "H", "w", "h", "rx", "ry", "k"];
+const examples = [
+  {
+    W: 56,
+    H: 44,
+    w: 15,
+    h: 16,
+    rx: 9,
+    ry: 7,
+    k: 6,
+    bad: [1859, 159, 1461, 1359, 653].flatMap((x) =>
+      [1, 2, 56, 57, 58, 59, 113, 114, 115, 169].map((j) => x + j),
+    ),
+  },
+  {
+    W: 48,
+    H: 42,
+    w: 13,
+    h: 12,
+    rx: 6,
+    ry: 10,
+    k: 5,
+    bad: [505, 506, 507, 554, 555, 556, 1570, 1571, 1572],
+  },
+  { W: 24, H: 45, w: 16, h: 15, rx: 6, ry: 8, k: 4, bad: [196, 220] },
+];
+let model = Plaid.check(examples[0]),
+  result = Plaid.solve(model),
+  theme = 0,
+  tool = "spot",
+  mode = "chosen",
+  spot = null,
+  drag = null,
+  frame = null;
+let locked = false,
+  exampleId = 0;
+const prev = [],
+  fabric = $("fabric");
+function notify(s) {
+  $("error").textContent = s;
+}
+function historyStep() {
+  prev.push({ model, theme, sample: exampleId });
+  if (prev.length > 48) prev.shift();
+}
+function state(next, palette = theme, sample = 3, record = true) {
+  const valid = Plaid.check(next);
+  if (record) historyStep();
+  model = valid;
+  theme = palette;
+  $("example").value = exampleId = sample;
+  spot = drag = null;
+  for (const id of parts) $(id).value = model[id];
+  notify("");
+  result = Plaid.solve(model);
+  update();
+}
+function draw() {
+  const m = drag ? { ...model, bad: [...drag.bad] } : model;
+  frame = Cloth.draw(fabric, m, drag ? null : result[mode], spot, theme);
+}
+function update() {
+  const m = model,
+    q = result[mode],
+    next = Plaid.hit(m, q, spot);
+  const strong = q && q.limit >= m.k;
+  for (const btn of document.querySelectorAll("[data-mode]"))
+    btn.setAttribute("aria-pressed", mode === btn.dataset.mode);
+  for (const btn of document.querySelectorAll("[data-tool]"))
+    btn.setAttribute("aria-pressed", tool === btn.dataset.tool);
+  $("length").textContent = q ? q.length : "—";
+  $("dimensions").textContent = m.W + " × " + m.H + " cm";
+  $("badge").innerHTML = q ? `保障上限<b>${q.limit} 格</b>单处污渍` : "无可行解";
+  $("message").classList.toggle("warn", !strong);
+  $("message").textContent = !q
+    ? "已知瑕疵和格纹周期下放不下两片。请调整裁片尺寸或更换布料。"
+    : !strong
+      ? `目标 ${m.k} 格未满足。${result.met ? "切到「留有备选」可满足要求。" : "整块布最多保障 " + result.maxLimit + " 格。"}`
+      : `能避开横纵均不超过 ${m.k} 格的一处新污渍。比最省方案多用 ${q.length - result.compact.length} cm 布长。`;
+  $("pieces").innerHTML = q
+    ? ["a", "b", "c"]
+        .map((tag) => {
+          const point = q[tag],
+            active = tag === "a" || next === tag;
+          return `<div class="slot ${active ? "" : "inactive"}"><b class="${tag}">${tag.toUpperCase()}</b>${tag === "a" ? "先验布，再裁第一片" : !point ? "无备用位置" : active ? "第二片取这里" : spot && Plaid.overlap(point, spot, m.w, m.h, m.k, m.k) ? "被污渍覆盖" : "备用 · 暂不裁"}<em>${point ? point.x + " × " + point.y : "—"}</em></div>`;
+        })
+        .join("")
+    : "";
+  $("labTitle").textContent =
+    tool === "paint"
+      ? "记录已知瑕疵"
+      : tool === "erase"
+        ? "擦除已知瑕疵"
+        : spot
+          ? next
+            ? "第二片取 " + next.toUpperCase()
+            : "预定位置不可用"
+          : "模拟新污渍";
+  $("status").textContent =
+    tool !== "spot"
+      ? "拖动涂抹，松开后重新计算第一片和备用位置。此操作适用于尚未开裁时。"
+      : !q
+        ? "请先找出可行排版。"
+        : !spot
+          ? `点击布面试放 ${m.k} × ${m.k} 格的污渍，观察第二片是否需要换位。`
+          : `污渍左上角（${spot.x}, ${spot.y}）。A 已经取走。` +
+            (next ? (next === "c" ? "B 被挡住，使用 C。" : "B 仍然可用。") : "请停下检查剩余布料。");
+  $("stats").textContent =
+    `${result.count} 个可用起点　·　${result.phases} 组花纹位置　·　${m.bad.length} 格已知瑕疵`;
+  $("tryBad").disabled = !q;
+  $("resetSpot").disabled = !spot;
+  $("svg").disabled = !next;
+  for (const el of document.querySelectorAll(
+    "#params input,#params button,#open,#upload,#paint,#erase,#example,[data-mode]",
+  ))
+    el.disabled = locked;
+  $("pin").disabled = !q;
+  $("pin").setAttribute("aria-pressed", locked);
+  $("pin").textContent = locked ? "解锁 A" : "锁定 A";
+  if (locked) $("labTitle").textContent = "A 已锁定　·　" + $("labTitle").textContent;
+  $("clear").disabled = locked || !m.bad.length;
+  $("undo").disabled = locked || !prev.length;
+  draw();
+}
+$("pin").onclick = () => {
+  locked = !locked;
+  tool = "spot";
+  for (const id of parts) $(id).value = model[id];
+  notify("");
+  update();
+};
+$("params").oninput = () => notify("参数尚未应用，当前排版仍按原尺寸计算。");
+$("example").onchange = (e) => {
+  const n = +e.target.value;
+  if (n < 3) {
+    state(examples[n], n, n);
+  } else state({ ...model, bad: [] }, theme);
+};
+$("params").onsubmit = (e) => {
+  e.preventDefault();
+  try {
+    const m = Object.fromEntries(parts.map((id) => [id, +$(id).value]));
+    const bad = model.bad
+      .map((id) => [id % model.W, Math.floor(id / model.W)])
+      .filter(([x, y]) => x < m.W && y < m.H)
+      .map(([x, y]) => y * m.W + x);
+    state({ ...m, bad });
+  } catch (err) {
+    notify(err.message);
+  }
+};
+$("clear").onclick = () => state({ ...model, bad: [] });
+$("undo").onclick = () => {
+  const old = prev.pop();
+  if (old) state(old.model, old.theme, old.sample, false);
+};
+$("modes").onclick = (e) => {
+  if (e.target.dataset.mode) {
+    mode = e.target.dataset.mode;
+    spot = null;
+    update();
+  }
+};
+$("tools").onclick = (e) => {
+  if (e.target.dataset.tool) {
+    tool = e.target.dataset.tool;
+    spot = null;
+    update();
+  }
+};
+function putSpot(x, y) {
+  tool = "spot";
+  spot = { x: Math.min(model.W - 1, Math.max(0, x)), y: Math.min(model.H - 1, Math.max(0, y)) };
+  update();
+}
+$("tryBad").onclick = () => {
+  const p = result[mode].b;
+  putSpot(p.x, p.y);
+};
+$("resetSpot").onclick = () => {
+  spot = null;
+  update();
+};
+function coords(e) {
+  const rect = fabric.getBoundingClientRect(),
+    { x0, y0, size } = frame;
+  const x = Math.floor((e.clientX - rect.left - x0) / size),
+    y = Math.floor((e.clientY - rect.top - y0) / size);
+  return x >= 0 && y >= 0 && x < model.W && y < model.H ? { x, y } : null;
+}
+function move(e) {
+  if (!drag || drag.id !== e.pointerId) return;
+  const p = coords(e);
+  if (!p) return;
+  const a = drag.last,
+    n = Math.max(1, Math.abs(p.x - a.x), Math.abs(p.y - a.y));
+  for (let i = 0; i <= n; i++) {
+    const id = Math.round(a.x + ((p.x - a.x) * i) / n) + model.W * Math.round(a.y + ((p.y - a.y) * i) / n);
+    if (tool === "paint") drag.bad.add(id);
+    else drag.bad.delete(id);
+  }
+  drag.last = p;
+  draw();
+}
+fabric.onpointerdown = (e) => {
+  if (drag || e.button !== 0) return;
+  const p = coords(e);
+  if (!p) return;
+  if (tool === "spot") {
+    if (result[mode]) putSpot(p.x - Math.floor(model.k / 2), p.y - Math.floor(model.k / 2));
+    return;
+  }
+  drag = { last: p, bad: new Set(model.bad), id: e.pointerId };
+  fabric.setPointerCapture(e.pointerId);
+  move(e);
+};
+fabric.onpointermove = move;
+fabric.onpointerup = (e) => {
+  if (drag && drag.id === e.pointerId) {
+    move(e);
+    const bad = [...drag.bad];
+    state({ ...model, bad });
+  }
+};
+fabric.onlostpointercapture = fabric.onpointercancel = () => {
+  drag = null;
+  draw();
+};
+$("help").onclick = () => $("guide").showModal();
+$("close").onclick = () => $("guide").close();
+function download(name, type, data) {
+  const el = document.createElement("a");
+  el.href = URL.createObjectURL(new Blob([data], { type }));
+  el.download = name;
+  el.click();
+  setTimeout(() => URL.revokeObjectURL(el.href), 5000);
+}
+$("save").onclick = () =>
+  download(
+    "PlaidSpare.json",
+    "application/json",
+    JSON.stringify({ version: 1, model, theme, mode, locked, spot, solution: result }, null, 2),
+  );
+$("svg").onclick = () => download("PlaidSpare.svg", "image/svg+xml", Cloth.svg(model, result[mode], spot));
+$("open").onclick = () => $("upload").click();
+$("upload").onchange = async (e) => {
+  try {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 1000000) throw Error("方案文件过大");
+    const data = JSON.parse(await file.text());
+    if (data.version !== 1 || ![0, 1, 2].includes(data.theme) || !["compact", "chosen"].includes(data.mode))
+      throw Error("无效的方案文件");
+    const m = Plaid.check(data.model);
+    if (
+      data.spot != null &&
+      (!Number.isInteger(data.spot.x) ||
+        !Number.isInteger(data.spot.y) ||
+        data.spot.x < 0 ||
+        data.spot.y < 0 ||
+        data.spot.x >= m.W ||
+        data.spot.y >= m.H)
+    )
+      throw Error();
+    mode = data.mode;
+    tool = "spot";
+    state(m, data.theme);
+    locked = data.locked === true && !!result[mode];
+    spot = data.spot && result[mode] ? { x: data.spot.x, y: data.spot.y } : null;
+    update();
+  } catch (err) {
+    notify("打开失败，请检查 JSON 文件。");
+  } finally {
+    e.target.value = "";
+  }
+};
+new ResizeObserver(draw).observe(fabric);
+state(model, 0, 0, false);
+
+    </script>
+  </body>
+</html>

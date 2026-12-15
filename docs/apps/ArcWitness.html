@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#121b23" />
+    <title>ArcWitness · 陶片口径比对</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --bg: #10171d;
+  --panel: #182229;
+  --line: #314047;
+  --mint: #8ce0c9;
+  --gold: #efb281;
+  --soft: #a0b2ba;
+  --white: #e9f0f0;
+}
+body {
+  margin: 0;
+  color: var(--white);
+  font:
+    14px/1.6 "Microsoft YaHei UI",
+    system-ui,
+    sans-serif;
+  background: radial-gradient(ellipse at 10% -30%, #25404a77, transparent 56%), var(--bg);
+}
+header,
+main {
+  width: min(94%, 1380px);
+  margin: auto;
+}
+header,
+.brand,
+nav,
+.top,
+.bar,
+.tabs,
+.inputs,
+.line,
+.zoom,
+.note,
+footer,
+.toggle,
+.review {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font:
+    600 24px/1.2 system-ui,
+    sans-serif;
+  letter-spacing: -1px;
+}
+.brand svg {
+  width: 42px;
+}
+.brand span {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  margin-left: 9px;
+  font: 400 14px system-ui;
+  color: var(--soft);
+  letter-spacing: 0.08em;
+}
+button,
+input {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  accent-color: var(--mint);
+}
+button {
+  padding: 8px 14px;
+  font-size: 13px;
+  background: #212e36;
+  border: 1px solid #354750;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+button.bright,
+button.bright:hover:not(:disabled) {
+  background: var(--mint);
+  color: #102c25;
+  font-weight: 600;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+nav button:not(.bright),
+#clear,
+#undo,
+#close {
+  background: none;
+  border-color: transparent;
+  color: var(--soft);
+}
+.top {
+  padding: 26px 0 23px;
+  align-items: flex-end;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  margin-top: 6px;
+  font: 600 clamp(24px, 2.4vw, 36px) / 1.45 system-ui;
+  letter-spacing: -0.03em;
+}
+h2 {
+  font-size: 16px;
+}
+small,
+footer,
+.detail,
+#ticks,
+#viewTag {
+  font:
+    12px/1.5 Consolas,
+    "Microsoft YaHei UI",
+    monospace;
+  letter-spacing: 0.04em;
+  color: var(--soft);
+}
+small {
+  letter-spacing: 0.17em;
+  color: var(--mint);
+}
+.toggle {
+  font-size: 14px;
+  padding-bottom: 5px;
+  cursor: pointer;
+}
+.toggle input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 30%);
+  align-items: start;
+  gap: 18px;
+}
+.panel {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.bar,
+.inputs {
+  padding: 14px 17px;
+}
+.tabs,
+.zoom {
+  padding: 3px;
+  gap: 3px;
+  background: #10171e;
+  border-radius: 8px;
+}
+.tabs button,
+.zoom button {
+  background: none;
+  border-color: transparent;
+  padding: 6px 13px;
+  color: var(--soft);
+}
+.tabs [aria-pressed="true"] {
+  background: #284039;
+  color: var(--mint);
+  border-color: #396056;
+}
+#count,
+#undo {
+  margin-left: auto;
+}
+.view {
+  position: relative;
+  border-block: 1px solid var(--line);
+  background: #0d151a;
+}
+#desk {
+  display: block;
+  width: 100%;
+  height: clamp(395px, 34vw, 535px);
+  touch-action: none;
+  cursor: crosshair;
+}
+#viewTag,
+.zoom {
+  position: absolute;
+  top: 14px;
+}
+#viewTag {
+  left: 15px;
+  background: #0e171ddb;
+  border-radius: 5px;
+  padding: 5px 9px;
+  pointer-events: none;
+}
+.zoom {
+  right: 15px;
+  background: #0e171de8;
+  border: 1px solid var(--line);
+  gap: 0;
+}
+.zoom button {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.bottom {
+  border-bottom: 1px solid var(--line);
+}
+.inputs {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.inputs label {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 32px;
+}
+.inputs input {
+  width: 81px;
+  background: #111a21;
+  border: 1px solid #35444d;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 0 4px;
+  cursor: text;
+  color: var(--white);
+  font:
+    15px/1.4 Consolas,
+    monospace;
+}
+#image {
+  margin-left: auto;
+}
+.tip {
+  font-size: 13px;
+  color: var(--soft);
+  padding: 0 18px 17px;
+}
+.analysis {
+  padding: 23px;
+}
+#answer {
+  font:
+    500 clamp(31px, 3.5vw, 56px) / 1.3 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  color: var(--mint);
+  margin: 9px 0 6px;
+  overflow-wrap: anywhere;
+}
+#answer span {
+  font:
+    16px Consolas,
+    monospace;
+  letter-spacing: 0;
+}
+#answer.many {
+  font: 600 24px/1.4 system-ui;
+  letter-spacing: 0;
+}
+#answer.none {
+  color: var(--gold);
+  font: 600 25px/1.45 system-ui;
+  letter-spacing: 0;
+}
+#explain,
+#why,
+#residual,
+.note,
+.review {
+  color: var(--soft);
+  font-size: 13px;
+}
+.scaleBox {
+  margin-top: 16px;
+}
+.barline {
+  font-size: 12px;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: center;
+  margin-top: 9px;
+  color: var(--soft);
+}
+.track {
+  position: relative;
+  height: 15px;
+  background: repeating-linear-gradient(90deg, #344652 0 1px, transparent 1px 10%), #111b22;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.track i {
+  position: absolute;
+  inset-block: 0;
+  background: #7299ae;
+  border-radius: 2px;
+}
+.barline:nth-child(2) i {
+  background: var(--gold);
+}
+.barline:last-child i {
+  background: var(--mint);
+}
+#ticks {
+  margin: 6px 0 0 32px;
+  display: flex;
+  justify-content: space-between;
+}
+.section {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 17px;
+}
+#diameter {
+  font:
+    18px Consolas,
+    monospace;
+  color: var(--mint);
+}
+#seek {
+  width: 100%;
+  margin: 16px 0 9px;
+}
+#noisy {
+  font-size: 12px;
+  padding: 5px 8px;
+}
+#why {
+  margin: 10px 0;
+}
+.review {
+  width: 100%;
+  margin: 6px 0;
+  padding: 7px 10px;
+  text-align: left;
+}
+.review b {
+  color: var(--gold);
+}
+.review span {
+  white-space: normal;
+}
+.note {
+  margin: 20px 0 0;
+  justify-content: flex-start;
+  gap: 15px;
+  padding: 13px 17px;
+  background: #202d3475;
+  border-radius: 10px;
+}
+.note b {
+  font:
+    italic 20px Georgia,
+    serif;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 1px solid var(--soft);
+  text-align: center;
+  border-radius: 100%;
+}
+#notice {
+  color: #e6c4a5;
+}
+footer {
+  padding: 20px 0 38px;
+}
+dialog {
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  width: min(93%, 520px);
+  padding: 26px;
+}
+dialog::backdrop {
+  background: #040c13cf;
+}
+dialog p {
+  margin-top: 10px;
+  color: #bccad2;
+}
+#close {
+  float: right;
+}
+@media (max-width: 1100px) {
+  .bar,
+  .inputs {
+    padding: 11px;
+    gap: 6px;
+  }
+  .bar button {
+    padding: 6px 10px;
+  }
+  .analysis {
+    padding: 17px;
+  }
+  .inputs input {
+    width: 65px;
+  }
+  .inputs label {
+    font-size: 12px;
+  }
+  .inputs {
+    gap: 12px;
+  }
+}
+@media (max-width: 930px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .brand span {
+    display: none;
+  }
+  #desk {
+    height: 54vw;
+  }
+  .analysis {
+    padding: 20px;
+  }
+  #answer {
+    font-size: 44px;
+  }
+  .top {
+    padding: 20px 0;
+  }
+}
+@media (max-width: 610px) {
+  header {
+    padding: 12px 0;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 5px;
+  }
+  .brand span {
+    display: block;
+    font-size: 12px;
+  }
+  .brand svg {
+    width: 35px;
+  }
+  nav {
+    gap: 3px;
+    width: 100%;
+  }
+  nav button {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .top {
+    align-items: start;
+    gap: 11px;
+    flex-wrap: wrap;
+    padding: 16px 0 11px;
+  }
+  .toggle {
+    font-size: 13px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  small {
+    font-size: 11px;
+  }
+  .bar {
+    flex-wrap: wrap;
+    padding: 9px 10px;
+    gap: 4px;
+  }
+  .tabs {
+    gap: 0;
+  }
+  .bar button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  #count {
+    font-size: 11px;
+  }
+  #desk {
+    height: 68vw;
+    min-height: 250px;
+  }
+  #viewTag {
+    left: 7px;
+    top: 9px;
+    font-size: 10px;
+    padding: 3px 5px;
+  }
+  .zoom {
+    right: 8px;
+    top: 7px;
+    padding: 0;
+  }
+  .zoom button {
+    padding: 4px 5px;
+  }
+  .inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .inputs label {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .inputs input {
+    display: block;
+    width: 100%;
+    margin: 4px 0 0;
+  }
+  .inputs label {
+    text-align: left;
+  }
+  .inputs label::first-line {
+    color: var(--white);
+  }
+  #image {
+    grid-column: 1 / span 2;
+    width: 100%;
+  }
+  .tip {
+    padding: 0 12px 14px;
+    font-size: 12px;
+  }
+  .note {
+    align-items: start;
+    padding: 13px;
+  }
+  footer {
+    font-size: 10px;
+  }
+  .analysis {
+    padding: 16px;
+  }
+  .layout {
+    gap: 13px;
+  }
+}
+@media (max-width: 380px) {
+  #count {
+    display: none;
+  }
+  .tabs {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  #undo {
+    margin-left: 0;
+  }
+  #answer {
+    font-size: 35px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="19" stroke="#8fdcce" stroke-dasharray="2 4" />
+          <path d="M5 24A19 19 0 0 1 43 24" stroke="#89e2cd" stroke-width="5" />
+          <path d="M24 24L36 9M14 24h20M24 14v20" stroke="#83d6ca" stroke-width="1.5" />
+          <circle cx="24" cy="24" r="3" fill="#ffb683" />
+        </svg>
+        ArcWitness <span>陶片口径比对</span>
+      </div>
+      <nav>
+        <button id="about">测量说明</button><button id="demo">恢复示例</button
+        ><button class="bright" id="export">导出记录　↓</button>
+      </nav>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <small>RIM STUDY　/　D 020 — 600</small>
+          <h1>两段弧，能否放进同一个圆？</h1>
+        </div>
+        <label class="toggle"><input id="pair" type="checkbox" checked />同时比对两片</label>
+      </div>
+      <div class="layout">
+        <div class="panel editor">
+          <div class="bar">
+            <div class="tabs">
+              <button id="ta" data-id="0" aria-pressed="true">陶片 A</button
+              ><button id="tb" data-id="1">陶片 B</button>
+            </div>
+            <div class="detail" id="count"></div>
+            <button id="load">换本机图片</button
+            ><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
+          </div>
+          <div class="view">
+            <canvas id="desk" aria-label="鸟瞰陶片，点击取点，拖动圆点微调位置"></canvas>
+            <div id="viewTag"></div>
+            <div class="zoom">
+              <button id="minus" aria-label="缩小">−</button><button id="home">适应</button
+              ><button id="plus" aria-label="放大">＋</button>
+            </div>
+          </div>
+          <div class="bar bottom">
+            <div class="tabs">
+              <button id="dots" data-tool="point" aria-pressed="true">边缘取点</button
+              ><button id="scale" data-tool="ruler">定标尺</button
+              ><button id="pan" data-tool="pan">平移</button
+              ><button id="remove" data-tool="delete">删点</button>
+            </div>
+            <button id="undo">↶ 撤回</button><button id="clear">清空点</button>
+          </div>
+          <div class="inputs">
+            <label
+              >标尺实长 (mm) <input id="mm" type="number" min="1" max="1000" step=".1" value="50"
+            /></label>
+            <label
+              >径向容差 ± (mm) <input id="epsilon" type="number" min=".05" max="5" step=".05" value="0.45"
+            /></label>
+            <button id="image">保存图解 ↓</button>
+          </div>
+          <p id="tip" class="tip"></p>
+        </div>
+        <div class="panel analysis">
+          <small id="type">COMMON DIAMETERS</small>
+          <div id="answer" aria-live="polite"></div>
+          <p id="explain"></p>
+          <div class="scaleBox">
+            <div id="bands"></div>
+            <div id="ticks"></div>
+          </div>
+          <div class="section">
+            <div class="line">
+              <h2>查看可行圆</h2>
+              <output id="diameter"></output>
+            </div>
+            <input id="seek" aria-label="选择一个可行的整数直径" type="range" min="0" max="0" value="0" />
+            <div id="residual"></div>
+          </div>
+          <div class="section">
+            <div class="line">
+              <h2>逐点复量</h2>
+              <button id="noisy">试一处偏点</button>
+            </div>
+            <p id="why"></p>
+            <div id="review"></div>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        <b>i</b>
+        <div>
+          <p id="notice"></p>
+          <p>结论只适用于本次标尺、取点和容差。请使用与口沿平行的俯拍图，标尺与口沿共面。</p>
+        </div>
+      </div>
+      <footer><span>ArcWitness　/　0.1.0</span><span>本机处理　·　照片不会写入测量记录</span></footer>
+    </main>
+    <dialog id="guide">
+      <button id="close">关闭</button><small>METHOD</small>
+      <h2>测量说明</h2>
+      <p>
+        换入一张俯拍照片。用「定标尺」点选照片中已知长度的两端，输入实长。放大后可用「平移」查看细节。用「边缘取点」沿同一条外沿均匀放
+        3–16 个点，拖动调整。不比较第二片时请关闭同时比对。
+      </p>
+      <p>
+        径向容差表示每一个取点到理想圆周允许相差的毫米数。程序逐个测试 20–600 mm
+        的整数直径。给定半径，圆心须同时落在所有以测点为中心的圆环内。两片各自寻找圆心，仅共享直径。
+      </p>
+      <p>
+        点击「逐点复量」中的条目可定位对应测点。所列数量是暂时不看该点时额外出现的共同直径个数。其余点均保留，每块陶片至少留三个点。程序不会自动删点。
+      </p>
+      <p>
+        未找到结果只能排除当前网格上的候选。误差上限由你指定，不代表概率。透视、标尺误差、器物变形、深度差和非圆形口沿均可能影响结果。图片只在内存中处理，导出的图解包含当前画面。
+      </p>
+      <p>示例由程序绘制。导出记录提供缩放前的像素坐标、换算后的毫米坐标和每个候选的圆心，便于重新核算。</p>
+    </dialog>
+    <script>
+      "use strict";
+const Rim = (() => {
+  const LOW = 20,
+    HIGH = 600,
+    TINY = 1e-7;
+  function normalize(trace) {
+    const { points, ruler, mm } = trace;
+    if (
+      !Array.isArray(ruler) ||
+      ruler.length !== 2 ||
+      !Array.isArray(points) ||
+      points.length < 3 ||
+      points.length > 16
+    )
+      throw Error("先在同一边缘取 3–16 个点，再标出两端标尺。");
+    for (const p of [...points, ...ruler]) {
+      if (!Array.isArray(p) || p.length !== 2 || p.some((x) => !Number.isFinite(x) || Math.abs(x) > 20000))
+        throw Error("点坐标不正确。");
+    }
+    const [[ax, ay], [bx, by]] = ruler,
+      length = Math.hypot(bx - ax, by - ay);
+    if (!Number.isFinite(mm) || mm < 1 || mm > 1000 || length < 5)
+      throw Error("请核对标尺长度，两个端点至少相距 5 像素。");
+    const ppm = length / mm;
+    const scaled = points.map(([x, y]) => [x / ppm, y / ppm]);
+    for (let i = 0; i < scaled.length; i++)
+      for (let j = 0; j < i; j++) {
+        if (Math.hypot(scaled[i][0] - scaled[j][0], scaled[i][1] - scaled[j][1]) < 0.05)
+          throw Error("有两个点几乎重合，请移开或删除一个。");
+      }
+    return { points: scaled, ppm };
+  }
+  function pack(numbers) {
+    const blocks = [];
+    for (const v of numbers) {
+      const last = blocks.at(-1);
+      if (last && last[1] + 1 === v) last[1] = v;
+      else blocks.push([v, v]);
+    }
+    return blocks;
+  }
+  // A feasible center lies in the intersection of closed annuli.
+  // Look at a leftmost point of a nonempty intersection. It is either
+  // a horizontal extremum of a boundary circle or a boundary crossing.
+  function probe(points, diameter, tol, diagnose = true) {
+    const r = diameter / 2,
+      lo = r - tol,
+      hi = r + tol;
+    const lower = (lo - TINY) ** 2,
+      upper = (hi + TINY) ** 2;
+    const n = points.length,
+      skip = diagnose && n >= 4;
+    const misses = new Set();
+    let center = null;
+    function candidate(x, y) {
+      let missing = -1;
+      for (let i = 0; i < n; i++) {
+        const a = x - points[i][0],
+          b = y - points[i][1],
+          d = a * a + b * b;
+        if (d < lower || d > upper) {
+          if (missing >= 0 || !skip) return false;
+          missing = i;
+        }
+      }
+      if (missing >= 0) {
+        misses.add(missing);
+        return false;
+      }
+      center = [x, y];
+      return true;
+    }
+    const edges = [lo, hi];
+    outer: for (let i = 0; i < n; i++) {
+      const [x, y] = points[i];
+      for (const a of edges) if (candidate(x - a, y) || candidate(x + a, y)) break outer;
+      for (let j = 0; j < i; j++) {
+        const dx = points[j][0] - x,
+          dy = points[j][1] - y,
+          d = Math.hypot(dx, dy);
+        if (!d || d > 2 * hi + TINY) continue;
+        const ux = dx / d,
+          uy = dy / d;
+        for (const a of edges)
+          for (const b of edges) {
+            if (d > a + b + TINY || d < Math.abs(a - b) - TINY) continue;
+            const along = (d * d + (a - b) * (a + b)) / (2 * d);
+            const off = Math.sqrt(Math.max(0, (a - along) * (a + along)));
+            const X = x + along * ux,
+              Y = y + along * uy;
+            if (candidate(X + off * uy, Y - off * ux) || candidate(X - off * uy, Y + off * ux)) break outer;
+          }
+      }
+    }
+    return { center, misses: center ? [] : [...misses].sort((a, b) => a - b) };
+  }
+  function scan(traces, tolerance) {
+    if (!Array.isArray(traces) || !traces.length || traces.length > 2)
+      throw Error("请选择一块或两块陶片。");
+    if (!Number.isFinite(tolerance) || tolerance < 0.05 || tolerance > 5)
+      throw Error("径向容差范围为 0.05–5 mm。");
+    const data = traces.map(normalize),
+      accepted = [],
+      individual = traces.map(() => []);
+    const buckets = data.map((q) => q.points.map(() => []));
+    for (let d = LOW; d <= HIGH; d++) {
+      const tests = data.map((q) => probe(q.points, d, tolerance));
+      tests.forEach((q, i) => {
+        if (q.center) individual[i].push(d);
+      });
+      const rejected = tests.map((q, i) => (q.center ? -1 : i)).filter((i) => i >= 0);
+      if (!rejected.length) accepted.push({ d, centers: tests.map((q) => q.center) });
+      else if (rejected.length === 1) {
+        const i = rejected[0];
+        for (const j of tests[i].misses) buckets[i][j].push(d);
+      }
+    }
+    const review = [];
+    for (let i = 0; i < buckets.length; i++)
+      for (let p = 0; p < buckets[i].length; p++) {
+        const list = buckets[i][p];
+        if (list.length) review.push({ trace: i, point: p, count: list.length, ranges: pack(list) });
+      }
+    review.sort((a, b) => b.count - a.count || a.trace - b.trace || a.point - b.point);
+    return {
+      version: 1,
+      units: "mm",
+      grid: [LOW, HIGH, 1],
+      tolerance,
+      traces,
+      data,
+      individual: individual.map(pack),
+      ranges: pack(accepted.map((q) => q.d)),
+      accepted,
+      review,
+    };
+  }
+  return { LOW, HIGH, normalize, pack, probe, scan };
+})();
+if (typeof module !== "undefined") module.exports = Rim;
+
+    </script>
+    <script>
+      "use strict";
+const Scene = (() => {
+  const W = 1024,
+    H = 550;
+  function mock(i) {
+    let seed = 579 + i;
+    const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const img = document.createElement("canvas");
+    img.width = W;
+    img.height = H;
+    const g = img.getContext("2d");
+    const cx = i ? 505 : 512,
+      cy = i ? 823 : 935,
+      ppm = i ? 6.6 : 8,
+      r = (ppm * (i ? 211 : 203)) / 2,
+      span = i ? 1.21 : 1.05;
+    const at = (a, depth = 0) => [cx + (r - depth) * Math.sin(a), cy - (r - depth) * Math.cos(a)];
+    const trace = {
+      points: Array.from({ length: 8 }, (_, j) =>
+        at((j / 7 - 0.5) * span, -(i ? 1.2 : 1.45) * Math.sin(j * 3.8 + 1)),
+      ),
+      mm: 50,
+      ruler: [
+        [80, 492],
+        [80 + ppm * 50, 492],
+      ],
+    };
+    const path = new Path2D();
+    const angle = span / 2 + 0.045;
+    path.arc(cx, cy, r, -Math.PI / 2 - angle, -Math.PI / 2 + angle);
+    function fracture(start, end, range, n) {
+      const [x, y] = start,
+        [a, b] = end;
+      if (n <= 0) {
+        path.lineTo(a, b);
+        return;
+      }
+      const middle = [(x + a) * 0.5 + range * (rand() - 0.5), (y + b) * 0.5 + range * (rand() - 0.5)];
+      fracture(start, middle, range * 0.53, n - 1);
+      fracture(middle, end, range * 0.53, n - 1);
+    }
+    const back = i
+      ? [
+          [0.6, 109],
+          [0.24, 224],
+          [-0.15, 179],
+          [-0.24, 206],
+          [-0.63, 136],
+        ]
+      : [
+          [0.51, 78],
+          [0.54, 116],
+          [0.32, 178],
+          [0.09, 214],
+          [-0.05, 185],
+          [-0.37, 250],
+          [-0.55, 123],
+        ];
+    let last = at(angle);
+    for (const [a, d] of [...back, [-angle, 0]]) {
+      const p = at(a, d);
+      fracture(last, p, 42, 6);
+      last = p;
+    }
+    path.closePath();
+    g.shadowColor = "#020507";
+    g.shadowBlur = 28;
+    g.shadowOffsetY = 19;
+    g.fillStyle = "#603126";
+    g.fill(path);
+    g.shadowColor = "transparent";
+    g.save();
+    g.translate(2, 10);
+    g.fillStyle = "#683d30";
+    g.fill(path);
+    g.restore();
+    g.save();
+    g.clip(path);
+    const grad = g.createLinearGradient(25, 60, 950, 460);
+    const palette = i
+      ? ["#865536", "#d39b61", "#d2a571", "#ad7745", "#6c452f"]
+      : ["#9e4b30", "#cc784d", "#ea9d64", "#c57148", "#844230"];
+    palette.forEach((c, n) => grad.addColorStop(n * 0.25, c));
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    function stroke(depth, width, ink) {
+      g.strokeStyle = ink;
+      g.lineWidth = width;
+      g.beginPath();
+      g.arc(cx, cy, r - depth, Math.PI, 2 * Math.PI);
+      g.stroke();
+    }
+    for (let d = 0; d < 280; d += 1 + rand() * 2.3) stroke(d, 1, rand() < 0.55 ? "#3e1b1019" : "#ffe9c619");
+    for (const [depth, width, c] of [
+      [5, 10, "#fdc5909c"],
+      [20, 15, "#8035235c"],
+      [23, 4, "#652e2180"],
+      [27, 4, "#fed99caa"],
+      [52, 3, "#4e2e23"],
+      [59, 4, "#4e2e23"],
+      [72, 10, "#71422f70"],
+      [118, 7, "#713623"],
+      [127, 2, "#f8ca94"],
+      [136, 12, "#733723"],
+    ])
+      stroke(depth, width, c);
+    for (let a = -0.75; a < 0.8; a += 0.048) {
+      const A = at(a, 77),
+        B = at(a + 0.024, 108),
+        C = at(a + 0.048, 77);
+      g.fillStyle = i ? "#4e382bb8" : "#733320d9";
+      g.beginPath();
+      g.moveTo(...A);
+      g.lineTo(...B);
+      g.lineTo(...C);
+      g.closePath();
+      g.fill();
+      const p = at(a + 0.024, 88);
+      g.fillStyle = "#f2c796";
+      g.beginPath();
+      g.arc(...p, 3.2, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (let i = 0; i < 11000; i++) {
+      g.fillStyle = rand() > 0.34 ? "#451f1748" : "#ffe0b55c";
+      const s = rand() ** 4 * 2 + 0.4;
+      g.fillRect(rand() * W, 100 + 340 * rand(), s, s * (0.3 + rand()));
+    }
+    g.restore();
+    const pixels = g.getImageData(0, 0, W, H),
+      data = pixels.data;
+    for (let j = 0; j < data.length; j += 4) {
+      if (!data[j + 3]) continue;
+      const v = 42 * (rand() - 0.5);
+      for (let n = 0; n < 3; n++) data[j + n] += v;
+    }
+    g.putImageData(pixels, 0, 0);
+    g.fillStyle = "#718b93";
+    g.fillRect(80, 492, 50 * ppm, 1.5);
+    for (let t = 0; t <= 50; t++) g.fillRect(80 + t * ppm, 492, 1.5, t % 10 === 0 ? 15 : 7);
+    return { trace, img, sample: true };
+  }
+  function fit(canvas, file, view) {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight,
+      s = Math.min(w / file.img.width, h / file.img.height) * view.z;
+    return { w, h, s, x: (w - s * file.img.width) / 2 + view.x, y: (h - s * file.img.height) / 2 + view.y };
+  }
+  function draw(canvas, file, view, active, high, partial) {
+    const { w, h, s, x, y } = fit(canvas, file, view);
+    const D = Math.min(3, Math.max(1.8, window.devicePixelRatio || 1));
+    canvas.width = Math.round(w * D);
+    canvas.height = Math.round(h * D);
+    const g = canvas.getContext("2d");
+    g.scale(D, D);
+    g.fillStyle = "#0c141a";
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#1a2930";
+    g.lineWidth = 1;
+    for (let i = 0.5; i < w; i += 28) {
+      g.beginPath();
+      g.moveTo(i, 0);
+      g.lineTo(i, h);
+      g.stroke();
+    }
+    for (let j = 0.5; j < h; j += 28) {
+      g.beginPath();
+      g.moveTo(0, j);
+      g.lineTo(w, j);
+      g.stroke();
+    }
+    const pt = (p) => [x + p[0] * s, y + p[1] * s];
+    const arc = (X, Y, R) => {
+      g.beginPath();
+      g.arc(X, Y, R, 0, Math.PI * 2);
+    };
+    const line = (a, b) => {
+      g.beginPath();
+      g.moveTo(...a);
+      g.lineTo(...b);
+      g.stroke();
+    };
+    const label = (text, X, Y, color, px = 12) => {
+      g.font = px + "px Consolas,monospace";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.lineWidth = 3;
+      g.strokeStyle = "#10171d";
+      g.strokeText(text, X, Y);
+      g.fillStyle = color;
+      g.fillText(text, X, Y);
+    };
+    g.drawImage(file.img, x, y, file.img.width * s, file.img.height * s);
+    if (active) {
+      const [X, Y] = pt(active.center),
+        rad = active.radius * s;
+      g.strokeStyle = "#89f2d43d";
+      g.lineWidth = Math.max(4, 2 * active.error * s);
+      arc(X, Y, rad);
+      g.stroke();
+      g.strokeStyle = "#a7fbe6";
+      g.lineWidth = 1.6;
+      arc(X, Y, rad);
+      g.stroke();
+      if (X >= 0 && X <= w && Y >= 0 && Y <= h) {
+        line([X - 6, Y], [X + 6, Y]);
+        line([X, Y - 6], [X, Y + 6]);
+      }
+    }
+    const ruler = (partial ? [partial] : file.trace.ruler).map(pt);
+    if (ruler.length === 2) {
+      g.strokeStyle = "#eab47d";
+      g.lineWidth = 1.5;
+      line(ruler[0], ruler[1]);
+      const [a, b] = ruler;
+      label(file.trace.mm + " mm", (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 16, "#ffd5a4");
+    }
+    for (const [X, Y] of ruler) {
+      g.fillStyle = "#ffbd80";
+      g.fillRect(X - 4, Y - 4, 8, 8);
+    }
+    file.trace.points.forEach((p, j) => {
+      const [X, Y] = pt(p),
+        marked = j === high,
+        ink = marked ? "#ffb977" : "#95efdc";
+      if (marked) {
+        g.strokeStyle = ink;
+        g.lineWidth = 2;
+        arc(X, Y, 13);
+        g.stroke();
+      }
+      arc(X, Y, w < 480 ? 4 : 5.2);
+      g.fillStyle = "#0b161d";
+      g.fill();
+      g.strokeStyle = ink;
+      g.lineWidth = 2;
+      g.stroke();
+      label(String(j + 1), X, Y + (Y < 26 ? 19 : -17), ink, 12);
+    });
+    return { w, h, s, x, y };
+  }
+  return { mock, fit, draw };
+})();
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const canvas = $("desk"),
+  name = (i) => (i ? "B" : "A");
+let files,
+  index = 0,
+  mode = "point",
+  report = null,
+  selection = 0,
+  activeIds = [],
+  view,
+  high = -1,
+  partial = null,
+  drag = null,
+  frame;
+const fresh = () => ({ x: 0, y: 0, z: 1 });
+const ranges = (blocks) => blocks.map(([a, b]) => (a === b ? a : a + "–" + b)).join("、");
+const current = () => files[index];
+function message(t) {
+  $("tip").textContent = t;
+}
+function remember() {
+  const f = current();
+  f.history.push(structuredClone(f.trace));
+  if (f.history.length > 32) f.history.shift();
+}
+function draw() {
+  const row = report?.accepted[selection],
+    id = activeIds.indexOf(index);
+  let active = null;
+  if (row && id >= 0 && !drag) {
+    const ppm = report.data[id].ppm;
+    active = {
+      center: row.centers[id].map((x) => x * ppm),
+      radius: (row.d * ppm) / 2,
+      error: report.tolerance * ppm,
+    };
+  }
+  frame = Scene.draw(canvas, current(), view, active, high, partial);
+  $("home").textContent = view.z === 1 ? "适应" : Math.round(view.z * 100) + "%";
+}
+function show() {
+  const row = report?.accepted[selection];
+  $("diameter").textContent = row ? "Ø " + row.d + " mm" : "—";
+  $("seek").value = selection;
+  const q = activeIds.indexOf(index);
+  if (!row) $("residual").textContent = "有可行结果后可切换圆周。";
+  else {
+    const [cx, cy] = row.centers[q];
+    const diff = report.data[q].points.map(([x, y]) => Math.abs(Math.hypot(x - cx, y - cy) - row.d / 2));
+    $("residual").textContent =
+      `当前 ${name(index)} 片的最大径向偏差为 ${Math.max(...diff).toFixed(3)} mm。绿色圆周给出此口径的一种可行位置。`;
+  }
+  draw();
+}
+function paintBands() {
+  $("bands").replaceChildren();
+  $("ticks").replaceChildren();
+  if (!report) return;
+  const bands = activeIds.map((n, i) => [name(n), report.individual[i]]);
+  if (bands.length === 2) bands.push(["交集", report.ranges]);
+  const ends = report.individual.flat(2);
+  if (!ends.length) return;
+  const start = Math.max(Rim.LOW, Math.min(...ends) - 5),
+    stop = Math.min(Rim.HIGH, Math.max(...ends) + 5);
+  const position = (d) => (100 * (d - start)) / (stop - start + 1);
+  $("bands").innerHTML = bands
+    .map(
+      ([label, blocks]) =>
+        `<div class="barline" title="${ranges(blocks) || "无"}"><b>${label}</b><div class="track">${blocks.map(([a, b]) => `<i style="left:${position(a)}%;width:${position(b + 1) - position(a)}%"></i>`).join("")}</div></div>`,
+    )
+    .join("");
+  $("ticks").innerHTML =
+    `<span>${start}</span><span>${Math.round((start + stop) / 2)}</span><span>${stop} mm</span>`;
+}
+function refresh(keep = true) {
+  const old = keep ? report?.accepted[selection]?.d : null,
+    f = current(),
+    dual = $("pair").checked;
+  activeIds = dual ? [0, 1] : [index];
+  $("mm").value = String(f.trace.mm || "");
+  $("count").textContent = f.trace.points.length + " 个测点";
+  $("undo").disabled = !f.history.length;
+  $("clear").disabled = !f.trace.points.length;
+  $("noisy").hidden = !files.every((t) => t.sample);
+  $("viewTag").textContent = name(index) + (f.sample ? "　模拟陶片" : "　本机照片");
+  $("notice").textContent = files.every((t) => t.sample)
+    ? "两块模拟陶片的原始口径分别为 203 和 211 mm。即使口径范围相交，也无法据此认定来自同一件器物。"
+    : "口径相容只说明几何上有可能，无法证明器物同源。";
+  for (const btn of document.querySelectorAll("[data-id]"))
+    btn.setAttribute("aria-pressed", index === +btn.dataset.id);
+  for (const btn of document.querySelectorAll("[data-tool]"))
+    btn.setAttribute("aria-pressed", mode === btn.dataset.tool);
+  if (dual && files[0].sample !== files[1].sample)
+    $("notice").textContent = "正在将本机照片与模拟陶片比对。请为另一片也换入实际照片。";
+  $("type").textContent = dual ? "COMMON DIAMETERS" : "SINGLE RIM　/　" + name(index);
+  let error = "";
+  try {
+    for (const i of activeIds) {
+      try {
+        Rim.normalize(files[i].trace);
+      } catch (e) {
+        throw Error(name(i) + " 片 · " + e.message);
+      }
+    }
+    report = Rim.scan(
+      activeIds.map((i) => structuredClone(files[i].trace)),
+      +$("epsilon").value,
+    );
+  } catch (e) {
+    report = null;
+    error = e.message;
+  }
+  const list = report?.accepted || [],
+    n = list.length;
+  selection = list.findIndex((p) => p.d === old);
+  if (selection < 0) selection = Math.floor(n / 2);
+  $("export").disabled = !report;
+  $("seek").disabled = n < 2;
+  $("seek").max = Math.max(n - 1, 0);
+  const text = report ? ranges(report.ranges) : "";
+  $("answer").className = n ? (text.length > 11 ? "many" : "") : "none";
+  $("answer").innerHTML = n ? text + " <span>mm</span>" : report ? "未找到可行口径" : "待完成测量";
+  $("explain").textContent =
+    error ||
+    (n
+      ? `${n} 个整数口径满足${dual ? "两片" : "本片"}全部取点。` +
+        (list[0].d === 20 || list.at(-1).d === 600 ? "范围触及搜索边界。" : "口径步长为 1 mm。")
+      : "20–600 mm 的整数候选均未通过。请检查比例和边缘取点。");
+  paintBands();
+  const review = report?.review || [];
+  $("why").textContent = !report
+    ? "每片至少保留 3 个点。"
+    : review.length
+      ? "暂时略去这一个点时，额外可行的口径数。点击定位，原始点保留。"
+      : "单独略去任一点无法增加可行口径。";
+  $("review").innerHTML = review
+    .map(
+      (v, j) =>
+        `<button class="review" data-check="${j}" title="${ranges(v.ranges)} mm"><b>${name(activeIds[v.trace])} · 点 ${v.point + 1}</b><span>增加 ${v.count} 个口径　↗</span></button>`,
+    )
+    .join("");
+  message(
+    mode === "ruler"
+      ? partial
+        ? "请点选标尺终点。"
+        : "请点选标尺起点和终点，再输入真实长度。"
+      : mode === "point"
+        ? "点击同一条口沿取点，拖动圆点微调。滚轮缩放，按住 Shift 拖动画面。"
+        : mode === "pan"
+          ? "拖动查看细节，点击缩放比例还原画面。"
+          : "点击要移除的测点。",
+  );
+  show();
+}
+function reset() {
+  if (files) for (const f of files) f.img.close?.();
+  files = [Scene.mock(0), Scene.mock(1)];
+  files.forEach((f) => (f.history = []));
+  index = 0;
+  mode = "point";
+  partial = drag = null;
+  view = fresh();
+  high = -1;
+  $("pair").checked = true;
+  $("epsilon").value = "0.45";
+  refresh(false);
+}
+function choose(i) {
+  index = i;
+  view = fresh();
+  high = -1;
+  partial = drag = null;
+  mode = "point";
+  refresh();
+}
+$("ta").onclick = () => choose(0);
+$("tb").onclick = () => choose(1);
+$("pair").onchange = () => refresh(false);
+$("epsilon").onchange = () => refresh();
+$("mm").onchange = () => {
+  remember();
+  current().trace.mm = +$("mm").value;
+  refresh(false);
+};
+$("demo").onclick = reset;
+$("seek").oninput = (e) => {
+  selection = +e.target.value;
+  show();
+};
+$("review").onclick = (e) => {
+  const btn = e.target.closest("[data-check]");
+  if (!btn) return;
+  const q = report.review[+btn.dataset.check];
+  choose(activeIds[q.trace]);
+  high = q.point;
+  draw();
+  message(`已定位 ${name(index)} 片第 ${high + 1} 点。暂时略去它会增加 ${ranges(q.ranges)} mm。`);
+};
+$("noisy").onclick = () => {
+  if (!files.every((t) => t.sample)) return;
+  $("pair").checked = true;
+  choose(1);
+  remember();
+  current().trace.points = Scene.mock(1).trace.points;
+  current().trace.points[4][1] += 12;
+  refresh(false);
+};
+$("clear").onclick = () => {
+  remember();
+  current().trace.points = [];
+  high = -1;
+  partial = null;
+  refresh(false);
+};
+$("undo").onclick = () => {
+  if (current().history.length) {
+    current().trace = current().history.pop();
+    high = -1;
+    partial = null;
+    refresh();
+  }
+};
+for (const btn of document.querySelectorAll("[data-tool]"))
+  btn.onclick = () => {
+    partial = null;
+    mode = btn.dataset.tool;
+    refresh();
+  };
+function coords(e) {
+  const a = canvas.getBoundingClientRect(),
+    X = e.clientX - a.left,
+    Y = e.clientY - a.top;
+  return { X, Y, p: [(X - frame.x) / frame.s, (Y - frame.y) / frame.s] };
+}
+function inside([x, y]) {
+  return x >= 0 && x <= current().img.width && y >= 0 && y <= current().img.height;
+}
+canvas.onpointerdown = (e) => {
+  if (drag) return;
+  const { X, Y, p } = coords(e);
+  if (mode === "pan" || e.shiftKey || e.button === 1) {
+    drag = { pan: true, X, Y, base: { ...view }, id: e.pointerId };
+  } else {
+    if (!inside(p)) return;
+    if (mode === "ruler") {
+      if (!partial) partial = p;
+      else if (Math.hypot(p[0] - partial[0], p[1] - partial[1]) < 5) {
+        message("两端太近，请重选终点。");
+        return;
+      } else {
+        remember();
+        current().trace.ruler = [partial, p];
+        partial = null;
+        mode = "point";
+      }
+      refresh(false);
+      return;
+    }
+    const points = current().trace.points;
+    const sorted = points
+      .map(([x, y], i) => ({ i, d: Math.hypot(x - p[0], y - p[1]) * frame.s }))
+      .sort((a, b) => a.d - b.d);
+    const hit = sorted[0]?.d <= 12 ? sorted[0].i : -1;
+    if (mode === "delete") {
+      if (hit >= 0) {
+        remember();
+        points.splice(hit, 1);
+        high = -1;
+        refresh();
+      }
+      return;
+    }
+    if (hit < 0 && points.length >= 16) {
+      message("最多放 16 个点。");
+      return;
+    }
+    high = hit < 0 ? points.length : hit;
+    if (hit < 0) {
+      remember();
+      points.push(p);
+    }
+    drag = { index: high, changed: hit < 0, id: e.pointerId };
+  }
+  canvas.setPointerCapture(e.pointerId);
+  draw();
+};
+canvas.onpointermove = (e) => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const { X, Y, p } = coords(e);
+  if (drag.pan) {
+    view.x = drag.base.x + X - drag.X;
+    view.y = drag.base.y + Y - drag.Y;
+  } else if (inside(p)) {
+    if (!drag.changed) remember();
+    drag.changed = true;
+    current().trace.points[drag.index] = p;
+  }
+  draw();
+};
+canvas.onpointerup =
+  canvas.onpointercancel =
+  canvas.onlostpointercapture =
+    (e) => {
+      if (drag?.id === e.pointerId) {
+        drag = null;
+        refresh();
+      }
+    };
+function zoom(mult, X = frame.w / 2, Y = frame.h / 2) {
+  const z = Math.min(16, Math.max(1, view.z * mult)),
+    f = z / view.z;
+  view =
+    z === 1
+      ? fresh()
+      : { x: view.x * f + (X - frame.w / 2) * (1 - f), y: view.y * f + (Y - frame.h / 2) * (1 - f), z };
+  draw();
+}
+$("home").onclick = () => {
+  view = fresh();
+  draw();
+};
+$("plus").onclick = () => zoom(1.45);
+$("minus").onclick = () => zoom(1 / 1.45);
+canvas.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    const { X, Y } = coords(e);
+    zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, X, Y);
+  },
+  { passive: false },
+);
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const item = e.target.files[0],
+    i = index,
+    original = current();
+  if (!item) return;
+  try {
+    if (item.size > 25 * 1024 * 1024 || !["image/png", "image/jpeg", "image/webp"].includes(item.type))
+      throw Error();
+    const img = await createImageBitmap(item);
+    if (
+      img.width > 16000 ||
+      img.height > 16000 ||
+      img.width * img.height > 45000000 ||
+      files[i] !== original
+    ) {
+      img.close();
+      throw Error();
+    }
+    original.img.close?.();
+    files[i] = { img, trace: { mm: 50, ruler: [], points: [] }, history: [], sample: false };
+    $("pair").checked = files.every((t) => !t.sample);
+    choose(i);
+    mode = "ruler";
+    refresh(false);
+  } catch {
+    message("请使用不超过 25 MiB、4500 万像素的 PNG、JPEG 或 WebP。");
+  } finally {
+    e.target.value = "";
+  }
+};
+function save(blob, file) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = file;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+}
+$("export").onclick = () =>
+  save(
+    new Blob(
+      [
+        JSON.stringify(
+          { ...report, ids: activeIds.map(name), shown: report.accepted[selection]?.d ?? null },
+          null,
+          2,
+        ),
+      ],
+      { type: "application/json" },
+    ),
+    "ArcWitness.json",
+  );
+$("image").onclick = () => canvas.toBlob((blob) => save(blob, "ArcWitness-" + name(index) + ".png"));
+$("about").onclick = () => $("guide").showModal();
+$("close").onclick = () => $("guide").close();
+reset();
+new ResizeObserver(draw).observe(canvas);
+
+    </script>
+  </body>
+</html>

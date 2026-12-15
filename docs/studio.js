@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "MoireRail",
+    "#184d55",
+    "#bde9e8",
+    [
+      "LED 屏机位预演",
+      "CAMERA",
+      "保持主体构图，试算 LED 屏与相机的距离和角度，比较摩尔纹风险，导出机位对照图。",
+      "切换中心波纹和最差波纹两种选位方式，再点图中的其他机位，观察屏幕纹理。",
+    ],
+    [
+      "LED camera planner",
+      "CAMERA",
+      "Compare simulated moiré at different camera distances and angles while keeping the subject framed.",
+      "Switch between center and worst-case placement, then click the field to try your own camera position.",
+    ],
+  ],
+  [
+    "WrapTreaty",
+    "#353ac0",
+    "#e5e5ff",
+    [
+      "网页换行校准",
+      "TYPE",
+      "比较主字体和备用字体的换行差异，逐像素复核标题宽度，导出 CSS 和例外区间。",
+      "选择一格看标题如何换行。再点逐像素复核，找出哪段宽度会多占一行。",
+    ],
+    [
+      "Fallback typesetting",
+      "TYPE",
+      "Test how headlines wrap with a fallback font and export CSS plus a list of widths to check.",
+      "Select a cell and compare the line breaks. Run the full width audit to find intervals that change the line count.",
+    ],
+  ],
+  [
+    "PlaidSpare",
+    "#8c332e",
+    "#f5ead8",
+    [
+      "格纹余地",
+      "SEWING",
+      "在有破损的格纹余布上裁一对贴袋。锁定第一片，给第二片留一个避开新污渍的备选位置。",
+      "锁定 A，再点「试放在 B」，检查第二片换到 C 后花纹是否对齐。",
+    ],
+    [
+      "Matched pockets",
+      "SEWING",
+      "Plan two matching pockets on damaged plaid with a second location in case a new stain appears.",
+      "Lock A, try a stain on B and watch the second piece move to C.",
+    ],
+  ],
+  [
+    "ArcWitness",
+    "#19515e",
+    "#c3e5df",
+    [
+      "陶片口径比对",
+      "CERAMICS",
+      "分别给两张口沿照片定标，查看共同可行的口径和需要复量的点，导出圆心记录。",
+      "点击「试一处偏点」，定位 B 片第 5 个测点，再撤回观察共同口径范围。",
+    ],
+    [
+      "Rim comparison",
+      "CERAMICS",
+      "Calibrate two rim images separately, compare compatible diameters and export checkable circle centers.",
+      "Try the offset example. Inspect point five on B, then undo to recover the shared diameter range.",
+    ],
+  ],
+  [
     "TapLoom",
     "#17585a",
     "#c0f0e6",

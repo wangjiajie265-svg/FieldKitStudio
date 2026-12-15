@@ -1,0 +1,1570 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MoireRail · LED 屏机位预演</title>
+    <style>
+      :root {
+  color-scheme: dark;
+  --bg: #0e1011;
+  --box: #181b1d;
+  --line: #303438;
+  --text: #f5f4ee;
+  --sub: #abb1b3;
+  --lime: #d5fb75;
+  --mono: Consolas, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    system-ui,
+    sans-serif;
+}
+p,
+h1,
+h2 {
+  margin: 0;
+}
+button,
+select,
+input {
+  color: inherit;
+  background: #222629;
+  border: 1px solid #383e40;
+  min-width: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  accent-color: var(--lime);
+}
+button,
+select {
+  cursor: pointer;
+  font-weight: 600;
+}
+button {
+  white-space: nowrap;
+}
+button:hover {
+  border-color: var(--lime);
+}
+button.lime {
+  background: var(--lime);
+  color: #12200b;
+  border-color: var(--lime);
+}
+button:focus-visible,
+canvas:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #ffe1a6;
+  outline-offset: 2px;
+}
+button.text {
+  border: 0;
+  background: none;
+  font-size: 13px;
+  padding: 5px 0;
+  color: var(--lime);
+}
+button.text:hover {
+  text-decoration: underline;
+}
+header {
+  border-bottom: 1px solid #292c2e;
+}
+.shell {
+  width: min(1376px, 100%);
+  padding: 0 35px;
+  margin: auto;
+}
+.bar,
+.brand,
+.tools,
+.hero,
+.line,
+.controls,
+.check,
+.modes,
+.stat,
+.simulation label,
+.legend,
+.plot,
+.ticks,
+#ruler,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar,
+.hero,
+.line,
+.stat,
+.ticks,
+#ruler,
+footer {
+  justify-content: space-between;
+}
+.bar {
+  height: 75px;
+}
+.brand {
+  font-size: 24px;
+  letter-spacing: -1px;
+  font-weight: 750;
+}
+.brand small {
+  font: 600 11px/1.5 var(--mono);
+  color: var(--sub);
+  border-left: 1px solid #424544;
+  padding-left: 16px;
+  margin-left: 5px;
+  letter-spacing: 2px;
+}
+#help {
+  margin-right: 8px;
+  color: var(--sub);
+}
+.hero {
+  margin: 23px 0 20px;
+  align-items: flex-end;
+}
+#platform {
+  color: var(--lime);
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: 1.2px;
+}
+#platform:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 9px;
+}
+h1 {
+  margin-top: 6px;
+  font-size: 30px;
+  line-height: 1.35;
+}
+.controls {
+  gap: 18px;
+}
+#renderMode {
+  font: 13px/1.55 var(--mono);
+  color: var(--sub);
+  text-align: right;
+}
+.work {
+  display: grid;
+  grid-template-columns: 284px minmax(0, 1fr);
+  align-items: start;
+  gap: 17px;
+}
+.desk {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.box {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 19px 21px;
+  background: var(--box);
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: 0.4px;
+}
+#params {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0;
+}
+#params label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #c7cbcd;
+}
+.number {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.number input {
+  font: 600 14px/1.2 var(--mono);
+  padding: 7px 2px 7px 9px;
+  width: 78px;
+  color: var(--text);
+  background: #101314;
+  border-color: #313638;
+}
+.number em {
+  font: 12px/1.2 var(--mono);
+  color: #a4abac;
+  min-width: 19px;
+}
+.check {
+  color: #c7cbcd;
+  margin-top: 11px;
+  font-size: 13px;
+}
+.check input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+.diagram {
+  margin: 17px 0 12px;
+  background: #111415;
+  border-radius: 11px;
+  padding: 6px;
+}
+.diagram svg {
+  width: 100%;
+  display: block;
+}
+.note,
+.mapfoot,
+footer,
+#warning {
+  font-size: 12px;
+  color: var(--sub);
+  line-height: 1.7;
+}
+.modes {
+  background: #0f1113;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 9px;
+}
+.modes button {
+  font-size: 13px;
+  padding: 6px 13px;
+  border: none;
+  color: var(--sub);
+  background: none;
+}
+.modes button.active {
+  background: #30363a;
+  color: white;
+  border-radius: 6px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.pair section {
+  min-width: 0;
+}
+.scene {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.scene canvas {
+  display: block;
+  width: 100%;
+  background: #3c4141;
+}
+.scene b,
+.scene small {
+  position: absolute;
+  left: 12px;
+  color: white;
+  background: #0b0e10d9;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.scene b {
+  top: 12px;
+}
+.scene small {
+  bottom: 12px;
+  font-family: var(--mono);
+}
+.pair section + section .scene b {
+  color: var(--lime);
+}
+.aim {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  background:
+    linear-gradient(white 0 0) no-repeat center/2px 100%,
+    linear-gradient(white 0 0) no-repeat center/100% 2px;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 1px 2px #0005);
+}
+.stat {
+  margin: 12px 1px 2px;
+  align-items: baseline;
+  font-size: 13px;
+  color: #c8cdcf;
+}
+.stat b {
+  font: bold 29px/1.2 var(--mono);
+  color: #ffd4ae;
+  letter-spacing: -1px;
+}
+#bInfo .stat b {
+  color: var(--lime);
+}
+.reading {
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 1.75;
+}
+.simulation {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  gap: 18px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.simulation label {
+  font-size: 12px;
+  color: var(--sub);
+  gap: 7px;
+  white-space: nowrap;
+}
+.simulation select {
+  padding: 4px 8px;
+  color: white;
+}
+.simulation input {
+  padding: 0;
+  cursor: pointer;
+  width: 155px;
+}
+.simulation button {
+  margin-left: auto;
+}
+.legend {
+  font-size: 12px;
+  color: var(--sub);
+}
+.legend i {
+  height: 7px;
+  width: 135px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #132447, #246f90, #57c0ad, #f1ce6a, #f08952, #ad305f);
+}
+.plot {
+  align-items: stretch;
+  margin-top: 18px;
+  gap: 12px;
+}
+.ticks {
+  min-width: 25px;
+  flex-direction: column;
+  align-items: end;
+  color: var(--sub);
+  font: 12px/1 var(--mono);
+}
+#chart {
+  position: relative;
+  flex: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: crosshair;
+}
+#field {
+  touch-action: none;
+  display: block;
+  width: 100%;
+  height: 192px;
+}
+.zone {
+  pointer-events: none;
+  position: absolute;
+  border: 1.5px solid white;
+  box-shadow:
+    0 0 0 1px #08091280,
+    0 2px 8px #14101324;
+  transform: translate(-50%, -50%);
+}
+.zone:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 6px;
+  width: 6px;
+  box-shadow: 0 0 0 1.5px #222;
+  border-radius: 8px;
+  background: white;
+  transform: translate(-50%, -50%);
+}
+.zone b {
+  position: absolute;
+  top: -24px;
+  left: calc(50% - 10px);
+  font: 700 13px/20px var(--mono);
+  width: 20px;
+  text-align: center;
+  background: #fff;
+  color: #111;
+  border-radius: 5px;
+}
+#zoneB {
+  border-color: var(--lime);
+}
+#zoneB b,
+#zoneB:after {
+  background: var(--lime);
+}
+.zone.low b {
+  top: calc(100% + 4px);
+}
+#ruler {
+  color: var(--sub);
+  margin: 9px 0 0 37px;
+  font: 12px var(--mono);
+}
+.mapfoot {
+  margin-top: 13px;
+  flex-wrap: wrap;
+}
+#warning:not(:empty) {
+  padding: 11px 15px;
+  color: #ffd7a8;
+  border: 1px solid #a27943;
+  border-radius: 10px;
+  background: #302719;
+}
+footer {
+  margin: 20px 0 30px;
+  flex-wrap: wrap;
+}
+dialog {
+  width: min(500px, 95vw);
+  padding: 23px;
+  color: var(--text);
+  background: #1e2225;
+  border: 1px solid #4b4e52;
+  border-radius: 17px;
+}
+dialog::backdrop {
+  background: #0009;
+}
+dialog p {
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 12px 0;
+  color: #d0d4d6;
+}
+#notice:not(:empty) {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  background: #f5f3e8;
+  color: #1a1d1e;
+  padding: 12px 16px;
+  border-radius: 8px;
+  z-index: 3;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1100px) {
+  .shell {
+    padding: 0 18px;
+  }
+  .work {
+    grid-template-columns: 247px minmax(0, 1fr);
+    gap: 13px;
+  }
+  .box {
+    padding: 15px;
+  }
+  .pair {
+    gap: 11px;
+  }
+  .stat {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .stat b {
+    font-size: 24px;
+  }
+  .simulation {
+    gap: 11px;
+  }
+  .simulation input {
+    width: 110px;
+  }
+}
+@media (max-width: 890px) {
+  .work {
+    grid-template-columns: 100%;
+  }
+  .desk {
+    grid-row: 1;
+  }
+  #params {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px 24px;
+  }
+  .diagram {
+    max-width: 290px;
+  }
+  .brand small {
+    display: none;
+  }
+  .tools span {
+    display: none;
+  }
+  .bar {
+    height: 66px;
+  }
+}
+@media (max-width: 670px) {
+  .shell {
+    padding: 0 12px;
+  }
+  .hero {
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 17px 0;
+  }
+  .controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 30px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .tools button,
+  .controls button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  #help {
+    margin-right: 0;
+  }
+  #platform {
+    font-size: 10px;
+  }
+  #renderMode {
+    font-size: 11px;
+  }
+  .box {
+    padding: 12px;
+  }
+  .pair {
+    gap: 9px;
+  }
+  .scene b,
+  .scene small {
+    left: 5px;
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+  .scene b {
+    top: 6px;
+  }
+  .scene small {
+    bottom: 6px;
+  }
+  .aim {
+    width: 13px;
+    height: 13px;
+  }
+  .stat {
+    display: block;
+    margin-top: 8px;
+    font-size: 11px;
+  }
+  .stat b {
+    display: block;
+    font-size: 21px;
+  }
+  .reading {
+    font-size: 11px;
+  }
+  .modes button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  .simulation {
+    margin-top: 10px;
+  }
+  .simulation label {
+    font-size: 11px;
+  }
+  .simulation input {
+    width: 87px;
+  }
+  .simulation button {
+    margin-left: 0;
+  }
+  #field {
+    height: 163px;
+  }
+  .legend i {
+    width: 90px;
+  }
+  #ruler {
+    font-size: 10px;
+    gap: 2px;
+  }
+  .mapfoot {
+    gap: 6px;
+  }
+  #params {
+    grid-template-columns: 1fr;
+  }
+  .number input {
+    width: 104px;
+  }
+  .diagram {
+    max-width: none;
+  }
+  footer {
+    gap: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .tools button {
+    padding: 7px 6px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .simulation {
+    gap: 5px;
+  }
+  .simulation input {
+    width: 65px;
+  }
+  .modes button {
+    padding: 4px;
+  }
+  .scene b {
+    font-size: 9px;
+  }
+}
+
+.compact {
+  display: none;
+}
+.reading span {
+  white-space: nowrap;
+}
+#guideToParams {
+  display: none;
+}
+@media (max-width: 890px) {
+  #guideToParams {
+    display: inline;
+    color: var(--lime);
+    font-size: 12px;
+    text-underline-offset: 3px;
+  }
+}
+@media (max-width: 670px) {
+  .compact {
+    display: block;
+  }
+  .controls {
+    gap: 6px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell bar">
+        <div class="brand">
+          <svg width="41" height="36" viewBox="0 0 41 36" aria-hidden="true">
+            <g stroke="#d5fb75" stroke-width="3.5">
+              <path d="m2 32 9-28m0 28 9-28m0 28 9-28m0 28 9-28" />
+            </g></svg
+          >MoireRail<small>LED STAGE</small>
+        </div>
+        <div class="tools">
+          <button id="help" class="text">原理</button><button id="load">载入<span>方案</span></button
+          ><button id="save" class="lime">导出<span>机位</span> ↓</button
+          ><input type="file" accept=".json" id="file" hidden />
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="hero">
+        <div>
+          <div id="platform"></div>
+          <h1>保持构图，避开摩尔纹</h1>
+        </div>
+        <div class="controls">
+          <div id="renderMode"></div>
+          <a id="guideToParams" href="#settings">调节参数 ↓</a><button id="png">保存对比图</button>
+        </div>
+      </div>
+      <div class="work">
+        <aside class="box" id="settings">
+          <div class="line">
+            <h2>摄影参数</h2>
+            <button class="text" id="reset">恢复示例</button>
+          </div>
+          <div id="params"></div>
+          <label class="check"><input type="checkbox" id="level" checked />推荐机位保持水平</label
+          ><label class="check"><input type="checkbox" id="precise" />用 CPU 双精度计算</label>
+          <div class="diagram">
+            <svg id="diagram" viewBox="0 0 248 121" aria-label="相机、主体与屏幕的位置关系"></svg>
+          </div>
+          <p class="note">相机、主体与屏幕沿中轴排列。移动时同步变焦，主体平面的横向取景宽度保持不变。</p>
+        </aside>
+        <div class="desk">
+          <div class="box compare">
+            <div class="line">
+              <h2>波纹对比</h2>
+              <div class="modes">
+                <button id="center">中心位置</button><button id="worst" class="active">范围内最差</button>
+              </div>
+            </div>
+            <div class="pair">
+              <section>
+                <div class="scene">
+                  <canvas id="one" width="640" height="352"></canvas
+                  ><b>A　<span id="aName">单点最低</span></b
+                  ><i class="aim"></i><small id="aLens"></small>
+                </div>
+                <div id="aInfo"></div>
+              </section>
+              <section>
+                <div class="scene">
+                  <canvas id="two" width="640" height="352"></canvas><b>B　稳健推荐</b><i class="aim"></i
+                  ><small id="bLens"></small>
+                </div>
+                <div id="bInfo"></div>
+              </section>
+            </div>
+            <div class="line simulation">
+              <label
+                >波纹增益<select id="gain">
+                  <option>1</option>
+                  <option selected>3</option>
+                  <option>6</option>
+                  <option>12</option></select
+                >×</label
+              ><label>网格相位<input type="range" id="phase" min="0" max="100" value="14" /></label
+              ><button id="nominal" class="text">A 回到单点最低</button>
+            </div>
+          </div>
+          <div class="box analysis">
+            <div class="line">
+              <h2>距离与滚转角</h2>
+              <div class="legend">低<i></i>高</div>
+            </div>
+            <div class="plot">
+              <div class="ticks"><span>+4°</span><span>0°</span><span>−4°</span></div>
+              <div id="chart">
+                <canvas
+                  id="field"
+                  aria-label="距离与滚转角的波纹模拟，方向键调整机位 A"
+                  tabindex="0"
+                ></canvas>
+                <div id="zoneA" class="zone"><b>A</b></div>
+                <div id="zoneB" class="zone"><b>B</b></div>
+              </div>
+            </div>
+            <div id="ruler"></div>
+            <div class="line mapfoot">
+              <span>点图移动 A，框内是设定的移动与角度范围。</span><span id="grid"></span>
+            </div>
+          </div>
+          <div id="warning"></div>
+        </div>
+      </div>
+      <footer>
+        <span>MoireRail　/　0.1.0</span
+        ><span>低频波纹模拟 · 预览使用增强色彩 · 实拍前请在现场试拍核对</span>
+      </footer>
+    </main>
+    <dialog id="details">
+      <div class="line">
+        <h2>如何看这张图</h2>
+        <button class="text" id="close">关闭</button>
+      </div>
+      <p>
+        输入屏幕灯珠中心间距、主体到屏幕的距离、传感器有效宽度及横向采样点数。镜头焦距会随机位调整，保持主体平面的取景宽度不变。轨道距离从相机量到主体。
+      </p>
+      <p>
+        A 初始化在单点波纹最低的位置。B
+        考虑移动和小幅滚转，寻找周围采样点中最坏结果最低的位置。框的大小向上取整到网格。开启「保持水平」时，两项初始中心均为
+        0°，仍考虑周围的角度误差。
+      </p>
+      <p>
+        热图显示各位置的低频波纹强度。百分比是模型预测的相位平均均方根对比度，以红、蓝采样子格计算。它不代表出现摩尔纹的概率。增益和相位只影响预览。
+      </p>
+      <p>
+        模拟假设平面屏幕显示白场，发光区为同心方块。光学模糊为高斯标准差，单位是传感器采样间距。发光宽度表示亮区边长占灯珠间距的比例。预览用四点采样近似颜色响应。
+      </p>
+      <p>
+        这是一项有限谐波计算，未包括屏幕扫描、相机快门、真实发光区排列、镜头畸变、对焦变化、传感器去马赛克和机内缩放。请结合镜头可用焦距、屏幕宽度和实拍结果选择机位。
+      </p>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <script>
+      "use strict";
+const Rail = (() => {
+  const pi = Math.PI,
+    tau = 2 * pi;
+  const defaults = {
+    pitch: 1.9,
+    pixels: 3840,
+    sensor: 36,
+    frame: 2.4,
+    gap: 2.8,
+    near: 2,
+    far: 8,
+    blur: 0.47,
+    fill: 0.55,
+    drift: 0.15,
+    roll: 0.5,
+  };
+  const bounds = {
+    pitch: [0.4, 8],
+    pixels: [640, 12000],
+    sensor: [6, 70],
+    frame: [0.5, 15],
+    gap: [0.1, 20],
+    near: [0.5, 35],
+    far: [1, 40],
+    blur: [0.25, 2],
+    fill: [0.2, 1],
+    drift: [0, 1],
+    roll: [0, 2],
+  };
+  function validate(c) {
+    for (let [k, [lo, hi]] of Object.entries(bounds))
+      if (!Number.isFinite(c[k]) || c[k] < lo || c[k] > hi) throw Error("设置超出范围，请检查参数");
+    if (!Number.isInteger(c.pixels)) throw Error("横向采样数需为整数");
+    if (c.far - c.near < 2 * c.drift + 0.1) throw Error("轨道范围应大于两倍移动余量，并额外留出 0.1 米");
+    return c;
+  }
+  function optics(c, d) {
+    const lens = (c.sensor * d) / c.frame,
+      p = (c.pixels * c.pitch * d) / (1000 * c.frame * (d + c.gap));
+    return { lens, p, span: (c.frame * (d + c.gap)) / d };
+  }
+  function sinc(x) {
+    return Math.abs(x) < 1e-8 ? 1 : Math.sin(pi * x) / (pi * x);
+  }
+  function fold(f) {
+    return f - Math.round(f * 2) * 0.5;
+  }
+  function harmonics(fill, M = 5) {
+    const a = [];
+    for (let k = 1; k <= M; k++)
+      for (let l = 0; l <= M; l++) a.push([k, l, sinc(k * fill) * sinc(l * fill)]);
+    return a;
+  }
+  // Represent each orbit of 90-degree rotations once. Include the conjugate
+  // through the factor 4 in expected power, or twice the two real cosines.
+  function evaluate(p, angle, blur, terms, collect = false) {
+    const co = Math.cos((angle * pi) / 180) / p,
+      si = Math.sin((angle * pi) / 180) / p;
+    let sum = 0,
+      peak = 0,
+      period = null,
+      waves = [];
+    for (const [k, l, b] of terms) {
+      const x = co * k - si * l,
+        y = si * k + co * l;
+      const optics = Math.exp(-2 * pi * pi * blur * blur * (x * x + y * y));
+      if (optics < 1e-12) continue;
+      const u = fold(x),
+        v = fold(y),
+        r2 = u * u + v * v;
+      const weight = Math.exp(-2 * pi * pi * 1.4 ** 2 * r2) - Math.exp(-2 * pi * pi * 30 ** 2 * r2);
+      const a = b * sinc(x) * sinc(y) * optics * weight;
+      sum += 4 * a * a;
+      if (Math.abs(a) > peak) {
+        peak = Math.abs(a);
+        period = r2 > 1e-18 ? 1 / Math.sqrt(r2) : null;
+      }
+      if (collect && Math.abs(a) > 1e-9) {
+        waves.push({ k, l, u, v, x, y, a }, { k: -l, l: k, u: -v, v: u, x: -y, y: x, a });
+      }
+    }
+    return { rms: Math.sqrt(sum), period, waves };
+  }
+  function grid(c, w = 513, h = 161) {
+    validate(c);
+    if (
+      !Number.isInteger(w) ||
+      !Number.isInteger(h) ||
+      w < 3 ||
+      h < 3 ||
+      !(w % 2 && h % 2) ||
+      w * h > 4000000
+    )
+      throw Error("采样格需要奇数维度");
+    const dx = (c.far - c.near) / (w - 1),
+      dy = 8 / (h - 1),
+      rx = Math.ceil(c.drift / dx - 1e-9),
+      ry = Math.ceil(c.roll / dy - 1e-9);
+    if (rx * 2 >= w || ry * 2 >= h) throw Error("移动余量过大");
+    return { w, h, dx, dy, rx: Math.max(0, rx), ry: Math.max(0, ry) };
+  }
+  const pose = (c, g, x, y) => ({ d: c.near + x * g.dx, angle: -4 + y * g.dy });
+  function cpu(c, g) {
+    const { w, h } = g,
+      out = new Float64Array(w * h),
+      terms = harmonics(c.fill);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const { d, angle } = pose(c, g, x, y);
+        out[y * w + x] = evaluate(optics(c, d).p, angle, c.blur, terms).rms;
+      }
+    return out;
+  }
+  // Two sliding maxima. Each stored index points back into the original risk array.
+  function plan(g, field) {
+    const { w, h, rx, ry } = g;
+    if (field.length !== w * h) throw Error("采样尺寸不符");
+    const horizontal = new Int32Array(w * h),
+      witness = new Int32Array(w * h);
+    const queue = new Int32Array(Math.max(w, h));
+    for (let y = 0; y < h; y++) {
+      let head = 0,
+        tail = 0;
+      for (let x = 0; x < w; x++) {
+        const idx = y * w + x;
+        if (!Number.isFinite(field[idx]) || field[idx] < 0) throw Error("无效采样");
+        while (tail > head && field[queue[tail - 1]] <= field[idx]) tail--;
+        queue[tail++] = idx;
+        while (queue[head] < idx - rx * 2) head++;
+        if (x >= rx * 2) horizontal[idx - rx] = queue[head];
+      }
+    }
+    let best = -1,
+      nominal = -1,
+      level = -1;
+    function prefer(i, j) {
+      return (
+        j < 0 ||
+        field[i] < field[j] ||
+        (field[i] === field[j] &&
+          Math.abs(Math.floor(i / w) - h / 2 + 0.5) < Math.abs(Math.floor(j / w) - h / 2 + 0.5))
+      );
+    }
+    for (let x = rx; x < w - rx; x++) {
+      let head = 0,
+        tail = 0;
+      for (let y = 0; y < h; y++) {
+        const idx = y * w + x;
+        while (tail > head && field[horizontal[queue[tail - 1]]] <= field[horizontal[idx]]) tail--;
+        queue[tail++] = idx;
+        while (queue[head] < idx - 2 * ry * w) head++;
+        if (y < ry * 2) continue;
+        const mid = idx - ry * w;
+        witness[mid] = horizontal[queue[head]];
+        const risk = field[witness[mid]];
+        if (best < 0 || risk < field[witness[best]] || (risk === field[witness[best]] && prefer(mid, best)))
+          best = mid;
+        if (prefer(mid, nominal)) nominal = mid;
+        if (
+          y - ry === (h - 1) / 2 &&
+          (level < 0 ||
+            risk < field[witness[level]] ||
+            (risk === field[witness[level]] && prefer(mid, level)))
+        )
+          level = mid;
+      }
+    }
+    return { best, nominal, level, witness };
+  }
+  function preview(c, d, angle, width, height, phase = [0, 0], gain = 2) {
+    const info = evaluate(optics(c, d).p, angle, c.blur, harmonics(c.fill), true);
+    const pixels = new Float32Array(width * height * 3);
+    // Three samples of the same band-pass reconstruction. G is the average of
+    // the two green positions in a 2x2 cell. Channel offsets use pre-fold frequency.
+    for (const { k, l, u, v, x, y, a } of info.waves) {
+      const ph = phase[0] * k + phase[1] * l;
+      const offsets = [0, x, y, x + y].map((q) => tau * foldPhase(q));
+      function foldPhase(q) {
+        return q - Math.round(q);
+      }
+      const cs = offsets.map((q) => 2 * a * Math.cos(q)),
+        sn = offsets.map((q) => -2 * a * Math.sin(q));
+      const cx = Math.cos(tau * u),
+        sx = Math.sin(tau * u);
+      for (let j = 0; j < height; j++) {
+        const t = tau * (ph + (j - height / 2) * v - (width / 2) * u);
+        let a0 = Math.cos(t),
+          b0 = Math.sin(t),
+          idx = j * width * 3;
+        for (let i = 0; i < width; i++) {
+          pixels[idx++] += a0 * cs[0] + b0 * sn[0];
+          pixels[idx++] += 0.5 * (a0 * (cs[1] + cs[2]) + b0 * (sn[1] + sn[2]));
+          pixels[idx++] += a0 * cs[3] + b0 * sn[3];
+          const next = a0 * cx - b0 * sx;
+          b0 = a0 * sx + b0 * cx;
+          a0 = next;
+        }
+      }
+    }
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    for (let i = 0, j = 0; i < pixels.length; ) {
+      for (let k = 0; k < 3; k++)
+        rgba[j++] = 255 * Math.max(0, Math.min(1, 0.46 * (1 + gain * pixels[i++]))) ** 0.4545;
+      rgba[j++] = 255;
+    }
+    return { rgba, ...info };
+  }
+  return {
+    defaults,
+    bounds,
+    validate,
+    grid,
+    pose,
+    optics,
+    fold,
+    sinc,
+    harmonics,
+    evaluate,
+    cpu,
+    plan,
+    preview,
+  };
+})();
+if (typeof module !== "undefined") module.exports = Rail;
+
+    </script>
+    <script>
+      "use strict";
+// Optional WebGL 2 compute pass. The CPU planner reads a single float per pose.
+function createRenderer() {
+  const target = document.createElement("canvas");
+  const gl = target.getContext("webgl2", { antialias: false, alpha: false });
+  if (!gl || !gl.getExtension("EXT_color_buffer_float"))
+    throw Error("No floating-point target");
+  const compile = (kind, source) => {
+    const shader = gl.createShader(kind);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+      throw Error(gl.getShaderInfoLog(shader));
+    return shader;
+  };
+  const program = gl.createProgram();
+  gl.attachShader(
+    program,
+    compile(
+      gl.VERTEX_SHADER,
+      `#version 300 es
+ void main(){
+   vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+   gl_Position=vec4(p*2.-1.,0.,1.);
+ }`,
+    ),
+  );
+  gl.attachShader(
+    program,
+    compile(
+      gl.FRAGMENT_SHADER,
+      `#version 300 es
+ precision highp float;
+ uniform vec4 grid;
+ uniform vec3 model;
+ uniform float coeff[30];
+ layout(location=0) out vec4 result;
+ const float pi=3.141592653589793;
+ float sinc(float x){return abs(x)<0.00001?1.:sin(pi*x)/(pi*x);}
+ void main(){
+   vec2 point=gl_FragCoord.xy-.5;
+   float d=grid.x+grid.y*point.x;
+   float angle=radians(grid.z+grid.w*point.y);
+   float inv=(d+model.y)/(model.x*d);
+   vec2 axis=vec2(cos(angle),sin(angle))*inv;
+   float total=0.;
+   for(int k=1;k<=5;++k){
+     for(int l=0;l<=5;++l){
+       vec2 q=axis*float(k)+vec2(-axis.y,axis.x)*float(l);
+       vec2 alias=q-.5*floor(2.*q+.5);
+       float r2=dot(alias,alias);
+       float pass=exp(-2.*pi*pi*1.96*r2)-exp(-2.*pi*pi*900.*r2);
+       float mtf=exp(-2.*pi*pi*model.z*model.z*dot(q,q));
+       float amplitude=coeff[(k-1)*6+l]*sinc(q.x)*sinc(q.y)*mtf*pass;
+       total+=4.*amplitude*amplitude;
+     }
+   }
+   result=vec4(sqrt(total),0.,0.,1.);
+ }`,
+    ),
+  );
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+    throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const tex = gl.createTexture(),
+    fb = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  const loc = (k) => gl.getUniformLocation(program, k);
+  const ext = gl.getExtension("WEBGL_debug_renderer_info");
+  const renderer = ext
+    ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
+    : "WebGL 2";
+  return {
+    renderer,
+    compute(c, g) {
+      const { w, h } = g;
+      if (gl.isContextLost()) throw Error("Context lost");
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA32F,
+        w,
+        h,
+        0,
+        gl.RGBA,
+        gl.FLOAT,
+        null,
+      );
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        gl.COLOR_ATTACHMENT0,
+        gl.TEXTURE_2D,
+        tex,
+        0,
+      );
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+        throw Error("Incomplete target");
+      gl.viewport(0, 0, w, h);
+      gl.uniform4f(loc("grid"), c.near, g.dx, -4, g.dy);
+      gl.uniform3f(
+        loc("model"),
+        (c.pixels * c.pitch) / (1000 * c.frame),
+        c.gap,
+        c.blur,
+      );
+      gl.uniform1fv(
+        loc("coeff[0]"),
+        new Float32Array(Rail.harmonics(c.fill).map((v) => v[2])),
+      );
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const buffer = new Float32Array(w * h * 4),
+        field = new Float32Array(w * h);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, buffer);
+      if (gl.getError() !== gl.NO_ERROR || gl.isContextLost())
+        throw Error("Readback error");
+      for (let i = 0; i < field.length; i++) field[i] = buffer[4 * i];
+      return field;
+    },
+  };
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  r = Rail;
+const labels = {
+  pitch: ["屏幕点距", "mm"],
+  gap: ["主体离屏", "m"],
+  frame: ["主体取景宽度", "m"],
+  sensor: ["传感器宽度", "mm"],
+  pixels: ["横向采样数", "px"],
+  near: ["机位最近距离", "m"],
+  far: ["机位最远距离", "m"],
+  drift: ["移动余量 ±", "m"],
+  roll: ["滚转余量 ±", "°"],
+  blur: ["光学模糊 σ", "px"],
+  fill: ["发光宽度比例", ""],
+};
+const pct = (v) => (100 * v).toFixed(2) + "%";
+let cfg,
+  grid,
+  field,
+  result,
+  A,
+  B,
+  automatic,
+  worst = true,
+  gpu = null,
+  renderTime,
+  backend,
+  timer,
+  dragging = false,
+  scheduled = 0;
+function notice(t) {
+  clearTimeout(timer);
+  $("notice").textContent = t;
+  timer = setTimeout(() => ($("notice").textContent = ""), 4500);
+}
+$("params").innerHTML = Object.entries(labels)
+  .map(
+    ([k, [label, unit]]) =>
+      `<label>${label}<span class="number"><input type="number" id="${k}" min="${r.bounds[k][0]}" max="${r.bounds[k][1]}" step="${k === "pixels" ? 1 : "any"}"><em>${unit}</em></span></label>`,
+  )
+  .join("");
+try {
+  gpu = createRenderer();
+} catch {}
+function get(i) {
+  const { d, angle } = r.pose(cfg, grid, i % grid.w, Math.floor(i / grid.w));
+  return { d, angle, ...r.optics(cfg, d) };
+}
+function drawMap() {
+  const colors = [
+    [19, 36, 71],
+    [36, 111, 144],
+    [87, 192, 173],
+    [241, 206, 106],
+    [240, 137, 82],
+    [173, 48, 95],
+  ];
+  const c = $("field"),
+    g = c.getContext("2d");
+  c.width = grid.w;
+  c.height = grid.h;
+  const pixels = g.createImageData(grid.w, grid.h);
+  let max = 0;
+  for (const v of field) if (v > max) max = v;
+  const scale = Math.max(0.0001, max);
+  for (let i = 0; i < field.length; i++) {
+    const z = Math.min(4.99999, Math.pow(field[i] / scale, 0.42) * 5),
+      n = Math.floor(z);
+    const j = ((grid.h - 1 - Math.floor(i / grid.w)) * grid.w + (i % grid.w)) * 4;
+    for (let k = 0; k < 3; k++)
+      pixels.data[j + k] = Math.round(colors[n][k] + (z - n) * (colors[n + 1][k] - colors[n][k]));
+    pixels.data[j + 3] = 255;
+  }
+  g.putImageData(pixels, 0, 0);
+  $("ruler").innerHTML = Array.from(
+    { length: 5 },
+    (_, i) => "<span>" + (cfg.near + ((cfg.far - cfg.near) * i) / 4).toFixed(2) + " m</span>",
+  ).join("");
+  $("grid").textContent = (grid.w * grid.h).toLocaleString("en-US") + " 点 · 图内最高 " + pct(max);
+}
+function zone(k, i) {
+  const el = $("zone" + k);
+  const x = i % grid.w,
+    y = Math.floor(i / grid.w);
+  el.style.left = ((x + 0.5) / grid.w) * 100 + "%";
+  el.style.top = ((grid.h - y - 0.5) / grid.h) * 100 + "%";
+  el.style.width = "max(6px," + (100 * (grid.rx * 2 + 1)) / grid.w + "%)";
+  el.style.height = "max(6px," + (100 * (grid.ry * 2 + 1)) / grid.h + "%)";
+  el.classList.toggle("low", y + grid.ry >= grid.h * 0.86);
+}
+function suggested() {
+  const { w, h } = grid;
+  if ($("level").checked) {
+    B = result.level;
+    automatic = grid.rx + ((h - 1) / 2) * w;
+    for (let i = automatic + 1; i < ((h + 1) / 2) * w - grid.rx; i++)
+      if (field[i] < field[automatic]) automatic = i;
+  } else {
+    automatic = result.nominal;
+    B = result.best;
+  }
+  A = automatic;
+}
+function update(c) {
+  const g = r.grid(c, 1025, 257);
+  const t0 = performance.now();
+  let raw = null,
+    renderer = "CPU · FLOAT64";
+  if (gpu && !$("precise").checked) {
+    try {
+      raw = gpu.compute(c, g);
+      const terms = r.harmonics(c.fill);
+      for (let i = 0; i < 32; i++) {
+        const x = (i * 127) % g.w,
+          y = (i * 79) % g.h,
+          pose = r.pose(c, g, x, y);
+        if (
+          Math.abs(raw[y * g.w + x] - r.evaluate(r.optics(c, pose.d).p, pose.angle, c.blur, terms).rms) >
+          0.0008
+        )
+          throw Error("precision");
+      }
+      renderer = "WEBGL 2 · FLOAT32";
+    } catch {
+      raw = null;
+    }
+  }
+  if (!raw) raw = r.cpu(c, g);
+  const t1 = performance.now(),
+    plan = r.plan(g, raw);
+  renderTime = t1 - t0;
+  backend = renderer;
+  cfg = { ...c };
+  grid = g;
+  field = raw;
+  result = plan;
+  Object.keys(labels).forEach((k) => ($(k).value = cfg[k]));
+  $("platform").textContent = backend + "　/　" + grid.w + " × " + grid.h;
+  $("renderMode").textContent = "波纹计算 " + renderTime.toFixed(1) + " ms";
+  suggested();
+  drawMap();
+  display();
+}
+function diagram() {
+  const d = get(B).d,
+    x = 32 + (190 * d) / (cfg.gap + d);
+  $("diagram").innerHTML =
+    `<path d="M25 61L220 16V106Z" fill="#d5fb7513" stroke="#d5fb7566"/><path d="M25 61H220" stroke="#bbc5b4" stroke-dasharray="3 4"/><rect x="8" y="52" width="17" height="18" rx="3" fill="#d5fb75"/><path d="M24 58l8-5v16l-8-5z" fill="#d5fb75"/><rect x="219" y="12" width="7" height="98" rx="3" fill="#f5a385"/><circle cx="${x}" cy="61" r="7" stroke="#d5fb75" stroke-width="2" fill="#1e2322"/><g fill="#c7cfca" font-size="11" text-anchor="middle"><text x="24" y="94">相机</text><text x="${x}" y="38">主体</text><text x="217" y="118">屏幕</text><text x="106" y="86" fill="#d5fb75" font-family="Consolas">B · ${d.toFixed(2)} m</text></g>`;
+}
+function display() {
+  const phase = +$("phase").value / 100,
+    gain = +$("gain").value;
+  for (const [key, id, idx] of [
+    ["a", "one", A],
+    ["b", "two", B],
+  ]) {
+    const mid = get(idx),
+      sample = worst ? result.witness[idx] : idx,
+      point = get(sample);
+    const frame = $(id);
+    const render = r.preview(
+      cfg,
+      point.d,
+      point.angle,
+      frame.width,
+      frame.height,
+      [phase, 0.41 + phase * 0.64],
+      gain,
+    );
+    frame.getContext("2d").putImageData(new ImageData(render.rgba, frame.width, frame.height), 0, 0);
+    $(key + "Lens").textContent = point.d.toFixed(3) + " m  ·  " + point.angle.toFixed(2) + "°";
+    $(key + "Info").innerHTML =
+      `<div class="stat"><span>${worst ? "最差" : "中心"}波纹 RMS</span><b>${pct(render.rms)}</b></div><div class="reading">中心 ${mid.d.toFixed(3)} m　·　${mid.angle.toFixed(2)}°　<br class="compact"><span>焦距 ${mid.lens.toFixed(1)} mm</span><br>墙面取景宽 ${mid.span.toFixed(2)} m　<br class="compact"><span>灯距投影 ${mid.p.toFixed(2)} px</span></div>`;
+    zone(key.toUpperCase(), idx);
+  }
+  $("aName").textContent = A === automatic ? "单点最低" : "手动机位";
+  $("center").classList.toggle("active", !worst);
+  $("worst").classList.toggle("active", worst);
+  const warnings = [];
+  if (r.optics(cfg, cfg.far).p > 4)
+    warnings.push("部分机位的投影间距超过 4 px，可能直接看见灯珠结构。本模型仅保留低频波纹和前五阶谐波。");
+  if (Math.abs(field[result.witness[B]] - field[result.witness[automatic]]) < 0.0001)
+    warnings.push("在当前范围内，稳健推荐与单点最低方案的最差结果接近。");
+  if (Math.abs(get(B).angle) > 0.01)
+    warnings.push("推荐含滚转，构图会倾斜。需要水平画面时可勾选保持水平。");
+  $("warning").textContent = warnings.join(" ");
+  diagram();
+}
+function manual(x, y) {
+  const { w, h, rx, ry } = grid;
+  A =
+    Math.max(rx, Math.min(w - rx - 1, Math.round(x))) +
+    w * Math.max(ry, Math.min(h - ry - 1, Math.round(y)));
+  cancelAnimationFrame(scheduled);
+  scheduled = requestAnimationFrame(display);
+}
+function pointer(e) {
+  const box = $("field").getBoundingClientRect();
+  manual(
+    ((e.clientX - box.left) / box.width) * (grid.w - 1),
+    ((box.bottom - e.clientY) / box.height) * (grid.h - 1),
+  );
+}
+$("field").onpointerdown = (e) => {
+  dragging = true;
+  $("field").setPointerCapture(e.pointerId);
+  pointer(e);
+};
+$("field").onpointermove = (e) => {
+  if (dragging) pointer(e);
+};
+$("field").onlostpointercapture = () => {
+  dragging = false;
+};
+$("field").onkeydown = (e) => {
+  const delta = { ArrowUp: [0, 1], ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, -1] }[e.key];
+  if (!delta) return;
+  e.preventDefault();
+  const step = e.shiftKey ? 10 : 1;
+  manual((A % grid.w) + delta[0] * step, Math.floor(A / grid.w) + delta[1] * step);
+};
+for (const key of Object.keys(labels))
+  $(key).onchange = () => {
+    try {
+      if (!$(key).value) throw Error("参数不能为空");
+      update({ ...cfg, [key]: +$(key).value });
+    } catch (e) {
+      $(key).value = cfg[key];
+      notice(e.message);
+    }
+  };
+$("level").onchange = () => {
+  suggested();
+  display();
+};
+$("precise").onchange = () => update(cfg);
+$("phase").oninput = () => {
+  cancelAnimationFrame(scheduled);
+  scheduled = requestAnimationFrame(display);
+};
+$("gain").onchange = display;
+$("center").onclick = () => {
+  worst = false;
+  display();
+};
+$("worst").onclick = () => {
+  worst = true;
+  display();
+};
+$("nominal").onclick = () => {
+  A = automatic;
+  display();
+};
+$("reset").onclick = () => {
+  worst = true;
+  $("level").checked = true;
+  $("phase").value = 14;
+  $("gain").value = 3;
+  update(r.defaults);
+};
+$("help").onclick = () => $("details").showModal();
+$("close").onclick = () => $("details").close();
+function save(blob, name) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+}
+$("save").onclick = () => {
+  const report = (i) => ({
+    index: i,
+    center: { ...get(i), rms: field[i] },
+    worst: { ...get(result.witness[i]), rms: field[result.witness[i]] },
+  });
+  const rec = {
+    version: 1,
+    settings: cfg,
+    grid,
+    backend,
+    level: $("level").checked,
+    phase: +$("phase").value,
+    gain: +$("gain").value,
+    mode: worst ? "worst" : "center",
+    a: report(A),
+    b: report(B),
+  };
+  save(new Blob([JSON.stringify(rec, null, 2)], { type: "application/json" }), "MoireRail-plan.json");
+};
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 65536) throw Error();
+    const p = JSON.parse(await file.text());
+    const c = Object.fromEntries(Object.keys(labels).map((k) => [k, p.settings[k]]));
+    const g = r.grid(c, 1025, 257);
+    if (
+      p.version !== 1 ||
+      ![1, 3, 6, 12].includes(p.gain) ||
+      !Number.isFinite(p.phase) ||
+      typeof p.level !== "boolean" ||
+      !Number.isInteger(p.a.index) ||
+      p.a.index < 0 ||
+      p.a.index >= g.w * g.h
+    )
+      throw Error();
+    $("level").checked = p.level;
+    $("phase").value = p.phase;
+    $("gain").value = p.gain;
+    worst = p.mode === "worst";
+    update(c);
+    manual(p.a.index % g.w, Math.floor(p.a.index / g.w));
+  } catch {
+    notice("无法读取方案，请使用本工具导出的 JSON。");
+  }
+};
+$("png").onclick = () => {
+  display();
+  const sheet = document.createElement("canvas");
+  sheet.width = 1352;
+  sheet.height = 588;
+  const g = sheet.getContext("2d");
+  g.fillStyle = "#111415";
+  g.fillRect(0, 0, 1352, 588);
+  g.fillStyle = "#d5fb75";
+  g.font = "bold 25px Arial";
+  g.fillText("MoireRail    /    " + (worst ? "Worst sampled pose" : "Center pose"), 24, 42);
+  for (const [i, id, x, name] of [
+    [A, "one", 24, "A"],
+    [B, "two", 688, "B"],
+  ]) {
+    g.drawImage($(id), x, 69);
+    const m = get(i),
+      q = worst ? result.witness[i] : i;
+    g.fillStyle = "white";
+    g.font = "bold 22px Consolas,monospace";
+    g.fillText(name + "    " + pct(field[q]) + " RMS", x, 463);
+    g.font = "18px Consolas,monospace";
+    g.fillText(
+      "Center  " +
+        m.d.toFixed(3) +
+        " m  /  " +
+        m.angle.toFixed(2) +
+        " deg  /  " +
+        m.lens.toFixed(1) +
+        " mm",
+      x,
+      497,
+    );
+  }
+  g.fillStyle = "#bdc4c4";
+  g.font = "17px Consolas,monospace";
+  g.fillText(
+    `Model only  ·  ${cfg.pitch} mm LED  ·  ${cfg.pixels} px  ·  ${cfg.frame} m frame  ·  ±${cfg.drift} m  ·  ±${cfg.roll} deg  ·  preview gain ${$("gain").value}x`,
+    24,
+    550,
+  );
+  sheet.toBlob((blob) => save(blob, "MoireRail-comparison.png"));
+};
+update(r.defaults);
+
+    </script>
+  </body>
+</html>

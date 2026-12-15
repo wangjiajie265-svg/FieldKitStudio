@@ -31,7 +31,8 @@ with sync_playwright() as pw:
         for lang in range(2):
             page.locator("#lang").click()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    for name,ready in [("TapLoom","#sure"),("HemAgain","#headline"),
+    for name,ready in [("MoireRail","#aInfo"),("WrapTreaty","#matrix button.active"),
+                       ("PlaidSpare","#length"),("ArcWitness","#diameter"),("TapLoom","#sure"),("HemAgain","#headline"),
                        ("HoldoutCut","#list .choice.selected"),("BarHinge","#pages .card.on"),("UmbraTile","#stl:enabled"),("SortStitch","#table table"),
                        ("RoomSlate","#waves:has(path)"),("AislePact","#trips .trip.active"),("FoldGap","#export:enabled"),("DriftSplice","#export:enabled"),
                        ("CourtPatch","#choices .on"),("OhmPair","#chart svg")]:
