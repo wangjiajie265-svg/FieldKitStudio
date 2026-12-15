@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LinkLedger · 硬链接空间账本</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #182f37;
+  --muted: #5f7276;
+  --green: #007e69;
+  --line: #dbe2df;
+  --lime: #c8ec78;
+  --mono: Consolas, "Cascadia Code", monospace;
+  background: #f2f5f2;
+  color: var(--ink);
+  font:
+    14px "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+header,
+main,
+#error {
+  width: min(94%, 1350px);
+  margin: auto;
+}
+header,
+nav,
+.brand,
+.head,
+.keys,
+.keys span,
+.eyebrow,
+#formula div,
+.target,
+.graphTitle,
+.row b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 20px 0;
+}
+.brand {
+  font:
+    700 27px Arial,
+    sans-serif;
+  letter-spacing: -1px;
+}
+.subtitle {
+  padding-left: 18px;
+  border-left: 1px solid #c6d3cd;
+  margin-left: 10px;
+  color: var(--muted);
+}
+nav {
+  margin-left: auto;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+.file,
+select {
+  cursor: pointer;
+  border: 1px solid #c7d3ce;
+  background: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+button:hover,
+select:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+.file,
+#report {
+  position: relative;
+  background: var(--ink);
+  color: white;
+  overflow: hidden;
+  border-color: transparent;
+}
+.file:hover,
+#report:hover {
+  background: #135049;
+}
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.file:focus-within {
+  outline: 3px solid #3b8e7c;
+}
+#example,
+#clear {
+  background: none;
+  border-color: transparent;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 363px;
+  gap: 18px;
+  align-items: start;
+  padding: 0 0 25px;
+}
+.left,
+aside {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+section,
+dialog {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 16px;
+  padding: 21px;
+  min-width: 0;
+}
+h1,
+h2 {
+  font-size: 17px;
+  letter-spacing: 0.25px;
+}
+.head {
+  flex-wrap: wrap;
+}
+.head span,
+.graphTitle span,
+#caption {
+  color: var(--muted);
+  font-size: 13px;
+}
+.head > *:last-child {
+  margin-left: auto;
+}
+#source {
+  background: #edf2ef;
+  border-radius: 5px;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.keys {
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 17px 0 13px;
+}
+.keys span {
+  font-size: 12px;
+  color: var(--muted);
+  gap: 5px;
+}
+.keys b {
+  font: 600 13px var(--mono);
+  color: var(--ink);
+}
+.keys i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+#blocks {
+  width: 100%;
+  position: relative;
+  aspect-ratio: 3;
+  background: #f9faf8;
+  border-radius: 11px;
+  overflow: hidden;
+  min-height: 235px;
+}
+#blocks button {
+  position: absolute;
+  border-radius: 7px;
+  border: 2px solid white;
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+#blocks .active {
+  outline: 2px solid #173039;
+  outline-offset: -6px;
+}
+#blocks button:hover {
+  filter: brightness(0.94);
+}
+#blocks b,
+#blocks span {
+  padding: 0 13px;
+  margin: 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  white-space: nowrap;
+  text-align: left;
+}
+#blocks b {
+  font: 600 clamp(14px, 1.4vw, 22px) var(--mono);
+  letter-spacing: -0.4px;
+}
+#blocks span {
+  font: 12px var(--mono);
+  opacity: 0.92;
+}
+.shared {
+  background: #00826b;
+  color: #fff;
+}
+.alone {
+  background: #c8ec78;
+  color: #203919;
+}
+.kept {
+  background: #d4e3df;
+  color: #234e4b;
+}
+.external {
+  background: repeating-linear-gradient(-45deg, #fac181, #fac181 6px, #f7b571 6px, #f7b571 8px);
+  color: #5d391e;
+}
+.other {
+  background: #d5d7dd;
+  color: #3b485a;
+}
+#caption {
+  padding-top: 12px;
+  line-height: 1.5;
+  min-height: 31px;
+}
+.folders {
+  padding: 15px 21px;
+}
+#clear {
+  font-size: 12px;
+  color: var(--green);
+  padding: 6px 4px;
+}
+#list {
+  margin-top: 8px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 0.82fr repeat(3, 1.1fr) 64px 80px;
+  gap: 15px;
+  align-items: center;
+  padding: 7px 11px;
+  border-top: 1px solid #edf0ec;
+  font: 14px var(--mono);
+}
+.row.picked {
+  background: #f0f8ec;
+}
+.row b {
+  gap: 8px;
+}
+.row i,
+.eyebrow i {
+  width: 8px;
+  height: 8px;
+  background: #bfccca;
+  border-radius: 50%;
+}
+.picked i {
+  background: var(--green);
+}
+.row.labels {
+  font:
+    12px "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  color: var(--muted);
+  border: 0;
+}
+select {
+  font:
+    13px "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  padding: 5px 7px;
+  width: 100%;
+}
+.delta {
+  color: var(--muted);
+}
+.picked .delta {
+  color: var(--green);
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #17363b;
+  color: white;
+  border-color: transparent;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 282px;
+  height: 282px;
+  background: repeating-radial-gradient(circle, #91bb9d34 0 1px, transparent 2px 12px);
+  top: -147px;
+  right: -107px;
+  opacity: 0.8;
+}
+.eyebrow {
+  font-size: 13px;
+  color: #d3e7dc;
+}
+.eyebrow i {
+  background: var(--lime);
+}
+#value {
+  font:
+    700 46px Arial,
+    sans-serif;
+  letter-spacing: -1.7px;
+  padding: 13px 0 4px;
+  color: var(--lime);
+  overflow-wrap: anywhere;
+}
+#notice {
+  color: #deeee9;
+  font-size: 13px;
+}
+#notice.warn {
+  color: #ffbc84;
+}
+#picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 15px 0;
+  font: 14px var(--mono);
+}
+#picks b {
+  border-radius: 5px;
+  background: #33565a;
+  color: white;
+  font-weight: 500;
+  padding: 4px 9px;
+}
+#formula {
+  border-top: 1px solid #426066;
+  padding-top: 9px;
+}
+#formula div {
+  justify-content: space-between;
+  font-size: 13px;
+  color: #c4d6d2;
+  padding: 4px 0;
+}
+#formula b {
+  font: 14px var(--mono);
+  color: white;
+}
+.control {
+  padding-bottom: 18px;
+}
+.target {
+  margin: 16px 0 11px;
+}
+#quota,
+#unit {
+  padding: 9px;
+  border: 1px solid #cdd8d0;
+  background: #f8faf7;
+  border-radius: 7px;
+  font: 600 17px var(--mono);
+  min-width: 0;
+}
+#quota {
+  flex: 1;
+}
+#unit {
+  width: 88px;
+  font-size: 15px;
+}
+#slider {
+  margin: 3px 0 20px;
+  width: 100%;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+.graphTitle {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  font-size: 13px;
+}
+#curve {
+  width: 100%;
+  margin-top: 7px;
+}
+#curve text {
+  fill: #61716e;
+  font: 11px var(--mono);
+}
+#curve circle {
+  cursor: pointer;
+}
+#curve circle:hover {
+  fill: #f38b42;
+}
+p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 8px;
+}
+#report {
+  width: 100%;
+  margin-top: 14px;
+}
+.note {
+  padding: 15px 20px;
+}
+.note h2 {
+  font-size: 15px;
+}
+dialog {
+  width: min(94%, 535px);
+  color: inherit;
+}
+dialog::backdrop {
+  background: #152d3299;
+}
+dialog p {
+  font-size: 14px;
+  margin: 12px 0;
+}
+form {
+  float: right;
+}
+form button {
+  padding: 4px 9px;
+}
+pre {
+  background: #e6f0ea;
+  padding: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#error:not(:empty) {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  color: white;
+  background: #88471b;
+  max-width: 490px;
+  padding: 13px;
+  text-align: center;
+}
+@media (max-width: 1160px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 13px;
+  }
+  .left,
+  aside {
+    gap: 13px;
+  }
+  section,
+  .folders {
+    padding: 15px;
+  }
+  .row {
+    font-size: 13px;
+    gap: 9px;
+    grid-template-columns: 0.8fr 1fr 1fr 1.1fr 53px 70px;
+  }
+  .keys {
+    gap: 7px 10px;
+  }
+  #blocks b,
+  #blocks span {
+    padding: 0 8px;
+  }
+  #blocks b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 970px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+  .left {
+    display: contents;
+  }
+  .map {
+    grid-row: 1;
+  }
+  aside {
+    grid-row: 2;
+    grid-template-columns: 1fr 1fr;
+  }
+  .note {
+    grid-column: 1/-1;
+  }
+  .subtitle {
+    display: none;
+  }
+  #blocks {
+    aspect-ratio: 2.6;
+  }
+}
+@media (max-width: 690px) {
+  header {
+    flex-wrap: wrap;
+    padding: 13px 0;
+    justify-content: space-between;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .brand svg {
+    width: 33px;
+  }
+  .subtitle {
+    display: block;
+    border: none;
+    font-size: 12px;
+    padding: 0;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  nav button,
+  .file {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  aside {
+    grid-template-columns: 1fr;
+  }
+  .map,
+  .folders {
+    padding: 12px;
+  }
+  #stats {
+    width: 100%;
+    font-size: 12px;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 13px 0;
+  }
+  .keys span {
+    font-size: 11px;
+  }
+  .keys b {
+    font-size: 11px;
+  }
+  #blocks {
+    aspect-ratio: 1.35;
+  }
+  #blocks span {
+    display: none;
+  }
+  #blocks b {
+    font-size: 11px;
+    padding: 0 6px;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+  #caption {
+    font-size: 12px;
+  }
+  .folders .head span {
+    font-size: 11px;
+  }
+  .row {
+    grid-template-columns: 1fr 1.25fr 1fr 50px 62px;
+    gap: 5px;
+    padding: 7px 2px;
+    font-size: 12px;
+  }
+  .row > *:nth-child(4) {
+    display: none;
+  }
+  .row.labels {
+    font-size: 11px;
+  }
+  .row b {
+    gap: 4px;
+  }
+  .row i {
+    width: 6px;
+    height: 6px;
+  }
+  select {
+    padding: 5px 3px;
+    font-size: 12px;
+  }
+  h1,
+  h2 {
+    font-size: 16px;
+  }
+  #value {
+    font-size: 41px;
+  }
+}
+@media (max-width: 380px) {
+  .subtitle,
+  .folders .head span {
+    display: none;
+  }
+  .row {
+    font-size: 10px;
+    gap: 2px;
+  }
+  nav button,
+  .file {
+    padding: 8px;
+  }
+  .keys span {
+    font-size: 10px;
+    gap: 3px;
+  }
+  .keys i {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+#blocks button {
+  container-type: size;
+}
+@container (max-width: 44px) or (max-height: 21px) {
+  #blocks b,
+  #blocks span {
+    display: none;
+  }
+}
+@container (min-width:45px) and (max-width:83px) {
+  #blocks b {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  #blocks span {
+    display: none;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="40" viewBox="0 0 42 42">
+          <rect x="3" y="3" width="23" height="23" rx="6" stroke="#182e37" stroke-width="5" fill="none" />
+          <rect
+            x="16"
+            y="16"
+            width="23"
+            height="23"
+            rx="6"
+            stroke="#008973"
+            stroke-width="5"
+            fill="none"
+          /></svg
+        >LinkLedger
+      </div>
+      <span class="subtitle">硬链接空间账本</span>
+      <nav>
+        <button id="example">示例</button><button id="guide">生成扫描报告</button
+        ><label class="file"
+          >打开 JSON<input id="file" type="file" accept=".json,application/json"
+        /></label>
+      </nav>
+    </header>
+    <main>
+      <div class="left">
+        <section class="map">
+          <div class="head">
+            <h1>文件归属图</h1>
+            <span id="source"></span><span id="stats"></span>
+          </div>
+          <div class="keys" id="keys"></div>
+          <div id="blocks"></div>
+          <div id="caption"></div>
+        </section>
+        <section class="folders">
+          <div class="head">
+            <h2>目录取舍</h2>
+            <span>代价越高越希望保留</span><button id="clear">重置条件</button>
+          </div>
+          <div id="list"></div>
+        </section>
+      </div>
+      <aside>
+        <section class="hero">
+          <div class="eyebrow"><i></i>最后一个硬链接消失的文件长度</div>
+          <div id="value"></div>
+          <div id="notice" role="status"></div>
+          <div id="picks"></div>
+          <div id="formula"></div>
+        </section>
+        <section class="control">
+          <div class="head">
+            <h2>规划目标</h2>
+            <span id="max"></span>
+          </div>
+          <div class="target">
+            <input type="number" id="quota" aria-label="目标大小" step="any" min="0" /><select
+              id="unit"
+              aria-label="目标单位"
+            ></select>
+          </div>
+          <input id="slider" type="range" min="0" max="1000" aria-label="调节目标大小" />
+          <div class="graphTitle"><b>各代价下的最高计入量</b><span id="volume"></span></div>
+          <svg viewBox="0 0 320 125" id="curve" aria-label="折线图，按点选择目标"></svg>
+          <p id="why"></p>
+          <button id="report">导出方案记录 ↓</button>
+        </section>
+        <section class="note">
+          <h2>只读模拟</h2>
+          <p>
+            只按文件长度计数。压缩、稀疏文件、写时复制、快照等可能改变实际占用。这里不会删除、移动或修改文件。
+          </p>
+          <p id="skips"></p>
+        </section>
+      </aside>
+    </main>
+    <p id="error" role="alert"></p>
+    <dialog id="info">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>先盘点，再比较</h2>
+      <p>
+        适合硬链接备份、本地构建缓存、多个副本共用文件的场景。报告覆盖 1 至 20
+        个同一分区上互不重叠的目录，按输入顺序编号 R01、R02……
+      </p>
+      <button id="script">下载只读扫描脚本</button>
+      <p>使用 Python 3.12 或更新版本。在所选目录之外运行，替换下方示例路径。输出文件须为新文件。</p>
+      <pre>python linkledger.py -o report.json "snapshot-1" "snapshot-2" "snapshot-3"</pre>
+      <p>
+        打开
+        report.json。扫描读取文件元数据，不读取文件内容。报告保存归属关系、数量与字节数，不含原路径。报告仍可能透露目录之间的共享关系，请谨慎分享。扫描时请保持目录内容稳定。
+      </p>
+      <p>
+        计入规则为一个文件的全部硬链接都落在所选目录里。同一目录内的多个链接只计一次。遇到范围外的链接会保留该文件。跳过符号链接、联接、可识别的挂载点和特殊文件。仅用于报告文件身份与链接数量可靠的本地文件系统。
+      </p>
+      <p>
+        代价是你给每个目录设置的相对分数。选择「保留」可排除该目录，「必选」则强制纳入方案。先满足字节目标并最小化总代价，同等代价下优先计入更多，再选目录更少的方案。达不到目标时展示可达到的最大值。
+      </p>
+      <p>
+        归属图的面积表示去重后的逻辑长度。点击矩形查看关系，点击折线上的点可切换方案。导出记录用于复核，不含清理命令。
+      </p>
+    </dialog>
+    <script type="application/octet-stream" id="python">
+      IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJMaW5rTGVkZ2VyIHwgaW52ZW50b3J5IGhhcmQtbGluayBvd25lcnNoaXAgd2l0aCBubyBmaWxlIGNvbnRlbnQgcmVhZHMuCgpNSVQgTGljZW5zZS4gQ29weXJpZ2h0IChjKSAyMDI2IHdhbmdqaWFqaWUyNjUtc3ZnLgpSZXF1aXJlcyBQeXRob24gMy4xMisuIFN1cHBseSBkaXNqb2ludCwgc3RhYmxlIGxvY2FsIGRpcmVjdG9yaWVzIG9uIG9uZSB2b2x1bWUuCiIiIgppbXBvcnQgYXJncGFyc2UKZnJvbSBjb2xsZWN0aW9ucyBpbXBvcnQgZGVmYXVsdGRpY3QKZnJvbSBkYXRhY2xhc3NlcyBpbXBvcnQgZGF0YWNsYXNzCmltcG9ydCBqc29uCmltcG9ydCBvcwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKaW1wb3J0IHN0YXQKaW1wb3J0IHN5cwoKTUFYX1NBRkUgPSAyKio1My0xCgpjbGFzcyBTY2FuRXJyb3IoVmFsdWVFcnJvcik6CiAgICBwYXNzCgpkZWYgaWRlbnRpZnkocyk6CiAgICBpZiBzLnN0X2lubyA9PSAwIG9yIHMuc3RfbmxpbmsgPCAxOgogICAgICAgIHJhaXNlIFNjYW5FcnJvcigiVGhlIGZpbGVzeXN0ZW0gZGlkIG5vdCBzdXBwbHkgc3RhYmxlIGZpbGUgSURzIGFuZCBsaW5rIGNvdW50cy4iKQogICAgcmV0dXJuIHMuc3RfZGV2LCBzLnN0X2lubwoKZGVmIHJlZGlyZWN0ZWQocyk6CiAgICByZXR1cm4gc3RhdC5TX0lTTE5LKHMuc3RfbW9kZSkgb3IgYm9vbChnZXRhdHRyKHMsICJzdF9maWxlX2F0dHJpYnV0ZXMiLCAwKSAmCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHN0YXQuRklMRV9BVFRSSUJVVEVfUkVQQVJTRV9QT0lOVCkKCmRlZiBtZXRhZGF0YShzKToKICAgIHJldHVybiAocy5zdF9ubGluaywgcy5zdF9zaXplLCBzLnN0X210aW1lX25zLCBzLnN0X2N0aW1lX25zKQoKZGVmIHJvb3RzX2ZvcihlbnRyaWVzKToKICAgIGlmIG5vdCAxIDw9IGxlbihlbnRyaWVzKSA8PSAyMDoKICAgICAgICByYWlzZSBTY2FuRXJyb3IoIkNob29zZSBiZXR3ZWVuIDEgYW5kIDIwIGZvbGRlcnMuIikKICAgIHJvb3RzID0gW10KICAgIGZvciB2YWx1ZSBpbiBlbnRyaWVzOgogICAgICAgIHJhdyA9IFBhdGgodmFsdWUpLmFic29sdXRlKCkKICAgICAgICBpZiByZWRpcmVjdGVkKHJhdy5sc3RhdCgpKToKICAgICAgICAgICAgcmFpc2UgU2NhbkVycm9yKCJTZWxlY3QgYSByZWFsIGRpcmVjdG9yeSwgbm90IGEgbGluayBvciBqdW5jdGlvbi4iKQogICAgICAgIHBhdGggPSByYXcucmVzb2x2ZShzdHJpY3Q9VHJ1ZSkKICAgICAgICBpZiBub3QgcGF0aC5pc19kaXIoKToKICAgICAgICAgICAgcmFpc2UgU2NhbkVycm9yKCJFYWNoIHJvb3QgbXVzdCBiZSBhIGRpcmVjdG9yeS4iKQogICAgICAgIGlmIGFueShwYXRoLmlzX3JlbGF0aXZlX3RvKHIpIG9yIHIuaXNfcmVsYXRpdmVfdG8ocGF0aCkgZm9yIHIgaW4gcm9vdHMpOgogICAgICAgICAgICByYWlzZSBTY2FuRXJyb3IoIlJvb3RzIG11c3QgYmUgZGlzam9pbnQuIikKICAgICAgICByb290cy5hcHBlbmQocGF0aCkKICAgIHJldHVybiByb290cwoKQGRhdGFjbGFzcyhzbG90cz1UcnVlKQpjbGFzcyBGaWxlOgogICAgc2FtcGxlOiBQYXRoCiAgICBzaWduYXR1cmU6IHR1cGxlCiAgICBtYXNrOiBpbnQgPSAwCiAgICBzZWVuOiBpbnQgPSAwCgpkZWYgc2NhbihlbnRyaWVzKToKICAgIHJvb3RzID0gcm9vdHNfZm9yKGVudHJpZXMpCiAgICB2b2x1bWUgPSByb290c1swXS5zdGF0KCkuc3RfZGV2CiAgICBmaWxlcywgZGlycyA9IHt9LCB7fQogICAgc2tpcHBlZCA9IHsicmVkaXJlY3RlZCI6MCwgIm1vdW50cyI6MCwgInNwZWNpYWwiOjB9CiAgICBzdW1tYXJpZXMgPSBbXQogICAgZm9yIHJvb3RfaW5kZXgsIHJvb3QgaW4gZW51bWVyYXRlKHJvb3RzKToKICAgICAgICB0b3RhbCA9IGNvdW50ID0gMAogICAgICAgIHF1ZXVlID0gW3Jvb3RdCiAgICAgICAgd2hpbGUgcXVldWU6CiAgICAgICAgICAgIGRpcmVjdG9yeSA9IHF1ZXVlLnBvcCgpCiAgICAgICAgICAgIGluZm8gPSBkaXJlY3RvcnkubHN0YXQoKQogICAgICAgICAgICBpZiByZWRpcmVjdGVkKGluZm8pIG9yIG5vdCBzdGF0LlNfSVNESVIoaW5mby5zdF9tb2RlKToKICAgICAgICAgICAgICAgIHJhaXNlIFNjYW5FcnJvcigiRGlyZWN0b3J5IGNoYW5nZWQgZHVyaW5nIHNjYW4uIikKICAgICAgICAgICAgaWYgaW5mby5zdF9kZXYgIT0gdm9sdW1lOgogICAgICAgICAgICAgICAgcmFpc2UgU2NhbkVycm9yKCJVc2UgYSBzaW5nbGUgZmlsZXN5c3RlbSBwZXIgcmVwb3J0LiIpCiAgICAgICAgICAgIGtleSA9IGlkZW50aWZ5KGluZm8pCiAgICAgICAgICAgIGlmIGtleSBpbiBkaXJzOgogICAgICAgICAgICAgICAgcmFpc2UgU2NhbkVycm9yKCJBIGRpcmVjdG9yeSB3YXMgcmVhY2hlZCB0d2ljZS4gQ2hlY2sgYWxpYXNlcyBvciBiaW5kIG1vdW50cy4iKQogICAgICAgICAgICBkaXJzW2tleV0gPSAoZGlyZWN0b3J5LCBtZXRhZGF0YShpbmZvKSkKICAgICAgICAgICAgd2l0aCBvcy5zY2FuZGlyKGRpcmVjdG9yeSkgYXMgbGlzdGluZzoKICAgICAgICAgICAgICAgIGZvciBlbnRyeSBpbiBsaXN0aW5nOgogICAgICAgICAgICAgICAgICAgIHBhdGggPSBQYXRoKGVudHJ5LnBhdGgpCiAgICAgICAgICAgICAgICAgICAgIyBPbiBXaW5kb3dzIERpckVudHJ5LnN0YXQgY2FuIG9taXQgdGhlIGZpbGUgSUQgYW5kIHRydWUgbGluayBjb3VudC4KICAgICAgICAgICAgICAgICAgICBpdGVtID0gb3Muc3RhdChwYXRoLCBmb2xsb3dfc3ltbGlua3M9RmFsc2UpCiAgICAgICAgICAgICAgICAgICAgaWYgcmVkaXJlY3RlZChpdGVtKToKICAgICAgICAgICAgICAgICAgICAgICAgc2tpcHBlZFsicmVkaXJlY3RlZCJdICs9IDEKICAgICAgICAgICAgICAgICAgICBlbGlmIGl0ZW0uc3RfZGV2ICE9IHZvbHVtZToKICAgICAgICAgICAgICAgICAgICAgICAgc2tpcHBlZFsibW91bnRzIl0gKz0gMQogICAgICAgICAgICAgICAgICAgIGVsaWYgc3RhdC5TX0lTRElSKGl0ZW0uc3RfbW9kZSk6CiAgICAgICAgICAgICAgICAgICAgICAgIGlmIHBhdGguaXNfbW91bnQoKToKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHNraXBwZWRbIm1vdW50cyJdICs9IDEKICAgICAgICAgICAgICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHF1ZXVlLmFwcGVuZChwYXRoKQogICAgICAgICAgICAgICAgICAgIGVsaWYgc3RhdC5TX0lTUkVHKGl0ZW0uc3RfbW9kZSk6CiAgICAgICAgICAgICAgICAgICAgICAgIGlkZW50aXR5ID0gaWRlbnRpZnkoaXRlbSkKICAgICAgICAgICAgICAgICAgICAgICAgZGF0YSA9IGZpbGVzLmdldChpZGVudGl0eSkKICAgICAgICAgICAgICAgICAgICAgICAgaWYgZGF0YSBpcyBOb25lOgogICAgICAgICAgICAgICAgICAgICAgICAgICAgZGF0YSA9IGZpbGVzW2lkZW50aXR5XSA9IEZpbGUocGF0aCwgbWV0YWRhdGEoaXRlbSkpCiAgICAgICAgICAgICAgICAgICAgICAgIGlmIG1ldGFkYXRhKGl0ZW0pICE9IGRhdGEuc2lnbmF0dXJlIG9yIGRhdGEuc2Vlbj49aXRlbS5zdF9ubGluazoKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHJhaXNlIFNjYW5FcnJvcigiQW4gaWRlbnRpdHkgY2hhbmdlZCBvciB3YXMgY291bnRlZCBtb3JlIHRoYW4gb25jZS4iKQogICAgICAgICAgICAgICAgICAgICAgICBkYXRhLm1hc2sgfD0gMSA8PCByb290X2luZGV4CiAgICAgICAgICAgICAgICAgICAgICAgIGRhdGEuc2VlbiArPSAxCiAgICAgICAgICAgICAgICAgICAgICAgIHRvdGFsICs9IGl0ZW0uc3Rfc2l6ZQogICAgICAgICAgICAgICAgICAgICAgICBjb3VudCArPSAxCiAgICAgICAgICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgICAgICAgICAgc2tpcHBlZFsic3BlY2lhbCJdICs9IDEKICAgICAgICBzdW1tYXJpZXMuYXBwZW5kKGRpY3QoaWQ9ZiJSe3Jvb3RfaW5kZXgrMTowMmR9IixlbnRyaWVzPWNvdW50LGJ5dGVzPXRvdGFsKSkKICAgIGlmIHN1bShyWyJieXRlcyJdIGZvciByIGluIHN1bW1hcmllcykgPiBNQVhfU0FGRToKICAgICAgICByYWlzZSBTY2FuRXJyb3IoIkxvZ2ljYWwgc2l6ZSBleGNlZWRzIHRoZSBleGFjdCBpbnRlZ2VyIHJhbmdlIGluIHRoZSB2aWV3ZXIuIikKCiAgICAjIEEgc2Vjb25kIG1ldGFkYXRhIGNoZWNrIGNhdGNoZXMgbWFueSBjb25jdXJyZW50IGVkaXRzLiBUaGlzIGlzIG5vdCBhIHNuYXBzaG90LgogICAgZ3JvdXBzID0gZGVmYXVsdGRpY3QobGFtYmRhOiBbMCwgMF0pCiAgICBmb3Iga2V5LCBmIGluIGZpbGVzLml0ZW1zKCk6CiAgICAgICAgbGF0ZXN0ID0gZi5zYW1wbGUubHN0YXQoKQogICAgICAgIGlmIGlkZW50aWZ5KGxhdGVzdCkgIT0ga2V5IG9yIG1ldGFkYXRhKGxhdGVzdCkgIT0gZi5zaWduYXR1cmUgb3IgcmVkaXJlY3RlZChsYXRlc3QpOgogICAgICAgICAgICByYWlzZSBTY2FuRXJyb3IoIkEgZmlsZSBjaGFuZ2VkIGR1cmluZyB0aGUgc2Nhbi4gUmV0cnkgb24gYSBxdWlldCBkaXJlY3RvcnkgdHJlZS4iKQogICAgICAgIG91dHNpZGUgPSBmLnNlZW4gPCBsYXRlc3Quc3RfbmxpbmsKICAgICAgICBncm91cCA9IGdyb3Vwc1tmLm1hc2ssIG91dHNpZGVdCiAgICAgICAgZ3JvdXBbMF0gKz0gMQogICAgICAgIGdyb3VwWzFdICs9IGxhdGVzdC5zdF9zaXplCiAgICBmb3Iga2V5LCAocGF0aCwgc2lnbmF0dXJlKSBpbiBkaXJzLml0ZW1zKCk6CiAgICAgICAgcyA9IHBhdGgubHN0YXQoKQogICAgICAgIGlmIGlkZW50aWZ5KHMpIT1rZXkgb3IgbWV0YWRhdGEocykhPXNpZ25hdHVyZSBvciByZWRpcmVjdGVkKHMpOgogICAgICAgICAgICByYWlzZSBTY2FuRXJyb3IoIkRpcmVjdG9yeSBjaGFuZ2VkIGR1cmluZyB0aGUgc2Nhbi4gUmV0cnkgb24gYSBxdWlldCBkaXJlY3RvcnkgdHJlZS4iKQogICAgaWYgbGVuKGdyb3Vwcyk+MTAwMDAwOgogICAgICAgIHJhaXNlIFNjYW5FcnJvcigiT3ZlciAxMDAsMDAwIG93bmVyc2hpcCBncm91cHMuIENob29zZSBmZXdlciByb290cy4iKQogICAgcmV0dXJuIGRpY3QoZm9ybWF0PSJMaW5rTGVkZ2VyL3YxIiwgcm9vdHM9c3VtbWFyaWVzLCBza2lwcGVkPXNraXBwZWQsIGdyb3Vwcz1bCiAgICAgICAgZGljdChtYXNrPW1hc2ssb3V0c2lkZT1vdXRzaWRlLGZpbGVzPW4sYnl0ZXM9c2l6ZSkKICAgICAgICBmb3IgKG1hc2ssb3V0c2lkZSksKG4sc2l6ZSkgaW4gc29ydGVkKGdyb3Vwcy5pdGVtcygpKQogICAgXSkKCmRlZiBtYWluKCk6CiAgICBwYXJzZXIgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcihkZXNjcmlwdGlvbj1fX2RvY19fKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiZm9sZGVycyIsIHR5cGU9UGF0aCwgbmFyZ3M9IisiLCBoZWxwPSJEaXJlY3RvcnkgYXJndW1lbnRzIGJlY29tZSBSMDEsIFIwMiwgLi4uIikKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi1vIiwiLS1vdXRwdXQiLHR5cGU9UGF0aCxoZWxwPSJOZXcgSlNPTiBvdXRzaWRlIGFsbCByb290cy4gRGVmYXVsdCBpcyBzdGRvdXQuIikKICAgIGFyZ3MgPSBwYXJzZXIucGFyc2VfYXJncygpCiAgICB0cnk6CiAgICAgICAgcm9vdHMgPSByb290c19mb3IoYXJncy5mb2xkZXJzKQogICAgICAgIGlmIGFyZ3Mub3V0cHV0IGFuZCBhbnkoYXJncy5vdXRwdXQucmVzb2x2ZSgpLmlzX3JlbGF0aXZlX3RvKHIpIGZvciByIGluIHJvb3RzKToKICAgICAgICAgICAgcmFpc2UgU2NhbkVycm9yKCJTdG9yZSB0aGUgb3V0cHV0IG91dHNpZGUgdGhlIHNjYW5uZWQgcm9vdHMuIikKICAgICAgICByZXBvcnQgPSBzY2FuKHJvb3RzKQogICAgICAgIHRleHQgPSBqc29uLmR1bXBzKHJlcG9ydCxzZXBhcmF0b3JzPSgiLCIsIjoiKSkrIlxuIgogICAgICAgIGlmIGFyZ3Mub3V0cHV0OgogICAgICAgICAgICB3aXRoIGFyZ3Mub3V0cHV0Lm9wZW4oIngiLGVuY29kaW5nPSJ1dGY4IixuZXdsaW5lPSJcbiIpIGFzIGhhbmRsZToKICAgICAgICAgICAgICAgIGhhbmRsZS53cml0ZSh0ZXh0KQogICAgICAgIGVsc2U6CiAgICAgICAgICAgIHN5cy5zdGRvdXQud3JpdGUodGV4dCkKICAgIGV4Y2VwdCBTY2FuRXJyb3IgYXMgZXJyOgogICAgICAgIHBhcnNlci5lcnJvcihzdHIoZXJyKSkKICAgIGV4Y2VwdCBPU0Vycm9yIGFzIGVycjoKICAgICAgICBwYXJzZXIuZXJyb3IoZiJ7dHlwZShlcnIpLl9fbmFtZV9ffSAoT1MgZXJyb3Ige2Vyci5lcnJub30pLiBObyBlbnRyaWVzIHdlcmUgc2lsZW50bHkgaWdub3JlZC4iKQoKaWYgX19uYW1lX189PSJfX21haW5fXyI6CiAgICBtYWluKCkK
+    </script>
+    <script>
+      "use strict";
+const Ledger = (() => {
+  const ok = (v, m) => {
+    if (!v) throw Error(m);
+  };
+  const natural = (v) => Number.isSafeInteger(v) && v >= 0;
+  const one = (mask) => (mask & (mask - 1)) === 0;
+  const bit = (i) => 1 << i;
+  const names = (r, m) => r.roots.filter((_, i) => bit(i) & m).map((d) => d.id);
+  function check(data) {
+    ok(
+      data?.format === "LinkLedger/v1" && Array.isArray(data.roots) && Array.isArray(data.groups),
+      "仅接受 LinkLedger v1 扫描报告。",
+    );
+    const { roots, groups, skipped } = data,
+      n = roots.length;
+    ok(n >= 1 && n <= 20 && groups.length <= 100000, "请使用 1 至 20 个目录，最多 10 万个归属组。");
+    const byRoot = Array(n).fill(0),
+      numbers = Array(n).fill(0),
+      seen = new Set();
+    let logical = 0,
+      unique = 0,
+      held = 0;
+    for (const [i, r] of roots.entries()) {
+      ok(
+        r?.id === "R" + String(i + 1).padStart(2, "0") && natural(r.bytes) && natural(r.entries),
+        "目录编号或大小有误。",
+      );
+      logical += r.bytes;
+    }
+    ok(natural(logical), "总量超出精确整数范围。");
+    for (const g of groups) {
+      ok(
+        g &&
+          natural(g.bytes) &&
+          natural(g.mask) &&
+          g.mask > 0 &&
+          g.mask < bit(n) &&
+          typeof g.outside === "boolean" &&
+          natural(g.files) &&
+          g.files > 0,
+        "归属组数据不合法。",
+      );
+      const key = g.mask * 2 + (g.outside ? 1 : 0);
+      ok(!seen.has(key), "报告含重复归属组。");
+      seen.add(key);
+      unique += g.bytes;
+      if (g.outside) held += g.bytes;
+      for (let i = 0; i < n; i++)
+        if (g.mask & bit(i)) {
+          byRoot[i] += g.bytes;
+          numbers[i] += g.files;
+        }
+    }
+    ok(
+      natural(unique) && roots.every((r, i) => byRoot[i] <= r.bytes && numbers[i] <= r.entries),
+      "归属组与目录总量矛盾。",
+    );
+    const ignored = ["redirected", "mounts", "special"].reduce((s, k) => s + skipped?.[k], 0);
+    ok(
+      natural(ignored) && [skipped.redirected, skipped.mounts, skipped.special].every(natural),
+      "缺少跳过项目统计。",
+    );
+    return { n, logical, unique, held, ignored, byRoot };
+  }
+  function prepare(report) {
+    const stats = check(report);
+    const size = bit(stats.n),
+      full = size - 1,
+      sums = new Float64Array(size),
+      card = new Uint8Array(size);
+    for (const g of report.groups) if (!g.outside) sums[g.mask] += g.bytes;
+    // Subset zeta transform. An ownership set contributes iff all its bits are selected.
+    for (let b = 1; b < size; b *= 2)
+      for (let p = 0; p < size; p += 2 * b) {
+        for (let i = p; i < p + b; i++) sums[i + b] += sums[i];
+      }
+    for (let i = 1; i < size; i++) card[i] = card[i & (i - 1)] + 1;
+    return { stats, sums, full, report, card };
+  }
+  function table(data, costs, keep = 0, required = 0) {
+    const { stats, sums, full, card } = data;
+    ok(
+      [keep, required].every((m) => natural(m) && m <= full) && !(keep & required),
+      "请检查必选与保留项。",
+    );
+    ok(
+      costs.length === stats.n && costs.every((c) => Number.isInteger(c) && c >= 1 && c <= 9),
+      "每项目录代价须为 1 至 9 的整数。",
+    );
+    const penalty = new Uint8Array(full + 1);
+    const levels = Array(costs.reduce((a, b) => a + b) + 1).fill(null);
+    let tried = 0;
+    for (let mask = 0; mask <= full; mask++) {
+      if (mask) penalty[mask] = penalty[mask & (mask - 1)] + costs[31 - Math.clz32(mask & -mask)];
+      if (mask & keep || (mask & required) !== required) continue;
+      tried++;
+      const cost = penalty[mask],
+        amount = sums[mask];
+      const old = levels[cost];
+      if (!old || old.bytes < amount || (old.bytes === amount && old.entries > card[mask]))
+        levels[cost] = { cost, bytes: amount, entries: card[mask], mask, count: 1, must: mask, may: mask };
+      else if (old.bytes === amount && old.entries === card[mask]) {
+        old.count++;
+        old.must &= mask;
+        old.may |= mask;
+      }
+    }
+    let high = -1;
+    const frontier = levels.filter((p) => {
+      if (!p || p.bytes <= high) return false;
+      high = p.bytes;
+      return true;
+    });
+    return { frontier, tried, high };
+  }
+  function choose(index, target) {
+    ok(natural(target), "目标需为有效的非负字节数。");
+    const plans = index.frontier,
+      plan = plans.find((p) => p.bytes >= target) || plans[plans.length - 1];
+    const previous = plans[plans.indexOf(plan) - 1];
+    return { ...plan, possible: plan.bytes >= target, previous };
+  }
+  function explain(data, mask) {
+    const { report, sums, full } = data;
+    ok(natural(mask) && mask <= full, "无效目录组合。");
+    let alone = 0,
+      names = 0,
+      touched = 0,
+      external = 0;
+    const marginal = [];
+    for (let i = 0; i < report.roots.length; i++) {
+      const b = bit(i);
+      if (b & mask) {
+        alone += sums[b];
+        names += report.roots[i].bytes;
+      }
+      marginal.push(Math.abs(sums[mask] - sums[mask ^ b]));
+    }
+    for (const g of report.groups)
+      if (g.mask & mask) {
+        touched += g.bytes;
+        if (g.outside) external += g.bytes;
+      }
+    return {
+      names,
+      alone,
+      together: sums[mask] - alone,
+      external,
+      unselected: touched - external - sums[mask],
+      repeated: names - touched,
+      marginal,
+      bytes: sums[mask],
+    };
+  }
+  function category(g, mask) {
+    if (g.outside) return "external";
+    if ((g.mask & mask) !== g.mask) return "kept";
+    return one(g.mask) ? "alone" : "shared";
+  }
+  // Binary subdivision of sorted values. Percent-based layout adapts to any display width.
+  function tiles(items, w = 800, h = 270) {
+    const a = items.filter((g) => g.bytes > 0).sort((x, y) => y.bytes - x.bytes);
+    const lengths = [0],
+      out = [];
+    for (const g of a) lengths.push(lengths.at(-1) + g.bytes);
+    function divide(l, r, x, y, width, height) {
+      if (r === l) return;
+      if (r - l === 1) {
+        out.push({ ...a[l], x, y, width, height });
+        return;
+      }
+      const total = lengths[r] - lengths[l];
+      let split = l + 1;
+      while (
+        split + 1 < r &&
+        Math.abs(lengths[split + 1] - lengths[l] - total / 2) <
+          Math.abs(lengths[split] - lengths[l] - total / 2)
+      )
+        split++;
+      const share = (lengths[split] - lengths[l]) / total;
+      if (width > height) {
+        divide(l, split, x, y, width * share, height);
+        divide(split, r, x + width * share, y, width * (1 - share), height);
+      } else {
+        divide(l, split, x, y, width, height * share);
+        divide(split, r, x, y + height * share, width, height * (1 - share));
+      }
+    }
+    divide(0, a.length, 0, 0, w, h);
+    return out;
+  }
+  return { check, prepare, table, choose, explain, category, tiles, names };
+})();
+if (typeof module !== "undefined") module.exports = Ledger;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  F = Ledger;
+const units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
+const unit = (v) => (v ? Math.min(5, Math.floor(Math.log2(v) / 10)) : 0);
+const format = (v, u = unit(v)) =>
+  Number((v / 1024 ** u).toFixed(2)).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + units[u];
+const number = (v) => v.toLocaleString("en-US");
+const cats = { shared: "共同计入", alone: "独立计入", kept: "仍有链接", external: "范围外持有" };
+const roles = ["候选", "保留", "必选"];
+const ids = (r, m) => F.names(r, m).join(" · ");
+let report, data, isDemo, index, costs, states, keep, required, target, plan, account, tiles, activeTile;
+function example() {
+  const roots = Array.from({ length: 7 }, (_, j) => ({ id: "R0" + (j + 1), entries: 0, bytes: 0 }));
+  const groups = [
+    [1, 2],
+    [2, 1],
+    [4, 4],
+    [8, 6],
+    [16, 1],
+    [32, 2],
+    [64, 5],
+    [3, 24],
+    [6, 8],
+    [12, 10],
+    [7, 12],
+    [56, 18],
+    [48, 11],
+    [72, 9],
+    [66, 12, true],
+    [64, 5, true],
+    [127, 16],
+  ].map(([mask, gb, outside = false]) => {
+    const bytes = gb * 2 ** 30,
+      files = gb * 13 + 1;
+    roots.forEach((r, i) => {
+      if (mask & (1 << i)) {
+        r.bytes += bytes;
+        r.entries += files;
+      }
+    });
+    return { mask, bytes, files, outside };
+  });
+  loadData(
+    { format: "LinkLedger/v1", roots, groups, skipped: { mounts: 0, redirected: 0, special: 0 } },
+    true,
+  );
+}
+function loadData(obj, demo = false) {
+  const prepared = F.prepare(obj);
+  isDemo = demo;
+  data = prepared;
+  report = obj;
+  const { unique, logical, ignored } = data.stats;
+  $("source").textContent = demo ? "示例快照" : "本地报告";
+  $("stats").textContent = `按路径 ${format(logical)}　/　去重 ${format(unique)}`;
+  $("skips").textContent = `跳过 ${number(ignored)} 个特殊项目或跳转入口。`;
+  $("error").textContent = "";
+  const groups = obj.groups.slice().sort((a, b) => b.bytes - a.bytes);
+  const visible = groups.slice(0, 44);
+  if (groups.length > 44)
+    visible.push({ bytes: groups.slice(44).reduce((a, b) => a + b.bytes, 0), etc: groups.length - 44 });
+  tiles = F.tiles(visible);
+  activeTile = 0;
+  reset();
+}
+function reset() {
+  states = report.roots.map((r, i) => (isDemo && i === 6 ? 1 : 0));
+  costs = isDemo ? [2, 2, 2, 3, 4, 5, 8] : states.map(() => 1);
+  const m = data.sums[data.full];
+  target = isDemo ? 42 * 2 ** 30 : Math.ceil(m / 2);
+  $("unit").value = String(unit(m));
+  renderRows();
+  sync();
+  recalc();
+}
+function sync() {
+  const v = Number($("unit").value);
+  $("quota").value = String(target / 1024 ** v);
+  $("slider").value = String(
+    Math.min(1000, Math.round((1000 * target) / Math.max(1, data.sums[data.full]))),
+  );
+}
+function renderRows() {
+  const options = (arr, selected) =>
+    arr.map((s, i) => `<option value="${i}" ${i === selected ? "selected" : ""}>${s}</option>`).join("");
+  $("list").innerHTML =
+    `<div class="row labels"><span>目录</span><span>按路径</span><span>单独计入</span><span>切换差值</span><span>代价</span><span>条件</span></div>` +
+    report.roots
+      .map(
+        (r, i) =>
+          `<div class="row" data-row="${i}"><b><i></i>${r.id}</b><span>${format(r.bytes)}</span><span>${format(data.sums[1 << i])}</span><span class="delta"></span><select data-cost="${i}" aria-label="${r.id} 代价">${options([1, 2, 3, 4, 5, 6, 7, 8, 9], costs[i] - 1)}</select><select data-role="${i}" aria-label="${r.id} 条件">${options(roles, states[i])}</select></div>`,
+      )
+      .join("");
+}
+$("list").onchange = (e) => {
+  const id = e.target.dataset;
+  if (id.cost !== undefined) costs[+id.cost] = 1 + Number(e.target.value);
+  if (id.role !== undefined) states[+id.role] = Number(e.target.value);
+  recalc();
+};
+function recalc() {
+  keep = 0;
+  required = 0;
+  states.forEach((s, i) => {
+    if (s === 1) keep |= 1 << i;
+    else if (s === 2) required |= 1 << i;
+  });
+  index = F.table(data, costs, keep, required);
+  draw();
+}
+function mapInfo(j) {
+  const g = tiles[j];
+  if (!g) {
+    $("caption").textContent = "没有非零长度的文件。";
+    return;
+  }
+  activeTile = j;
+  for (const b of $("blocks").children) b.classList.toggle("active", +b.dataset.tile === j);
+  if (g.etc) {
+    $("caption").textContent = `另有 ${number(g.etc)} 组　·　${format(g.bytes)}。全部参与计算。`;
+    return;
+  }
+  const label = ids(report, g.mask);
+  const missing = g.mask & ~plan.mask;
+  const reason = g.outside ? "存在范围外链接" : missing ? "另需 " + ids(report, missing) : "全部链接已覆盖";
+  $("caption").textContent = `${label}　/　${number(g.files)} 个文件　/　${format(g.bytes)}　/　${reason}`;
+}
+function map() {
+  const sums = { shared: 0, alone: 0, kept: 0, external: 0 };
+  for (const g of report.groups) sums[F.category(g, plan.mask)] += g.bytes;
+  $("keys").innerHTML = Object.entries(cats)
+    .map(([k, name]) => `<span><i class="${k}"></i>${name} <b>${format(sums[k])}</b></span>`)
+    .join("");
+  $("blocks").innerHTML = tiles
+    .map((g, j) => {
+      const cat = g.etc ? "other" : F.category(g, plan.mask);
+      const label = g.etc ? "其他" : ids(report, g.mask);
+      const geometry = `left:${g.x / 8}%;top:${g.y / 2.7}%;width:${g.width / 8}%;height:${g.height / 2.7}%`;
+      return `<button data-tile="${j}" class="${cat}" title="${label} / ${format(g.bytes)}" style="${geometry}">${g.width > 72 && g.height > 32 ? `<b>${format(g.bytes)}</b>` : ""}${g.width > 94 && g.height > 55 ? `<span>${label}</span>` : ""}</button>`;
+    })
+    .join("");
+  mapInfo(activeTile);
+}
+$("blocks").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) mapInfo(+b.dataset.tile);
+};
+function curve() {
+  const { frontier: points, high } = index;
+  const last = points.at(-1).cost || 1;
+  const x = (c) => 17 + (c / last) * 286,
+    y = (v) => 98 - (84 * v) / Math.max(high, 1);
+  const d = `M17 98` + points.map((p) => `H${x(p.cost)}V${y(p.bytes)}`).join("");
+  $("curve").innerHTML =
+    `<path d="${d}V98Z" fill="#e4f3e9"/><path d="M17 14H303M17 56H303M17 98H303" stroke="#bdcfc8" stroke-dasharray="3 3"/><path d="${d}" fill="none" stroke="#228771" stroke-width="2.2"/>
+ <text x="13" y="118">0</text><text x="307" y="118" text-anchor="end">代价 ${points.at(-1).cost}</text>` +
+    points
+      .map(
+        (p, i) =>
+          `<circle data-pt="${i}" cx="${x(p.cost)}" cy="${y(p.bytes)}" r="${plan.cost === p.cost ? 6 : 4}" fill="${p.cost === plan.cost ? "#183b48" : "#28947e"}" stroke="white" stroke-width="1.5"><title>代价 ${p.cost} / ${format(p.bytes)}</title></circle>`,
+      )
+      .join("");
+  $("volume").textContent = number(index.tried) + " 种组合";
+  $("why").textContent = plan.possible
+    ? plan.previous
+      ? `代价低于 ${plan.cost} 时，最多计入 ${format(plan.previous.bytes)}。`
+      : "在当前条件下，最低代价已经达标。"
+    : `距目标仍差 ${format(target - plan.bytes)}。可检查保留条件或降低目标。`;
+  if (plan.count > 1) $("why").textContent += ` 有 ${number(plan.count)} 个并列方案。`;
+}
+function draw() {
+  plan = F.choose(index, target);
+  account = F.explain(data, plan.mask);
+  $("value").textContent = format(plan.bytes);
+  $("notice").textContent =
+    `${plan.possible ? "已达到目标" : "目标不可达"}　·　代价 ${plan.cost}　·　${plan.entries} 个目录`;
+  $("notice").classList.toggle("warn", !plan.possible);
+  $("max").textContent = "最多 " + format(index.high);
+  $("picks").innerHTML =
+    F.names(report, plan.mask)
+      .map((n) => `<b>${n}</b>`)
+      .join("") || "未选择目录";
+  $("formula").innerHTML = [
+    ["按路径合计", account.names],
+    ["减去重复引用", account.repeated],
+    ["减去其他目录持有", account.unselected],
+    ["减去范围外持有", account.external],
+  ]
+    .map(([s, v], i) => `<div><span>${s}</span><b>${i && v ? "− " : ""}${format(v)}</b></div>`)
+    .join("");
+  for (const row of document.querySelectorAll("[data-row]")) {
+    const i = +row.dataset.row,
+      on = Boolean(plan.mask & (1 << i));
+    row.classList.toggle("picked", on);
+    row.querySelector(".delta").textContent = (on ? "−" : "+") + format(account.marginal[i]);
+    row.title = "仅反转此目录时的计入量变化，不考虑保留和必选条件";
+  }
+  map();
+  curve();
+}
+
+$("curve").onclick = (e) => {
+  if (e.target.dataset.pt === undefined) return;
+  target = index.frontier[+e.target.dataset.pt].bytes;
+  sync();
+  draw();
+};
+$("unit").innerHTML = units.map((u, i) => `<option value="${i}">${u}</option>`).join("");
+$("unit").onchange = sync;
+$("quota").onchange = () => {
+  const q = Math.round(+$("quota").value * 1024 ** +$("unit").value);
+  if ($("quota").value === "" || !Number.isSafeInteger(q) || q < 0) {
+    $("error").textContent = "请输入有效的非负目标数值。";
+    sync();
+    return;
+  }
+  $("error").textContent = "";
+  target = q;
+  sync();
+  draw();
+};
+$("slider").oninput = () => {
+  target = Math.round(data.sums[data.full] * (+$("slider").value / 1000));
+  $("error").textContent = "";
+  sync();
+  draw();
+};
+let seq = 0;
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  if (!f) return;
+  $("file").value = "";
+  const gen = ++seq;
+  try {
+    if (f.size > 18000000) throw Error("报告过大，请缩小扫描范围。");
+    const bytes = await f.arrayBuffer();
+    if (gen !== seq) return;
+    const tag = new Uint8Array(bytes)[0] === 255 ? "utf-16le" : "utf-8";
+    loadData(JSON.parse(new TextDecoder(tag, { fatal: true }).decode(bytes)));
+  } catch (e) {
+    $("error").textContent = e instanceof SyntaxError ? "JSON 无法解析，已保留上次结果。" : e.message;
+  }
+};
+function download(name, bytes, mime) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("guide").onclick = () => $("info").showModal();
+$("script").onclick = () =>
+  download(
+    "linkledger.py",
+    Uint8Array.from(atob($("python").textContent.trim()), (c) => c.charCodeAt(0)),
+    "application/octet-stream",
+  );
+$("clear").onclick = reset;
+$("example").onclick = () => {
+  seq++;
+  example();
+};
+$("report").onclick = () => {
+  const result = {
+    format: "LinkLedger/plan-v1",
+    demo: isDemo,
+    unit: "logical bytes",
+    target,
+    feasible: plan.possible,
+    cost: plan.cost,
+    maxBytes: index.high,
+    tried: index.tried,
+    selected: F.names(report, plan.mask),
+    ties: plan.count,
+    inAll: F.names(report, plan.must),
+    inSome: F.names(report, plan.may),
+    roots: report.roots.map((r, i) => ({
+      id: r.id,
+      cost: costs[i],
+      status: ["candidate", "keep", "required"][states[i]],
+      entries: r.entries,
+      bytes: r.bytes,
+    })),
+    totals: data.stats,
+    breakdown: account,
+    frontier: index.frontier.map((p) => ({
+      cost: p.cost,
+      bytes: p.bytes,
+      chosen: F.names(report, p.mask),
+    })),
+  };
+  download("LinkLedger-plan.json", JSON.stringify(result, null, 2), "application/json");
+};
+example();
+
+    </script>
+  </body>
+</html>

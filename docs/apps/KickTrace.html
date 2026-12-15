@@ -1,0 +1,1721 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KickTrace · 动作连拍合成</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --base: #121315;
+  --panel: #1b1c20;
+  --ink: #f4f4f4;
+  --dim: #abaeb7;
+  --stroke: #35363c;
+  --orange: #ff754a;
+  --aqua: #68ebd7;
+  --mono: "Cascadia Code", Consolas, monospace;
+  background: var(--base);
+  color: var(--ink);
+  font:
+    14px "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+main,
+header {
+  width: min(94%, 1460px);
+  margin: auto;
+}
+header,
+.word,
+.head,
+.tabs,
+nav,
+.split,
+.last,
+.under,
+.tools,
+.trim {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 20px 0;
+}
+.word {
+  font:
+    900 italic 31px Arial,
+    sans-serif;
+  letter-spacing: -1.6px;
+}
+.sub {
+  padding-left: 19px;
+  border-left: 1px solid #4e4e54;
+  letter-spacing: 1px;
+  color: #d8d9e0;
+  margin-left: 10px;
+}
+nav {
+  margin-left: auto;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+.open,
+.file {
+  cursor: pointer;
+  background: #28292f;
+  border: 1px solid #42444e;
+  border-radius: 7px;
+  padding: 10px 15px;
+  font-weight: 600;
+}
+button:hover,
+select:hover,
+.open:hover,
+.file:hover {
+  border-color: var(--orange);
+  color: white;
+}
+button:disabled,
+input:disabled {
+  opacity: 0.38;
+  cursor: wait;
+}
+button:focus-visible,
+.open:focus-within,
+.file:focus-within {
+  outline: 2px solid var(--aqua);
+}
+.file,
+.open {
+  position: relative;
+  overflow: hidden;
+}
+input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#guide,
+#demo {
+  background: none;
+  border-color: transparent;
+  font-weight: 500;
+  padding: 10px;
+}
+.accent {
+  background: var(--orange);
+  color: #1c100b;
+  border-color: transparent;
+}
+.accent:hover {
+  background: #ff966f;
+  color: #211811;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 326px;
+  gap: 17px;
+  padding-bottom: 24px;
+}
+.visual,
+aside,
+.timeline,
+dialog {
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  min-width: 0;
+}
+.visual {
+  padding: 0 17px;
+  display: flex;
+  flex-direction: column;
+}
+.head {
+  padding: 15px 0;
+}
+h1,
+h2 {
+  font-size: 16px;
+  letter-spacing: 0.3px;
+}
+.head > span,
+#note,
+.under strong,
+.hint,
+.last,
+.split,
+.metric p,
+section label,
+dialog p,
+#msg {
+  font-size: 13px;
+  color: var(--dim);
+}
+#dims {
+  font: 13px var(--mono);
+  white-space: nowrap;
+}
+.tabs {
+  margin-left: auto;
+}
+.tabs,
+.tools {
+  background: #121315;
+  border-radius: 7px;
+  gap: 2px;
+  padding: 3px;
+}
+.tabs button,
+.tools button,
+.last button,
+#median {
+  font-size: 13px;
+  padding: 6px 14px;
+  color: var(--dim);
+  font-weight: 500;
+  background: none;
+  border-color: transparent;
+  border-radius: 5px;
+}
+.tabs [aria-pressed="true"],
+.tools [aria-pressed="true"] {
+  background: #36373e;
+  color: white;
+}
+.tabs button:hover,
+.tools button:hover,
+.last button:hover {
+  color: var(--orange);
+}
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  background: #111214;
+  border-radius: 7px;
+}
+#screen {
+  width: 100%;
+  max-height: min(70vh, 730px);
+  display: block;
+  object-fit: contain;
+}
+#busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #14151adf;
+  letter-spacing: 1px;
+}
+#busy[hidden] {
+  display: none;
+}
+.under {
+  padding: 14px 0;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.under strong {
+  font: 12px var(--mono);
+  color: var(--aqua);
+}
+aside {
+  display: flex;
+  flex-direction: column;
+}
+.metric,
+section {
+  padding: 18px 20px;
+}
+.metric h2 {
+  font-weight: 500;
+  color: #c5c7cf;
+  font-size: 14px;
+}
+.big {
+  font:
+    700 clamp(40px, 3.7vw, 57px) Arial,
+    sans-serif;
+  letter-spacing: -2px;
+  display: inline-block;
+  margin: 5px 14px 7px 0;
+  color: var(--orange);
+}
+#compare {
+  font: 13px var(--mono);
+  color: var(--dim);
+  white-space: nowrap;
+}
+.levels button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 57px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  font: 14px var(--mono);
+  background: none;
+  text-align: left;
+  color: var(--dim);
+}
+.levels button:hover {
+  background: #292b32;
+}
+.levels button[aria-pressed="true"] {
+  border-color: var(--aqua);
+}
+.levels b {
+  font-weight: 500;
+  text-align: right;
+  color: #fff;
+}
+.levels em,
+.levels i {
+  height: 8px;
+  display: block;
+  border-radius: 2px;
+  background: #3f414b;
+}
+.levels i {
+  background: linear-gradient(90deg, #b63e26, #ff8457);
+}
+.metric p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+section,
+.last {
+  border-top: 1px solid var(--stroke);
+}
+section {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  flex: 1;
+  gap: 8px;
+}
+section label {
+  display: block;
+}
+output {
+  float: right;
+  font: 14px var(--mono);
+  color: white;
+}
+input[type="range"] {
+  width: 100%;
+  margin: 2px 0 11px;
+  cursor: pointer;
+  accent-color: var(--orange);
+}
+.split,
+.last {
+  justify-content: space-between;
+}
+select,
+.file,
+#median {
+  padding: 7px 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: white;
+}
+.ref {
+  margin-top: 7px;
+}
+#median {
+  color: var(--dim);
+}
+.last {
+  padding: 12px 20px;
+}
+#json {
+  color: var(--orange);
+  padding: 3px 0;
+}
+.timeline {
+  grid-column: 1/-1;
+  padding: 0 17px 15px;
+}
+.timeline .head {
+  gap: 19px;
+}
+.hint {
+  margin-left: auto;
+}
+#tray {
+  display: grid;
+  grid-template-columns: repeat(21, minmax(0, 1fr));
+  gap: 4px;
+}
+#tray button {
+  background: #151619;
+  border: 2px solid transparent;
+  padding: 3px;
+  min-width: 0;
+  position: relative;
+}
+#tray canvas {
+  width: 100%;
+  border-radius: 3px;
+}
+#tray small {
+  display: block;
+  color: var(--dim);
+  font: 12px var(--mono);
+  margin: 3px 0 1px;
+}
+#tray .chosen {
+  border-color: var(--orange);
+  background: #382821;
+}
+#tray .chosen small {
+  color: var(--orange);
+}
+#tray .watch,
+#tray button:hover {
+  border-color: var(--aqua);
+}
+#tray .skip canvas {
+  opacity: 0.25;
+}
+#tray i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-style: normal;
+  font-size: 13px;
+  color: white;
+  background: #101015ca;
+  border-radius: 0 2px 0 4px;
+}
+#tray i:not(:empty) {
+  padding: 0 4px;
+}
+#msg:not(:empty),
+#err {
+  color: #ff926e;
+  margin-top: 14px;
+}
+dialog {
+  width: min(93vw, 560px);
+  color: inherit;
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #000a;
+}
+dialog p {
+  line-height: 1.8;
+  margin: 13px 0;
+  color: #d4d4dc;
+}
+form {
+  float: right;
+}
+form button,
+.trim button {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+video {
+  width: 100%;
+  max-height: 40vh;
+  background: black;
+}
+.trim {
+  margin: 12px 0;
+}
+.trim input {
+  background: #141419;
+  border: 1px solid var(--stroke);
+  border-radius: 5px;
+  padding: 6px 10px;
+  margin: 6px 0;
+  width: 100%;
+}
+@media (max-width: 1150px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 291px;
+    gap: 13px;
+  }
+  .metric,
+  section,
+  .last {
+    padding: 13px 14px;
+  }
+  .visual {
+    padding: 0 12px;
+  }
+  .head {
+    flex-wrap: wrap;
+  }
+  .big {
+    font-size: 37px;
+  }
+  .sub {
+    display: none;
+  }
+  #tray {
+    gap: 2px;
+  }
+  #tray button {
+    padding: 1px;
+  }
+  .levels button {
+    padding: 4px;
+  }
+}
+@media (max-width: 930px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .timeline {
+    grid-row: 2;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  section {
+    border-top: 0;
+    border-left: 1px solid var(--stroke);
+  }
+  .last {
+    grid-column: 1/-1;
+  }
+  #tray {
+    grid-template-columns: repeat(11, 1fr);
+    gap: 4px;
+  }
+  header {
+    padding: 14px 0;
+  }
+  .word {
+    font-size: 25px;
+  }
+  .word svg {
+    width: 36px;
+  }
+  nav {
+    gap: 4px;
+  }
+  button,
+  .open {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .hint {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  header {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .sub {
+    display: block;
+    font-size: 12px;
+    border: none;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    margin: 0;
+  }
+  .head {
+    padding: 10px 0;
+    gap: 7px;
+  }
+  #guide,
+  #demo,
+  nav button,
+  .open {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+  .tabs button,
+  .tools button {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  .tabs {
+    margin-left: auto;
+  }
+  .visual {
+    padding: 0 9px;
+  }
+  #dims {
+    display: none;
+  }
+  h1,
+  h2 {
+    font-size: 14px;
+  }
+  .timeline {
+    padding: 0 9px 10px;
+  }
+  #tray {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .under {
+    padding: 10px 0;
+  }
+  .under strong,
+  #note {
+    font-size: 11px;
+  }
+  aside {
+    display: flex;
+  }
+  .timeline .head {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  section {
+    border: 0;
+    border-top: 1px solid var(--stroke);
+  }
+  .visual,
+  aside,
+  .timeline {
+    border-radius: 10px;
+  }
+  .levels button {
+    padding: 7px;
+  }
+  .trim label {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  #guide,
+  #demo,
+  nav button,
+  .open {
+    font-size: 11px;
+    padding: 7px 4px;
+  }
+  .tools button,
+  .tabs button {
+    font-size: 11px;
+    padding: 5px 6px;
+  }
+  .sub {
+    display: none;
+  }
+  header {
+    justify-content: center;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="word">
+        <svg viewBox="0 0 49 36" width="46" aria-hidden="true">
+          <path d="M1 33L12 3H20L9 33ZM14 33L25 3H33L22 33ZM27 33L38 3H46L35 33Z" fill="#ff6c41" /></svg
+        >KickTrace
+      </div>
+      <div class="sub">动作连拍合成</div>
+      <nav>
+        <button id="guide">使用说明</button><button id="demo">骑行示例</button
+        ><label class="open">＋ 导入视频<input id="file" type="file" accept="video/*" /></label
+        ><button id="png" class="accent" disabled>↓　导出 PNG</button>
+      </nav>
+    </header>
+    <main>
+      <div class="workspace">
+        <div class="visual">
+          <div class="head">
+            <h1 id="name">日落飞跃</h1>
+            <span id="dims"></span>
+            <div class="tabs">
+              <button id="best" aria-pressed="true">避让合成</button><button id="uniform">等时对比</button
+              ><button id="clean">背景</button>
+            </div>
+          </div>
+          <div class="stage">
+            <canvas id="screen" width="1600" height="900" aria-label="连续动作合成画面"></canvas>
+            <div id="busy" role="status">准备 21 个瞬间…</div>
+          </div>
+          <div class="under"><span id="note"></span><strong id="backend"></strong></div>
+        </div>
+        <aside>
+          <div class="metric">
+            <h2>最低可见比例</h2>
+            <span class="big" id="worst">—</span><span id="compare"></span>
+            <div class="levels" id="levels"></div>
+            <p id="detail">点选色条，检查单帧被遮挡的部分。</p>
+          </div>
+          <section>
+            <label for="count">合成帧数 <output id="countOut">6 帧</output></label>
+            <input id="count" type="range" min="2" max="8" value="6" />
+            <label for="threshold">前景差异阈值 <output id="thresholdOut">45</output></label>
+            <input id="threshold" type="range" min="5" max="180" value="45" />
+            <div class="split">
+              <span>叠放顺序</span
+              ><select id="direction" aria-label="叠放顺序">
+                <option value="0">后帧在上</option>
+                <option value="1">前帧在上</option>
+              </select>
+            </div>
+            <div class="split ref">
+              <label class="file" id="refLabel"
+                >载入空镜<input id="plate" type="file" accept="image/png,image/jpeg,image/webp" /></label
+              ><button id="median">恢复自动背景</button>
+            </div>
+          </section>
+          <div class="last"><span id="tried"></span><button id="json" disabled>导出记录 ↓</button></div>
+        </aside>
+        <div class="timeline">
+          <div class="head">
+            <h2>21 个候选帧</h2>
+            <div class="tools">
+              <button id="pin" aria-pressed="true">锁定</button
+              ><button id="ban" aria-pressed="false">排除</button><button id="reset">清除标记</button>
+            </div>
+            <span class="hint">橙色为入选帧　/　◆ 锁定　× 排除</span>
+          </div>
+          <div id="tray"></div>
+          <p id="msg" role="status"></p>
+        </div>
+      </div>
+    </main>
+    <dialog id="clip">
+      <form method="dialog"><button id="cancel">取消</button></form>
+      <h2>选择动作片段</h2>
+      <p>选择主体开始移动到动作结束的范围。建议使用机位固定、光线稳定的短片。</p>
+      <video id="source" controls muted playsinline></video>
+      <div class="trim">
+        <label
+          >起点（秒）<input id="start" type="number" min="0" step=".001" value="0" /><button id="in">
+            使用播放位置
+          </button></label
+        >
+        <label
+          >终点（秒）<input id="end" type="number" min="0" step=".001" /><button id="out">
+            使用播放位置
+          </button></label
+        >
+      </div>
+      <p id="err"></p>
+      <button id="apply" class="accent">抽取 21 帧</button>
+    </dialog>
+    <dialog id="help">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>把一个动作放进一张照片</h2>
+      <p>
+        导入固定机位的视频，再选定起止时间。最多使用 1600 像素长边和 144 万像素，等时抽取 21
+        个画面。示例用程序绘制，腾空段特意放慢。视频内容仅在本地处理。
+      </p>
+      <p>
+        逐像素取 21 帧的 RGB
+        通道中值估计背景。某处若有一半以上时间被主体占据，背景可能会出现残影。可导入同角度、同构图的无人空镜图替代。移动镜头、照明突变和树影可能使前景识别失准。
+      </p>
+      <p>
+        先看「背景」，再调阈值。变化最大的颜色通道超过阈值时，像素算作前景。合成时对边缘保留 14
+        级过渡。小于最大前景面积 4% 或少于 3 格的帧会被忽略。
+      </p>
+      <p>
+        点击缩略图可锁定或排除某一帧，再点取消。搜索在所有允许的子集中优先提高最差一帧的可见比例，其次提高平均值，再尽量接近等时间隔。「等时对比」在相同锁定和排除限制下优先匹配等间隔时间。
+      </p>
+      <p>
+        点击单帧色条，青色表示可见，红色表示被任一上层遮住。比例按最长边 192
+        格的分析网格估计，每格至少四分之一像素属于前景才计入。它衡量检测到的前景面积，无法判断动作是否优美或人脸是否清晰。
+      </p>
+      <p>
+        导出 PNG 始终保存当前选帧的合成图，不含检查色块。JSON
+        保存取样时刻、锁定与排除设置、选帧和遮挡比例。视频时间是请求的定位时刻，受浏览器解码精度影响。
+      </p>
+    </dialog>
+    <script>
+      "use strict";
+function makePlanner() {
+  const N = 21;
+  function grid(w, h) {
+    const scale = 192 / Math.max(w, h);
+    const width = Math.max(8, Math.round(w * scale)),
+      height = Math.max(8, Math.round(h * scale));
+    const index = new Uint16Array(w * h),
+      sizes = new Uint32Array(width * height);
+    for (let y = 0, p = 0; y < h; y++) {
+      const row = Math.floor((y * height) / h) * width;
+      for (let x = 0; x < w; x++, p++) sizes[(index[p] = row + Math.floor((x * width) / w))]++;
+    }
+    return { width, height, index, sizes };
+  }
+  function pop(x) {
+    x -= (x >>> 1) & 0x55555555;
+    x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+    return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
+  }
+  function pack(values) {
+    const words = new Uint32Array(Math.ceil(values.length / 32));
+    for (let i = 0; i < values.length; i++) if (values[i]) words[i >>> 5] |= 1 << (i & 31);
+    return words;
+  }
+  function measure(words) {
+    let count = 0;
+    const keys = [];
+    for (let i = 0; i < words.length; i++)
+      if (words[i]) {
+        count += pop(words[i]);
+        keys.push(i);
+      }
+    return { words, count, keys };
+  }
+  function delta(img, ref) {
+    const diff = new Uint8Array(ref.length / 4);
+    for (let j = 0, i = 0; i < diff.length; i++, j += 4) {
+      diff[i] = Math.max(
+        Math.abs(img[j] - ref[j]),
+        Math.abs(img[j + 1] - ref[j + 1]),
+        Math.abs(img[j + 2] - ref[j + 2]),
+      );
+    }
+    return diff;
+  }
+  function mask(residual, g, t) {
+    const cells = new Uint32Array(g.sizes.length);
+    for (let i = 0; i < residual.length; i++) if (residual[i] > t) cells[g.index[i]]++;
+    return pack(cells.map((v, k) => +(v > 0 && v * 4 >= g.sizes[k])));
+  }
+  function active(masks) {
+    const areas = masks.map((m) => measure(m).count);
+    const limit = Math.max(3, Math.ceil(Math.max(...areas) * 0.04));
+    return areas.map((n) => n >= limit);
+  }
+  // Each selected frame must survive the union of ALL layers painted over it.
+  function solve(masks, { k, pins = [], forbid = [], reverse = false }) {
+    const n = masks.length;
+    if (
+      n < 2 ||
+      n > N ||
+      !Number.isInteger(k) ||
+      k < 2 ||
+      k > 8 ||
+      k > n ||
+      masks.some((m) => m.length !== masks[0].length)
+    )
+      throw Error("帧数或蒙版尺寸无效。");
+    if ([...pins, ...forbid].some((i) => !Number.isInteger(i) || i < 0 || i >= n))
+      throw Error("帧编号无效。");
+    const rows = masks.map(measure);
+    const on = active(masks);
+    const req = new Set(pins);
+    if (req.size > k) throw Error("锁定数量超过合成帧数，请先取消部分锁定。");
+    const valid = on.map((b, j) => b && !forbid.includes(j));
+    if (pins.some((j) => !valid[j])) throw Error("锁定帧的前景太少或已排除，请取消锁定或调低阈值。");
+    const ids = valid.flatMap((b, i) => (b ? [i] : []));
+    if (ids.length < k) throw Error("有效帧不足，请调低阈值或减少合成数量。");
+    if (!reverse) ids.reverse();
+    const needed = Array(ids.length + 1).fill(0);
+    for (let j = ids.length - 1; j >= 0; j--) needed[j] = needed[j + 1] + Number(req.has(ids[j]));
+    const layers = Array.from({ length: k + 1 }, () => new Uint32Array(masks[0].length));
+    const retained = new Float64Array(k),
+      choice = new Int32Array(k);
+    let tried = 0,
+      best = null,
+      uniform = null;
+    function quality(p, w, s, c) {
+      if (!p) return true;
+      if (Math.abs(w - p.worst) > 1e-12) return w > p.worst;
+      if (Math.abs(s - p.sum) > 1e-12) return s > p.sum;
+      return c < p.cadence;
+    }
+    function save(worst, sum, cadence) {
+      return { ids: Array.from(choice), visible: Array.from(retained), worst, sum, cadence };
+    }
+    function visit(start, d, worst, sum, cadence) {
+      if (d === k) {
+        if (needed[start]) return;
+        tried++;
+        if (quality(best, worst, sum, cadence)) best = save(worst, sum, cadence);
+        if (
+          !uniform ||
+          cadence < uniform.cadence ||
+          (cadence === uniform.cadence && quality(uniform, worst, sum, cadence))
+        )
+          uniform = save(worst, sum, cadence);
+        return;
+      }
+      const used = layers[d],
+        out = layers[d + 1],
+        j = reverse ? d : k - 1 - d;
+      for (let p = start; p <= ids.length - (k - d); p++) {
+        const id = ids[p],
+          lock = req.has(id);
+        if (needed[p + 1] <= k - d - 1) {
+          const { keys, words, count } = rows[id];
+          if (d + 1 < k) out.set(used);
+          let show = 0;
+          for (let q = 0; q < keys.length; q++) {
+            const u = keys[q];
+            show += pop(words[u] & (-1 - used[u]));
+            if (d + 1 < k) out[u] |= words[u];
+          }
+          const f = show / count;
+          choice[j] = id;
+          retained[j] = f;
+          visit(p + 1, d + 1, Math.min(worst, f), sum + f, cadence + (id * (k - 1) - j * (n - 1)) ** 2);
+        }
+        if (lock) break;
+      }
+    }
+    visit(0, 0, 1, 0, 0);
+    return { best, uniform, tried, areas: rows.map((r) => r.count), valid: on };
+  }
+  // RGB channelwise median with reusable insertion-sort scratch for a CPU fallback.
+  function median(frames) {
+    const n = frames.length;
+    if (!n || !(n % 2)) throw Error("需要奇数帧。");
+    const result = new Uint8ClampedArray(frames[0].length),
+      scratch = new Uint8Array(n);
+    for (let p = 0; p < result.length; p++) {
+      if (p % 4 === 3) {
+        result[p] = 255;
+        continue;
+      }
+      for (let j = 0; j < n; j++) {
+        const x = frames[j][p];
+        let i = j;
+        while (i && scratch[i - 1] > x) {
+          scratch[i] = scratch[i - 1];
+          i--;
+        }
+        scratch[i] = x;
+      }
+      result[p] = scratch[n >>> 1];
+    }
+    return result;
+  }
+  return { N, pack, pop, measure, grid, delta, mask, active, median, solve };
+}
+const KT = makePlanner();
+if (typeof module !== "undefined") module.exports = KT;
+
+    </script>
+    <script>
+      "use strict";
+// Original procedural coast and articulated rider. All coordinates in a 1600 x 900 frame.
+function coastline(c) {
+  const g = c.getContext("2d");
+  g.save();
+  g.scale(c.width / 1600, c.height / 900);
+  function path(s, style, line = 0) {
+    const p = new Path2D(s);
+    if (line) {
+      g.strokeStyle = style;
+      g.lineWidth = line;
+      g.stroke(p);
+    } else {
+      g.fillStyle = style;
+      g.fill(p);
+    }
+  }
+  function box(x, y, w, h, color) {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
+  }
+  function dot(x, y, r, color) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  let seed = 78;
+  function rand() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  }
+  const sky = g.createLinearGradient(0, 0, 0, 710);
+  [
+    [0, "#7170ac"],
+    [0.27, "#cd91ad"],
+    [0.64, "#ffad87"],
+    [1, "#ffe49d"],
+  ].forEach(([t, v]) => sky.addColorStop(t, v));
+  box(0, 0, 1600, 900, sky);
+  const flare = g.createRadialGradient(913, 494, 40, 913, 494, 526);
+  flare.addColorStop(0, "#ffedabda");
+  flare.addColorStop(1, "#ffb59100");
+  box(0, 0, 1600, 900, flare);
+  dot(913, 494, 131, "#fff4bc");
+  for (let i = 0; i < 50; i++) {
+    const x = rand() * 1810 - 170,
+      y = 80 + rand() * 428;
+    g.globalAlpha = 0.08 + rand() * 0.19;
+    const size = rand() * 160;
+    path(`M${x} ${y}q${size / 2} ${-3 - rand() * 11} ${size} -8l${size} 2Z`, "#fff0dd");
+  }
+  g.globalAlpha = 1;
+  for (let i = 0; i < 7; i++) {
+    const x = 1207 + rand() * 210,
+      y = 64 + rand() * 110;
+    path(`M${x - 10} ${y - 4}q8 0 10 5q5 -7 13 -7`, "#664669", 2);
+  }
+  path("M0 506L224 415 385 502 471 484 583 544 620 551 784 608 0 654Z", "#d37e84");
+  path("M1600 430L1528 427 1369 500 1256 482 1081 574 993 590 874 630 1600 632Z", "#dc8784");
+  for (let layer = 0; layer < 2; layer++) {
+    for (let x = -20; x < 1600; ) {
+      const w = 12 + rand() * (layer ? 69 : 32),
+        h = rand() * 130 * (0.18 + Math.abs(x - 890) / 850) + rand() * 39;
+      const y = 631 + layer * 18 - h;
+      const color = layer ? "#8e607d" : "#bc7484";
+      box(x, y, w, h + 60, color);
+      if (rand() < 0.6) box(x + 5, y - 10, w / 3, 15, color);
+      if (rand() < 0.18) box(x + w * 0.64, y - 38, 2, 44, color);
+      for (let xx = x + 5; xx < x + w - 3; xx += 8)
+        for (let yy = y + 9; yy < y + h - 3; yy += 12) if (rand() < 0.35) box(xx, yy, 4, 5, "#ffd2978a");
+      x += w + rand() * 7;
+    }
+  }
+  const sea = g.createLinearGradient(0, 634, 0, 850);
+  sea.addColorStop(0, "#e89087");
+  sea.addColorStop(1, "#735979");
+  box(0, 634, 1600, 270, sea);
+  for (let i = 0; i < 810; i++) {
+    const x = rand() * 1600,
+      y = rand() * 180;
+    box(
+      x,
+      634 + y,
+      rand() * 42,
+      rand() * 2.8,
+      Math.abs(x - 900) < 35 + rand() * (130 - y * 0.5) ? "#ffd594" : "#81577680",
+    );
+  }
+  const dark = "#393254";
+  path("M-30 250Q176 437 357 396M357 396Q594 508 789 518M1220 470Q1410 416 1610 246", "#563b61", 2);
+  for (const [x, y] of [
+    [357, 353],
+    [789, 493],
+    [1220, 430],
+  ]) {
+    box(x, y, 8, 820 - y, dark);
+    box(x - 20, y + 29, 46, 6, dark);
+    box(x - 12, y + 20, 4, 10, dark);
+    box(x + 16, y + 20, 4, 10, dark);
+  }
+  for (let i = 0; i < 20; i++) box(i * 85, 751, 6, 118, dark);
+  path("M0 751H1600M0 771H1600", dark, 6);
+  box(0, 827, 1600, 73, "#2a2848");
+  for (let flip = 0; flip < 2; flip++) {
+    g.save();
+    if (flip) {
+      g.translate(1600, 0);
+      g.scale(-1, 1);
+    }
+    path("M-4 780Q48 763 221 629L254 643L368 868L0 908Z", "#443458");
+    path("M0 834L196 704L272 851L0 930Z", "#312e4e");
+    path("M-4 781Q48 764 221 630L246 638", "#f7a88d", 9);
+    path("M-4 796Q49 781 223 646L246 652", "#745074", 7);
+    for (let k = 0; k < 5; k++) path(`M${284 + k * 17} 831l-19 -30`, "#ba7179", 7);
+    g.restore();
+  }
+  // Fine print grain is shared across frames.
+  const bg = g.getImageData(0, 0, c.width, c.height);
+  for (let i = 0; i < bg.data.length; i += 4) {
+    const a = (rand() - 0.5) * 9;
+    bg.data[i] += a;
+    bg.data[i + 1] += a;
+    bg.data[i + 2] += a;
+  }
+  g.putImageData(bg, 0, 0);
+  g.restore();
+}
+function rider(c, t) {
+  const g = c.getContext("2d", { willReadFrequently: true }),
+    tau = Math.PI * 2;
+  const u = t * 2 - 1,
+    s = 0.5 + 0.5 * (0.24 * u + 0.76 * u ** 3),
+    rise = Math.sin(s * Math.PI);
+  const x = 161 + 1278 * s,
+    y = 620 - 1100 * s * (1 - s);
+  g.save();
+  g.scale(c.width / 1600, c.height / 900);
+  g.translate(x, y);
+  g.rotate(Math.atan((2 * s - 1) * 0.825) - 0.13 * rise + 0.16 * Math.sin(tau * s));
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  const ink = "#151731",
+    teal = "#19505c",
+    aqua = "#49ddd1",
+    sock = "#fff4db",
+    sun = "#ff5d28";
+  function draw(s, col, w = 0) {
+    const p = new Path2D(s);
+    if (w) {
+      g.lineWidth = w;
+      g.strokeStyle = col;
+      g.stroke(p);
+    } else {
+      g.fillStyle = col;
+      g.fill(p);
+    }
+  }
+  function ball(a, b, r, col, w = 0) {
+    g.beginPath();
+    g.arc(a, b, r, 0, tau);
+    if (w) {
+      g.lineWidth = w;
+      g.strokeStyle = col;
+      g.stroke();
+    } else {
+      g.fillStyle = col;
+      g.fill();
+    }
+  }
+  function stroke(a, b, w, v) {
+    draw(`M${a}L${b}`, v, w);
+  }
+  function joint(a, b, p, q, sign) {
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1],
+      L = Math.hypot(dx, dy);
+    const m = (L * L + p * p - q * q) / (2 * L),
+      h = sign * Math.sqrt(Math.max(0, p * p - m * m));
+    return [a[0] + (dx * m - dy * h) / L, a[1] + (dy * m + dx * h) / L];
+  }
+  for (const cx of [-78, 78]) {
+    ball(cx, 0, 50, ink, 10);
+    ball(cx, 0, 44, teal, 4);
+    for (let i = 0; i < 14; i++) {
+      const v = (tau * i) / 14 + x / 50;
+      stroke([cx, 0], [cx + 44 * Math.cos(v), 44 * Math.sin(v)], 1.75, "#1d2345");
+    }
+    ball(cx, 0, 8, ink);
+    g.save();
+    g.translate(cx, 0);
+    g.rotate(x / 50);
+    draw("M-42 -18Q-36 -37 -16 -43", sock, 2);
+    g.restore();
+  }
+  const hip = [-42 + rise * 18, -93 + rise * 15],
+    shoulder = [14 + rise * 21, -153 + rise * 17];
+  const crank = [-6, 4],
+    psi = 0.41 + 0.35 * rise;
+  function leg(sign, bg) {
+    const pedal = [crank[0] + sign * Math.cos(psi) * 19, crank[1] + sign * Math.sin(psi) * 19];
+    const ankle = [pedal[0] - 5, pedal[1] - 12];
+    const knee = joint(hip, ankle, 59, 55, -1);
+    stroke(crank, pedal, 6, ink);
+    stroke(knee, ankle, 16, bg ? "#322941" : teal);
+    stroke(hip, knee, 25, bg ? ink : "#24243f");
+    if (!bg) stroke([hip[0], hip[1] - 5], [knee[0] - 3, knee[1] - 7], 3, "#8689bd");
+    const foot = [ankle[0] + 19, ankle[1] + 4];
+    stroke(ankle, foot, 14, sock);
+    stroke([ankle[0] - 5, ankle[1] + 7], [foot[0] + 4, foot[1] + 6], 4, ink);
+  }
+  leg(-1, true);
+  for (const [s, w] of [
+    ["M-78 0L-27 -53L-6 4L-78 0M-6 4L59 -62L-27 -53L-33 -70", 7],
+    ["M78 0L55 -72", 8],
+  ]) {
+    draw(s, ink, w + 3);
+    draw(s, aqua, w);
+  }
+  draw("M-46 -71L-21 -71M57 -64L52 -97L67 -99", ink, 9);
+  ball(-6, 4, 12, ink, 6);
+  const wrist = [60, -98],
+    elbow = joint(shoulder, wrist, 39, 40, 1);
+  stroke(shoulder, wrist, 14, ink);
+  const neck = [shoulder[0] + 6, shoulder[1] - 7];
+  stroke(hip, shoulder, 43, ink);
+  stroke(hip, shoulder, 37, sun);
+  stroke([hip[0] - 2, hip[1] - 10], [shoulder[0] - 11, shoulder[1] - 1], 6, "#ffad55");
+  ball(hip[0] - 9, hip[1] + 8, 17, ink);
+  leg(1, false);
+  stroke(shoulder, elbow, 22, ink);
+  stroke(shoulder, elbow, 17, "#cc3f2a");
+  stroke(elbow, wrist, 13, ink);
+  stroke(elbow, wrist, 10, "#ea9062");
+  ball(...wrist, 9, ink);
+  g.translate(...neck);
+  g.rotate(0.24);
+  draw("M-5 8L-4 -12L19 -19L28 -5L24 -3L21 8L10 5L9 13Z", ink);
+  draw("M8 -9L20 -12L24 -5L21 3L12 1Z", "#e58552");
+  draw("M-12 -5C-23 -34 21 -44 30 -14L12 -10L2 0Z", ink);
+  draw("M-10 -12C-10 -34 19 -33 26 -18L3 -14Z", aqua);
+  draw("M2 -21L10 -24", ink, 4);
+  draw("M12 -8L24 -11", ink, 5);
+  g.restore();
+}
+
+    </script>
+    <script>
+      "use strict";
+function attemptGPU(frames, w, h) {
+  // Rows are uploaded and read in the same order, so no canvas-coordinate flip.
+  const surface = document.createElement("canvas");
+  surface.width = w;
+  surface.height = h;
+  const gl = surface.getContext("webgl2", {
+    depth: false,
+    stencil: false,
+    antialias: false,
+    preserveDrawingBuffer: false,
+    alpha: false,
+    failIfMajorPerformanceCaveat: true,
+  });
+  if (!gl) return null;
+  const tex = gl.createTexture(),
+    program = gl.createProgram();
+  function attach(kind, src) {
+    const s = gl.createShader(kind);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(program, s);
+    gl.deleteShader(s);
+  }
+  try {
+    attach(
+      gl.VERTEX_SHADER,
+      `#version 300 es
+   void main(){
+    vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+    gl_Position=vec4(p*2.-1.,0.,1.);
+   }`,
+    );
+    const n = frames.length;
+    const body = [];
+    // An odd-even transposition network. Each channel follows its own comparators.
+    for (let i = 0; i < n; i++) body.push(`vec3 t${i}=texelFetch(stack,ivec3(p,${i}),0).rgb;`);
+    for (let pass = 0; pass < n; pass++)
+      for (let i = pass % 2; i < n - 1; i += 2)
+        body.push(`{ vec3 lo=min(t${i},t${i + 1});t${i + 1}=max(t${i},t${i + 1});t${i}=lo; }`);
+    attach(
+      gl.FRAGMENT_SHADER,
+      `#version 300 es
+   precision highp float;
+   uniform highp sampler2DArray stack;
+   out vec4 result;
+   void main(){
+     ivec2 p=ivec2(gl_FragCoord.xy);
+     ${body.join("\n")}
+     result=vec4(t${n >>> 1},1.);
+   }`,
+    );
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+    gl.useProgram(program);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, w, h, n);
+    frames.forEach((frame, i) =>
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, frame),
+    );
+    gl.disable(gl.DITHER);
+    gl.viewport(0, 0, w, h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const bytes = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR || bytes[3] !== 255) return null;
+    return new Uint8ClampedArray(bytes.buffer);
+  } catch {
+    return null;
+  } finally {
+    gl.deleteTexture(tex);
+    gl.deleteProgram(program);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+}
+async function cleanPlate(frames, w, h) {
+  const gpu = attemptGPU(frames, w, h);
+  if (gpu) return { image: gpu, backend: "WebGL 2" };
+  const step = 512 * 1024,
+    bytes = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < bytes.length; i += step) {
+    bytes.set(KT.median(frames.map((f) => f.subarray(i, i + step))), i);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  return { image: bytes, backend: "CPU" };
+}
+function composite(scene, plan, opts, focus = -1) {
+  const { w, h, frames, bg, residual } = scene;
+  const { reverse, threshold } = opts;
+  const out = new Uint8ClampedArray(bg);
+  const ids = reverse ? plan.ids.slice().reverse() : plan.ids;
+  for (const id of ids) {
+    const f = frames[id],
+      d = residual[id];
+    for (let pixel = 0, i = 0; pixel < d.length; pixel++, i += 4) {
+      if (d[pixel] <= threshold) continue;
+      const a = Math.min(1, (d[pixel] - threshold) / 14);
+      for (let j = i; j < i + 3; j++) out[j] = Math.round(out[j] + a * (f[j] - out[j]));
+    }
+  }
+  // Overlay the actual discrete masks used by the search. Red = occluded.
+  if (ids.includes(focus)) {
+    const cover = new Uint32Array(scene.masks[focus].length);
+    for (let j = ids.indexOf(focus) + 1; j < ids.length; j++) {
+      const row = scene.masks[ids[j]];
+      for (let e = 0; e < cover.length; e++) cover[e] |= row[e];
+    }
+    const mask = scene.masks[focus],
+      index = scene.grid.index;
+    for (let p = 0, j = 0; p < index.length; p++, j += 4) {
+      const i = index[p],
+        bit = 1 << (i & 31);
+      if (mask[i >> 5] & bit) {
+        const hot = cover[i >> 5] & bit;
+        out[j] = hot ? 255 : 49;
+        out[j + 1] = hot ? 55 : 248;
+        out[j + 2] = hot ? 54 : 210;
+      } else {
+        out[j] *= 0.56;
+        out[j + 1] *= 0.56;
+        out[j + 2] *= 0.63;
+      }
+    }
+  }
+  return new ImageData(out, w, h);
+}
+function makeCanvas(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+}
+function demoFrames(w, h) {
+  const c = makeCanvas(w, h),
+    g = c.getContext("2d", { willReadFrequently: true }),
+    bg = makeCanvas(w, h);
+  coastline(bg);
+  return Array.from({ length: KT.N }, (_, i) => {
+    g.drawImage(bg, 0, 0);
+    rider(c, i / (KT.N - 1));
+    return g.getImageData(0, 0, w, h).data;
+  });
+}
+function awaitMedia(video, event, act) {
+  return new Promise((resolve, reject) => {
+    const clear = () => {
+      clearTimeout(id);
+      video.removeEventListener("error", fail);
+      video.removeEventListener(event, ok);
+    };
+    const id = setTimeout(() => fail(), 15000);
+    function fail() {
+      clear();
+      reject(Error("无法解码，请换用浏览器支持的本地 MP4 或 WebM。"));
+    }
+    function ok() {
+      clear();
+      resolve();
+    }
+    video.addEventListener(event, ok);
+    video.addEventListener("error", fail);
+    try {
+      act();
+    } catch {
+      fail();
+    }
+  });
+}
+async function videoFrames(video, a, b, progress) {
+  if (!Number.isFinite(a + b) || a < 0 || b - a < 0.15 || b > video.duration + 0.001)
+    throw Error("请在视频范围内选择至少 0.15 秒。");
+  const vw = video.videoWidth,
+    vh = video.videoHeight;
+  const scale = Math.min(1, 1600 / Math.max(vw, vh), Math.sqrt(1440000 / (vw * vh)));
+  const w = Math.round(vw * scale),
+    h = Math.round(vh * scale);
+  if (Math.min(w, h) < 64) throw Error("视频画面太小。");
+  const c = makeCanvas(w, h),
+    g = c.getContext("2d", { willReadFrequently: true });
+  const frames = [],
+    times = [];
+  for (let i = 0; i < KT.N; i++) {
+    progress(i);
+    const t = Math.min(video.duration - 0.0001, a + ((b - a) * i) / (KT.N - 1));
+    await awaitMedia(video, "seeked", () => (video.currentTime = t));
+    g.drawImage(video, 0, 0, w, h);
+    frames.push(g.getImageData(0, 0, w, h).data);
+    times.push(t);
+  }
+  return { frames, w, h, times };
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const waitPaint = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+const pct = (n) => (100 * n).toFixed(1) + "%";
+const num = (i) => String(i + 1).padStart(2, "0");
+const plate = $("screen").getContext("2d");
+const v = $("source");
+let scene,
+  output,
+  timer,
+  locked = new Set(),
+  banned = new Set(),
+  tool = "pin",
+  mode = "best",
+  focus = -1,
+  bgView = false,
+  working = false,
+  url;
+const opts = () => ({
+  k: +$("count").value,
+  pins: [...locked],
+  forbid: [...banned],
+  reverse: $("direction").value === "1",
+  threshold: +$("threshold").value,
+});
+function status(message = "") {
+  $("msg").textContent = message;
+}
+function work(msg) {
+  working = Boolean(msg);
+  $("busy").hidden = !working;
+  $("busy").textContent = msg || "";
+  document.querySelector("main").inert = working;
+  for (const id of ["demo", "file", "png", "json"])
+    $(id).disabled = working || (!output && ["png", "json"].includes(id));
+}
+async function build(get, name) {
+  if (working) return;
+  work("读取画面…");
+  status();
+  clearTimeout(timer);
+  try {
+    await waitPaint();
+    const { w, h, frames, times } = await get();
+    work("估计静止背景…");
+    await waitPaint();
+    const clean = await cleanPlate(frames, w, h);
+    const grid = KT.grid(w, h);
+    scene = { frames, w, h, times, grid, auto: clean.image, bg: clean.image, backend: clean.backend };
+    $("screen").width = w;
+    $("screen").height = h;
+    $("name").textContent = name;
+    $("dims").textContent = w + " × " + h;
+    $("threshold").value = 45;
+    $("count").value = 6;
+    $("direction").value = "0";
+    locked.clear();
+    banned.clear();
+    focus = -1;
+    mode = "best";
+    bgView = false;
+    thumbs();
+    prepare(true);
+  } catch (err) {
+    status(err.message || "无法读取素材。");
+  } finally {
+    work("");
+  }
+}
+function thumbs() {
+  const { frames, w, h, times } = scene,
+    full = makeCanvas(w, h),
+    g = full.getContext("2d");
+  $("tray").replaceChildren();
+  for (const [i, f] of frames.entries()) {
+    const b = document.createElement("button");
+    b.dataset.id = i;
+    const shot = makeCanvas(144, 94);
+    g.putImageData(new ImageData(f, w, h), 0, 0);
+    const ctx = shot.getContext("2d");
+    ctx.fillStyle = "#111319";
+    ctx.fillRect(0, 0, 144, 94);
+    const s = Math.min(144 / w, 94 / h);
+    ctx.drawImage(full, (144 - w * s) / 2, (94 - h * s) / 2, w * s, h * s);
+    b.append(shot);
+    const label = document.createElement("small");
+    label.textContent = num(i);
+    b.append(label);
+    const m = document.createElement("i");
+    b.append(m);
+    b.title = `第 ${i + 1} 帧 · ${times[i].toFixed(3)} s`;
+    $("tray").append(b);
+  }
+}
+function prepare(first = false) {
+  scene.residual = scene.frames.map((f) => KT.delta(f, scene.bg));
+  $("backend").textContent = scene.auto === scene.bg ? scene.backend + " · 中值背景" : "自选空镜";
+  $("median").disabled = scene.bg === scene.auto;
+  updateMasks();
+  if (first) {
+    const valid = KT.active(scene.masks);
+    const start = valid.indexOf(true),
+      end = valid.lastIndexOf(true);
+    if (start >= 0 && end > start) {
+      locked.add(start);
+      locked.add(end);
+    }
+  }
+  solve();
+}
+function updateMasks() {
+  scene.masks = scene.residual.map((r) => KT.mask(r, scene.grid, +$("threshold").value));
+}
+function mark() {
+  const valid = KT.active(scene.masks);
+  for (const [i, b] of Array.from($("tray").children).entries()) {
+    b.classList.toggle("chosen", Boolean(output?.[mode].ids.includes(i)));
+    b.classList.toggle("skip", banned.has(i) || !valid[i]);
+    b.classList.toggle("watch", focus === i);
+    b.querySelector("i").textContent = locked.has(i) ? "◆" : banned.has(i) ? "×" : !valid[i] ? "—" : "";
+    b.setAttribute("aria-label", b.title + (locked.has(i) ? " 已锁定" : banned.has(i) ? " 已排除" : ""));
+  }
+}
+function show() {
+  if (!scene) return;
+  const o = opts();
+  mark();
+  for (const id of ["best", "uniform", "clean"])
+    $(id).setAttribute("aria-pressed", String(id === (bgView ? "clean" : mode)));
+  const print = output?.[mode];
+  $("png").disabled = $("json").disabled = !print || working;
+  if (!print || bgView) plate.putImageData(new ImageData(scene.bg, scene.w, scene.h), 0, 0);
+  else plate.putImageData(composite(scene, print, o, focus), 0, 0);
+  $("worst").textContent = print ? pct(print.worst) : "—";
+  $("compare").textContent = print
+    ? `${mode === "best" ? "等时" : "避让"} ${pct(output[mode === "best" ? "uniform" : "best"].worst)}`
+    : "";
+  $("tried").textContent = print ? "已比较 " + output.tried.toLocaleString("en-US") + " 组" : "等待有效帧";
+  $("note").textContent = !print
+    ? "正在显示背景，请检查提示。"
+    : bgView
+      ? "静止背景预览　·　导出时仍使用合成图"
+      : focus < 0
+        ? `${o.k} 个瞬间　/　${o.reverse ? "前" : "后"}帧在上　/　平均可见 ${pct(print.sum / o.k)}`
+        : `第 ${focus + 1} 帧　·　青色可见　/　红色被遮挡`;
+  $("levels").innerHTML = print
+    ? print.ids
+        .map(
+          (id, i) =>
+            `<button data-show="${id}" aria-pressed="${id === focus}"><span>${num(id)}</span><em><i style="width:${pct(print.visible[i])}"></i></em><b>${pct(print.visible[i])}</b></button>`,
+        )
+        .join("")
+    : "";
+  $("detail").textContent = focus < 0 ? "点选色条，检查单帧被遮挡的部分。" : "再点色条，返回合成画面。";
+}
+function solve() {
+  if (!scene) return;
+  focus = -1;
+  bgView = false;
+  $("thresholdOut").textContent = $("threshold").value;
+  $("countOut").textContent = $("count").value + " 帧";
+  try {
+    output = KT.solve(scene.masks, opts());
+    status();
+  } catch (err) {
+    output = null;
+    status(err.message);
+  }
+  show();
+}
+function input() {
+  if (!scene) return;
+  clearTimeout(timer);
+  $("thresholdOut").textContent = $("threshold").value;
+  $("countOut").textContent = $("count").value + " 帧";
+  $("png").disabled = $("json").disabled = true;
+  timer = setTimeout(() => {
+    updateMasks();
+    solve();
+  }, 90);
+}
+$("threshold").oninput = $("count").oninput = input;
+$("threshold").onchange = $("count").onchange = () => {
+  clearTimeout(timer);
+  updateMasks();
+  solve();
+};
+$("direction").onchange = solve;
+$("levels").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const id = +b.dataset.show;
+  focus = focus === id ? -1 : id;
+  bgView = false;
+  show();
+};
+for (const id of ["best", "uniform", "clean"])
+  $(id).onclick = () => {
+    bgView = id === "clean";
+    focus = -1;
+    if (!bgView) mode = id;
+    show();
+  };
+for (const id of ["pin", "ban"])
+  $(id).onclick = () => {
+    tool = id;
+    for (const key of ["pin", "ban"]) $(key).setAttribute("aria-pressed", String(key === tool));
+  };
+$("reset").onclick = () => {
+  locked.clear();
+  banned.clear();
+  solve();
+};
+$("tray").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const id = +b.dataset.id,
+    selected = tool === "pin" ? locked : banned;
+  const has = selected.has(id);
+  locked.delete(id);
+  banned.delete(id);
+  if (!has) selected.add(id);
+  solve();
+};
+$("plate").onchange = async () => {
+  const f = $("plate").files[0];
+  if (!scene || !f) return;
+  $("plate").value = "";
+  work("读取空镜…");
+  try {
+    if (!["image/jpeg", "image/webp", "image/png"].includes(f.type))
+      throw Error("需要 PNG、JPEG 或 WebP 图片。");
+    const bitmap = await createImageBitmap(f);
+    const { w, h } = scene;
+    if (Math.abs(bitmap.width / bitmap.height / (w / h) - 1) > 0.015) {
+      bitmap.close();
+      throw Error("空镜长宽比与视频不匹配。");
+    }
+    const g = makeCanvas(w, h).getContext("2d");
+    g.fillStyle = "black";
+    g.fillRect(0, 0, w, h);
+    g.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close();
+    scene.bg = g.getImageData(0, 0, w, h).data;
+    prepare();
+  } catch (err) {
+    status(err.message);
+  } finally {
+    work("");
+  }
+};
+$("median").onclick = () => {
+  scene.bg = scene.auto;
+  prepare();
+};
+function demo() {
+  const w = 1600,
+    h = 900;
+  return build(
+    () => ({ w, h, frames: demoFrames(w, h), times: Array.from({ length: KT.N }, (_, j) => j / 10) }),
+    "日落飞跃",
+  );
+}
+$("demo").onclick = demo;
+$("guide").onclick = () => $("help").showModal();
+function release() {
+  v.pause();
+  v.removeAttribute("src");
+  v.load();
+  if (url) URL.revokeObjectURL(url);
+  url = null;
+}
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  $("file").value = "";
+  release();
+  work("读取视频…");
+  try {
+    url = URL.createObjectURL(file);
+    await awaitMedia(v, "loadeddata", () => {
+      v.src = url;
+      v.load();
+    });
+    if (!Number.isFinite(v.duration) || v.duration < 0.15) throw Error("请使用有固定时长的本地视频。");
+    $("err").textContent = "";
+    $("start").value = 0;
+    $("end").value = Math.floor(v.duration * 1000) / 1000;
+    $("clip").showModal();
+  } catch (err) {
+    release();
+    status(err.message);
+  } finally {
+    work("");
+  }
+};
+$("in").onclick = () => ($("start").value = v.currentTime.toFixed(3));
+$("out").onclick = () => ($("end").value = v.currentTime.toFixed(3));
+$("clip").onclose = () => {
+  v.pause();
+  if (!working) release();
+};
+$("apply").onclick = async () => {
+  const a = +$("start").value,
+    b = +$("end").value;
+  if (!Number.isFinite(a + b) || a < 0 || b - a < 0.15 || b > v.duration + 0.001) {
+    $("err").textContent = "请选择有效起止时间，至少 0.15 秒。";
+    return;
+  }
+  v.pause();
+  $("clip").close();
+  await build(() => videoFrames(v, a, b, (i) => work(`定位第 ${i + 1} 帧 / 21`)), "本地视频");
+  release();
+};
+function download(file, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("png").onclick = () => {
+  if (!output) return;
+  const c = makeCanvas(scene.w, scene.h);
+  c.getContext("2d").putImageData(composite(scene, output[mode], opts()), 0, 0);
+  c.toBlob((b) => (b ? download(b, "KickTrace.png") : status("浏览器无法生成 PNG。")), "image/png");
+};
+$("json").onclick = () => {
+  if (!output) return;
+  const { w, h, grid, times } = scene;
+  const data = {
+    source: [w, h],
+    requestedTimesSeconds: times,
+    maskGrid: [grid.width, grid.height],
+    frameIndexOrigin: 0,
+    manualBackground: scene.auto !== scene.bg,
+    mode,
+    ...opts(),
+    ...output,
+  };
+  download(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "KickTrace.json");
+};
+demo();
+
+    </script>
+  </body>
+</html>

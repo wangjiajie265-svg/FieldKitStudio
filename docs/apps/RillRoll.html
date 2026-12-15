@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RillRoll · 滚筒印章工坊</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #183f36;
+  --dim: #63736a;
+  --rule: #d6dbce;
+  --sage: #e8f0e7;
+  --accent: #c34d21;
+  --paper: #f8f7f1;
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 14px;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+header {
+  border-bottom: 1px solid var(--rule);
+}
+.bar,
+main {
+  width: min(94%, 1330px);
+  margin: auto;
+}
+.bar,
+.logo,
+nav,
+.label,
+.corner,
+.tag,
+.scrub,
+.param,
+footer,
+.reverse {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.bar {
+  padding: 18px 0;
+}
+.logo {
+  font:
+    bold 35px Georgia,
+    serif;
+  letter-spacing: -1.9px;
+  gap: 6px;
+}
+.logo svg {
+  width: 46px;
+}
+.subtitle {
+  border-left: 1px solid #bac2b8;
+  margin-left: 10px;
+  padding: 3px 0 3px 18px;
+  letter-spacing: 2px;
+  font-size: 14px;
+}
+nav {
+  margin-left: auto;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+.file {
+  cursor: pointer;
+}
+button {
+  background: transparent;
+  border: 1px solid #b7c7bb;
+  border-radius: 50px;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+button:hover,
+.file:hover {
+  background: #ebf2e8;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}
+.solid,
+.solid:hover {
+  background: var(--ink);
+  color: white;
+  border-color: transparent;
+}
+.solid:hover {
+  background: #295d50;
+}
+#guide,
+#reset {
+  border-color: transparent;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  gap: 18px 22px;
+  padding: 24px 0;
+}
+.stage,
+.proof,
+aside {
+  border: 1px solid var(--rule);
+  background: #fffffb;
+  border-radius: 22px;
+}
+.stage {
+  grid-area: 1/1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 451px;
+  background: radial-gradient(ellipse at 45% 35%, #f5f3d9 0, #e2ecdc 47%, #bed7cc 110%);
+}
+.stage:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#507d6c 0.7px, transparent 0.95px) 0 0/17px 17px;
+  opacity: 0.18;
+  z-index: -2;
+}
+.stage:after {
+  position: absolute;
+  content: "";
+  width: 54%;
+  height: 18%;
+  bottom: 12%;
+  left: 24%;
+  border-radius: 50%;
+  background: #3d64435c;
+  filter: blur(23px);
+  transform: rotate(-5deg);
+  z-index: -1;
+}
+.tag,
+.corner,
+.gesture,
+.stampInfo {
+  position: absolute;
+  z-index: 1;
+}
+.tag,
+.corner,
+.gesture,
+.stampInfo span,
+.small,
+footer,
+.scrub,
+section .label span,
+.file,
+#reset {
+  font-size: 13px;
+  color: var(--dim);
+}
+.tag {
+  top: 24px;
+  left: 25px;
+  color: #2a5947;
+  font-weight: 600;
+}
+.tag i {
+  width: 8px;
+  height: 8px;
+  background: #277763;
+  border-radius: 10px;
+}
+.corner {
+  right: 20px;
+  top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#home {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  font-size: 21px;
+  border: 1px solid #b3c7bc;
+  background: #fffffb75;
+}
+.gesture {
+  right: 24px;
+  bottom: 22px;
+}
+.stampInfo {
+  left: 25px;
+  bottom: 20px;
+}
+h1 {
+  font:
+    600 30px "Songti SC",
+    SimSun,
+    serif;
+  letter-spacing: 3px;
+  margin-bottom: 7px;
+}
+#model {
+  width: 94%;
+  height: 91%;
+  position: absolute;
+  left: 3%;
+  top: 3%;
+  cursor: grab;
+  touch-action: none;
+}
+#model:active {
+  cursor: grabbing;
+}
+#flat {
+  width: 90%;
+  height: 55%;
+  position: absolute;
+  left: 5%;
+  top: 19%;
+  transform: rotate(-7deg);
+  box-shadow: 0 18px 38px #2b52522a;
+}
+aside {
+  grid-area: 1/2/3/3;
+  padding: 0 23px;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: 0.3px;
+}
+.label {
+  justify-content: space-between;
+}
+.label span {
+  font-weight: 400;
+}
+section {
+  padding: 19px 0;
+}
+section + section {
+  border-top: 1px solid var(--rule);
+}
+.file,
+#reset {
+  position: relative;
+  overflow: hidden;
+  font-weight: 600;
+  color: #266452;
+  padding: 3px;
+  border-radius: 4px;
+}
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.file:focus-within {
+  outline: 2px solid var(--ink);
+}
+.samples,
+.fields,
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.samples {
+  padding: 14px 0 15px;
+}
+.samples button {
+  padding: 5px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: #faf8f1;
+}
+.samples [aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+  background: #e2eddf;
+}
+.samples canvas {
+  width: 100%;
+  height: 45px;
+  display: block;
+  mix-blend-mode: multiply;
+}
+.param {
+  font-size: 13px;
+}
+input {
+  accent-color: #25594d;
+}
+input[type="range"] {
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+.reverse {
+  gap: 3px;
+  cursor: pointer;
+}
+.fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 15px;
+  margin-top: 14px;
+}
+.fields label {
+  font-size: 13px;
+  color: var(--dim);
+}
+input[type="number"] {
+  display: block;
+  width: 100%;
+  background: #f7f8f3;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 600;
+}
+input:invalid {
+  border-color: #d27954;
+}
+.choices {
+  margin: 18px 0 13px;
+  border-radius: 9px;
+  background: #f1f3ed;
+  gap: 1px;
+  padding: 4px;
+}
+.choices button {
+  padding: 7px 1px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  color: var(--dim);
+}
+.choices button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 6px #29362322;
+  font-weight: 600;
+}
+#result {
+  background: #e4f0e6;
+  border-radius: 12px;
+  padding: 14px 13px;
+  color: #165747;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+  align-items: center;
+}
+#result.warn {
+  background: #fff0e1;
+  color: #a23a14;
+}
+#result strong {
+  font-size: 16px;
+}
+#result b {
+  font-size: 13px;
+}
+#result div {
+  grid-column: 1/-1;
+  font-size: 12px;
+}
+.proof {
+  grid-area: 2/1;
+  padding: 17px 23px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+.proof .label {
+  justify-content: start;
+  gap: 16px;
+}
+#play {
+  margin-left: auto;
+  color: #b14319;
+  border-color: #e9b59c;
+  padding: 8px 16px;
+}
+.paper {
+  position: relative;
+  width: 100%;
+  margin: auto;
+  background: #fffaf0;
+  overflow: hidden;
+}
+#print {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#veil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: #fffaf0ee;
+  border-left: 1px solid #cd6c3e;
+  pointer-events: none;
+}
+.scrub {
+  font-variant-numeric: tabular-nums;
+}
+footer {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+dialog {
+  width: min(94%, 560px);
+  background: #fffffb;
+  border: 0;
+  color: inherit;
+  border-radius: 16px;
+  padding: 28px;
+}
+dialog::backdrop {
+  background: #0d2926a8;
+}
+form {
+  float: right;
+}
+form button {
+  font-size: 13px;
+  padding: 5px 12px;
+}
+p {
+  line-height: 1.8;
+  margin-top: 15px;
+  color: #36584e;
+}
+@media (max-width: 1080px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 15px;
+  }
+  .gesture {
+    display: none;
+  }
+  aside {
+    padding: 0 17px;
+  }
+  .proof {
+    padding: 16px;
+  }
+  .stage {
+    min-height: 410px;
+  }
+  #model {
+    top: 10%;
+    height: 73%;
+  }
+}
+@media (max-width: 860px) {
+  main {
+    display: flex;
+    flex-direction: column;
+    padding-top: 15px;
+  }
+  .stage {
+    min-height: 0;
+    height: clamp(330px, 68vw, 520px);
+  }
+  aside {
+    order: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+  }
+  section:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1/3;
+    border-top: 0;
+  }
+  footer {
+    order: 3;
+  }
+  .subtitle {
+    display: none;
+  }
+  .bar {
+    padding: 12px 0;
+  }
+  .logo {
+    font-size: 28px;
+  }
+  .logo svg {
+    width: 36px;
+  }
+  button {
+    padding: 9px 13px;
+  }
+}
+@media (max-width: 640px) {
+  aside {
+    display: block;
+  }
+  section:nth-child(2) {
+    border-top: 1px solid var(--rule);
+  }
+  .bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .subtitle {
+    display: block;
+    border: 0;
+    font-size: 12px;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .stage,
+  .proof,
+  aside {
+    border-radius: 15px;
+  }
+  .tag {
+    top: 14px;
+    left: 15px;
+  }
+  .corner {
+    right: 13px;
+    top: 9px;
+    font-size: 11px;
+  }
+  .stampInfo {
+    left: 15px;
+    bottom: 13px;
+  }
+  h1 {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  #home {
+    width: 30px;
+    height: 30px;
+  }
+  .proof {
+    padding: 14px;
+  }
+  .proof .label {
+    gap: 9px;
+  }
+  .stampInfo span,
+  .tag,
+  footer,
+  .small {
+    font-size: 12px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  #play {
+    padding: 7px 11px;
+  }
+  #result {
+    padding: 13px 10px;
+  }
+  #result div {
+    font-size: 11px;
+  }
+  .choices button {
+    font-size: 12px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="logo">
+          <svg viewBox="0 0 46 42" aria-hidden="true">
+            <path
+              d="M16 25q-9 0-9-9a12 12 0 0 1 24 0q0 14-15 14H5v6h33"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="5"
+            />
+            <circle cx="19" cy="16" r="5" fill="#e36635" /></svg
+          ><span>RillRoll</span>
+        </div>
+        <span class="subtitle">滚筒印章工坊</span>
+        <nav>
+          <button id="guide">制作指南</button><button id="svg">印样 SVG</button
+          ><button id="stl" class="solid">↓　下载 STL</button>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="stage">
+        <div class="tag"><i></i><span id="mode">3D 预览</span></div>
+        <div class="corner">
+          <span id="facets"></span><button id="home" title="重置视角" aria-label="重置视角">⟲</button>
+        </div>
+        <canvas id="model" role="img" aria-label="三维印章，可左右拖动滚动，竖向拖动改变视角"></canvas>
+        <canvas id="flat" hidden></canvas>
+        <div class="stampInfo">
+          <h1 id="title"></h1>
+          <span id="size"></span>
+        </div>
+        <span class="gesture" id="gesture">左右滚动　/　上下转动视角</span>
+      </div>
+      <aside>
+        <section>
+          <div class="label">
+            <h2>印面图案</h2>
+            <label class="file"
+              >＋ 导入图片<input type="file" id="file" accept="image/png,image/webp,image/jpeg"
+            /></label>
+          </div>
+          <div class="samples" id="samples"></div>
+          <div class="param">
+            <label for="threshold">黑白阈值</label
+            ><input type="range" id="threshold" min="20" max="235" value="140" /><label class="reverse"
+              ><input id="invert" type="checkbox" />反色</label
+            >
+          </div>
+        </section>
+        <section>
+          <div class="label">
+            <h2>滚筒尺寸</h2>
+            <span>单位 mm</span>
+          </div>
+          <div class="fields">
+            <label
+              >参考直径<input type="number" id="diameter" min="24" max="72" step=".1" value="38"
+            /></label>
+            <label>允许调整 ±<input type="number" id="range" min="0" max="8" step=".1" value="3" /></label>
+            <label>滚筒宽度<input type="number" id="width" min="26" max="86" value="54" /></label>
+            <label>轴孔直径<input type="number" id="bore" min="3" max="12" step=".1" value="8" /></label>
+            <label>浮雕高度<input type="number" id="depth" min=".3" max="2" step=".1" value="1" /></label>
+            <label
+              >实印倍率<input type="number" id="scale" min=".9" max="1.1" step=".001" value="1"
+            /></label>
+          </div>
+        </section>
+        <section class="cut">
+          <div class="label">
+            <h2>两端避让</h2>
+            <button id="reset">恢复示例</button>
+          </div>
+          <div class="fields">
+            <label>纸条长度<input id="length" type="number" min="40" max="1200" value="290" /></label>
+            <label
+              >裁线两侧各留<input id="margin" type="number" min=".2" max="6" step=".1" value="2"
+            /></label>
+          </div>
+          <div class="choices" id="choices">
+            <button data-key="baseline">原始位置</button><button data-key="fixed">只转起点</button
+            ><button data-key="best" aria-pressed="true">联动筒径</button>
+          </div>
+          <div id="result" role="status"></div>
+        </section>
+      </aside>
+      <div class="proof">
+        <div class="label">
+          <h2>滚印样张</h2>
+          <span class="small" id="turns"></span><button id="play">▶　试滚</button>
+        </div>
+        <div class="paper">
+          <canvas id="print" aria-label="滚印预览，显示两端裁切保护区域"></canvas>
+          <div id="veil"></div>
+        </div>
+        <div class="scrub">
+          <span>0</span
+          ><input id="pos" type="range" min="0" max="10000" value="10000" aria-label="滚印进度" /><span
+            id="mm"
+          ></span>
+        </div>
+      </div>
+      <footer><span id="solver"></span><span>两条导轨会印出边线　·　计数只含图案</span></footer>
+    </main>
+    <dialog id="info">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>从一圈图案到一条花边</h2>
+      <p>
+        选内置图案或导入横向
+        PNG、JPEG、WebP。图片会铺满一圈，透明处按白底处理。用黑白阈值决定上墨区域。建议原图宽高比接近周长除以滚筒宽度，左右边缘能首尾相接，重要图形避开上下约
+        5%。
+      </p>
+      <p>
+        输入成品总长与两端裁线各自的保护距离。工具按 0.1 mm 变更参考直径，每次试 360
+        个起始角。优先降低两条裁线左右保护区内的着墨格数总和，再降低较差一端，随后尽量贴近参考直径、增大共同净空。保护区会跨过纸边向外延伸。
+      </p>
+      <p>
+        下载 STL，按毫米导入切片软件，轴线为 Z。孔边小凹槽标记起印角。把 Z=0
+        端朝向纸的上沿，凹槽对准纸面，向右滚动。图案沿滚动方向已经对位，无需自行翻转。两端导轨保持滚动半径，同时会印出两条边线。
+      </p>
+      <p>
+        先试印一圈，将纸上的实际周期除以 π × 实际选用的设计直径，填入实印倍率，按需要重新制作。SVG
+        为按毫米排版的网格校样。三维网格采用带斜边的浮雕，细笔画可能比校样窄。留意切片预览、轴孔公差和细节尺寸，按打印机能力调整。导轨与保护区并不补偿墨水扩散、变形或打滑。
+      </p>
+      <p>离线运行。原图和生成文件只在当前浏览器内处理。</p>
+    </dialog>
+    <script>
+      "use strict";
+// Column zero lies at the contact point. Increasing columns meet the sheet as the roller moves right.
+const Roller = (() => {
+  const tau = 2 * Math.PI;
+  const wrap = (v, n) => ((v % n) + n) % n;
+  const N = 360,
+    M = 129;
+  function histogram(a, n = N, m = M) {
+    if (a.length !== n * m) throw Error("网格尺寸不符");
+    const h = Array(n).fill(0);
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) h[i] += a[j * n + i] ? 1 : 0;
+    return h;
+  }
+  // Each ink sample owns the open interval (i-.5, i+.5).
+  function columns(h) {
+    const n = h.length,
+      prefix = [0],
+      dist = new Float64Array(n);
+    for (let j = 0; j < n * 3; j++) prefix.push(prefix[j] + h[j % n]);
+    const marked = h.flatMap((k, i) => (k ? [i] : []));
+    for (let j = 0; j < n; j++) {
+      dist[j] = n;
+      for (const i of marked) dist[j] = Math.min(dist[j], Math.abs(j - i), n - Math.abs(j - i));
+    }
+    return (x, r) => {
+      if (!(r > 0 && r < n / 2)) throw Error("边距超出滚筒范围");
+      const u = n + wrap(x, n);
+      const lo = Math.floor(u - r + 0.5 + 1e-10);
+      const hi = Math.ceil(u + r + 0.5 - 1e-10);
+      const left = Math.floor(u),
+        f = u - left;
+      const nearest = Math.min(dist[left % n] + f, dist[(left + 1) % n] + 1 - f);
+      return [prefix[hi] - prefix[lo], Math.max(0, nearest - 0.5)];
+    };
+  }
+  function fits(h, { diameter, range, length, margin, scale = 1 }) {
+    if (
+      ![diameter, range, length, margin, scale].every(Number.isFinite) ||
+      diameter < 24 ||
+      diameter > 80 ||
+      length < 1 ||
+      length > 3000 ||
+      range < 0 ||
+      range > 10 ||
+      margin <= 0 ||
+      margin > 8 ||
+      scale < 0.85 ||
+      scale > 1.15
+    )
+      throw Error("尺寸超出范围");
+    if (!h.some((v) => v > 0)) throw Error("没有可印的图案，请调整阈值或反色。");
+    const n = h.length,
+      at = columns(h);
+    let best,
+      baseline,
+      fixed,
+      checked = 0;
+    // Lexicographic: total and worse end, nominal size, then widest common clearance.
+    const better = (a, b) =>
+      !b ||
+      a.total < b.total ||
+      (a.total === b.total &&
+        (a.worst < b.worst ||
+          (a.worst === b.worst &&
+            (a.change < b.change || (a.change === b.change && a.clearance > b.clearance + 1e-9)))));
+    const nominal = Math.round(10 * diameter);
+    const tol = Math.round(10 * range);
+    for (let tick = Math.max(200, nominal - tol); tick <= nominal + tol; tick++) {
+      const d = tick / 10,
+        period = Math.PI * d * scale,
+        step = period / n,
+        turns = length / period;
+      for (let start = 0; start < n; start++) {
+        const end = start + turns * n;
+        const [a, ga] = at(start, margin / step),
+          [b, gb] = at(end, margin / step);
+        const plan = {
+          d,
+          start,
+          finish: wrap(end, n),
+          step,
+          turns,
+          period,
+          a,
+          b,
+          total: a + b,
+          worst: Math.max(a, b),
+          change: Math.abs(tick - nominal),
+          clearance: Math.min(ga, gb) * step,
+        };
+        if (better(plan, best)) best = plan;
+        if (tick === nominal) {
+          if (!start) baseline = plan;
+          if (better(plan, fixed)) fixed = plan;
+        }
+        checked++;
+      }
+    }
+    return { best, baseline, fixed, checked };
+  }
+  function sample(a, i, j, n = N, m = M) {
+    if (j <= 2 || j >= m - 3) return 1;
+    if (j <= 5 || j >= m - 6) return 0;
+    return a[j * n + wrap(i, n)];
+  }
+  function mesh(a, { d, start }, { width, depth, bore }, n = N, m = M) {
+    if (
+      a.length !== n * m ||
+      n < 12 ||
+      m < 16 ||
+      ![width, d, depth, bore].every(Number.isFinite) ||
+      depth <= 0 ||
+      width <= 0 ||
+      bore <= 0 ||
+      bore / 2 + 1.5 >= d / 2 - depth
+    )
+      throw Error("请减小轴孔或浮雕深度。");
+    const r = d / 2;
+    let data = new Float32Array(n * m * 32),
+      len = 0;
+    function record(p) {
+      if (len + 3 > data.length) {
+        const next = new Float32Array(data.length * 2);
+        next.set(data);
+        data = next;
+      }
+      data[len++] = p[0];
+      data[len++] = p[1];
+      data[len++] = p[2];
+    }
+    function tri(p, q, t) {
+      record(p);
+      record(q);
+      record(t);
+    }
+    function vertex(i, j, radius) {
+      const angle = (wrap(i, n) * tau) / n;
+      return [radius * Math.sin(angle), -radius * Math.cos(angle), (width * j) / (m - 1)];
+    }
+    function point(i, j) {
+      const high = sample(a, i + start, j, n, m);
+      return { i, j, high, p: vertex(i, j, high ? r : r - depth) };
+    }
+    // Always interpolate from the low end. A shared edge has bit-identical coordinates.
+    function cut(u, v, t) {
+      if (u.high) return cut(v, u, t);
+      return vertex(u.i + (v.i - u.i) * t, u.j + (v.j - u.j) * t, r - depth * (1 - (t - 0.3) / 0.4));
+    }
+    function surface(u, v, w) {
+      if (u.high === v.high && u.high === w.high) {
+        tri(u.p, v.p, w.p);
+        return;
+      }
+      if (v.high !== w.high) return surface(v, w, u);
+      const l = u.high ? 0.7 : 0.3,
+        h = u.high ? 0.3 : 0.7;
+      const x = cut(u, v, l),
+        y = cut(u, w, l),
+        z = cut(u, v, h),
+        k = cut(u, w, h);
+      tri(u.p, x, y);
+      tri(x, z, y);
+      tri(z, k, y);
+      tri(z, v.p, w.p);
+      tri(z, w.p, k);
+    }
+    // Opposite raised corners remain separate, without pinching at one point.
+    let last = Array.from({ length: n + 1 }, (_, i) => point(i, 0));
+    for (let j = 1; j < m; j++) {
+      const row = Array.from({ length: n + 1 }, (_, i) => point(i, j));
+      for (let i = 0; i < n; i++) {
+        const p = last[i],
+          q = last[i + 1],
+          s = row[i],
+          t = row[i + 1];
+        if (p.high + t.high <= q.high + s.high) {
+          surface(p, q, t);
+          surface(p, t, s);
+        } else {
+          surface(p, q, s);
+          surface(q, t, s);
+        }
+      }
+      last = row;
+    }
+    function inner(i, j) {
+      const notch = 1.35 * Math.max(0, 1 - Math.min(i, n - i) / (n / 26));
+      return vertex(i, j, bore / 2 + notch);
+    }
+    for (let i = 0; i < n; i++) {
+      const u = inner(i, 0),
+        v = inner(i + 1, 0),
+        w = inner(i, m - 1),
+        t = inner(i + 1, m - 1);
+      tri(u, w, v);
+      tri(v, w, t);
+      let p = vertex(i, 0, r),
+        q = vertex(i + 1, 0, r);
+      tri(p, u, q);
+      tri(q, u, v);
+      p = vertex(i, m - 1, r);
+      q = vertex(i + 1, m - 1, r);
+      tri(p, q, w);
+      tri(q, t, w);
+    }
+    return data.slice(0, len);
+  }
+  function normal(a, i) {
+    const x = a[i + 3] - a[i],
+      y = a[i + 4] - a[i + 1],
+      z = a[i + 5] - a[i + 2],
+      b = a[i + 6] - a[i],
+      c = a[i + 7] - a[i + 1],
+      d = a[i + 8] - a[i + 2];
+    const h = y * d - z * c,
+      k = z * b - x * d,
+      l = x * c - y * b;
+    const len = Math.hypot(h, k, l);
+    if (!len) throw Error("零面积面片");
+    return [h / len, k / len, l / len];
+  }
+  function stl(triangles) {
+    const raw = new ArrayBuffer(84 + (triangles.length / 9) * 50),
+      v = new DataView(raw);
+    const title = "RillRoll | mm | +X print, Z across, key at first contact";
+    new Uint8Array(raw).set(new TextEncoder().encode(title));
+    v.setUint32(80, triangles.length / 9, true);
+    let index = 84;
+    for (let i = 0; i < triangles.length; i += 9) {
+      for (const k of normal(triangles, i)) {
+        v.setFloat32(index, k, true);
+        index += 4;
+      }
+      for (let j = i; j < i + 9; j++) {
+        v.setFloat32(index, triangles[j], true);
+        index += 4;
+      }
+      index += 2;
+    }
+    return raw;
+  }
+  return { N, M, tau, wrap, histogram, columns, fits, sample, mesh, stl, normal };
+})();
+if (typeof module !== "undefined") module.exports = Roller;
+
+    </script>
+    <script>
+      "use strict";
+function motif(id) {
+  const c = document.createElement("canvas");
+  c.width = 360;
+  c.height = 129;
+  const g = c.getContext("2d");
+  g.fillStyle = "white";
+  g.fillRect(0, 0, c.width, c.height);
+  const art = (s, color = "#000") => {
+    g.fillStyle = color;
+    g.fill(new Path2D(s));
+  };
+  const line = (s, width = 2.2, color = "#000") => {
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.stroke(new Path2D(s));
+  };
+  function oval(x, y, r, h = r, b = 0, color = "#000") {
+    g.beginPath();
+    g.ellipse(x, y, r, h, b, 0, 2 * Math.PI);
+    g.fillStyle = color;
+    g.fill();
+  }
+  const place = (x, y, k, angle, fn) => {
+    g.save();
+    g.translate(x, y);
+    g.rotate(angle);
+    g.scale(k, k);
+    fn();
+    g.restore();
+  };
+  function reed() {
+    line("M0 1Q-3 -33 4 -53", 2);
+    oval(4, -54, 3, 11, 0.17);
+    art("M1 0Q-20 -12 -19 -46Q-13 -22 1 -16Q4 -36 18 -42Q7 -21 1 0");
+  }
+  function heron() {
+    art(
+      "M-39 12 Q-22 -5 2 1 Q13 3 18 -3 C26 -14 -7 -22 11 -40 Q20 -49 32 -41 L54 -34 L31 -35 Q24 -29 16 -35 C5 -28 32 -17 28 -2 Q27 20 -1 20 L-8 17 L-30 24 L-24 15Z",
+    );
+    line("M-9 16L-14 36L-10 55M7 18L10 39L8 55", 3);
+    oval(24, -39, 1.65, 1.65, 0, "white");
+    line("M-24 11Q-7 4 10 8M-17 14Q-4 9 4 12", 2, "white");
+  }
+  function fish() {
+    art(
+      "M-30 0Q-42 -3 -50 -18Q-35 -16 -25 -7 C-5 -31 29 -16 38 -1 Q20 24 -11 14 L-21 23 L-22 11 L-28 6 Q-39 18 -53 16Q-42 2 -30 0",
+    );
+    oval(25, -3, 2.4, 2.4, 0, "white");
+    line("M16 -13Q7 2 18 13M-12 -12Q-1 -6 -12 0Q-1 6 -12 12M0 -13Q10 -6 0 0Q10 6 0 13", 2.8, "white");
+  }
+  if (id === 0) {
+    place(46, 105, 0.77, -0.13, reed);
+    place(65, 105, 1.3, 0.07, reed);
+    place(163, 57, 1, 0, heron);
+    oval(271, 41, 23);
+    place(269, 107, 0.7, -0.22, reed);
+    place(307, 105, 1.15, 0.13, reed);
+    place(327, 107, 0.79, 0.24, reed);
+    line("M22 105H92M42 112H77M129 112H193M152 119H181M248 106H338M278 114H316", 3);
+    for (const [x, y, r] of [
+      [23, 32, 0.85],
+      [51, 19, 0.67],
+      [300, 30, 0.66],
+    ])
+      place(x, y, r, 0, () => line("M-12 -5Q-3 -5 0 1Q4 -6 12 -5", 4));
+  } else if (id === 1) {
+    place(57, 46, 0.85, 0.23, fish);
+    place(187, 77, 1.28, -0.5, fish);
+    place(306, 42, 0.89, 2.78, fish);
+    for (const [x, y] of [
+      [23, 88],
+      [100, 81],
+      [191, 25],
+      [291, 93],
+    ]) {
+      oval(x, y, 5.4);
+      oval(x, y, 2.4, 2.4, 0, "white");
+      oval(x + 11, y - 12, 3);
+    }
+    for (let k = 0; k < 3; k++)
+      line(`M245 ${100 + k * 7}q10 -7 19 0t19 0M33 ${91 + k * 7}q12 -7 24 0t24 0`, 3);
+  } else {
+    for (let i = 0; i < 4; i++)
+      place(i * 90 + 45, 64, 1, 0, () => {
+        for (let j = 0; j < 8; j++)
+          place(0, 0, 1, (j * Math.PI) / 4, () => art("M0 -8Q-16 -19 0 -37Q16 -19 0 -8"));
+        oval(0, 0, 7);
+        oval(0, 0, 2.5, 2.5, 0, "white");
+        line("M-25 -46Q-6 -38 0 -48Q11 -38 25 -46M-25 46Q-6 38 0 48Q11 38 25 46", 3);
+      });
+  }
+  return c;
+}
+function cinema(canvas) {
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, preserveDrawingBuffer: true });
+  if (!gl) return null;
+  function shader(stage, code) {
+    const s = gl.createShader(stage);
+    gl.shaderSource(s, code);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const program = gl.createProgram();
+  gl.attachShader(
+    program,
+    shader(
+      gl.VERTEX_SHADER,
+      `#version 300 es
+ layout(location=0) in vec3 position;
+ uniform vec4 roll;
+ uniform vec4 lens;
+ out vec3 eye;
+ out float radius;
+ out vec3 local;
+ void main(){
+   float a=roll.x;
+   vec3 p=vec3(mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy,position.z-roll.y*.5);
+   local=position;
+   radius=length(p.xy);
+   vec2 ab=vec2(dot(p.xy,vec2(-.8660254,.5)),dot(p.xy,vec2(.5,.8660254)));
+   vec2 view=vec2(lens.z*ab.x+lens.w*p.z,ab.y);
+   float f=roll.z;
+   vec2 xy=mat2(cos(f),sin(f),-sin(f),cos(f))*view;
+   eye=vec3(xy,lens.w*ab.x-lens.z*p.z);
+   gl_Position=vec4(eye.xy*lens.xy,-eye.z/120.,1.);
+ }`,
+    ),
+  );
+  gl.attachShader(
+    program,
+    shader(
+      gl.FRAGMENT_SHADER,
+      `#version 300 es
+ precision highp float;
+ in vec3 eye;
+ in vec3 local;
+ in float radius;
+ uniform vec4 material;
+ out vec4 color;
+ void main(){
+   vec3 n=normalize(cross(dFdx(eye),dFdy(eye)));
+   vec3 light=normalize(vec3(-.28,.82,.62));
+   vec3 view=vec3(0,0,1);
+   float cap=1.-smoothstep(.0,.003,min(abs(local.z),abs(local.z-material.w)));
+   float bore=1.-smoothstep(material.z+1.4,material.z+1.45,radius);
+   float ink=smoothstep(material.x-material.y*.16,material.x-.01,radius)*(1.-cap);
+   float rim=pow(1.-max(n.z,0.),2.);
+   float satin=.5+.5*sin(radius*8.);
+   vec3 body=mix(vec3(.95,.65,.33),vec3(.99,.76,.43),cap*(.90+.10*satin));
+   vec3 pig=mix(body,vec3(.03,.315,.29),ink);
+   pig*=1.-bore*.7;
+   float ao=mix(.76,1.,smoothstep(material.x-material.y,material.x,radius));
+   ao=mix(ao,1.,cap);
+   float diff=.68+.48*max(dot(light,n),0.)+.10*n.y;
+   float spec=pow(max(dot(n,normalize(light+view)),0.),34.);
+   float shine=pow(max(0.,n.y*.85+n.z*.52),20.);
+   float grain=fract(sin(dot(gl_FragCoord.xy,vec2(46.1,17.71)))*6654.);
+   color=vec4(pig*diff*ao+(spec*.30+shine*.14+rim*.15)*(1.-ink*.57)+grain*.021,1.);
+ }`,
+    ),
+  );
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const loc = (k) => gl.getUniformLocation(program, k);
+  const roll = loc("roll"),
+    lens = loc("lens"),
+    mat = loc("material");
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.enable(gl.DEPTH_TEST);
+  let total = 0,
+    size;
+  function upload(geo, d, o) {
+    size = { ...o, d };
+    total = geo.length / 3;
+    gl.bufferData(gl.ARRAY_BUFFER, geo, gl.STATIC_DRAW);
+  }
+  function draw(phase, tilt = -0.32, look = 0.55) {
+    if (!total) return;
+    const rect = canvas.getBoundingClientRect(),
+      k = Math.min(2, devicePixelRatio);
+    const w = Math.round(rect.width * k),
+      h = Math.round(rect.height * k);
+    if (w < 1 || h < 1) return;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const { d, width, depth, bore } = size;
+    const ax = Math.cos(look),
+      az = Math.sin(look);
+    const span = (v) => Math.abs(width * ax * v) + d * Math.sqrt(1 - ax * ax * v * v);
+    const scale = 1.86 * Math.min(w / span(Math.cos(tilt)), h / span(Math.sin(tilt)));
+    gl.viewport(0, 0, w, h);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform4f(roll, -phase, width, tilt, 0);
+    gl.uniform4f(lens, scale / w, scale / h, az, ax);
+    gl.uniform4f(mat, d / 2, depth, bore / 2, width);
+    gl.drawArrays(gl.TRIANGLES, 0, total);
+  }
+  return { upload, draw };
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const { N, M, tau, wrap } = Roller;
+const motifs = ["苇岸白鹭", "游鳞戏水", "花窗连纹"];
+const scenes = motifs.map((_, i) => motif(i));
+let index = 0,
+  view = null,
+  current,
+  fit,
+  key = "best",
+  mask,
+  geo,
+  shape,
+  progress = 1,
+  animation = 0,
+  angle = -0.46,
+  clock,
+  sel,
+  counter = 0;
+const n2 = (x) => x.toFixed(2);
+const px = () => $("print");
+const launch = () => {
+  try {
+    return cinema($("model"));
+  } catch {
+    return null;
+  }
+};
+view = launch();
+if (!view) {
+  $("model").hidden = true;
+  $("flat").hidden = false;
+  $("mode").textContent = "平面预览";
+  $("gesture").textContent = "当前浏览器未启用 WebGL 2";
+}
+for (const [i, src] of scenes.entries()) {
+  const b = document.createElement("button");
+  b.title = motifs[i];
+  b.setAttribute("aria-label", motifs[i]);
+  b.append(src);
+  b.onclick = () => {
+    counter++;
+    index = i;
+    $("invert").checked = false;
+    refresh();
+  };
+  $("samples").append(b);
+}
+function options() {
+  const result = {};
+  for (const input of document.querySelectorAll('input[type="number"]')) {
+    if (!input.checkValidity() || !input.value) throw Error("请检查数值范围与步长。");
+    result[input.id] = +input.value;
+  }
+  return result;
+}
+function threshold() {
+  const ctx = scenes[index].getContext("2d", { willReadFrequently: true });
+  const rgba = ctx.getImageData(0, 0, N, M).data;
+  const grid = new Uint8Array(N * M);
+  for (let j = 6; j < M - 6; j++)
+    for (let i = 0; i < N; i++) {
+      const h = j * N + i;
+      const y = 0.2126 * rgba[h * 4] + 0.7152 * rgba[h * 4 + 1] + 0.0722 * rgba[h * 4 + 2];
+      grid[h] = Number(y < +$("threshold").value !== $("invert").checked);
+    }
+  return grid;
+}
+function ribbon(canvas, all) {
+  const select = all ? fit.period : current.length,
+    scale = all ? 5 : Math.min(6, (6000 * fit.step) / select);
+  const w = (canvas.width = Math.round((select / fit.step) * scale)),
+    h = (canvas.height = (M - 1) * 4);
+  const g = canvas.getContext("2d");
+  const step = (w * fit.step) / select;
+  g.fillStyle = "#fffaf0";
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = "#164f47";
+  for (let i = 0; i * step < w + step; i++) {
+    const x = Math.round((i - 0.5) * step),
+      next = Math.round((i + 0.5) * step);
+    for (let j = 0; j < M; j++) {
+      if (Roller.sample(mask, i + fit.start, j)) g.fillRect(x, (j - 0.5) * 4, next - x, 4);
+    }
+  }
+  if (!all) {
+    for (const [ink, right] of [
+      [fit.a, false],
+      [fit.b, true],
+    ]) {
+      g.fillStyle = ink ? "#eb542b70" : "#84ab8c52";
+      const border = Math.max(3, (current.margin / current.length) * w);
+      g.fillRect(right ? w - border : 0, 0, border, h);
+    }
+  }
+}
+function render() {
+  if (!current) return;
+  if (view) view.draw(progress * tau * fit.turns - 1.39, -0.5, angle);
+  $("veil").style.width = 100 - progress * 100 + "%";
+  $("mm").textContent = (progress * current.length).toFixed(1) + " mm";
+  $("pos").value = Math.round(progress * 10000);
+}
+function invalid(msg) {
+  stop();
+  current = null;
+  $("result").textContent = msg;
+  $("result").classList.add("warn");
+  for (const k of ["stl", "svg", "play", "pos"]) $(k).disabled = true;
+  $("solver").textContent = "参数无效，预览保留最后一次有效结果";
+}
+function refresh() {
+  stop();
+  try {
+    const settings = options();
+    mask = threshold();
+    sel = Roller.fits(Roller.histogram(mask), settings);
+    current = settings;
+    display();
+  } catch (e) {
+    invalid(e.message);
+  }
+}
+function display() {
+  if (!current) return;
+  stop();
+  fit = sel[key];
+  progress = 1;
+  for (const k of ["stl", "svg", "play", "pos"]) $(k).disabled = false;
+  $("title").textContent = motifs[index] || "自选印面";
+  for (const [i, b] of Array.from($("samples").children).entries())
+    b.setAttribute("aria-pressed", String(i === index));
+  for (const b of $("choices").children) b.setAttribute("aria-pressed", String(b.dataset.key === key));
+  const desc = fit.d.toFixed(1) + " × " + current.width + " mm";
+  $("size").textContent = "⌀ " + desc + "　·　每圈 " + n2(fit.period) + " mm";
+  $("turns").textContent = n2(fit.turns) + " 圈";
+  $("solver").textContent =
+    "比较 " + sel.checked.toLocaleString("en-US") + " 种组合　·　起印角 " + fit.start + "°";
+  $("result").classList.toggle("warn", fit.total > 0);
+  $("result").innerHTML =
+    `<strong>${fit.total ? "保护区有墨" : "两端均空白"}</strong><b>净空 ${n2(fit.clearance)} mm</b><div>左端 ${fit.a} 格　·　右端 ${fit.b} 格　·　原始共 ${sel.baseline.total} 格</div>`;
+  const id = [
+    current.width,
+    current.depth,
+    current.bore,
+    fit.d,
+    fit.start,
+    index,
+    +$("threshold").value,
+    +$("invert").checked,
+    counter,
+  ].join();
+  if (id !== shape) {
+    geo = Roller.mesh(mask, fit, current);
+    if (view) view.upload(geo, fit.d, current);
+    else ribbon($("flat"), true);
+    $("facets").textContent = (geo.length / 9).toLocaleString("en-US") + " 面";
+    shape = id;
+  }
+  ribbon(px(), false);
+  px().style.aspectRatio = current.length / current.width;
+  px().parentElement.style.maxWidth = (165 * current.length) / current.width + "px";
+  render();
+}
+function stop() {
+  cancelAnimationFrame(animation);
+  animation = 0;
+  $("play").textContent = "▶　试滚";
+}
+function tick(t) {
+  if (clock == null) clock = t;
+  progress = Math.min(1, progress + (t - clock) / Math.max(2000, fit.turns * 2600));
+  clock = t;
+  render();
+  if (progress < 1) animation = requestAnimationFrame(tick);
+  else stop();
+}
+$("play").onclick = () => {
+  if (animation) {
+    stop();
+    return;
+  }
+  if (progress === 1) progress = 0;
+  clock = null;
+  $("play").textContent = "Ⅱ　暂停";
+  animation = requestAnimationFrame(tick);
+};
+$("pos").oninput = () => {
+  stop();
+  progress = +$("pos").value / 10000;
+  render();
+};
+$("choices").onclick = (e) => {
+  if (e.target.dataset.key && current) {
+    key = e.target.dataset.key;
+    display();
+  }
+};
+$("guide").onclick = () => $("info").showModal();
+$("home").onclick = () => {
+  stop();
+  angle = -0.46;
+  progress = 1;
+  render();
+};
+$("reset").onclick = () => {
+  for (const input of document.querySelectorAll("input:not([type=file])")) input.value = input.defaultValue;
+  $("invert").checked = false;
+  index = 0;
+  key = "best";
+  counter++;
+  angle = -0.46;
+  refresh();
+};
+let timer;
+for (const input of document.querySelectorAll("input[type=number],#threshold,#invert")) {
+  input.oninput = () => {
+    stop();
+    current = null;
+    for (const k of ["svg", "stl", "play", "pos"]) $(k).disabled = true;
+    clearTimeout(timer);
+    timer = setTimeout(refresh, 90);
+  };
+  input.onchange = () => {
+    clearTimeout(timer);
+    refresh();
+  };
+  input.required = input.type === "number";
+}
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  if (!f) return;
+  const token = ++counter;
+  $("file").value = "";
+  try {
+    if (!["image/png", "image/webp", "image/jpeg"].includes(f.type) || f.size > 20 * 1024 * 1024)
+      throw Error();
+    const img = await createImageBitmap(f);
+    if (token !== counter) {
+      img.close();
+      return;
+    }
+    const src = document.createElement("canvas");
+    src.width = N;
+    src.height = M;
+    const g = src.getContext("2d");
+    g.fillStyle = "white";
+    g.fillRect(0, 0, N, M);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(img, 0, 0, N, M);
+    img.close();
+    scenes[3] = src;
+    index = 3;
+    $("invert").checked = false;
+    refresh();
+  } catch {
+    if (token === counter) invalid("请选择可读取的 PNG、JPEG 或 WebP 图片，最大 20 MB。");
+  }
+};
+let drag = null;
+$("model").onpointerdown = (e) => {
+  if (!current) return;
+  stop();
+  $("model").setPointerCapture(e.pointerId);
+  drag = [e.clientX, e.clientY, progress, angle];
+};
+$("model").onpointermove = (e) => {
+  if (!drag || !current) return;
+  const [x, y, t, b] = drag;
+  angle = Math.min(1.44, Math.max(-1.44, b + (e.clientY - y) * 0.009));
+  progress = Math.min(1, Math.max(0, t + (e.clientX - x) / (480 * fit.turns)));
+  render();
+};
+$("model").onlostpointercapture = () => (drag = null);
+function download(filename, data, type) {
+  const a = document.createElement("a");
+  a.download = filename;
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("stl").onclick = () => download("RillRoll.stl", Roller.stl(geo), "model/stl");
+$("svg").onclick = () => {
+  const { width, length } = current;
+  let path = "";
+  for (let j = 0; j < M; j++) {
+    let active = -1;
+    for (let i = 0; i <= N; i++) {
+      const ink = i < N && Roller.sample(mask, i + fit.start, j);
+      if (ink && active < 0) active = i;
+      if (!ink && active >= 0) {
+        path += `M${active} ${j}h${i - active}v1H${active}Z`;
+        active = -1;
+      }
+    }
+  }
+  const content = `<svg xmlns="http://www.w3.org/2000/svg" width="${length}mm" height="${width}mm" viewBox="0 0 ${length} ${width}">
+ <title>RillRoll | ${fit.start} deg | D ${fit.d} | scale ${current.scale}</title>
+ <defs><pattern id="roll" width="${fit.period}" height="${width}" patternUnits="userSpaceOnUse">
+ <g fill="#164f47" transform="scale(${fit.step} ${width / (M - 1)}) translate(-.5 -.5)">
+ <path d="${path}"/><path transform="translate(${N} 0)" d="${path}"/></g></pattern></defs>
+ <rect width="100%" height="100%" fill="url(#roll)"/></svg>`;
+  download("RillRoll.svg", content, "image/svg+xml");
+};
+new ResizeObserver(render).observe($("model"));
+refresh();
+
+    </script>
+  </body>
+</html>

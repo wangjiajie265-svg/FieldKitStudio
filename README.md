@@ -2,10 +2,14 @@
 
 [**Open the collection · 打开在线应用展**](https://wangjiajie265-svg.github.io/FieldKitStudio/)
 
-A small bilingual gallery of forty-four offline-first apps. Search in English or Chinese across titles, categories, summaries and example instructions. Use the arrow keys to browse results, Enter to open a project and Escape to clear a query. Each Chinese-language app runs in a browser tab or as a single downloaded file. All forty-four include a built-in example. No build step, CDN, application backend or analytics script.
+A small bilingual gallery of forty-eight offline-first apps. Search in English or Chinese across titles, categories, summaries and example instructions. Use the arrow keys to browse results, Enter to open a project and Escape to clear a query. Each Chinese-language app runs in a browser tab or as a single downloaded file. All forty-eight include a built-in example. No build step, CDN, application backend or analytics script.
 
 | 在线试用 · Live demo | What to try | Source and reproducible tests |
 |---|---|---|
+| [滚筒印章工坊 · RillRoll](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/RillRoll.html) | Press play, then compare the original and joint fits at both cut lines. | [RillRoll](https://github.com/wangjiajie265-svg/RillRoll) |
+| [歌单合并室 · OrderCoda](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/OrderCoda.html) | Pin the first missed change and watch the eight optimal orders narrow to four. | [OrderCoda](https://github.com/wangjiajie265-svg/OrderCoda) |
+| [动作连拍合成 · KickTrace](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/KickTrace.html) | Compare equal-time sampling with visibility-first selection, then pin frame 11. | [KickTrace](https://github.com/wangjiajie265-svg/KickTrace) |
+| [硬链接空间账本 · LinkLedger](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/LinkLedger.html) | Select the 24 GiB rectangle, protect R02 and compare the new folder selection. | [LinkLedger](https://github.com/wangjiajie265-svg/LinkLedger) |
 | [提示词缓存排程 · PrefixFerry](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/PrefixFerry.html) | Start with zero movement, then relax the limit and compare the number of reused prefix tokens. | [PrefixFerry](https://github.com/wangjiajie265-svg/PrefixFerry) |
 | [蓝晒花时 · IndigoHours](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/IndigoHours.html) | Match the target by placing stems around the dial, then save a cyanotype postcard. | [IndigoHours](https://github.com/wangjiajie265-svg/IndigoHours) |
 | [盲评复核台 · CupLattice](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/CupLattice.html) | Inspect a damaged label and export both complete tables that attain the extreme score differences. | [CupLattice](https://github.com/wangjiajie265-svg/CupLattice) |
@@ -53,7 +57,7 @@ A small bilingual gallery of forty-four offline-first apps. Search in English or
 
 打开应用展，选择项目后点击「立即使用」。点击「离线下载」保存完整的 HTML，双击即可运行。页面不向服务器发送导入的文件、名单或测量值。访问在线版时浏览器仍会向 GitHub Pages 请求静态页面和图片。示例只用于说明各应用的适用范围，各仓库含模型假设和对照实验。
 
-[第 13 辑离线包 · 四个新应用与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.11.0/FieldKit-13.zip) · [第 12 辑离线包 · 四个新应用与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.10.0/FieldKit-12.zip) · [第 11 辑离线包 · 四个新应用与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.9.0/FieldKit-11.zip) · [第 10 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.8.0/FieldKit-10.zip) · [第 09 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.7.0/FieldKit-09.zip) · [第 08 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.6.0/FieldKit-08.zip) · [第 07 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.5.0/FieldKit-07.zip) · [第 06 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.4.0/FieldKit-06.zip) · [第 05 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.3.0/FieldKit-05.zip) · [第 04 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.2.0/FieldKit-04.zip) · [第 03 辑](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/tag/v0.1.0)
+[第 14 辑离线包 · 四个新应用与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.12.0/FieldKit-14.zip) · [第 13 辑离线包 · 四个新应用与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.11.0/FieldKit-13.zip) · [第 12 辑离线包 · 四个新应用与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.10.0/FieldKit-12.zip) · [第 11 辑离线包 · 四个新应用与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.9.0/FieldKit-11.zip) · [第 10 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.8.0/FieldKit-10.zip) · [第 09 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.7.0/FieldKit-09.zip) · [第 08 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.6.0/FieldKit-08.zip) · [第 07 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.5.0/FieldKit-07.zip) · [第 06 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.4.0/FieldKit-06.zip) · [第 05 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.3.0/FieldKit-05.zip) · [第 04 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.2.0/FieldKit-04.zip) · [第 03 辑](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/tag/v0.1.0)
 
 ## Integrity
 
@@ -68,6 +72,6 @@ python tests/studio.py
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-The browser test also accepts a deployed base URL with a trailing slash via `--url`. It checks both gallery languages, five viewport sizes, all forty-four downloads, launches and back navigation.
+The browser test also accepts a deployed base URL with a trailing slash via `--url`. It checks both gallery languages, five viewport sizes, all forty-eight downloads, launches and back navigation.
 
 [MIT License for the gallery code](LICENSE). LampSieve includes [CIE data under CC BY-SA 4.0](https://github.com/wangjiajie265-svg/LampSieve/blob/main/DATA.md).

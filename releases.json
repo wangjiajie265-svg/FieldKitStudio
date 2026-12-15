@@ -1,5 +1,33 @@
 [
   {
+    "name": "RillRoll",
+    "version": "0.1.0",
+    "revision": "de9cf77c68bca7111fd7c035d16cfaabecc416ca",
+    "sha256": "fec3aa20ef0d7ea18a083990398bf19d27b4a706fdce642e450e8f1444a7c0f0",
+    "preview": "de6bd73158d307cde1a6b2074a3073faf8d6f229eb338cca1960da886e3c51ce"
+  },
+  {
+    "name": "OrderCoda",
+    "version": "0.1.0",
+    "revision": "9858bdcb204637d08604c57bbb2ec092788854e3",
+    "sha256": "fddc7834d623133b1973dd2fdf440ebb8cad162aa810e01fc37d2d9d72fc998f",
+    "preview": "94f72c345ae327ff0e153475769ae1f8af9cb1354b7aab9d7cd432cac90db36f"
+  },
+  {
+    "name": "KickTrace",
+    "version": "0.1.0",
+    "revision": "85d66c7c335f9e254616914938a4a190b66a33a0",
+    "sha256": "667b069f616bd147e33477942431d8514914d394d7a688c62850e7237b59905f",
+    "preview": "f66d776b92603dee4e3c2d4e6e0745d5538c2eb745367de20e19a3098599e6b8"
+  },
+  {
+    "name": "LinkLedger",
+    "version": "0.1.0",
+    "revision": "16f0af95c68f67a398e258582c10097f213e7244",
+    "sha256": "f317d1e43d6950019cb9d3373aca2d00a316784fd5337cd722830db2f61f5d44",
+    "preview": "27f82ff86505fed449526431a73fe3b5b0f9778ce6afc5b75e82cf5230f9ec66"
+  },
+  {
     "name": "PrefixFerry",
     "version": "0.1.0",
     "revision": "7ced36b9fab2e05887634ebf749196fe7474adcb",

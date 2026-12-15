@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "RillRoll",
+    "#183f36",
+    "#e3ead3",
+    [
+      "滚筒印章工坊",
+      "3D PRINT",
+      "一起调整起印角和筒径，让图案避开两端裁线。试滚后导出带对位槽的 STL 与 SVG 样张。",
+      "点试滚，比较原始位置和联动筒径，看两端裁线是否碰到图案。",
+    ],
+    [
+      "Rolling stamp studio",
+      "3D PRINT",
+      "Fit a repeated design to two paper cuts, roll it in 3D and export a keyed STL and a millimetre SVG.",
+      "Press play, then compare the original and joint fits at both cut lines.",
+    ],
+  ],
+  [
+    "OrderCoda",
+    "#352478",
+    "#ded7ff",
+    [
+      "歌单合并室",
+      "MERGE",
+      "合并两份曲序改稿，查看冲突路径，锁定重要顺序，在同分方案间切换并导出歌单。",
+      "点第一条保留，看 8 种并列曲序如何变成 4 种，再检查冲突路径。",
+    ],
+    [
+      "Three-way set list merge",
+      "MERGE",
+      "Combine two playlist edits, trace conflicting orders and explore every tied solution.",
+      "Pin the first missed change and watch the eight optimal orders narrow to four.",
+    ],
+  ],
+  [
+    "KickTrace",
+    "#202126",
+    "#ff8354",
+    [
+      "动作连拍合成",
+      "VIDEO",
+      "从视频抽取 21 帧，锁定关键动作，减少叠放遮挡。检查每帧被盖住的部分并导出 PNG。",
+      "点等时对比，观察腾空时的遮挡，再锁定第 11 帧重新合成。",
+    ],
+    [
+      "Action sequence composer",
+      "VIDEO",
+      "Select poses from video to protect the most obscured foreground mask. Compare timing and inspect overlaps.",
+      "Compare equal-time sampling with visibility-first selection, then pin frame 11.",
+    ],
+  ],
+  [
+    "LinkLedger",
+    "#17363b",
+    "#c8ec78",
+    [
+      "硬链接空间账本",
+      "STORAGE",
+      "扫描硬链接归属，比较目录如何共同影响计入量。按代价和保留条件挑选组合，只读模拟。",
+      "点 24 GiB 矩形，把 R02 设为保留，观察归属和最低代价的变化。",
+    ],
+    [
+      "Hard-link planner",
+      "STORAGE",
+      "Inspect joint ownership and outside links. Compare the minimum cost of meeting a logical byte target.",
+      "Select the 24 GiB rectangle, protect R02 and compare the new folder selection.",
+    ],
+  ],
+  [
     "PrefixFerry",
     "#192524",
     "#c9fb78",
