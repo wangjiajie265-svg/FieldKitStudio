@@ -1,0 +1,1439 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SkewAtlas · 跨设备时序复核</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --bg: #eff1f7;
+  --ink: #111c42;
+  --soft: #69728a;
+  --blue: #273ecc;
+  --line: #dce0eb;
+}
+body {
+  background: var(--bg);
+  margin: 0;
+  color: var(--ink);
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+input,
+select,
+textarea,
+dialog {
+  border: 1px solid #d5daea;
+  border-radius: 9px;
+  background: white;
+  padding: 8px 13px;
+}
+button,
+select,
+summary,
+[data-id] {
+  cursor: pointer;
+}
+button:hover {
+  background: #f1f3ff;
+}
+:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #ef8638;
+  outline-offset: 2px;
+}
+.wrap {
+  max-width: 1240px;
+  padding: 0 32px;
+  margin: auto;
+}
+.row,
+.word,
+.setup label,
+nav,
+.switch,
+.setup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.row {
+  justify-content: space-between;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+header .row {
+  height: 78px;
+  justify-content: start;
+}
+.word {
+  font: 700 27px Arial;
+  letter-spacing: -1.25px;
+  gap: 9px;
+}
+.word svg {
+  color: var(--blue);
+}
+header .row > span {
+  padding-left: 20px;
+  margin-left: 10px;
+  border-left: 1px solid #d9ddea;
+  letter-spacing: 1px;
+  color: var(--soft);
+}
+nav {
+  margin-left: auto;
+}
+#export,
+#apply {
+  background: #132153;
+  color: white;
+  font-weight: 600;
+  border: 0;
+  padding: 10px 19px;
+}
+#export:hover,
+#apply:hover {
+  background: var(--blue);
+}
+.setup {
+  justify-content: start;
+  margin: 24px 0 19px;
+  gap: 17px;
+}
+.setup label:not(#rate) {
+  background: white;
+  border: 1px solid #d6daea;
+  border-radius: 11px;
+  padding: 8px;
+  gap: 4px;
+  min-width: 0;
+  flex: 0 1 330px;
+}
+.setup b {
+  background: #2341ce;
+  color: white;
+  font:
+    600 15px Consolas,
+    monospace;
+  width: 32px;
+  line-height: 32px;
+  border-radius: 7px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.setup label:nth-child(3) b {
+  background: #ca4b20;
+}
+select {
+  min-width: 0;
+  width: 100%;
+  border: none;
+  padding: 5px 9px;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+#swap {
+  font: 24px/1 Arial;
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  color: #5c6688;
+}
+#swap:hover {
+  color: var(--blue);
+}
+#rate {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 13px;
+  gap: 9px;
+  flex-shrink: 0;
+}
+#ppm {
+  width: 95px;
+  color: var(--ink);
+  font:
+    600 15px Consolas,
+    monospace;
+}
+section {
+  background: white;
+  margin-bottom: 17px;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  padding: 24px 28px;
+  overflow: hidden;
+}
+.hero {
+  color: white;
+  background-color: #263cd1;
+  background-image:
+    radial-gradient(#6081fa66 0.8px, transparent 0.8px), linear-gradient(104deg, #162baf, #344ddb);
+  background-size:
+    14px 14px,
+    100% 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  align-items: center;
+  gap: 50px;
+  padding: 30px 37px;
+  border: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+#fileName {
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  color: #dee4ff;
+}
+h1 {
+  font-size: clamp(24px, 2.4vw, 37px);
+  letter-spacing: 1.5px;
+  margin: 6px 0;
+}
+p {
+  font-size: 13px;
+  color: var(--soft);
+  line-height: 1.75;
+}
+.hero p {
+  color: #e0e4ff;
+}
+.dial {
+  padding: 14px 23px 7px;
+  border-radius: 12px;
+  background: #121e866e;
+  border: 1px solid #c0c7ff45;
+}
+.dial .row {
+  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#current {
+  font:
+    700 21px/1.65 Consolas,
+    monospace;
+  color: #f1fd7b;
+  overflow-wrap: anywhere;
+}
+.caliper {
+  position: relative;
+  margin-top: 15px;
+  height: 35px;
+}
+.marks {
+  height: 27px;
+  background:
+    repeating-linear-gradient(90deg, #9aa9ff 0 1px, transparent 1px 2%) left bottom/100% 14px no-repeat,
+    repeating-linear-gradient(90deg, #ced6ff 0 1px, transparent 1px 10%);
+  border-bottom: 1px solid #abb6ff;
+  border-right: 1px solid #a2abf8;
+}
+#zero {
+  position: absolute;
+  top: -4px;
+  height: 35px;
+  border-left: 1px dashed white;
+}
+#zero::before {
+  position: absolute;
+  content: "0";
+  font: 11px Consolas;
+  top: -12px;
+  left: -3px;
+}
+#weight {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  margin: 0;
+  width: 100%;
+  height: 27px;
+  background: none;
+  padding: 0;
+  border: none;
+  cursor: ew-resize;
+}
+#weight::-webkit-slider-thumb {
+  appearance: none;
+  width: 8px;
+  height: 41px;
+  border-radius: 4px;
+  background: #edff62;
+  box-shadow: 0 0 0 3px #cfff7726;
+}
+.dial button {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: white;
+  font:
+    14px Consolas,
+    monospace;
+}
+.dial button:hover {
+  text-decoration: underline;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: 0.8px;
+}
+#count {
+  font-size: 13px;
+  color: var(--soft);
+  margin-right: auto;
+}
+.switch {
+  background: var(--bg);
+  border-radius: 8px;
+  gap: 0;
+  padding: 4px;
+}
+.switch button {
+  border: none;
+  font-size: 13px;
+  background: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  color: #58627a;
+}
+.switch button[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--blue);
+  background: white;
+  box-shadow: 0 1px 5px #21285315;
+}
+#hscroll {
+  overflow: auto;
+  margin-top: 18px;
+  scrollbar-width: thin;
+}
+#plot svg {
+  display: block;
+  width: 100%;
+  font-family: "Segoe UI", "Microsoft Yahei", sans-serif;
+}
+.num {
+  font:
+    12px Consolas,
+    monospace;
+  fill: #606b83;
+}
+g[data-id]:hover circle {
+  stroke: #ffb038;
+}
+#inspector {
+  background: #f4f5fc;
+  border-radius: 10px;
+  padding: 12px 17px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+#inspector div {
+  overflow-wrap: anywhere;
+}
+small {
+  display: block;
+  font:
+    13px/1.6 Consolas,
+    "Microsoft Yahei",
+    monospace;
+  color: var(--soft);
+  margin-top: 3px;
+}
+#inspector button {
+  font-size: 13px;
+  padding: 6px 14px;
+  margin-left: 6px;
+}
+.foot {
+  color: var(--soft);
+  font-size: 12px;
+  margin-top: 13px;
+}
+#badge {
+  flex-shrink: 0;
+}
+.edge,
+.tick {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr 1fr;
+  align-items: center;
+  border-bottom: 1px solid #eceff4;
+  padding: 13px 4px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.edge span,
+.tick span {
+  color: var(--soft);
+  font-size: 13px;
+}
+code {
+  font:
+    14px Consolas,
+    monospace;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.edge code {
+  color: #2d41bf;
+}
+.tick {
+  width: 100%;
+  border-radius: 0;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #eceff4;
+}
+#sum {
+  margin-top: 14px;
+  color: #293fa5;
+  font-weight: 600;
+}
+#issue:not(:empty),
+#undo {
+  background: #fff3ca;
+  border-radius: 12px;
+  margin-bottom: 19px;
+  padding: 13px 22px;
+  overflow-wrap: anywhere;
+}
+#conflict h2,
+#why,
+#error {
+  color: #a93c19;
+}
+#conflict h3 {
+  margin-top: 22px;
+  font-size: 16px;
+}
+#fix {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+#fix button {
+  font-size: 13px;
+  background: #ffe9c7;
+}
+details {
+  padding: 16px 25px;
+  border: 1px solid #d6dbe8;
+  border-radius: 14px;
+}
+details p,
+dialog p,
+#why {
+  margin-top: 10px;
+}
+footer.row {
+  padding: 21px 0 25px;
+  color: var(--soft);
+  font-size: 12px;
+  letter-spacing: 0.8px;
+}
+dialog {
+  padding: 23px 27px;
+  width: min(96vw, 680px);
+  border: none;
+  border-radius: 18px;
+  box-shadow: 0 6px 24px #151c4333;
+}
+dialog::backdrop {
+  background: #101c51a8;
+}
+textarea {
+  resize: vertical;
+  width: 100%;
+  height: min(44vh, 430px);
+  font:
+    14px/1.55 Consolas,
+    monospace;
+  background: #f4f6fb;
+}
+.options {
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+.options button {
+  font-size: 13px;
+}
+#error {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 940px) {
+  .wrap {
+    padding: 0 20px;
+  }
+  .setup {
+    gap: 8px;
+  }
+  .hero {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 22px;
+    padding: 26px;
+  }
+  .dial {
+    padding: 10px 17px;
+  }
+  #current {
+    font-size: 18px;
+  }
+  header .row > span {
+    display: none;
+  }
+  .edge,
+  .tick {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .setup {
+    display: grid;
+    grid-template-columns: 1fr 36px 1fr;
+  }
+  #rate {
+    grid-column: 1/-1;
+    margin-top: 4px;
+  }
+  .hero {
+    grid-template-columns: auto;
+    gap: 15px;
+    padding: 20px;
+  }
+  .title {
+    flex-wrap: wrap;
+  }
+  #count {
+    display: none;
+  }
+  section {
+    padding: 16px 15px;
+  }
+  .edge,
+  .tick {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .edge span,
+  .tick span {
+    grid-column: 1/-1;
+  }
+  .foot {
+    display: block;
+  }
+  #badge {
+    display: block;
+    margin-top: 4px;
+  }
+  .setup label:not(#rate) {
+    padding: 4px;
+  }
+  .setup b {
+    width: 24px;
+    line-height: 25px;
+  }
+  select {
+    padding: 4px;
+    font-size: 13px;
+  }
+  .word {
+    font-size: 22px;
+  }
+  .word svg {
+    width: 26px;
+  }
+  nav {
+    gap: 6px;
+  }
+  nav button,
+  #export {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .wrap {
+    padding: 0 12px;
+  }
+  header .row {
+    height: 64px;
+    gap: 5px;
+  }
+  #inspector {
+    padding: 11px 12px;
+  }
+  .switch button {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .setup {
+    margin: 16px 0;
+  }
+  #ppm {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+  .dial button {
+    font-size: 12px;
+  }
+  dialog {
+    padding: 16px;
+  }
+  .options {
+    gap: 4px;
+  }
+  .options button {
+    padding: 7px 8px;
+  }
+  footer.row {
+    font-size: 11px;
+  }
+  .word {
+    gap: 4px;
+  }
+}
+@media (max-width: 410px) {
+  .word {
+    font-size: 19px;
+  }
+  .word svg {
+    width: 23px;
+  }
+  .hero {
+    padding: 16px 12px;
+  }
+  .dial {
+    padding: 10px;
+  }
+  .title {
+    gap: 5px;
+  }
+  .switch button {
+    padding: 6px;
+  }
+  #badge {
+    font-size: 11px;
+  }
+  .setup {
+    grid-template-columns: 1fr 30px 1fr;
+    gap: 3px;
+  }
+  #swap {
+    padding: 3px;
+  }
+  .hero p {
+    font-size: 12px;
+  }
+}
+
+.strip {
+  background: #f4f6fb;
+  border-radius: 9px;
+  padding: 7px 9px;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.strip > b {
+  color: #525c7b;
+  font-size: 11px;
+}
+.strip button {
+  display: grid;
+  text-align: left;
+  align-items: center;
+  grid-template-columns: 39% 61%;
+  width: 100%;
+  font-size: 12px;
+  border: 0;
+  background: none;
+  padding: 4px 9px 4px 0;
+}
+.strip button span:first-child {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.strip .line {
+  height: 1px;
+  background: #ced4e7;
+  position: relative;
+}
+.line i,
+.line b {
+  position: absolute;
+  top: -4px;
+  height: 9px;
+  background: currentColor;
+  border-radius: 6px;
+}
+.line i {
+  opacity: 0.25;
+}
+.line b {
+  width: 9px;
+  transform: translateX(-50%);
+}
+.strip .A {
+  font-weight: bold;
+  color: #2242d1;
+}
+.strip .B {
+  font-weight: bold;
+  color: #c7461a;
+}
+.strip .A b,
+.strip .B b {
+  width: 13px;
+  height: 13px;
+  top: -6px;
+  border-radius: 50%;
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <div class="word">
+          <svg width="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.6">
+            <circle cx="20" cy="20" r="16" />
+            <path d="M7 35L22 4M18 36L33 5M4 20H36" /></svg
+          >SkewAtlas
+        </div>
+        <span>跨设备时序复核</span>
+        <nav><button id="edit">编辑记录</button><button id="export">导出证明 ↓</button></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="setup row">
+        <label
+          ><b>A</b
+          ><select id="a"></select></label
+        ><button id="swap" aria-label="交换事件">⇄</button
+        ><label
+          ><b>B</b
+          ><select id="b"></select
+        ></label>
+        <label id="rate">时钟偏差 <input type="number" id="ppm" min="0" max="100000" required /> ppm</label>
+      </div>
+      <button id="undo" hidden>正在试算放宽后的限制　·　撤销试算 ↶</button>
+      <div id="issue" role="alert"></div>
+      <div id="ok">
+        <section class="hero">
+          <div class="summary">
+            <span id="fileName"></span>
+            <h1 id="answer"></h1>
+            <p id="sub"></p>
+          </div>
+          <div class="dial">
+            <div class="row"><span>B − A　/　可行时差</span><b id="current"></b></div>
+            <div class="caliper">
+              <div class="marks"></div>
+              <i id="zero"></i
+              ><input id="weight" aria-label="选择可行时间线" type="range" min="0" max="100" value="35" />
+            </div>
+            <div class="row"><button id="earliest"></button><button id="latest"></button></div>
+          </div>
+        </section>
+        <section class="chart">
+          <div class="row title">
+            <h2>事件时序</h2>
+            <span id="count"></span>
+            <div class="switch">
+              <button id="relative" aria-pressed="true">可行时间线</button
+              ><button id="ticks" aria-pressed="false">本地读数</button>
+            </div>
+          </div>
+          <div id="hscroll"><div id="plot"></div></div>
+          <div id="inspector" class="row"></div>
+          <div class="row foot"><span id="hint"></span><span id="badge"></span></div>
+        </section>
+        <section class="proof">
+          <div class="row title">
+            <h2>界限从哪里来</h2>
+            <div class="switch"><button id="short">下界</button><button id="long">上界</button></div>
+          </div>
+          <div id="chain"></div>
+          <p id="sum"></p>
+        </section>
+      </div>
+      <section id="conflict" hidden>
+        <h2>这组记录互相矛盾</h2>
+        <p id="why"></p>
+        <div id="loop"></div>
+        <h3>单独放宽一条通信限制</h3>
+        <p>仅供排查，不能据此认定哪项输入有误。点击可在本页试算。</p>
+        <div id="fix"></div>
+        <button id="back">撤销试算</button>
+      </section>
+      <details>
+        <summary>模型假设与输入格式</summary>
+        <p>
+          事件行依次为事件、设备、本地微秒。时间可以是整数或十进制整数字符串。每台设备可以有任意起点，按本地读数排序，相同读数视作同时。相邻读数差为
+          d 时，真实耗时介于 d × (1 − ppm / 10⁶) 和 d × (1 + ppm / 10⁶)
+          之间。每段可有不同速率。不要混入时钟回拨或重启的记录。
+        </p>
+        <p>
+          通信行依次为发送事件、接收事件、最小和最大耗时，单位为整数微秒。所有设备须通过通信直接或间接连通。输入应涵盖排队、打点、量化等误差，漏掉的约束会扩大范围。支持
+          2–80 个事件、最多 12 台设备、160 条通信。
+        </p>
+        <p>
+          时差按皮秒精确计算。刻度按比例绘制，滑块在两份完整可行解之间线性插值，显示值会舍入。图上箭头表示通信方向，浅色段是单个事件相对
+          A 的可行范围。不同事件各自的端点不能任意混搭。导出的 JSON 包含当前日志与验证路径，分享前请脱敏。
+        </p>
+      </details>
+      <footer class="row"><span>SKEWATLAS　/　01</span><span>离线计算　·　日志留在本机</span></footer>
+    </main>
+    <dialog id="modal">
+      <div class="row">
+        <h2>编辑时序记录</h2>
+        <button id="cancel">关闭 ×</button>
+      </div>
+      <p>
+        events 每行写 [事件名, 设备名, 本地微秒]。links 每行写 [发送事件, 接收事件, 下限微秒,
+        上限微秒]。支持导入本工具导出的证明，按原始约束重新计算。
+      </p>
+      <div class="row options">
+        <button id="input">打开 JSON</button><input hidden type="file" accept=".json" id="file" /><button
+          id="demo"
+        >
+          直播示例</button
+        ><button id="bad">矛盾示例</button>
+      </div>
+      <textarea id="raw" spellcheck="false" aria-label="JSON 数据"></textarea>
+      <p id="error" role="alert"></p>
+      <button id="apply">计算可行范围</button>
+    </dialog>
+    <script>
+      "use strict";
+const Skew = (() => {
+  const U = 1000000n;
+  const need = (x, s) => {
+    if (!x) throw Error(s);
+  };
+  const word = (x) => typeof x === "string" && /^[\p{L}\p{N}][\p{L}\p{N}._/ +:-]{0,41}$/u.test(x);
+  const integer = (n, lo, hi) => Number.isSafeInteger(n) && n >= lo && n <= hi;
+  function model(log) {
+    need(log && Array.isArray(log.events) && Array.isArray(log.links), "需要 events 和 links 两个数组");
+    const { events, links, ppm } = log,
+      n = events.length;
+    need(integer(n, 2, 80) && links.length <= 160, "支持 2–80 个事件，最多 160 条通信");
+    need(integer(ppm, 0, 100000), "ppm 须为 0–100000 之间的整数");
+    const ids = new Map(),
+      lanes = new Map(),
+      edges = [];
+    events.forEach((row, i) => {
+      need(Array.isArray(row) && row.length === 3, "事件行格式为 [事件名,设备名,本地微秒]");
+      const [id, host, ts] = row;
+      need(word(id) && word(host) && !ids.has(id), "事件名须唯一，名称限 1–42 个字符，以字母或数字开头");
+      need(
+        (typeof ts === "string" && /^-?\d{1,24}$/.test(ts)) || Number.isSafeInteger(ts),
+        "本地微秒须为整数，大整数请用字符串",
+      );
+      ids.set(id, i);
+      if (!lanes.has(host)) lanes.set(host, []);
+      lanes.get(host).push(i);
+    });
+    need(lanes.size <= 12, "最多 12 台设备");
+    function pair(a, b, lo, hi, kind, key) {
+      edges.push({ from: a, to: b, c: hi, kind, key, side: "max" });
+      edges.push({ from: b, to: a, c: -lo, kind, key, side: "min" });
+    }
+    for (const [name, arr] of lanes) {
+      const tick = (i) => BigInt(events[i][2]);
+      arr.sort((a, b) => (tick(a) < tick(b) ? -1 : tick(a) > tick(b) ? 1 : 0));
+      for (let j = 1; j < arr.length; j++) {
+        const a = arr[j - 1],
+          b = arr[j],
+          dt = tick(b) - tick(a);
+        pair(a, b, dt * (U - BigInt(ppm)), dt * (U + BigInt(ppm)), "clock", name);
+      }
+    }
+    links.forEach((row, i) => {
+      need(Array.isArray(row) && row.length === 4, "通信行格式为 [发送事件,接收事件,下限,上限]");
+      const [a, b, l, h] = row;
+      need(a !== b && ids.has(a) && ids.has(b), "第 " + (i + 1) + " 条通信引用了无效事件");
+      need(
+        integer(l, 0, 1e12) && integer(h, l, 1e12),
+        "第 " + (i + 1) + " 条通信应满足 0 ≤ 下限 ≤ 上限 ≤ 10¹² 微秒",
+      );
+      pair(ids.get(a), ids.get(b), BigInt(l) * U, BigInt(h) * U, "wire", i);
+    });
+    const seen = new Set([0]);
+    for (const u of seen) for (const e of edges) if (e.from === u) seen.add(e.to);
+    need(seen.size === n, "有设备未连通，请补充跨设备通信记录");
+    return { log, n, ids, lanes, edges };
+  }
+  // A zero edge from a virtual source to every vertex detects any negative cycle.
+  function conflict({ n, edges }, omit = -1) {
+    const d = Array(n).fill(0n),
+      prev = [];
+    let v;
+    for (let pass = 0; pass < n; pass++) {
+      v = -1;
+      for (let k = 0; k < edges.length; k++) {
+        if (k === omit) continue;
+        const e = edges[k],
+          z = d[e.from] + e.c;
+        if (d[e.to] > z) {
+          d[e.to] = z;
+          prev[e.to] = k;
+          v = e.to;
+        }
+      }
+      if (v === -1) return null;
+    }
+    for (let i = 0; i < n; i++) v = edges[prev[v]].from;
+    const end = v,
+      cycle = [];
+    do {
+      cycle.push(prev[v]);
+      v = edges[prev[v]].from;
+    } while (v !== end);
+    return cycle.reverse();
+  }
+  function shortest({ n, edges }, start, reverse = false, omit = -1) {
+    const dist = Array(n).fill(null),
+      prev = [];
+    dist[start] = 0n;
+    for (let pass = 1; pass < n; pass++) {
+      let changed = false;
+      for (let k = 0; k < edges.length; k++) {
+        if (k === omit) continue;
+        const e = edges[k],
+          a = reverse ? e.to : e.from,
+          b = reverse ? e.from : e.to;
+        if (dist[a] === null) continue;
+        const next = dist[a] + e.c;
+        if (dist[b] === null || dist[b] > next) {
+          dist[b] = next;
+          prev[b] = k;
+          changed = true;
+        }
+      }
+      if (!changed) break;
+    }
+    function path(t) {
+      const p = [];
+      while (t !== start) {
+        need(p.length < n && prev[t] !== undefined, "无法重建证明路径");
+        const e = edges[prev[t]];
+        p.push(prev[t]);
+        t = reverse ? e.to : e.from;
+      }
+      return reverse ? p : p.reverse();
+    }
+    return { dist, path };
+  }
+  function repairs(m, cycle) {
+    const choices = [];
+    for (const i of cycle) {
+      const e = m.edges[i];
+      if (e.kind !== "wire" || conflict(m, i)) continue;
+      const shortestBack = shortest(m, e.to, false, i).dist[e.from];
+      if (shortestBack === null) continue;
+      const delta = Number((-shortestBack - e.c + U - 1n) / U);
+      const col = e.side === "min" ? 2 : 3;
+      const value = m.log.links[e.key][col] + (col === 2 ? -delta : delta);
+      if (value >= 0 && value <= 1e12) choices.push({ index: e.key, col, value, delta });
+    }
+    return choices.sort((a, b) => a.delta - b.delta);
+  }
+  function analyze(log, a, b) {
+    const m = model(log);
+    need(m.ids.has(a) && m.ids.has(b) && a !== b, "请选择两个不同的事件");
+    const cycle = conflict(m);
+    if (cycle)
+      return {
+        ...m,
+        cycle,
+        repairs: repairs(m, cycle),
+        gap: -cycle.reduce((s, i) => s + m.edges[i].c, 0n),
+      };
+    const i = m.ids.get(a),
+      j = m.ids.get(b);
+    const forward = shortest(m, i),
+      backward = shortest(m, i, true);
+    const early = backward.dist.map((t) => -t),
+      late = forward.dist;
+    return {
+      ...m,
+      i,
+      j,
+      early,
+      late,
+      lo: early[j],
+      hi: late[j],
+      loChain: backward.path(j),
+      hiChain: forward.path(j),
+    };
+  }
+  function relation(lo, hi) {
+    if (lo > 0n) return "A 一定先发生";
+    if (hi < 0n) return "B 一定先发生";
+    if (lo === 0n && hi === 0n) return "两者必定同时";
+    if (lo === 0n) return "A 不晚于 B";
+    if (hi === 0n) return "B 不晚于 A";
+    return "两种顺序都成立";
+  }
+  function proof(r) {
+    const p = { schema: "SkewAtlas/1", log: r.log };
+    if (r.cycle) return { ...p, negative: r.cycle, gapPs: String(r.gap), repairs: r.repairs };
+    return {
+      ...p,
+      a: r.i,
+      b: r.j,
+      minPs: String(r.lo),
+      maxPs: String(r.hi),
+      earlyPs: r.early.map(String),
+      latePs: r.late.map(String),
+      lowerPath: r.loChain,
+      upperPath: r.hiChain,
+    };
+  }
+  return { model, analyze, conflict, relation, proof };
+})();
+if (typeof module !== "undefined") module.exports = Skew;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const sample = {
+  ppm: 200,
+  events: [
+    ["采集", "摄像机", 201000],
+    ["发送音轨", "摄像机", 205000],
+    ["收到反馈", "摄像机", 291000],
+    ["收到画面", "视频编码", 98000],
+    ["画面编码完成", "视频编码", 122000],
+    ["视频发出", "视频编码", 127000],
+    ["收到音轨", "字幕引擎", 664000],
+    ["字幕生成完成", "字幕引擎", 686000],
+    ["字幕发出", "字幕引擎", 689000],
+    ["视频抵达", "播放端", 387000],
+    ["字幕抵达", "播放端", 389000],
+    ["发送反馈", "播放端", 408000],
+  ],
+  links: [
+    ["采集", "收到画面", 4000, 12000],
+    ["发送音轨", "收到音轨", 4000, 14000],
+    ["视频发出", "视频抵达", 5000, 17000],
+    ["字幕发出", "字幕抵达", 6000, 18000],
+    ["发送反馈", "收到反馈", 17000, 27000],
+  ],
+};
+const copy = (x) => JSON.parse(JSON.stringify(x));
+const bad = copy(sample);
+bad.links[4][2] = 47000;
+bad.links[4][3] = 51000;
+let log,
+  result,
+  upper = false,
+  point,
+  rawMode = false,
+  backup,
+  example;
+const exact = (value, scale = 9) => {
+  const z = value < 0n ? -value : value,
+    digits = String(z).padStart(scale + 1, "0");
+  const tail = digits.slice(-scale).replace(/0+$/, "");
+  return (value < 0n ? "−" : value > 0n ? "+" : "") + digits.slice(0, -scale) + (tail ? "." + tail : "");
+};
+function amount(v, scale = 9) {
+  const x = exact(v, scale);
+  return x.length <= 14 ? x : (Number(v) / 10 ** scale).toExponential(4);
+}
+function load(data, useDemo = false, i = 0, j = 1) {
+  Skew.model(data);
+  log = { ppm: data.ppm, events: data.events, links: data.links };
+  example = useDemo;
+  $("ppm").value = log.ppm;
+  for (const k of ["a", "b"]) {
+    $(k).replaceChildren();
+    log.events.forEach(([id, host]) => $(k).add(new Option(id + " / " + host, id)));
+  }
+  $("a").selectedIndex = i;
+  $("b").selectedIndex = j;
+  rawMode = false;
+  point = j;
+  backup = null;
+  $("weight").value = 35;
+  compute();
+}
+function compute() {
+  $("issue").textContent = "";
+  $("ok").hidden = true;
+  $("conflict").hidden = true;
+  $("export").disabled = true;
+  try {
+    if (!$("ppm").validity.valid) throw Error("请输入 0 到 100000 之间的整数 ppm。");
+    log.ppm = +$("ppm").value;
+    result = Skew.analyze(log, $("a").value, $("b").value);
+    if (result.cycle) {
+      renderConflict();
+      $("conflict").hidden = false;
+    } else {
+      $("ok").hidden = false;
+      $("answer").textContent = Skew.relation(result.lo, result.hi);
+      $("fileName").textContent = (example ? "模拟直播链路" : "本地事件记录") + "　 /　ORDER TEST";
+      $("sub").textContent =
+        result.lo < 0n && result.hi > 0n
+          ? "拖动标尺，查看两种顺序如何同时符合记录。"
+          : "移动标尺，查看约束允许的完整时间线。";
+      $("earliest").textContent = amount(result.lo) + " ms";
+      $("latest").textContent = amount(result.hi) + " ms";
+      $("weight").disabled = result.lo === result.hi;
+      const zero = $("zero");
+      zero.hidden = result.lo > 0n || result.hi < 0n || result.lo === result.hi;
+      if (!zero.hidden) zero.style.left = (Number(-result.lo) * 100) / Number(result.hi - result.lo) + "%";
+      $("count").textContent = `${result.lanes.size} 台设备　${result.n} 个事件`;
+      diagram();
+      renderChain();
+    }
+    $("export").disabled = false;
+  } catch (e) {
+    $("issue").textContent = e.message;
+  }
+}
+const blend = (i) =>
+  result.early[i] * BigInt(100 - $("weight").value) + result.late[i] * BigInt($("weight").value);
+function inspect(i) {
+  point = i;
+  const [name, device, tick] = log.events[i];
+  $("inspector").innerHTML =
+    `<div><b>${device}　/　${name}</b><small>读数 ${tick} μs　·　相对 A ${amount(blend(i), 11)} ms</small></div><div><button id="asA">设为 A</button><button id="asB">设为 B</button></div>`;
+  for (const [k, id] of [
+    ["asA", "a"],
+    ["asB", "b"],
+  ]) {
+    $(k).disabled = i === (id === "a" ? result.i : result.j);
+    $(k).onclick = () => {
+      const other = id === "a" ? "b" : "a";
+      if ($(other).selectedIndex === i) $(other).value = $(id).value;
+      $(id).selectedIndex = i;
+      compute();
+    };
+  }
+}
+const colors = ["#5940ce", "#1156d9", "#de5b31", "#008074", "#855dac", "#344573"];
+function diagram() {
+  const { early, late, i, j, n, lanes, ids } = result;
+  const val = blend(j);
+  $("current").textContent = amount(val, 11) + " ms";
+  $("relative").setAttribute("aria-pressed", !rawMode);
+  $("ticks").setAttribute("aria-pressed", rawMode);
+  $("hint").textContent = rawMode
+    ? "各设备的本地时钟起点不同，这一列读数不能直接比较。"
+    : "浅色条为可行范围。点选任意事件查看读数或设为 A、B。";
+  $("badge").textContent = rawMode ? "LOCAL / μs" : "相对 A　/　ms";
+  if (rawMode) {
+    $("plot").style.minWidth = "0";
+    $("plot").innerHTML = log.events
+      .map(
+        ([a, h, t], k) =>
+          `<button class="tick" data-id="${k}"><span>${h}</span><b>${a}</b><code>${t}</code></button>`,
+      )
+      .join("");
+  } else {
+    const events = log.events;
+    let left = 0n,
+      right = 0n;
+    for (let k = 0; k < n; k++) {
+      if (early[k] < left) left = early[k];
+      if (late[k] > right) right = late[k];
+    }
+    if (left === right) {
+      left -= 1000000n;
+      right += 1000000n;
+    }
+    const width = Math.min(
+      3600,
+      Math.max(960, Math.max(...Array.from(lanes.values(), (x) => x.length)) * 109),
+    );
+    const pw = width - 202;
+    const x = (v) => 145 + (pw * Number(v - left * 100n)) / Number(100n * (right - left));
+    const px = events.map((_, k) => x(blend(k)));
+    const lines = [],
+      grid = [],
+      bars = [],
+      nodes = [],
+      py = [];
+    let y = 58,
+      row = 0;
+    for (const [name, items] of lanes) {
+      const color = colors[row % colors.length],
+        end = [];
+      const start = y;
+      for (const k of items) {
+        let s = 0;
+        while (end[s] !== undefined && end[s] > px[k] - 102) s++;
+        end[s] = px[k];
+        py[k] = y + s * 49;
+      }
+      y += Math.max(1, end.length) * 49 + 20;
+      const mid = (start + y - 69) / 2;
+      grid.push(`<rect x="0" y="${start - 28}" width="${width}" height="${y - start}" fill="${row % 2 ? "#f5f6fb" : "#fff"}"/>
+ <path d="M127 ${mid}H${width - 23}" stroke="#d9dde7" stroke-dasharray="4 5"/>
+ <text x="14" y="${mid + 5}" font-size="13" fill="${color}" font-weight="700">${short(name, 7)}</text>`);
+      row++;
+    }
+    const height = y - 26;
+
+    const desired = Number(right - left) / 1e9 / 9;
+    const power = 10 ** Math.floor(Math.log10(desired));
+    const step = power * [1, 2, 2.5, 5, 10].find((u) => u * power >= desired);
+    for (let k = Math.ceil(Number(left) / 1e9 / step); k * step <= Number(right) / 1e9; k++) {
+      const tx = 145 + (pw * (k * step * 1e9 - Number(left))) / Number(right - left);
+      grid.push(
+        `<path stroke="${k === 0 ? "#93a7f7" : "#e3e5ee"}" d="M${tx} 29V${height}"/><text class="num" x="${tx}" y="18" text-anchor="middle">${Number((k * step).toPrecision(4))}</text>`,
+      );
+    }
+    for (const [a, b] of log.links) {
+      const u = ids.get(a),
+        v = ids.get(b);
+      const x1 = px[u],
+        x2 = px[v],
+        y1 = py[u],
+        y2 = py[v],
+        dir = Math.sign(y2 - y1);
+      lines.push(
+        `<path d="M${x1} ${y1} C${x1 + 18} ${y1}, ${x2} ${y2 - dir * 32}, ${x2} ${y2 - dir * 12}" fill="none" stroke="#8493bc" stroke-width="1.7" marker-end="url(#arrow)"><title>${a} → ${b}</title></path>`,
+      );
+    }
+    for (let k = 0; k < n; k++) {
+      const id = events[k][0],
+        xx = px[k],
+        yy = py[k];
+      const a = k === i,
+        b = k === j;
+      const col = a ? "#2242d1" : b ? "#d45228" : "#313c65";
+      const l = x(early[k] * 100n),
+        h = x(late[k] * 100n);
+      bars.push(
+        `<rect x="${l}" y="${yy - 5}" width="${h - l}" height="10" rx="5" fill="${col}" opacity=".19"/>`,
+      );
+      nodes.push(`<g data-id="${k}" tabindex="0" role="button" aria-label="${id}" transform="translate(${xx},${yy})"><title>${id} · ${amount(blend(k), 11)} ms</title><circle r="16" fill="transparent"/><circle r="${a || b ? 12 : 6}" fill="${a || b ? col : "#fff"}" stroke="${col}" stroke-width="2.7"/>
+ ${a || b ? `<text text-anchor="middle" fill="white" y="4" font-weight="700" font-size="12">${a ? "A" : "B"}</text>` : ""}
+ <text y="${a || b ? 31 : 26}" fill="${col}" text-anchor="middle" font-weight="600" font-size="12" stroke="white" stroke-width="4" paint-order="stroke">${short(id, 7)}</text></g>`);
+    }
+
+    if (matchMedia("(max-width:760px)").matches) {
+      const pct = (v) => Number(v - left * 100n) / Number(right - left) + "%";
+      $("plot").style.minWidth = "0";
+      $("plot").innerHTML = [...lanes]
+        .map(
+          ([name, indices]) =>
+            `<div class="strip"><b>${name}</b>${indices.map((k) => `<button data-id="${k}" class="${k === i ? "A" : k === j ? "B" : "evt"}"><span>${k === i ? "A ‧ " : k === j ? "B ‧ " : ""}${events[k][0]}</span><span class="line"><i style="left:${pct(early[k] * 100n)};width:${(Number(late[k] - early[k]) / Number(right - left)) * 100}%"></i><b style="left:${pct(blend(k))}"></b></span></button>`).join("")}</div>`,
+        )
+        .join("");
+    } else {
+      $("plot").style.minWidth = width + "px";
+      $("plot").innerHTML =
+        `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" aria-label="时间约束图">
+ <defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8493bc"/></marker></defs>
+ ${grid.join("")}${bars.join("")}${lines.join("")}${nodes.join("")}</svg>`;
+    }
+  }
+  $("plot")
+    .querySelectorAll("[data-id]")
+    .forEach((el) => {
+      el.onclick = () => inspect(+el.dataset.id);
+      if (!rawMode)
+        el.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inspect(+el.dataset.id);
+          }
+        };
+    });
+  inspect(point);
+}
+function short(s, n) {
+  return [...s].length > n ? [...s].slice(0, n).join("") + "…" : s;
+}
+
+function path(p) {
+  return p
+    .map((k) => {
+      const e = result.edges[k];
+      const source = e.kind === "clock" ? "设备 " + e.key : "通信 " + (e.key + 1);
+      const bound = e.side === "min" ? "反向下界" : "正向上界";
+      return `<div class="edge"><span>${source} · ${bound}</span><b>${log.events[e.from][0]} → ${log.events[e.to][0]}</b><code>${exact(e.c)} ms</code></div>`;
+    })
+    .join("");
+}
+function renderChain() {
+  $("short").setAttribute("aria-pressed", !upper);
+  $("long").setAttribute("aria-pressed", upper);
+  $("chain").innerHTML = path(upper ? result.hiChain : result.loChain);
+  $("sum").textContent = upper
+    ? "沿 A → B 的约束相加，B − A ≤ " + exact(result.hi) + " ms。"
+    : "沿 B → A 的约束相加后取相反数，B − A ≥ " + exact(result.lo) + " ms。";
+}
+function renderConflict() {
+  $("why").textContent = "沿以下闭环把时差上界相加，得到 0 ≤ " + exact(-result.gap) + " ms，无法同时满足。";
+  $("loop").innerHTML = path(result.cycle);
+  $("back").hidden = !backup;
+  $("fix").innerHTML =
+    result.repairs
+      .map(
+        ({ index, col, value, delta }, i) =>
+          `<button data-try="${i}">通信 ${index + 1} 的${col === 2 ? "下" : "上"}限改为 ${value} μs　·　放宽 ${delta} μs</button>`,
+      )
+      .join("") || "没有只更改单个通信上下界就能解决冲突的方案。";
+  $("fix")
+    .querySelectorAll("button")
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          backup = copy(log);
+          const r = result.repairs[+b.dataset.try];
+          log.links[r.index][r.col] = r.value;
+          compute();
+          $("undo").hidden = false;
+        }),
+    );
+}
+$("undo").onclick = () => {
+  if (!backup) return;
+  log = backup;
+  backup = null;
+  $("ppm").value = log.ppm;
+  $("undo").hidden = true;
+  compute();
+};
+$("back").onclick = $("undo").onclick;
+$("short").onclick = () => {
+  upper = false;
+  renderChain();
+};
+$("long").onclick = () => {
+  upper = true;
+  renderChain();
+};
+$("ticks").onclick = () => {
+  rawMode = true;
+  diagram();
+};
+$("relative").onclick = () => {
+  rawMode = false;
+  diagram();
+};
+$("weight").oninput = diagram;
+for (const k of ["earliest", "latest"])
+  $(k).onclick = () => {
+    $("weight").value = k === "earliest" ? 0 : 100;
+    rawMode = false;
+    diagram();
+  };
+for (const k of ["a", "b"]) {
+  $(k).onchange = () => {
+    if ($("a").value === $("b").value) {
+      const other = k === "a" ? "b" : "a";
+      $(other).selectedIndex = ($(k).selectedIndex + 1) % log.events.length;
+    }
+    point = $(k).selectedIndex;
+    compute();
+  };
+}
+$("swap").onclick = () => {
+  const v = $("a").value;
+  $("a").value = $("b").value;
+  $("b").value = v;
+  compute();
+};
+$("ppm").oninput = compute;
+$("export").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(Skew.proof(result), null, 2)], { type: "application/json" }),
+  );
+  a.download = result.cycle ? "SkewAtlas-conflict.json" : "SkewAtlas-proof.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+const tidy = (log) => `{
+  "ppm": ${log.ppm},
+  "events": [
+    ${log.events.map((e) => JSON.stringify(e)).join(",\n    ")}
+  ],
+  "links": [
+    ${log.links.map((e) => JSON.stringify(e)).join(",\n    ")}
+  ]
+}`;
+$("edit").onclick = () => {
+  $("raw").value = tidy(log);
+  $("error").textContent = "";
+  $("modal").showModal();
+};
+$("input").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  $("file").value = "";
+  if (!f) return;
+  try {
+    if (f.size > 500000) throw Error("请使用 500 KB 以内的文件");
+    $("raw").value = await f.text();
+    $("error").textContent = "";
+  } catch (e) {
+    $("error").textContent = e.message;
+  }
+};
+$("cancel").onclick = () => $("modal").close();
+$("demo").onclick = () => ($("raw").value = tidy(sample));
+$("bad").onclick = () => ($("raw").value = tidy(bad));
+$("apply").onclick = () => {
+  try {
+    const input = JSON.parse($("raw").value);
+    const p = input.schema === "SkewAtlas/1",
+      data = p ? input.log : input;
+    Skew.model(data);
+    const demo = [tidy(sample), tidy(bad)].includes(tidy(data));
+    const good = (x) => Number.isInteger(x) && x >= 0 && x < data.events.length;
+    if (p && good(input.a) && good(input.b) && input.a !== input.b) load(data, demo, input.a, input.b);
+    else if (demo) load(data, true, 4, 7);
+    else load(data);
+    $("undo").hidden = true;
+    $("modal").close();
+  } catch (e) {
+    $("error").textContent = e.message;
+  }
+};
+matchMedia("(max-width:760px)").addEventListener("change", () => {
+  if (!$("ok").hidden) diagram();
+});
+load(copy(sample), true, 4, 7);
+
+    </script>
+  </body>
+</html>

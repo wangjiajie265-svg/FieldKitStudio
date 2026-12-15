@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "DawnRoster",
+    "#134539",
+    "#f7e6bc",
+    [
+      "晨鸣排班",
+      "ECOLOGY",
+      "按日出对齐多日鸟鸣标注，安排短时录音，逐日留出复测并与等距采样比较。",
+      "导入同一地点的多日标注，切换至等距对照，再点留出的样日查看复测。",
+    ],
+    [
+      "Dawn recording planner",
+      "ECOLOGY",
+      "Fit short recording windows to sunrise-aligned bird calls. Check each held-out day against even spacing.",
+      "Load annotations, adjust margins and select a withheld day to inspect its result.",
+    ],
+  ],
+  [
+    "MuralDock",
+    "#30256b",
+    "#e8fc6f",
+    [
+      "墙面投影校准",
+      "PROJECTION",
+      "从一张网格照片校正墙面，自动避开开关和挂框，求最大画幅并导出投影 PNG。",
+      "下载校准网格，实拍投影外框和墙角，在正视图框出开关位置。",
+    ],
+    [
+      "Projector placement",
+      "PROJECTION",
+      "Fit the largest upright artwork around wall fixtures using one calibration photo and export a prewarped PNG.",
+      "Photograph a projected grid, mark the wall and projection, then draw exclusions in the rectified view.",
+    ],
+  ],
+  [
+    "SkewAtlas",
+    "#2139cb",
+    "#e4eaff",
+    [
+      "跨设备时序复核",
+      "TRACING",
+      "给出跨设备事件的时差上下界、两端时间线和冲突闭环，导出可独立验证的证明。",
+      "拖动时差标尺查看两种顺序，导出证明或加载矛盾示例定位冲突。",
+    ],
+    [
+      "Clock order proofs",
+      "TRACING",
+      "Bound event order across drifting clocks. Explore alternative timelines or trace a contradiction and verify the result offline.",
+      "Move the time ruler or load the conflicting example to test single-bound repairs.",
+    ],
+  ],
+  [
+    "BeadReserve",
+    "#af3527",
+    "#ffdfc2",
+    [
+      "拼豆余量工坊",
+      "CRAFT",
+      "按每色现有库存给拼豆图配色，比较只加一包的十种方案，导出字母色号图纸。",
+      "设置十种颜色和库存，点选同色位置，试算加一包哪种颜色效果最好。",
+    ],
+    [
+      "Fuse bead inventory",
+      "CRAFT",
+      "Build a bead chart under exact stock limits and compare every single-color refill before buying a bag.",
+      "Import an image and colors, enter bead counts and compare a proposed refill with your current stock.",
+    ],
+  ],
+  [
     "SeekShelter",
     "#5233b6",
     "#e6e0ff",

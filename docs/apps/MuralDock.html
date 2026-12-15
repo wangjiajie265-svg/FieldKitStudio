@@ -1,0 +1,1601 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MuralDock · 墙面投影校准</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --panel: #1f2025;
+  --bg: #141519;
+  --line: #35363d;
+  --lime: #e9fc69;
+  --ink: #f3f2ec;
+  --ghost: #aaaab6;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+  margin: 0;
+  padding: 0 4vw;
+}
+header,
+main,
+footer {
+  max-width: 1490px;
+  margin: 0 auto;
+}
+header,
+.brand,
+nav,
+.line,
+.legend,
+.stats,
+footer,
+h2,
+.files button,
+.tabs div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  height: 88px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font: 700 27px/1 Arial;
+  letter-spacing: -1.3px;
+}
+.brand svg {
+  color: var(--lime);
+}
+header > span {
+  color: var(--ghost);
+  border-left: 1px solid #4c4d52;
+  padding-left: 20px;
+  margin-left: 9px;
+  letter-spacing: 2px;
+}
+nav {
+  margin-left: auto;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: #292a31;
+  border-radius: 9px;
+  padding: 8px 13px;
+}
+button,
+select,
+input[type="range"] {
+  cursor: pointer;
+}
+button:hover {
+  border-color: #898a93;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.primary {
+  background: var(--lime);
+  color: #151613;
+  font-weight: 700;
+  padding: 10px 19px;
+}
+.primary:hover {
+  background: #f1ff99;
+}
+#guide,
+.plain,
+#overlay,
+.zone button {
+  background: none;
+  border: 0;
+  color: var(--ghost);
+  padding: 5px;
+}
+#guide:hover,
+.plain:hover,
+#overlay:hover,
+.zone button:hover {
+  color: white;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 32px;
+  padding: 24px 0 35px;
+}
+.line,
+footer {
+  justify-content: space-between;
+}
+.tabs div {
+  gap: 4px;
+  background: var(--panel);
+  border-radius: 11px;
+  padding: 4px;
+}
+.tabs div button {
+  background: none;
+  border: none;
+  padding: 7px 17px;
+  color: #b2b2ba;
+}
+.tabs button[aria-pressed="true"] {
+  background: #404148;
+  color: #fff;
+}
+.viewport {
+  margin: 18px 0 13px;
+  border-radius: 15px;
+  border: 1px solid #3a3a40;
+  overflow: hidden;
+  background: #141519;
+}
+#view {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+}
+#view:focus-visible {
+  outline-offset: -3px;
+}
+.legend {
+  color: #c3c3ca;
+  font-size: 13px;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #48f7f4;
+  margin-right: 7px;
+}
+.legend span:nth-child(2)::before {
+  background: var(--lime);
+}
+.legend span:nth-child(3)::before {
+  border-radius: 1px;
+  background: #ff7653;
+}
+.legend b {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ghost);
+  margin-left: auto;
+}
+p {
+  font-size: 13px;
+  color: var(--ghost);
+  margin: 10px 0 0;
+  line-height: 1.75;
+}
+.warn {
+  color: #ff957d;
+}
+.stats {
+  border-top: 1px solid var(--line);
+  margin-top: 17px;
+  padding-top: 17px;
+  justify-content: space-between;
+}
+.stats > div {
+  min-width: 22%;
+}
+small {
+  font-size: 12px;
+  color: var(--ghost);
+  font-weight: 400;
+  display: block;
+}
+.stats strong {
+  font:
+    500 clamp(24px, 2.25vw, 40px) / 1.4 "Segoe UI",
+    Arial,
+    sans-serif;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.stats div:first-child strong {
+  color: var(--lime);
+}
+aside > .line {
+  height: 44px;
+  margin-bottom: 18px;
+}
+h1,
+h2 {
+  margin: 0;
+  font-weight: 600;
+}
+h1 {
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+h2 {
+  font-size: 16px;
+}
+em {
+  font:
+    600 13px Consolas,
+    monospace;
+  color: var(--lime);
+}
+aside .plain {
+  font-size: 13px;
+}
+.panel {
+  border: 1px solid #313138;
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 18px 19px;
+  margin-top: 13px;
+}
+.panel .line {
+  margin-top: 16px;
+}
+.files,
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 15px;
+}
+.files button {
+  text-align: left;
+  padding: 8px;
+  gap: 8px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.files canvas {
+  width: 46px;
+  height: 45px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.files small {
+  margin-top: 3px;
+}
+.panel label,
+.panel .line > span {
+  font-size: 13px;
+  color: #c6c6cf;
+}
+select,
+input[type="number"] {
+  background: #15161a;
+  font-size: 14px;
+  padding: 7px 10px;
+  min-width: 0;
+}
+select {
+  max-width: 60%;
+}
+.pair input {
+  width: 100%;
+  display: block;
+  margin-top: 6px;
+  color: white;
+  font-size: 16px;
+}
+output {
+  font-weight: 600;
+  color: var(--lime);
+}
+input[type="range"] {
+  width: 100%;
+  padding: 0;
+  display: block;
+  margin: 10px 0 0;
+  accent-color: var(--lime);
+}
+.last .line:first-child {
+  margin-top: 0;
+}
+#add {
+  color: var(--lime);
+  font-size: 13px;
+  padding: 5px 9px;
+}
+.zone {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.zone span::before {
+  content: "";
+  display: inline-block;
+  background: #ff7653;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+}
+.zone button {
+  font-size: 12px;
+}
+#list .line {
+  margin-top: 10px;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 20px 0 30px;
+  color: #92949e;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+}
+dialog {
+  width: min(94vw, 550px);
+  padding: 24px;
+  background: #222329;
+  border: 1px solid #47474f;
+  border-radius: 18px;
+}
+dialog::backdrop {
+  background: #000a;
+}
+ol {
+  padding-left: 20px;
+}
+li {
+  margin-top: 13px;
+}
+@media (max-width: 1080px) {
+  body {
+    padding: 0 22px;
+  }
+  main {
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .files canvas {
+    width: 36px;
+  }
+  .stats strong {
+    font-size: 23px;
+  }
+  header > span {
+    display: none;
+  }
+}
+@media (max-width: 880px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    display: block;
+  }
+  .files canvas {
+    width: 56px;
+  }
+  .stats strong {
+    font-size: 28px;
+  }
+  aside > .line {
+    margin-bottom: 5px;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  nav {
+    gap: 6px;
+  }
+}
+@media (max-width: 600px) {
+  body {
+    padding: 0 14px;
+  }
+  header {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 16px 0 12px;
+    gap: 8px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 6px;
+  }
+  nav {
+    display: contents;
+  }
+  nav .primary {
+    order: 1;
+    margin-left: auto;
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  #guide,
+  #reset {
+    order: 2;
+    font-size: 12px;
+    padding: 2px 8px;
+  }
+  #guide {
+    margin-left: auto;
+  }
+  main {
+    padding: 14px 0 24px;
+    gap: 18px;
+  }
+  .tabs div button {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  .tabs div {
+    gap: 0;
+  }
+  .line {
+    gap: 4px;
+  }
+  #overlay {
+    font-size: 12px;
+  }
+  .viewport {
+    margin: 12px 0;
+  }
+  .legend {
+    gap: 11px;
+    font-size: 11px;
+  }
+  .legend b {
+    font-size: 11px;
+  }
+  .legend span:before {
+    margin-right: 4px;
+  }
+  .stats {
+    gap: 5px;
+  }
+  .stats small {
+    font-size: 11px;
+  }
+  .stats strong {
+    font-size: 19px;
+  }
+  .stats > div {
+    min-width: 0;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  p {
+    font-size: 12px;
+  }
+  footer {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .files canvas {
+    width: 40px;
+  }
+}
+@media (max-width: 490px) {
+  #guide {
+    margin-left: 0;
+    flex-basis: 50%;
+    text-align: left;
+    padding-left: 0;
+  }
+  #reset {
+    margin-left: auto;
+    padding-right: 0;
+  }
+  .stats strong {
+    font-size: 18px;
+  }
+  .legend {
+    gap: 9px;
+  }
+}
+@media (max-width: 365px) {
+  .brand {
+    font-size: 19px;
+  }
+  .tabs div button {
+    padding: 6px 4px;
+  }
+  .files button {
+    padding: 6px;
+  }
+  .files canvas {
+    width: 30px;
+    height: 36px;
+  }
+  .stats strong {
+    font-size: 16px;
+  }
+  .panel {
+    padding: 12px;
+  }
+  .legend b {
+    display: none;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="34" viewBox="0 0 40 40" aria-hidden="true">
+          <path fill="currentColor" d="M2 5L36 0V34L2 40Z" />
+          <path fill="#17171b" d="M6 23V10L20 8V22L10 24V34L31 30V15L24 16V7L33 5V31L7 36V25Z" /></svg
+        >MuralDock
+      </div>
+      <span>墙面投影校准</span>
+      <nav>
+        <button id="guide">操作指南</button><button id="reset">重置示例</button
+        ><button class="primary" id="save">导出投影图 ↓</button>
+      </nav>
+    </header>
+    <main>
+      <section class="visual">
+        <div class="line tabs">
+          <div>
+            <button id="scene" aria-pressed="true">现场叠图</button><button id="surface">墙面正视</button
+            ><button id="screen">投影输出</button>
+          </div>
+          <button id="overlay">隐藏标记</button>
+        </div>
+        <div class="viewport">
+          <canvas
+            id="view"
+            width="1200"
+            height="780"
+            tabindex="0"
+            aria-label="投影校准画布，点选角标后可用方向键微调"
+          ></canvas>
+        </div>
+        <div class="legend">
+          <span>墙面四角</span><span>投影四角</span><span>避让区</span><b id="source">模拟现场</b>
+        </div>
+        <p id="notice" role="status"></p>
+        <div class="stats">
+          <div><small>最大画幅 · 厘米</small><strong id="dims">—</strong></div>
+          <div><small>墙面占比</small><strong id="area">—</strong></div>
+          <div><small>避让后保留面积</small><strong id="retain">—</strong></div>
+        </div>
+      </section>
+      <aside>
+        <div class="line">
+          <h1>投影工作台</h1>
+          <button class="plain" id="pattern">下载校准网格 ↘</button>
+        </div>
+        <section class="panel">
+          <h2><em>01</em>现场与作品</h2>
+          <div class="files">
+            <button id="photo">
+              <canvas id="roomThumb" width="96" height="72"></canvas
+              ><span>现场照片<small>更换照片 ↑</small></span></button
+            ><button id="picture">
+              <canvas id="artThumb" width="96" height="72"></canvas
+              ><span>画面素材<small>更换作品 ↑</small></span>
+            </button>
+          </div>
+          <input type="file" id="local" accept="image/jpeg,image/png,image/webp" hidden />
+          <div class="line">
+            <label for="res">投影分辨率</label
+            ><select id="res">
+              <option>1920 × 1080</option>
+              <option>1280 × 720</option>
+              <option>1920 × 1200</option>
+              <option>3840 × 2160</option>
+              <option>1024 × 768</option>
+            </select>
+          </div>
+        </section>
+        <section class="panel">
+          <h2><em>02</em>墙面实测 <small>厘米</small></h2>
+          <div class="pair">
+            <label
+              >宽度<input type="number" id="w" min="20" max="3000" step="0.1" value="420" required /></label
+            ><label
+              >高度<input type="number" id="h" min="20" max="3000" step="0.1" value="255" required
+            /></label>
+          </div>
+          <div class="line"><label for="margin">边缘留白</label><output id="value"></output></div>
+          <input id="margin" type="range" min="0" max="30" value="5" />
+          <div class="line">
+            <span>微调角点</span
+            ><select id="points" aria-label="选择角点"></select>
+          </div>
+        </section>
+        <section class="panel last">
+          <div class="line">
+            <h2><em>03</em>避让区域</h2>
+            <button id="add">＋ 框选</button>
+          </div>
+          <div id="list"></div>
+          <p>在墙面正视图划出开关、挂画等矩形障碍。最多 4 个，四周同样预留空隙。</p>
+        </section>
+      </aside>
+    </main>
+    <footer><span>MURALDOCK　/　01</span><span>本地运行　·　照片与作品留在设备上</span></footer>
+    <dialog id="help">
+      <div class="line">
+        <h2>一次拍照，两组角点</h2>
+        <button id="close">关闭 ×</button>
+      </div>
+      <ol>
+        <li>选择投影仪输出分辨率，下载校准网格并全屏无裁切投出。保持投影仪位置、缩放、梯形设置不变。</li>
+        <li>选一块已知宽高的矩形平墙，在同一张照片里拍全墙面四角和网格外框四角。尽量避免超广角拍摄。</li>
+        <li>
+          上传照片，按左上、右上、右下、左下顺序拖动青色墙角和黄色投影角，或在微调菜单选中角点用方向键移动，按
+          Shift 加速。用网格外边界而非格线交点。
+        </li>
+        <li>
+          输入实测尺寸，选取作品。正视图可框选需要避开的区域。作品保持原始比例、横平竖直，平移并等比例缩放。透明像素合成到黑底。
+        </li>
+        <li>
+          导出 PNG
+          在原投影仪按网格同样的方式全屏展示，现场复核对齐情况。若网格弯曲、墙面不平或角点定位不准，请留出更多余量。照片上的亮度和颜色仅作示意。
+        </li>
+      </ol>
+      <p>
+        照片最长边缩至 1800 像素，素材最长边缩至 4096 像素。只接受
+        PNG、JPEG、WebP。导出分辨率由下拉框决定。更换照片会清空避让区，更换分辨率后请重新拍摄网格。数据仅在当前页有效。
+      </p>
+    </dialog>
+    <script>
+      "use strict";
+const Dock = (() => {
+  const box = (x, y, w, h) => [
+    [x, y],
+    [x + w, y],
+    [x + w, y + h],
+    [x, y + h],
+  ];
+  const unit = box(0, 0, 1, 1);
+  function requireOK(ok, message) {
+    if (!ok) throw Error(message);
+  }
+  function quad(p) {
+    requireOK(p.length === 4 && p.every((v) => v.length === 2 && v.every(Number.isFinite)), "角点坐标错误");
+    const len = Math.max(...p.map(([x, y], i) => Math.hypot(x - p[(i + 1) % 4][0], y - p[(i + 1) % 4][1])));
+    const good = p.every(([x, y], i) => {
+      const [a, b] = p[(i + 1) % 4],
+        [u, v] = p[(i + 2) % 4];
+      return (a - x) * (v - b) - (b - y) * (u - a) > len * len * 0.0001;
+    });
+    requireOK(good, "四角需按左上、右上、右下、左下顺序围成凸四边形");
+  }
+  function linear(rows) {
+    const a = rows.map((r) => r.slice());
+    const n = a.length;
+    for (let i = 0; i < n; i++) {
+      let best = i;
+      for (let j = i + 1; j < n; j++) if (Math.abs(a[j][i]) > Math.abs(a[best][i])) best = j;
+      if (Math.abs(a[best][i]) < 1e-10) return null;
+      [a[i], a[best]] = [a[best], a[i]];
+      const f = a[i][i];
+      for (let k = i; k <= n; k++) a[i][k] /= f;
+      for (let j = 0; j < n; j++)
+        if (j !== i) {
+          const s = a[j][i];
+          for (let k = i; k <= n; k++) a[j][k] -= s * a[i][k];
+        }
+    }
+    return a.map((r) => r[n]);
+  }
+  function hom(from, to) {
+    quad(from);
+    quad(to);
+    const rows = [];
+    from.forEach(([x, y], i) => {
+      const [u, v] = to[i];
+      rows.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]);
+    });
+    const h = linear(rows);
+    requireOK(h, "校准无解，请拉开角点");
+    h.push(1);
+    const sign = from.map(([x, y]) => h[6] * x + h[7] * y + 1);
+    requireOK(sign.every((s) => s > 1e-6) || sign.every((s) => s < -1e-6), "视角过于倾斜，请重新拍照");
+    return h;
+  }
+  function at(h, [x, y]) {
+    const d = h[6] * x + h[7] * y + h[8];
+    return [(h[0] * x + h[1] * y + h[2]) / d, (h[3] * x + h[4] * y + h[5]) / d];
+  }
+  function map(h, p) {
+    return p.map((v) => at(h, v));
+  }
+  // Normals point outward. Offset by support of a centered r:1 box.
+  function edges(p, r, m) {
+    quad(p);
+    return p.map(([x, y], i) => {
+      const [u, v] = p[(i + 1) % 4];
+      const s = Math.hypot(v - y, x - u),
+        a = (v - y) / s,
+        b = (x - u) / s;
+      return [a, b, Math.abs(a) * r + Math.abs(b), a * x + b * y - m];
+    });
+  }
+  // Each disjoint box must lie beyond one of an obstacle's four sides.
+  function choices([x, y, w, h], r, m) {
+    return [
+      [1, 0, r, x - m],
+      [-1, 0, r, -x - w - m],
+      [0, 1, 1, y - m],
+      [0, -1, 1, -y - h - m],
+    ];
+  }
+  function fit(w, h, light, r, m, holes = []) {
+    requireOK([w, h, r, m].every(Number.isFinite) && w > 0 && h > 0 && r > 0 && m >= 0, "尺寸无效");
+    requireOK(
+      holes.length <= 4 &&
+        holes.every((a) => a.length === 4 && a.every(Number.isFinite) && a[2] > 0 && a[3] > 0),
+      "避让区无效",
+    );
+    const planes = [...edges(box(0, 0, w, h), r, m), ...edges(light, r, m)];
+    const groups = holes.map((s) => choices(s, r, m));
+    let best = null;
+    const all = planes.concat(...groups);
+    // Pool all possible support triples. Check the disjunctions directly
+    // instead of generating every combination of obstacle assignments.
+    const eps = 1e-8 * Math.max(w, h);
+    for (let i = 0; i < all.length; i++)
+      for (let j = 0; j < i; j++)
+        for (let k = 0; k < j; k++) {
+          const v = linear([all[k], all[j], all[i]]);
+          if (!v) continue;
+          const [x, y, t] = v;
+          if (t <= eps || (best && t < best.t - eps * 1e-3)) continue;
+          const ok = ([a, b, c, d]) => a * x + b * y + c * t <= d + eps;
+          if (!planes.every(ok) || !groups.every((g) => g.some(ok))) continue;
+          const dist = Math.hypot(x - w / 2, y - h / 2);
+          if (best && t <= best.t + eps * 1e-3 && dist >= best.dist) continue;
+          best = {
+            x,
+            y,
+            t,
+            dist,
+            width: 2 * r * t,
+            height: 2 * t,
+            corners: box(x - r * t, y - t, 2 * r * t, 2 * t),
+          };
+        }
+    return best;
+  }
+  function setup({ w, h, wall, beam, ratio, m, holes }) {
+    const plane = box(0, 0, w, h);
+    const camera = hom(plane, wall),
+      unproject = hom(wall, plane);
+    quad(beam);
+    const light = map(unproject, beam);
+    quad(light);
+    const full = fit(w, h, light, ratio, m);
+    const best = holes.length ? fit(w, h, light, ratio, m, holes) : full;
+    const lens = hom(light, unit);
+    const target = best ? map(lens, best.corners) : null;
+    if (target) quad(target);
+    return { camera, unproject, light, lens, full, best, target };
+  }
+  // Pixel centers are sampled by inverse mapping into the original image.
+  function warp(src, sw, sh, dst, w, h, p, alpha = 1, uv = unit) {
+    const u = hom(p, uv);
+    const left = Math.max(0, Math.floor(Math.min(...p.map((a) => a[0]))));
+    const right = Math.min(w, Math.ceil(Math.max(...p.map((a) => a[0]))));
+    const top = Math.max(0, Math.floor(Math.min(...p.map((a) => a[1]))));
+    const bottom = Math.min(h, Math.ceil(Math.max(...p.map((a) => a[1]))));
+    for (let j = top; j < bottom; j++)
+      for (let i = left; i < right; i++) {
+        const a = i + 0.5,
+          b = j + 0.5,
+          d = u[6] * a + u[7] * b + 1;
+        const x = (u[0] * a + u[1] * b + u[2]) / d,
+          y = (u[3] * a + u[4] * b + u[5]) / d;
+        if (x < 0 || x >= 1 || y < 0 || y >= 1) continue;
+        const s = Math.min(sw - 1, Math.max(0, x * sw - 0.5)),
+          t = Math.min(sh - 1, Math.max(0, y * sh - 0.5));
+        const l = Math.floor(s),
+          k = Math.floor(t),
+          xx = s - l,
+          yy = t - k;
+        const q = 4 * (l + k * sw),
+          r = l < sw - 1 ? q + 4 : q,
+          off = k < sh - 1 ? sw * 4 : 0;
+        const z = 4 * (i + j * w);
+        for (let c = 0; c < 3; c++) {
+          const v =
+            (src[q + c] * (1 - xx) + src[r + c] * xx) * (1 - yy) +
+            (src[q + off + c] * (1 - xx) + src[r + off + c] * xx) * yy;
+          dst[z + c] = dst[z + c] * (1 - alpha) + v * alpha;
+        }
+        dst[z + 3] = 255;
+      }
+    return dst;
+  }
+  return { box, unit, quad, linear, hom, map, at, fit, setup, warp };
+})();
+if (typeof module !== "undefined") module.exports = Dock;
+
+    </script>
+    <script>
+      "use strict";
+function canvas(w, h) {
+  const a = document.createElement("canvas");
+  a.width = w;
+  a.height = h;
+  return a;
+}
+function fill(c, p, col) {
+  c.beginPath();
+  for (const v of p) c.lineTo(...v);
+  c.closePath();
+  c.fillStyle = col;
+  c.fill();
+}
+function grain(c, amt) {
+  const { width: w, height: h } = c.canvas;
+  const img = c.getImageData(0, 0, w, h),
+    d = img.data;
+  let seed = 401;
+  for (let i = 0; i < d.length; i += 4) {
+    seed = (seed * 16807) % 2147483647;
+    const x = amt * (seed / 2147483647 - 0.5);
+    d[i] += x;
+    d[i + 1] += x;
+    d[i + 2] += x;
+  }
+  c.putImageData(img, 0, 0);
+}
+function gradient(c, from, to, ...colors) {
+  const g = c.createLinearGradient(...from, ...to);
+  colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
+  return g;
+}
+function room() {
+  const stage = canvas(1200, 780),
+    c = stage.getContext("2d");
+  const quad = (p, col) => fill(c, p, col);
+  c.fillStyle = gradient(c, [80, 0], [1190, 650], "#968d7e", "#ddd1b9", "#cec3b0", "#928578");
+  c.fillRect(0, 0, 1200, 780);
+  quad(
+    [
+      [0, 0],
+      [87, 0],
+      [107, 702],
+      [0, 780],
+    ],
+    gradient(c, [0, 0], [97, 0], "#312920", "#736452"),
+  );
+  quad(
+    [
+      [1080, 0],
+      [1200, 0],
+      [1200, 662],
+      [1066, 639],
+    ],
+    gradient(c, [1080, 0], [1200, 14], "#6d6054", "#9e9184"),
+  );
+  quad(
+    [
+      [1118, 87],
+      [1200, 83],
+      [1200, 658],
+      [1104, 646],
+    ],
+    "#241f1b",
+  );
+  quad(
+    [
+      [1126, 94],
+      [1200, 91],
+      [1200, 620],
+      [1146, 619],
+    ],
+    gradient(c, [1128, 98], [1167, 98], "#151619", "#433a30"),
+  );
+  quad(
+    [
+      [0, 0],
+      [512, 0],
+      [314, 700],
+      [55, 742],
+    ],
+    "#42322135",
+  );
+  for (let i = 0; i < 4; i++) {
+    const x = i * 112;
+    quad(
+      [
+        [x + 175, 0],
+        [x + 190, 0],
+        [x - 37, 701],
+        [x - 51, 701],
+      ],
+      "#5b432521",
+    );
+  }
+  quad(
+    [
+      [108, 675],
+      [1067, 623],
+      [1067, 640],
+      [107, 704],
+    ],
+    "#514c43",
+  );
+  quad(
+    [
+      [108, 676],
+      [1067, 624],
+      [1067, 627],
+      [107, 681],
+    ],
+    "#efe5cc72",
+  );
+  quad(
+    [
+      [0, 780],
+      [107, 701],
+      [1067, 639],
+      [1200, 654],
+      [1200, 780],
+    ],
+    gradient(c, [765, 646], [785, 772], "#544d44", "#938677", "#b8a996"),
+  );
+  for (let i = 0; i < 10; i++) {
+    const x = 110 + i * 115;
+    quad(
+      [
+        [x, 702 - i * 7.35],
+        [x + 1, 702 - i * 7.35],
+        [x + (x - 590) * 0.35, 780],
+      ],
+      "#211c1733",
+    );
+  }
+  quad(
+    [
+      [0, 764],
+      [1200, 690],
+      [1200, 692],
+      [0, 766],
+    ],
+    "#ffffff39",
+  );
+  c.save();
+  c.filter = "blur(15px)";
+  quad(
+    [
+      [47, 700],
+      [280, 703],
+      [400, 723],
+      [90, 745],
+    ],
+    "#28201577",
+  );
+  c.restore();
+  for (let i = 0; i < 17; i++) {
+    c.save();
+    c.translate(95, 591);
+    c.rotate(Math.sin(i * 5) * 1.03);
+    const len = 120 + Math.sin(43 * i) * 77;
+    c.fillStyle = gradient(c, [0, -len], [19, 2], "#4a5c35", "#222d1d");
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.bezierCurveTo(-14, -len * 0.4, -36, -len, -4, -len - 48);
+    c.quadraticCurveTo(29, -len * 0.38, 0, 0);
+    c.fill();
+    c.restore();
+  }
+  quad(
+    [
+      [28, 567],
+      [167, 567],
+      [148, 722],
+      [45, 722],
+    ],
+    gradient(c, [28, 600], [163, 600], "#3d3327", "#bf9c78", "#695039"),
+  );
+  c.fillStyle = "#4c4030";
+  c.beginPath();
+  c.ellipse(97, 568, 69, 8, 0, 0, Math.PI * 2);
+  c.fill();
+  c.font = "bold 35px Arial";
+  c.fillStyle = "#ede2c5";
+  c.fillText("03", 1117, 309);
+  c.font = "10px Arial";
+  c.fillText("GALLERY", 1118, 326);
+  const fixture = Dock.map(Dock.hom(Dock.box(0, 0, 420, 255), sampleWall), Dock.box(316, 104, 42, 47));
+  c.shadowColor = "#211613aa";
+  c.shadowOffsetY = 7;
+  c.shadowBlur = 8;
+  quad(fixture, "#474239");
+  c.shadowColor = "transparent";
+  const [x, y] = fixture[0];
+  c.fillStyle = "#c4bbab";
+  c.fillRect(x + 8, y + 8, 68, 77);
+  c.fillStyle = "#57534f";
+  c.fillRect(x + 15, y + 15, 55, 22);
+  c.fillStyle = "#f4f1dd";
+  c.font = "15px Arial";
+  c.fillText("24.0", x + 24, y + 31);
+  for (let i = 0; i < 3; i++) {
+    c.fillStyle = "#787064";
+    c.fillRect(x + 15 + i * 19, y + 48, 15, 20);
+  }
+  grain(c, 14);
+  return stage;
+}
+// An original print with a field of phase-shifted ribbons.
+function poster() {
+  const a = canvas(1500, 1100),
+    c = a.getContext("2d");
+  c.fillStyle = "#261554";
+  c.fillRect(0, 0, 1500, 1100);
+  c.fillStyle = "#bdabfa";
+  c.fillRect(0, 0, 1500, 1000);
+  c.fillStyle = "#ff5828";
+  c.beginPath();
+  c.arc(1085, 435, 368, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = "#241653";
+  c.font = "bold 190px Arial";
+  c.fillText("Echo", 62, 198);
+  c.font = "bold 36px Arial";
+  c.fillText("FORM    ×    SOUND", 75, 267);
+  c.save();
+  c.beginPath();
+  c.rect(0, 315, 1500, 685);
+  c.clip();
+  for (let i = 0; i < 36; i++) {
+    const y = 600 + 22 * i;
+    c.fillStyle = i % 2 ? "#d2f643" : "#3423ba";
+    c.beginPath();
+    c.moveTo(-10, y - 105);
+    c.bezierCurveTo(530, y - 585 + i * 12, 465, y + 541 - i * 13, 934, y - 14);
+    c.bezierCurveTo(1120, y - 267, 1310, y - 51 - i * 7, 1510, y - 298);
+    c.lineTo(1510, 1130);
+    c.lineTo(-10, 1130);
+    c.closePath();
+    c.fill();
+  }
+  c.restore();
+  c.fillStyle = "#fff5da";
+  c.font = "bold 35px Arial";
+  c.fillText("03    /    SONIC STUDIES", 68, 1064);
+  c.fillText("EXHIBITION     01 — 09", 1010, 1064);
+  grain(c, 13);
+  return a;
+}
+const sampleWall = [
+  [141, 64],
+  [1019, 101],
+  [1005, 606],
+  [157, 655],
+];
+const sampleBeam = [
+  [204, 147],
+  [965, 66],
+  [1001, 576],
+  [225, 638],
+];
+const sampleHoles = [[316, 104, 42, 47]];
+function chart(w, h) {
+  const a = canvas(w, h),
+    c = a.getContext("2d");
+  c.fillStyle = "#202128";
+  c.fillRect(0, 0, w, h);
+  c.lineWidth = w / 600;
+  c.strokeStyle = "#808287";
+  c.beginPath();
+  for (let i = 1; i < 16; i++) {
+    c.moveTo((i * w) / 16, 0);
+    c.lineTo((i * w) / 16, h);
+  }
+  for (let i = 1; i < 10; i++) {
+    c.moveTo(0, (i * h) / 10);
+    c.lineTo(w, (i * h) / 10);
+  }
+  c.stroke();
+  c.strokeStyle = "#fff";
+  c.lineWidth = w / 65;
+  c.strokeRect(0, 0, w, h);
+  Dock.unit.forEach(([x, y], i) => {
+    c.fillStyle = "#e5fe62";
+    c.fillRect(x * (w - h * 0.14), y * h * 0.86, h * 0.14, h * 0.14);
+    c.fillStyle = "#18191d";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.font = "bold " + h * 0.082 + "px Arial";
+    c.fillText(i + 1, x * (w - h * 0.14) + h * 0.07, (y * 0.86 + 0.07) * h);
+  });
+  c.strokeStyle = "#f4fa5f";
+  c.lineWidth = w / 360;
+  c.beginPath();
+  c.arc(w / 2, h / 2, h * 0.27, 0, Math.PI * 2);
+  c.stroke();
+  return a;
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (x) => document.getElementById(x);
+const { box, unit, map, at, hom, warp, setup } = Dock;
+const view = $("view"),
+  c = view.getContext("2d", { willReadFrequently: true });
+const yellow = "#edff64",
+  cyan = "#48f7f4",
+  salmon = "#ff6852";
+let photo,
+  wallTexture,
+  art,
+  source,
+  preview,
+  wall,
+  beam,
+  holes,
+  mode,
+  marks,
+  pick = 0,
+  drag,
+  drawing,
+  action,
+  custom,
+  last,
+  scale,
+  ox,
+  oy,
+  points;
+const copy = (p) => p.map((v) => v.slice());
+const constrain = (x, min, max) => Math.min(max, Math.max(min, x));
+const scaleTo = (p, x, y) => p.map(([u, v]) => [u * x, v * y]);
+const dimensions = () => $("res").value.split(" × ").map(Number);
+const cm = (v) => v.toFixed(1);
+function thumb(t, a) {
+  const b = $(t),
+    ctx = b.getContext("2d"),
+    k = Math.max(96 / a.width, 72 / a.height);
+  ctx.drawImage(a, (96 - a.width * k) / 2, (72 - a.height * k) / 2, a.width * k, a.height * k);
+}
+function assignRoom(a) {
+  photo = a;
+  thumb("roomThumb", a);
+  wallTexture = a.getContext("2d").getImageData(0, 0, a.width, a.height);
+}
+function assignArt(a) {
+  art = a;
+  thumb("artThumb", art);
+  const read = (x) => x.getContext("2d").getImageData(0, 0, x.width, x.height);
+  source = read(a);
+  const k = Math.min(1, 900 / Math.max(a.width, a.height)),
+    p = canvas(Math.max(1, Math.round(a.width * k)), Math.max(1, Math.round(a.height * k)));
+  p.getContext("2d").drawImage(a, 0, 0, p.width, p.height);
+  preview = read(p);
+}
+function update(modeName = mode) {
+  mode = modeName;
+  action = null;
+  drag = null;
+  drawing = null;
+  for (const key of ["scene", "surface", "screen"]) $(key).setAttribute("aria-pressed", mode === key);
+  $("overlay").disabled = mode === "screen";
+  draw();
+}
+function reset() {
+  assignRoom(room());
+  assignArt(poster());
+  wall = copy(sampleWall);
+  beam = copy(sampleBeam);
+  holes = copy(sampleHoles);
+  $("w").value = 420;
+  $("h").value = 255;
+  $("margin").value = 5;
+  $("res").selectedIndex = 0;
+  $("points").selectedIndex = 0;
+  pick = 0;
+  marks = true;
+  custom = false;
+  list();
+  update("scene");
+}
+function list() {
+  $("list").replaceChildren();
+  holes.forEach(([x, y, w, h], i) => {
+    const row = document.createElement("div");
+    row.className = "line zone";
+    row.innerHTML = `<span>${i + 1}　${cm(w)} × ${cm(h)} cm</span><button aria-label="删除区域 ${i + 1}">移除</button>`;
+    row.querySelector("button").onclick = () => {
+      holes.splice(i, 1);
+      list();
+      update();
+    };
+    $("list").append(row);
+  });
+  $("add").disabled = holes.length >= 4;
+}
+function state() {
+  return {
+    w: +$("w").value,
+    h: +$("h").value,
+    m: +$("margin").value,
+    ratio: art.width / art.height,
+    wall,
+    beam,
+    holes,
+  };
+}
+function place(p) {
+  return p.map(([x, y]) => [x * scale + ox, y * scale + oy]);
+}
+function drawWarp(ctx, src, polygon, opacity = 1, uv = unit) {
+  const w = ctx.canvas.width,
+    h = ctx.canvas.height;
+  const img = ctx.getImageData(0, 0, w, h);
+  warp(src.data, src.width, src.height, img.data, w, h, polygon, opacity, uv);
+  ctx.putImageData(img, 0, 0);
+}
+function outline(p, color, shade, dash = false) {
+  c.beginPath();
+  p.forEach(([x, y]) => c.lineTo(x, y));
+  c.closePath();
+  if (shade) {
+    c.fillStyle = shade;
+    c.fill();
+  }
+  c.strokeStyle = color;
+  c.lineWidth = 2.8;
+  c.setLineDash(dash ? [10, 7] : []);
+  c.stroke();
+  c.setLineDash([]);
+}
+function handles(p, col, offset) {
+  p.forEach(([x, y], i) => {
+    c.beginPath();
+    c.arc(x, y, pick === offset + i ? 21 : 16, 0, 2 * Math.PI);
+    c.fillStyle = col;
+    c.strokeStyle = "#181821";
+    c.lineWidth = 3;
+    c.fill();
+    c.stroke();
+    c.fillStyle = "#19181e";
+    c.font = "bold 21px Arial";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(i + 1, x, y + 1);
+  });
+}
+function warning(t) {
+  $("notice").className = "warn";
+  $("notice").textContent = t;
+}
+function draw() {
+  const s = state(),
+    { w, h, m } = s;
+  const scene = mode === "scene",
+    screen = mode === "screen";
+  $("overlay").textContent = marks ? "隐藏标记" : "显示标记";
+  $("add").textContent = action ? "取消框选" : "＋ 框选";
+  $("source").textContent = custom ? "本地照片" : "模拟现场";
+  $("value").textContent = m + " cm";
+  $("save").disabled = true;
+  $("notice").className = "";
+  for (const id of ["dims", "area", "retain"]) $(id).textContent = "—";
+  const [cw, ch] = scene ? [photo.width, photo.height] : screen ? dimensions() : [w || 1, h || 1];
+  const pad = screen ? 0 : scene ? 12 : 65;
+  scale = Math.min((view.width - pad * 2) / cw, (view.height - pad * 2) / ch);
+  ox = (view.width - cw * scale) / 2;
+  oy = (view.height - ch * scale) / 2;
+  c.fillStyle = scene ? "#15161a" : "#101115";
+  c.fillRect(0, 0, 1200, 780);
+  if (scene) c.drawImage(photo, ox, oy, cw * scale, ch * scale);
+  else {
+    c.fillStyle = screen ? "#000" : "#49494e";
+    c.fillRect(ox, oy, cw * scale, ch * scale);
+  }
+  points = place([...wall, ...beam]);
+  last = null;
+  try {
+    if (!$("w").validity.valid || !$("h").validity.valid)
+      throw Error("墙面宽高须为 20 至 3000 厘米，可保留一位小数。");
+    const r = setup(s);
+    if (mode === "surface")
+      drawWarp(
+        c,
+        wallTexture,
+        place(box(0, 0, w, h)),
+        0.82,
+        scaleTo(wall, 1 / photo.width, 1 / photo.height),
+      );
+    if (!screen) {
+      const p = scene ? place(beam) : place(r.light);
+      if (marks) fill(c, p, "#fffbdd24");
+    }
+    if (r.best) {
+      const p = scene ? map(r.camera, r.best.corners) : screen ? scaleTo(r.target, cw, ch) : r.best.corners;
+      drawWarp(c, preview, place(p), scene ? 0.95 : 1);
+      last = r;
+      $("save").disabled = false;
+      $("dims").textContent = cm(r.best.width) + " × " + cm(r.best.height);
+      $("area").textContent = ((100 * r.best.width * r.best.height) / w / h).toFixed(1) + "%";
+      $("retain").textContent = (100 * (r.best.t / r.full.t) ** 2).toFixed(1) + "%";
+      $("notice").textContent = action
+        ? "拖出矩形框选障碍，按 Esc 取消。"
+        : scene
+          ? "拖动角标对齐照片，方向键微调，按住 Shift 加速。"
+          : screen
+            ? "以相同投影设置全屏显示 PNG，保持四周黑边。"
+            : "按实测比例展开墙面。橙红框内不放置作品。";
+    } else
+      warning(
+        action
+          ? "拖出矩形框选障碍，按 Esc 取消。"
+          : "当前放不下作品，请减少留白、移除避让区或调整投影范围。",
+      );
+    if (!screen && marks) {
+      function wallShape(rect) {
+        const q = box(...rect);
+        return place(scene ? map(r.camera, q) : q);
+      }
+      for (const hole of holes) outline(wallShape(hole), salmon, "#ff694438", true);
+      if (drawing) outline(wallShape(drawing), salmon, "#ff695556");
+      if (!scene) {
+        outline(place(r.light), yellow, null, true);
+        outline(place(box(0, 0, w, h)), cyan);
+      }
+    }
+  } catch (e) {
+    warning(e.message);
+  }
+  if (scene && marks) {
+    const p = points.slice(0, 4),
+      q = points.slice(4);
+    outline(p, cyan);
+    outline(q, yellow, null, true);
+    handles(p, cyan, 0);
+    handles(q, yellow, 4);
+    if (drag) {
+      const [x, y] = [...wall, ...beam][pick];
+      const u = points[pick][0] < 600 ? 1046 : 154,
+        v = 148;
+      const d = 220 / (scale * 3.5);
+      c.save();
+      c.beginPath();
+      c.arc(u, v, 113, 0, Math.PI * 2);
+      c.clip();
+      c.fillStyle = "#232323";
+      c.fillRect(u - 113, v - 113, 226, 226);
+      c.drawImage(photo, x - d / 2, y - d / 2, d, d, u - 113, v - 113, 226, 226);
+      c.lineWidth = 4;
+      c.strokeStyle = "#101014";
+      c.beginPath();
+      for (const i of [-1, 1]) {
+        c.moveTo(u + i * 6, v);
+        c.lineTo(u + i * 57, v);
+        c.moveTo(u, v + i * 6);
+        c.lineTo(u, v + i * 57);
+      }
+      c.stroke();
+      c.lineWidth = 2;
+      c.strokeStyle = pick < 4 ? cyan : yellow;
+      c.stroke();
+      c.beginPath();
+      c.arc(u, v, 110, 0, Math.PI * 2);
+      c.lineWidth = 6;
+      c.stroke();
+      c.restore();
+    }
+  }
+  view.style.cursor = action ? "crosshair" : scene && marks ? "grab" : "default";
+}
+const mouse = (e) => {
+  const r = view.getBoundingClientRect();
+  return [((e.clientX - r.left) * 1200) / r.width, ((e.clientY - r.top) * 780) / r.height];
+};
+function local(p, w, h) {
+  return [constrain((p[0] - ox) / scale, 0, w), constrain((p[1] - oy) / scale, 0, h)];
+}
+function move(v) {
+  const data = pick < 4 ? wall : beam;
+  data[pick % 4] = [constrain(v[0], 0, photo.width), constrain(v[1], 0, photo.height)];
+  draw();
+}
+view.onpointerdown = (e) => {
+  if (drag || e.button !== 0) return;
+  const [x, y] = mouse(e);
+  if (action) drag = { start: local([x, y], state().w, state().h), id: e.pointerId };
+  else if (mode === "scene" && marks) {
+    const ranks = points.map(([a, b], i) => ({ i, d: Math.hypot(a - x, b - y) })).sort((a, b) => a.d - b.d);
+    if (ranks[0].d > Math.max(26, (23 * 1200) / view.clientWidth)) return;
+    pick = ranks.some((r) => r.d === ranks[0].d && r.i === pick) ? pick : ranks[0].i;
+    $("points").selectedIndex = pick;
+    const [px, py] = points[pick];
+    drag = { dx: px - x, dy: py - y, id: e.pointerId };
+    draw();
+  } else return;
+  view.focus({ preventScroll: true });
+  view.setPointerCapture(e.pointerId);
+};
+view.onpointermove = (e) => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const [x, y] = mouse(e);
+  if (action) {
+    const [a, b] = drag.start,
+      [u, v] = local([x, y], state().w, state().h);
+    drawing = [Math.min(a, u), Math.min(b, v), Math.abs(a - u), Math.abs(b - v)];
+    draw();
+  } else move(local([x + drag.dx, y + drag.dy], photo.width, photo.height));
+};
+view.onpointerup = (e) => {
+  if (!drag || drag.id !== e.pointerId) return;
+  view.onpointermove(e);
+  if (action && drawing && drawing[2] >= 0.5 && drawing[3] >= 0.5) {
+    holes.push(drawing);
+    list();
+    update();
+  } else {
+    drag = null;
+    drawing = null;
+    draw();
+  }
+};
+view.onpointercancel = () => update();
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && (drag || action)) update();
+});
+view.onkeydown = (e) => {
+  const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!delta || mode !== "scene" || !marks) return;
+  e.preventDefault();
+  move([...wall, ...beam][pick].map((x, i) => x + delta[i] * (e.shiftKey ? 10 : 1)));
+};
+
+function download(a, file) {
+  a.toBlob((blob) => {
+    if (!blob) {
+      warning("PNG 编码失败，请选择较小的输出尺寸");
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = file;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  }, "image/png");
+}
+$("save").onclick = () => {
+  if (!last) return;
+  const [w, h] = dimensions(),
+    out = canvas(w, h),
+    ctx = out.getContext("2d");
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, w, h);
+  drawWarp(ctx, source, scaleTo(last.target, w, h));
+  download(out, "MuralDock-" + w + "x" + h + ".png");
+};
+$("pattern").onclick = () => {
+  const [w, h] = dimensions();
+  download(chart(w, h), "MuralDock-grid-" + w + "x" + h + ".png");
+};
+let inputType,
+  version = 0;
+for (const id of ["picture", "photo"])
+  $(id).onclick = () => {
+    inputType = id;
+    $("local").click();
+  };
+$("local").onchange = async () => {
+  const file = $("local").files[0],
+    kind = inputType,
+    step = ++version;
+  $("local").value = "";
+  if (!file) return;
+  let bitmap;
+  try {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 36e6)
+      throw Error("请使用 36 MB 以内的 PNG、JPEG 或 WebP 文件");
+    bitmap = await createImageBitmap(file);
+    if (step !== version) return;
+    const k = Math.min(1, (kind === "photo" ? 1800 : 4096) / Math.max(bitmap.width, bitmap.height));
+    const a = canvas(Math.round(bitmap.width * k), Math.round(bitmap.height * k));
+    if (a.width < 16 || a.height < 16 || Math.max(a.width / a.height, a.height / a.width) > 30)
+      throw Error("图片太窄，请检查宽高比例");
+    const ctx = a.getContext("2d");
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, a.width, a.height);
+    ctx.drawImage(bitmap, 0, 0, a.width, a.height);
+    if (kind === "photo") {
+      assignRoom(a);
+      custom = true;
+      holes = [];
+      list();
+      wall = scaleTo(box(0.07, 0.08, 0.86, 0.84), a.width, a.height);
+      beam = scaleTo(box(0.2, 0.2, 0.6, 0.6), a.width, a.height);
+      marks = true;
+      pick = 0;
+      $("points").selectedIndex = 0;
+      update("scene");
+    } else {
+      assignArt(a);
+      update();
+    }
+  } catch (e) {
+    warning("无法导入。" + e.message);
+  } finally {
+    bitmap?.close();
+  }
+};
+for (const k of ["scene", "surface", "screen"]) $(k).onclick = () => update(k);
+$("overlay").onclick = () => {
+  marks = !marks;
+  update();
+};
+$("add").onclick = () => {
+  const start = !action;
+  marks = true;
+  update("surface");
+  action = start;
+  draw();
+  if (start) view.scrollIntoView({ block: "center" });
+};
+for (let i = 0; i < 8; i++)
+  $("points").add(
+    new Option(
+      (i < 4 ? "墙面 " : "投影 ") + ((i % 4) + 1) + " · " + ["左上", "右上", "右下", "左下"][i % 4],
+    ),
+  );
+$("points").onchange = () => {
+  pick = $("points").selectedIndex;
+  marks = true;
+  update("scene");
+  view.focus({ preventScroll: true });
+};
+$("guide").onclick = () => $("help").showModal();
+$("close").onclick = () => $("help").close();
+let old = [420, 255];
+$("reset").onclick = () => {
+  version++;
+  old = [420, 255];
+  reset();
+};
+for (const id of ["w", "h", "margin", "res"])
+  $(id).oninput = () => {
+    const s = state();
+    if ($("w").validity.valid && $("h").validity.valid) {
+      holes = holes.map((v) => v.map((x, i) => (x * [s.w, s.h][i % 2]) / old[i % 2]));
+      old = [s.w, s.h];
+      list();
+    }
+    update();
+  };
+reset();
+
+    </script>
+  </body>
+</html>

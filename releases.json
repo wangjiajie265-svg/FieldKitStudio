@@ -1,5 +1,33 @@
 [
   {
+    "name": "DawnRoster",
+    "version": "0.1.0",
+    "revision": "23fdb00598e37b0e40afe4903740b2e04be4712c",
+    "sha256": "32d0f9ea58ca08dc8743198a782ca5cf3cfcda32a9a7d070d5eeca0ecab1be52",
+    "preview": "029bcd3e826ff98ce55cb81905c2ba62dcf1a9406d7e53b176c932b5093d3297"
+  },
+  {
+    "name": "MuralDock",
+    "version": "0.1.0",
+    "revision": "3ee3100015b3390238bdbf4f593d8bebdf003050",
+    "sha256": "10becd86301cf30c160c423730a47f654dd8ea8739baedbaa554cc97d0ac9754",
+    "preview": "ad6edb10782e97ccb100fecf113dc4d43f7e79bd062e2f2c900ad071525585a3"
+  },
+  {
+    "name": "SkewAtlas",
+    "version": "0.1.0",
+    "revision": "40a7208913f1876981bbf06f57c892bf25159727",
+    "sha256": "37f80d54fe51f53bb9fa953149effe2366489a99a6051cb2460537bdce090280",
+    "preview": "99ba161b21368d25cbf0a43fbedff61a62c2bcfaf1b6e62bccd7098dfff68d87"
+  },
+  {
+    "name": "BeadReserve",
+    "version": "0.1.0",
+    "revision": "fe05b011ae0888f5062d1706ad73ddea3e3258c9",
+    "sha256": "521aae0fdc5d888ca793d73fd47148c270aee88e46a60c56bd44e320ab9720b7",
+    "preview": "2d8ca430cb6b41ee0546f1c0efd7b80ca9f6cb8b1f5af476aa370e18caeeb6d2"
+  },
+  {
     "name": "SeekShelter",
     "version": "0.1.0",
     "revision": "ede9b1a8c7fd6898bf90579e663a92c57248e1ee",

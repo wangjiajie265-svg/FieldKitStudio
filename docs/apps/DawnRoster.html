@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DawnRoster · 晨鸣排班</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --pine: #163f38;
+  --mint: #e6eee2;
+  --soft: #ebede3;
+  --clay: #b95125;
+  --dim: #657267;
+  --cream: #fbfaf3;
+  --label: 102px;
+  --score: 51px;
+}
+body {
+  margin: 0;
+  background: #f3f3e9;
+  color: var(--pine);
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--pine);
+}
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 100px;
+  transition: background 0.18s;
+}
+button:hover {
+  background: #143e3311;
+}
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #e59854;
+  outline-offset: 2px;
+}
+.solid {
+  background: var(--pine);
+  color: white;
+}
+.solid:hover {
+  background: #2e6555;
+}
+:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+header,
+main {
+  max-width: 1256px;
+  margin: auto;
+  padding: 0 28px;
+}
+header,
+.logo,
+.row,
+.time,
+.legend,
+footer,
+.actions {
+  display: flex;
+  align-items: center;
+}
+.row,
+.time,
+footer {
+  justify-content: space-between;
+  gap: 8px;
+}
+header {
+  height: 82px;
+  gap: 20px;
+}
+.logo {
+  font: 700 29px Georgia;
+  letter-spacing: -1.4px;
+  gap: 10px;
+}
+.sub {
+  border-left: 1px solid #c8ccc0;
+  padding-left: 20px;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+.actions {
+  margin-left: auto;
+  gap: 10px;
+}
+.actions button:first-child,
+dialog .row:not(:first-child) button:not(.solid) {
+  border: 1px solid #b6c2b1;
+}
+section,
+dialog {
+  border-radius: 22px;
+  background: var(--cream);
+  padding: 24px 28px;
+  box-shadow:
+    0 2px 10px #123c3105,
+    inset 0 0 0 1px #32412e12;
+}
+.land {
+  position: relative;
+  padding: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #f8e5bc;
+}
+#art,
+#art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.hero {
+  padding: 40px 46px;
+  min-height: 242px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+}
+.tag {
+  letter-spacing: 1px;
+  font-size: 13px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 600;
+}
+.tag i {
+  background: var(--clay);
+  border-radius: 100%;
+  width: 8px;
+  height: 8px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font:
+    800 56px/1.34 "STSong",
+    "SimSun",
+    serif;
+  letter-spacing: 5px;
+  margin: 6px 0;
+}
+.hero p {
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  gap: 20px;
+  align-items: start;
+  margin-top: 20px;
+}
+.layout > div,
+aside {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+h2 {
+  font:
+    700 20px/1.6 "Microsoft Yahei",
+    sans-serif;
+  letter-spacing: 1px;
+}
+.tabs {
+  background: #e9ede3;
+  padding: 4px;
+  border-radius: 24px;
+}
+.tabs button {
+  font-size: 13px;
+  padding: 6px 12px;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+}
+.legend {
+  gap: 7px;
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 14px;
+}
+.legend b {
+  width: 8px;
+  height: 8px;
+  background: #197457;
+  border-radius: 2px;
+}
+.legend b:nth-of-type(2) {
+  background: #b9b8aa;
+  margin-left: 9px;
+}
+.legend b:nth-of-type(3) {
+  background: #ffda93;
+  border: 1px solid #d59335;
+  margin-left: 9px;
+}
+.legend span {
+  margin-left: auto;
+}
+#plot {
+  margin-top: 15px;
+}
+.axis {
+  margin: 0 var(--score) 0 var(--label);
+  position: relative;
+  height: 30px;
+  font:
+    12px/1.6 Consolas,
+    monospace;
+  color: var(--dim);
+}
+.axis span,
+.track,
+.grid > *,
+.track i {
+  position: absolute;
+}
+.axis span {
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.axis span:nth-child(2) {
+  color: var(--clay);
+  font-weight: bold;
+}
+.lanes {
+  position: relative;
+  border-block: 1px solid #dedfd6;
+}
+.lane {
+  position: relative;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 41px;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+}
+.lane + .lane {
+  border-top: 1px solid #cfcec45e;
+}
+.lane > span:first-child {
+  max-width: calc(var(--label) - 4px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lane[aria-pressed="true"] {
+  background: #f3debd77;
+}
+.track {
+  left: var(--label);
+  right: var(--score);
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+.lane .track {
+  top: 5px;
+  bottom: 5px;
+}
+.track i {
+  width: 1px;
+  background: #dfded0;
+  top: 0;
+  bottom: 0;
+}
+.lane i {
+  min-width: 4px;
+  height: 6px;
+  transform: translateY(-50%);
+  border-radius: 6px;
+  background: #b9b8aa;
+}
+.lane i.in {
+  background: #196949;
+}
+.grid i:nth-child(2) {
+  border-left: 1px dashed var(--clay);
+  background: none;
+}
+.grid b {
+  top: 0;
+  bottom: 0;
+  background: #ffe0a29c;
+  border-inline: 1px solid #e69c44;
+}
+em {
+  font-style: normal;
+  color: #747768;
+  font-size: 13px;
+  padding: 1px 6px;
+}
+em.ok {
+  background: #e2ebd9;
+  border-radius: 6px;
+  color: #185c45;
+}
+#tip,
+#why,
+#fold,
+details p,
+dialog p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--dim);
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+#reset {
+  padding: 4px 0;
+  color: var(--dim);
+  font-size: 13px;
+  border-radius: 6px;
+}
+#knobs label {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  color: #46584d;
+}
+output {
+  font-weight: 700;
+  color: var(--pine);
+}
+input[type="range"] {
+  appearance: none;
+  width: 100%;
+  margin: 10px 0;
+  height: 5px;
+  border-radius: 5px;
+  background: linear-gradient(to right, #407860 var(--v), #e2e5db var(--v));
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--pine);
+  box-shadow: 0 0 0 3px #f9f8ef;
+}
+.time {
+  border-top: 1px solid #dedfd5;
+  padding-top: 15px;
+  margin-top: 12px;
+}
+input[type="time"] {
+  border: 1px solid #cdcfc1;
+  padding: 3px 8px;
+  background: #f6f5eb;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.ticket {
+  color: #fff7e4;
+  background: #153f38;
+}
+#budget,
+.ticket span {
+  font-size: 13px;
+  color: #ffd079;
+}
+#slots {
+  margin: 12px 0;
+}
+#slots div {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 9px 0;
+  border-bottom: 1px solid #ffffff25;
+}
+#slots b {
+  font:
+    600 19px Consolas,
+    monospace;
+}
+#slots span {
+  margin-left: auto;
+}
+.ticket small,
+#delta {
+  font-size: 12px;
+  color: #c1d2c5;
+}
+.metrics {
+  display: flex;
+  gap: 34px;
+}
+.metrics strong {
+  display: block;
+  font-size: 21px;
+}
+#delta {
+  padding-top: 10px;
+}
+#validated {
+  font-size: 13px;
+  font-weight: bold;
+  color: #226b52;
+}
+#hold {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+#hold button {
+  flex: 1;
+  background: #eeefe6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border: 1px solid transparent;
+  min-width: 0;
+  border-radius: 10px;
+}
+#hold span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#hold b {
+  white-space: nowrap;
+}
+#hold [aria-pressed="true"] {
+  background: #fce4b4;
+  border-color: #dda75a;
+}
+details {
+  margin-top: 20px;
+  padding: 16px 24px;
+  border: 1px solid #d2d7c9;
+  border-radius: 16px;
+}
+summary {
+  cursor: pointer;
+}
+footer {
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 23px 0;
+  color: var(--dim);
+}
+dialog {
+  border: none;
+  width: min(95vw, 620px);
+  color: var(--pine);
+}
+dialog::backdrop {
+  background: #0f362fac;
+}
+textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  height: 220px;
+  background: white;
+  border: 1px solid #d2d7c9;
+  border-radius: 12px;
+  font:
+    14px/1.6 Consolas,
+    monospace;
+  padding: 12px;
+  margin: 10px 0;
+}
+dialog p {
+  margin-bottom: 10px;
+}
+#err {
+  color: #a63e1c;
+}
+@media (max-width: 1050px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 306px;
+    gap: 14px;
+  }
+  section {
+    padding: 20px;
+  }
+  #hold button {
+    padding: 7px;
+    flex-direction: column;
+  }
+  .hero {
+    min-height: 203px;
+    padding: 26px 32px;
+  }
+  #art {
+    width: 100%;
+    right: 0;
+    left: auto;
+  }
+  h1 {
+    font-size: 44px;
+  }
+}
+@media (max-width: 890px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .layout > div,
+  aside {
+    display: contents;
+  }
+  .layout section {
+    width: 100%;
+  }
+  .check {
+    order: 4;
+  }
+  .hero {
+    min-height: 180px;
+  }
+  .land {
+    background: linear-gradient(90deg, #f8e5bc 6%, transparent 60%);
+  }
+  #knobs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+  }
+  #knobs label:nth-of-type(odd) {
+    grid-column: 1;
+  }
+  #knobs label:nth-of-type(even) {
+    grid-column: 2;
+  }
+  #knobs label:nth-of-type(-n + 2) {
+    grid-row: 1;
+  }
+  #knobs label:nth-of-type(n + 3) {
+    grid-row: 3;
+  }
+  #knobs input:nth-of-type(-n + 2) {
+    grid-row: 2;
+  }
+  #knobs input:nth-of-type(n + 3) {
+    grid-row: 4;
+  }
+  .metrics {
+    justify-content: space-between;
+  }
+  .sub {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --label: 73px;
+    --score: 35px;
+  }
+  header,
+  main {
+    padding: 0 12px;
+  }
+  header {
+    height: 65px;
+    gap: 2px;
+  }
+  .logo {
+    font-size: 20px;
+    gap: 4px;
+  }
+  .logo svg {
+    width: 28px;
+  }
+  .actions {
+    gap: 4px;
+  }
+  .actions button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .hero {
+    padding: 18px;
+    min-height: 196px;
+    justify-content: start;
+    background: linear-gradient(115deg, #f8e5bc 8%, #f8e5bcab 30%, transparent 62%);
+  }
+  #art {
+    width: 745px;
+    right: -20px;
+  }
+  #art svg {
+    object-fit: cover;
+  }
+  .tag {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  h1 {
+    font-size: 33px;
+    letter-spacing: 2px;
+  }
+  .hero p {
+    font-size: 12px;
+    letter-spacing: 0;
+    max-width: 122px;
+  }
+  section {
+    padding: 16px 13px;
+    border-radius: 16px;
+  }
+  .layout {
+    margin-top: 12px;
+    gap: 12px;
+  }
+  h2 {
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .legend {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .legend span {
+    font-size: 10px;
+  }
+  .legend b:nth-of-type(n + 2) {
+    margin-left: 4px;
+  }
+  .lane {
+    font-size: 11px;
+    min-height: 35px;
+  }
+  .lane i {
+    min-width: 2px;
+    height: 5px;
+  }
+  .axis {
+    font-size: 10px;
+    height: 24px;
+  }
+  em {
+    font-size: 11px;
+    padding: 1px 3px;
+  }
+  #tip,
+  #validated,
+  #why,
+  #fold {
+    font-size: 12px;
+  }
+  .row {
+    gap: 4px;
+  }
+  .check .row {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 370px) {
+  .actions button {
+    padding: 6px;
+  }
+  .logo {
+    font-size: 18px;
+  }
+  .logo svg {
+    display: none;
+  }
+  .legend span {
+    display: none;
+  }
+  #art {
+    right: -59px;
+  }
+  .hero {
+    padding: 14px;
+  }
+  #knobs label {
+    font-size: 12px;
+  }
+  .axis span:nth-child(odd):not(:first-child) {
+    display: none;
+  }
+  #slots b {
+    font-size: 17px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg
+          viewBox="0 0 44 44"
+          width="41"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 25H40M8 31H36M14 37H30M10 25a12 12 0 0 1 24 0M22 4v4M9 8l3 4M35 8l-3 4M2 16l4 2M42 16l-4 2"
+          /></svg
+        >DawnRoster
+      </div>
+      <span class="sub">田野声音实验室</span>
+      <div class="actions">
+        <button id="load">导入标注</button><button id="export" class="solid">导出排班 ↓</button>
+      </div>
+    </header>
+    <main>
+      <section class="land">
+        <div id="art" aria-hidden="true"></div>
+        <div class="hero">
+          <div class="tag"><i></i><span id="lab">模拟样地　/　芦苇浅滩</span></div>
+          <h1>晨鸣排班</h1>
+          <p>用几段短录音，留住更多种鸟鸣。</p>
+        </div>
+      </section>
+      <div class="layout">
+        <div>
+          <section class="chart">
+            <div class="row">
+              <h2>晨间活动图</h2>
+              <div class="tabs">
+                <button id="opt" aria-pressed="true">优化时段</button
+                ><button id="base" aria-pressed="false">等距对照</button>
+              </div>
+            </div>
+            <div class="legend">
+              <b></b>完整录到 <b></b>未收录 <b></b>开机时段 <span>相对日出 / 分钟</span>
+            </div>
+            <div id="plot"></div>
+            <div id="tip" aria-live="polite"></div>
+          </section>
+          <section class="check">
+            <div class="row">
+              <h2>留一天复测</h2>
+              <span id="validated"></span>
+            </div>
+            <p id="why"></p>
+            <div id="hold"></div>
+            <p id="fold"></p>
+          </section>
+        </div>
+        <aside>
+          <section class="controls">
+            <div class="row">
+              <h2>录音条件</h2>
+              <button id="reset">重置参数</button>
+            </div>
+            <div id="knobs"></div>
+            <div class="time">
+              <label for="sun">部署日日出</label
+              ><input id="sun" type="time" value="05:36" required min="00:30" max="21:59" />
+            </div>
+          </section>
+          <section class="ticket">
+            <div class="row">
+              <h2>每日录音单</h2>
+              <span id="budget"></span>
+            </div>
+            <div id="slots"></div>
+            <div class="metrics" aria-live="polite">
+              <div><small id="needed"></small><strong id="repeat"></strong></div>
+              <div><small>最少单日录到</small><strong id="floor"></strong></div>
+            </div>
+            <p id="delta"></p>
+          </section>
+        </aside>
+      </div>
+      <details>
+        <summary>如何理解排班和复测结果</summary>
+        <div>
+          <p>
+            先把同一地点、多天连续观测的已知片段换算到各日日出。对日出前 30 分钟至其后 120
+            分钟，按整分钟选等长时段，段间至少休息 2
+            分钟。每条标注前后都留够缓冲，且完整落入同一段才算录到。每天每种只算一次。
+          </p>
+          <p>
+            先让达到复现天数的种类最多，再让最少的一天也录到更多种，最后比较所有天的合计，仍相同则取最早的时刻组合。等距方案在各等分区间的中心附近开机，使用相同总时长。点选鸟名查看逐日结果。
+          </p>
+          <p>
+            复测每次排除一整天重新算排班，按被排除那天录到的种数打分。复现门槛不超过训练天数。结果只反映输入样本，不保证明天也能录到，不能用来推断物种是否存在。样日请覆盖同一完整时段，漏标和部分观测会影响比较。时间均为手动输入的当地时间，录音机需自行设置。
+          </p>
+        </div>
+      </details>
+      <footer>DAWNROSTER　·　01 <span>数据仅在本机处理</span></footer>
+    </main>
+    <dialog id="edit">
+      <div class="row">
+        <h2>样地标注</h2>
+        <button id="close">关闭 ×</button>
+      </div>
+      <p>
+        每行依次为样日、日出、片段开始、结束、鸟名。使用半角逗号分隔，不加引号。支持 2–4 天、1–8 种、最多
+        8000 行标注。无记录的样日请留空最后三列，例如 D3,05:35,,,。
+      </p>
+      <div class="row">
+        <button id="choose">打开 CSV</button
+        ><input type="file" accept=".csv,text/csv" id="file" hidden /><button id="example">
+          下载示例 ↓
+        </button>
+      </div>
+      <textarea id="csv" aria-label="标注内容" spellcheck="false"></textarea>
+      <p id="err" role="alert"></p>
+      <div class="row">
+        <button id="demo">恢复模拟数据</button><button class="solid" id="apply">应用标注</button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+const Dawn = (() => {
+  const first = -30,
+    last = 120,
+    gap = 2;
+  function need(ok, reason) {
+    if (!ok) throw Error(reason);
+  }
+  function clock(t) {
+    const m = /^(\d{1,2}):([0-5]\d)(?::([0-5]\d))?$/.exec(t);
+    need(m && +m[1] < 24, "时间请用 24 小时制 HH:MM 或 HH:MM:SS");
+    return +m[1] * 3600 + +m[2] * 60 + +(m[3] || 0);
+  }
+  function fmt(s) {
+    const v = (s + 86400) % 86400;
+    return [Math.floor(v / 3600), Math.floor(v / 60) % 60, v % 60]
+      .map((x) => String(x).padStart(2, "0"))
+      .join(":");
+  }
+  function parse(csv) {
+    need(csv.length <= 500000, "请使用 500 KB 以内的标注片段");
+    const rows = csv.trim().split(/\r?\n/);
+    need(rows.shift().trim() === "day,sunrise,start,end,species", "首行须为 day,sunrise,start,end,species");
+    const days = [],
+      names = [],
+      events = [],
+      sun = [];
+    const index = (a, x) => {
+      if (!a.includes(x)) a.push(x);
+      return a.indexOf(x);
+    };
+    rows.forEach((row, i) => {
+      if (!row.trim()) return;
+      try {
+        const cols = row.split(",").map((s) => s.trim());
+        need(cols.length === 5, "请提供五列，不含引号或内嵌逗号");
+        const [day, sunrise, start, end, sp] = cols;
+        const safe = (s) => /^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._()（）·-]{0,31}$/u.test(s);
+        need(safe(day), "请用日期或简短编号作为样日");
+        const d = index(days, day),
+          t = clock(sunrise);
+        need(d < 4, "一次最多比较 4 个样日");
+        need(t >= 1800 && t < 79200, "日出应在 00:30 至 21:59 之间");
+        need(sun[d] === undefined || sun[d] === t, "同一天日出时间不一致");
+        sun[d] = t;
+        if (!start && !end && !sp) return;
+        need(safe(sp), "鸟名须以字母、汉字或数字开头，最多 32 字，支持空格和连字符");
+        const j = index(names, sp);
+        need(j < 8, "一次最多比较 8 种目标鸟");
+        const a = clock(start) - t,
+          b = clock(end) - t;
+        need(a < b, "结束应晚于开始，且在同一天");
+        events.push({ a, b, d, j, bit: 1 << (d * 8 + j) });
+      } catch (e) {
+        throw Error(`第 ${i + 2} 行 · ${e.message}`);
+      }
+    });
+    need(days.length > 1 && events.length > 0, "请提供 2 至 4 个样日和至少一条标注");
+    need(events.length <= 8000, "最多支持 8000 条标注");
+    return { days, names, events, sun };
+  }
+  const pop = Uint8Array.from({ length: 256 }, (_, x) => x.toString(2).split("1").length - 1);
+  function compile(data, { size, n, pad, q }) {
+    need(
+      [size, n, pad, q].every(Number.isInteger) &&
+        size >= 3 &&
+        size <= 20 &&
+        n >= 1 &&
+        n <= 4 &&
+        pad >= 0 &&
+        pad <= 120 &&
+        q >= 1 &&
+        q <= data.days.length,
+      "参数超出允许范围",
+    );
+    const cover = new Int32Array(last - first - size + 1);
+    for (const e of data.events) {
+      const l = Math.max(first, Math.ceil((e.b + pad) / 60) - size);
+      const h = Math.min(last - size, Math.floor((e.a - pad) / 60));
+      for (let t = l; t <= h; t++) cover[t - first] |= e.bit;
+    }
+    return cover;
+  }
+  function rank(bits, days, q, skip = -1) {
+    let one = 0,
+      two = 0,
+      three = 0,
+      four = 0,
+      min = 8,
+      total = 0;
+    for (let d = 0; d < days; d++) {
+      if (d === skip) continue;
+      const lane = (bits >>> (d * 8)) & 255;
+      four |= three & lane;
+      three |= two & lane;
+      two |= one & lane;
+      one |= lane;
+      min = Math.min(min, pop[lane]);
+      total += pop[lane];
+    }
+    const qualified = pop[q === 1 ? one : q === 2 ? two : q === 3 ? three : four];
+    return qualified * 1000 + min * 100 + total;
+  }
+  function summarize(starts, cover, days, q, skip = -1) {
+    const bits = starts.reduce((b, t) => b | cover[t - first], 0);
+    const score = rank(bits, days, q, skip);
+    const byDay = Array.from({ length: days }, (_, d) => pop[(bits >>> (d * 8)) & 255]);
+    return {
+      starts,
+      bits,
+      byDay,
+      score,
+      qualified: Math.floor(score / 1000),
+      min: Math.floor(score / 100) % 10,
+      total: score % 100,
+    };
+  }
+  // Compare schedules in lexicographic order. A later start with a subset
+  // of the previous minute's hits cannot improve any monotone objective.
+  function solve(cover, days, { size, n, q }, skip = -1) {
+    const train = skip < 0 ? -1 : 0xffffffff ^ (255 << (8 * skip));
+    const count = Math.min(q, days - Number(skip >= 0));
+    const path = [];
+    let best = -1,
+      chosen;
+    function visit(at, remaining, bits) {
+      const limit = cover.length - 1 - (remaining - 1) * (size + gap);
+      let prev;
+      for (let t = at; t <= limit; t++) {
+        const mask = bits | (cover[t] & train);
+        const dominated = t > at && (prev & mask) === mask;
+        prev = mask;
+        if (dominated) continue;
+        path[n - remaining] = t + first;
+        if (remaining > 1) visit(t + size + gap, remaining - 1, mask);
+        else {
+          const v = rank(mask, days, count, skip);
+          if (v > best) {
+            best = v;
+            chosen = path.slice();
+          }
+        }
+      }
+    }
+    visit(0, n, 0);
+    return summarize(chosen, cover, days, count, skip);
+  }
+  function plan(data, cfg) {
+    const k = data.days.length,
+      cover = compile(data, cfg);
+    const { n, size, q } = cfg;
+    const regular = Array.from(
+      { length: n },
+      (_, i) => Math.round(((last - first) * (i + 0.5)) / n - size / 2) + first,
+    );
+    const base = summarize(regular, cover, k, q);
+    const opt = solve(cover, k, cfg);
+    const folds = data.days.map((_, d) => solve(cover, k, cfg, d));
+    return { opt, base, folds, held: folds.reduce((s, f, d) => s + f.byDay[d], 0) };
+  }
+  function contains(e, starts, cfg) {
+    return starts.some((t) => e.a - cfg.pad >= t * 60 && e.b + cfg.pad <= (t + cfg.size) * 60);
+  }
+  return { parse, fmt, clock, compile, solve, plan, contains, first, last, gap };
+})();
+if (typeof module !== "undefined") module.exports = Dawn;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+function marsh() {
+  let seed = 405;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+  const reeds = (x, y, h, w, n, ink) =>
+    `<g fill="${ink}" stroke="${ink}">${seq(n, () => {
+      const z = rnd() * w + x,
+        a = rnd() * h + h / 3,
+        b = (rnd() - 0.5) * 66;
+      return `<g transform="translate(${z} ${y}) rotate(${b})"><path d="M0 0Q4 ${-a * 0.65} 0 ${-a}" fill="none" stroke-width="1.4"/>
+ <path d="M0 0q-1 ${-a * 0.65} -23 ${-a * 0.73} Q-6 ${-a * 0.53} 0 0M0 0Q12 ${-a * 0.41} 29 ${-a * 0.51} Q13 ${-a * 0.46} 0 0"/>
+ ${rnd() > 0.6 ? `<rect x="-1.8" y="${-a - 13}" width="4.1" height="20" rx="2"/>` : ""}</g>`;
+    })}</g>`;
+  $("art").innerHTML =
+    `<svg viewBox="0 0 1200 250" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#deb49a"/><stop stop-color="#ffcc94" offset=".45"/><stop stop-color="#ffe8ba" offset=".7"/></linearGradient>
+ <linearGradient id="haze"><stop stop-color="#f8e5bc"/><stop offset=".22" stop-color="#f8e5bc" stop-opacity=".96"/><stop offset=".51" stop-color="#f8e5bc" stop-opacity="0"/></linearGradient>
+ <linearGradient id="lake"><stop stop-color="#638981"/><stop offset=".57" stop-color="#ecac75"/><stop offset=".75" stop-color="#779588"/><stop offset="1" stop-color="#215a5b"/></linearGradient>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".51" numOctaves="3" stitchTiles="stitch"/></filter>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H1200V250H0z"/>
+ <g fill="#ffe7bd" opacity=".65">${seq(13, () => `<ellipse cx="${380 + rnd() * 870}" cy="${rnd() * 149}" rx="${26 + rnd() * 100}" ry="${rnd() * 4}"/>`)}</g>
+ <circle cx="673" cy="118" r="83" fill="#fff4cd"/>
+ <path fill="#dd8864" d="M300 150 Q414 120 477 134 Q568 158 656 128 Q748 99 783 125 Q849 135 954 81 L1200 40V190H300Z"/>
+ <path fill="#938877" d="M0 120Q172 162 247 119T457 103T628 151Q824 175 915 115Q1045 45 1200 99V182H0Z"/>
+ <path fill="#597d70" d="M0 109Q231 85 365 119Q521 166 622 158Q746 184 912 141T1200 74V195H0Z"/>
+ <path fill="#275953" d="M0 108Q279 122 484 165L633 179H748Q924 149 1200 106V200H0Z"/>
+ <path fill="url(#lake)" d="M0 176H1200V250H0z"/>
+ <g fill="#ffdf9f">${seq(54, () => `<rect x="${rnd() * 990}" y="${176 + rnd() * 75}" width="${rnd() * 91}" height="${rnd() * 1.6}"/>`)}
+ ${seq(36, (i) => `<rect x="${(rnd() - 0.5) * 120 + 639}" y="${176 + i * 2}" width="${rnd() * 95}" height="${rnd() * 3}"/>`)}</g>
+ <g fill="#173f3c">${seq(7, (i) => `<path transform="translate(${434 + i * 23} ${86 + Math.sin(i + 0.5) * 18 - i * 4}) scale(${0.35 + rnd() * 0.57})" d="M-13 -5Q-2 -4 0 0Q4 -7 16 -5 Q4 -4 0 4Q-7 -3 -13 -5Z"/>`)}</g>
+ ${reeds(0, 272, 78, 425, 84, "#2d6257")}
+ <path fill="url(#haze)" d="M0 0H1200V250H0Z"/>
+ ${reeds(1060, 268, 182, 165, 39, "#426653")}
+ ${reeds(843, 269, 65, 348, 44, "#294f42")}
+ <g transform="translate(836 32)">
+ <path fill="#122f2c" d="M-44 234Q11 125 235 141Q331 146 387 46L393 72Q363 138 276 149Q18 134 -17 231Z"/>
+ <g stroke="#1b342c" fill="none" stroke-width="2.6"><path d="M92 108l-12 15 14 22-10 3m10-3 7 3m8-38-9 13 16 20-9 1m9-1 8 3"/></g>
+ <path fill="#1b3532" d="M132 92L243 165 218 170 149 129 176 151 167 149 101 103Z"/>
+ <path fill="#c86a37" d="M29 41 Q67 -4 100 42 Q124 74 157 99 Q85 147 48 99Q28 72 29 41Z"/>
+ <path fill="#fbd69a" d="M43 91Q73 111 75 92L134 101 142 109Q74 141 43 91Z"/>
+ <path fill="#183631" d="M27 42 C31 7 78 4 97 36L122 66Q71 35 59 54Q29 69 27 42Z"/>
+ <path fill="#fff0c2" d="M28 40Q51 16 93 39Q54 27 41 40ZM45 53Q66 38 71 50Q61 66 45 53Z"/>
+ <circle cx="46" cy="42" r="5" fill="#0b201e" stroke="#ecac64"/><circle cx="44.6" cy="40.5" r="1.4" fill="white"/>
+ <path fill="#17332f" d="M32 37L0 30 29 46 2 45 31 51Z"/>
+ <path fill="#20433e" d="M74 54Q113 31 171 120Q97 108 78 83Q66 70 74 54Z"/>
+ <path fill="#608071" d="M78 52Q108 44 133 80Q100 56 78 52M82 61Q127 76 157 112L142 104Z"/>
+ <path fill="#f8e4aa" d="M92 67Q102 78 126 81L116 85Q97 82 92 67M98 82Q114 91 134 92L125 96Q105 94 98 82"/>
+ <g stroke="#22403a" stroke-width="2" fill="none" stroke-linecap="round"><path d="M-10 29L-21 23M-13 38L-31 38M-10 47L-20 52"/></g>
+ </g>
+ ${reeds(1096, 294, 155, 145, 26, "#122f2c")}
+ <path filter="url(#grain)" opacity=".17" d="M0 0H1200V250H0Z"/>
+ </svg>`;
+}
+marsh();
+
+const { clock, fmt, parse, plan, contains } = Dawn;
+const demo = (() => {
+  let seed = 92;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const lines = ["day,sunrise,start,end,species"];
+  const birds = ["白头鹎", "乌鸫", "暗绿绣眼鸟", "喜鹊", "普通翠鸟", "东方大苇莺", "珠颈斑鸠", "黄苇鳽"];
+  const peaks = [
+    [-18, 58],
+    [-16, 8, 69],
+    [14, 42],
+    [12, 84],
+    [55, 102],
+    [45, 83],
+    [-20, 52, 107],
+    [24, 82],
+  ];
+  for (let d = 0; d < 4; d++) {
+    const t = clock("05:42") - 60 * d;
+    birds.forEach((name, j) => {
+      for (const p of [...peaks[j], random() * 148 - 29]) {
+        if (random() < 0.14) continue;
+        for (let k = 0; k < 3; k++) {
+          const a = t + Math.round((p + random() * 10 - 5) * 60),
+            b = a + Math.floor(random() * 20) + 6;
+          if (a >= t - 1800 && b <= t + 7200)
+            lines.push(["D" + (d + 1), fmt(t), fmt(a), fmt(b), name].join(","));
+        }
+      }
+    });
+  }
+  return lines.join("\n");
+})();
+const defaults = { size: 8, n: 3, pad: 45, q: 3 };
+let cfg = { ...defaults },
+  raw = demo,
+  data = parse(raw),
+  report,
+  mode = "opt",
+  focus = -1,
+  fold = 0;
+const number = (i) => String(i).padStart(2, "0");
+const sign = (t) => (t > 0 ? "+" : "") + t;
+const knobs = [
+  ["n", "每日段数", 1, 4, 1, "段"],
+  ["size", "每段时长", 3, 20, 1, "分钟"],
+  ["pad", "两端缓冲", 0, 120, 5, "秒"],
+  ["q", "复现门槛", 1, 4, 1, "天"],
+];
+function controls() {
+  $("knobs").innerHTML = knobs
+    .map(
+      ([k, title, l, h, step, unit]) => `
+ <label for="${k}">${title}<output id="${k}v"></output></label>
+ <input type="range" id="${k}" min="${l}" max="${k === "q" ? data.days.length : h}" step="${step}" value="${cfg[k]}">`,
+    )
+    .join("");
+  knobs.forEach(
+    ([k]) =>
+      ($(k).oninput = () => {
+        cfg[k] = +$(k).value;
+        compute();
+      }),
+  );
+  compute();
+}
+function compute() {
+  for (const [k, , , , , unit] of knobs) {
+    const e = $(k);
+    e.style.setProperty("--v", (100 * (cfg[k] - e.min)) / (e.max - e.min) + "%");
+    $(k + "v").textContent = cfg[k] + " " + unit;
+  }
+  report = plan(data, cfg);
+  draw();
+}
+function detail() {
+  const row = report[mode];
+  $("tip").textContent =
+    focus < 0
+      ? `选择鸟名查看逐日记录　·　${data.days.length} 天 / ${data.events.length} 条标注`
+      : data.names[focus] +
+        "　" +
+        data.days.map((s, d) => s + " " + (row.bits & (1 << (8 * d + focus)) ? "✓" : "—")).join("　");
+}
+function showFold() {
+  const trial = report.folds[fold];
+  $("fold").textContent =
+    `留出 ${data.days[fold]}　·　重排起点 ${trial.starts.map(sign).join(" / ")} 分钟，录到 ${trial.byDay[fold]} 种，等距 ${report.base.byDay[fold]} 种。`;
+  for (const [i, b] of [...$("hold").children].entries()) b.setAttribute("aria-pressed", i === fold);
+}
+function draw() {
+  const r = report[mode];
+  $("opt").setAttribute("aria-pressed", mode === "opt");
+  $("base").setAttribute("aria-pressed", mode === "base");
+  const pct = (t) => (((t + 30) / 150) * 100).toFixed(4) + "%";
+  const marks = [-30, 0, 30, 60, 90, 120];
+  const span = (t, s) => `left:${pct(t)};width:${s / 1.5}%`;
+  $("plot").innerHTML =
+    `<div class="axis">${marks.map((t) => `<span style="left:${pct(t)}">${t === 0 ? "日出" : sign(t)}</span>`).join("")}</div>
+ <div class="lanes">
+ <div class="track grid">${marks.map((t) => `<i style="left:${pct(t)}"></i>`).join("")}
+ ${r.starts.map((t) => `<b style="${span(t, cfg.size)}"></b>`).join("")}</div>
+ ${data.names
+   .map((name, j) => {
+     const events = data.events.filter((e) => e.j === j);
+     const count = data.days.filter((_, d) => r.bits & (1 << (8 * d + j))).length;
+     return `<button class="lane" aria-pressed="${focus === j}" title="${name} · ${count} 天">
+ <span>${name}</span>
+ <span class="track">${events
+   .filter((e) => e.b >= -1800 && e.a <= 7200)
+   .map(
+     (e) =>
+       `<i class="${contains(e, r.starts, cfg) ? "in" : ""}" style="${span(e.a / 60, (e.b - e.a) / 60)};top:${((e.d + 0.5) * 100) / data.days.length}%"></i>`,
+   )
+   .join("")}</span>
+ <em class="${count >= cfg.q ? "ok" : ""}">${count}<small> 天</small></em></button>`;
+   })
+   .join("")}</div>`;
+  [...document.querySelectorAll(".lane")].forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        focus = focus === i ? -1 : i;
+        document
+          .querySelectorAll(".lane")
+          .forEach((btn, j) => btn.setAttribute("aria-pressed", j === focus));
+        detail();
+      }),
+  );
+  detail();
+  $("needed").textContent = `达到 ${cfg.q} 天`;
+  $("repeat").textContent = r.qualified + " / " + data.names.length + " 种";
+  $("floor").textContent = r.min + " 种";
+  $("budget").textContent = cfg.size * cfg.n + " 分钟";
+  $("delta").textContent =
+    `${mode === "opt" ? "优化" : "等距"}方案合计 ${r.total} 种次。${mode === "opt" ? "等距" : "优化"}方案有 ${report[mode === "opt" ? "base" : "opt"].qualified} 种达标。`;
+  $("validated").textContent = `复测 ${report.held}　/　等距 ${report.base.total} 种次`;
+  $("why").textContent = `每次藏起一天，按其余 ${data.days.length - 1} 天重排，再看藏起的那天能录到几种。`;
+  $("hold").innerHTML = data.days
+    .map((s, d) => `<button title="${s}"><span>${s}</span><b>${report.folds[d].byDay[d]} 种</b></button>`)
+    .join("");
+  [...$("hold").children].forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        fold = i;
+        showFold();
+      }),
+  );
+  showFold();
+  slots();
+}
+function slots() {
+  const ok = $("sun").validity.valid;
+  $("export").disabled = !ok;
+  if (!ok) {
+    $("slots").textContent = "请输入 00:30 至 21:59 的日出时间";
+    return;
+  }
+  const at = (t) => fmt(clock($("sun").value) + t * 60).slice(0, 5);
+  $("slots").innerHTML = report[mode].starts
+    .map(
+      (t, i) =>
+        `<div><small>${number(i + 1)}</small><b>${at(t)} – ${at(t + cfg.size)}</b><span>${sign(t)} 分</span></div>`,
+    )
+    .join("");
+}
+$("sun").oninput = slots;
+for (const k of ["opt", "base"])
+  $(k).onclick = () => {
+    mode = k;
+    draw();
+  };
+$("reset").onclick = () => {
+  cfg = { ...defaults, q: Math.min(3, data.days.length) };
+  mode = "opt";
+  controls();
+};
+function download(name, s) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob(["\ufeff", s], { type: "text/csv;charset=utf-8" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$("export").onclick = () => {
+  const rise = clock($("sun").value);
+  const rows = report[mode].starts.map((t, i) =>
+    [
+      mode,
+      i + 1,
+      fmt(rise),
+      t,
+      fmt(rise + 60 * t),
+      fmt(rise + 60 * (t + cfg.size)),
+      cfg.pad,
+      cfg.q,
+      report[mode].qualified,
+    ].join(","),
+  );
+  download(
+    "DawnRoster-" + mode + ".csv",
+    ["plan,slot,sunrise,offset_min,start,end,margin_s,min_days,qualified_species", ...rows].join("\r\n"),
+  );
+};
+$("load").onclick = () => {
+  $("err").textContent = "";
+  $("csv").value = raw;
+  $("edit").showModal();
+};
+$("choose").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  $("file").value = "";
+  if (!f) return;
+  try {
+    if (f.size > 500000) throw Error("请使用 500 KB 以内的 CSV");
+    $("csv").value = await f.text();
+    $("err").textContent = "";
+  } catch (e) {
+    $("err").textContent = e.message;
+  }
+};
+$("close").onclick = () => $("edit").close();
+$("example").onclick = () => download("DawnRoster-demo.csv", demo);
+$("demo").onclick = () => {
+  $("csv").value = demo;
+  $("err").textContent = "";
+};
+$("apply").onclick = () => {
+  const s = $("csv").value.trim();
+  try {
+    const d = parse(s);
+    raw = s;
+    data = d;
+    cfg.q = Math.min(cfg.q, d.days.length);
+    focus = -1;
+    fold = 0;
+    mode = "opt";
+    $("lab").textContent =
+      s === demo ? "模拟样地　/　芦苇浅滩" : "本地标注　/　" + d.days.length + " 个样日";
+    controls();
+    $("edit").close();
+  } catch (e) {
+    $("err").textContent = e.message;
+  }
+};
+controls();
+
+    </script>
+  </body>
+</html>

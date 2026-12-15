@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BeadReserve · 拼豆余量工坊</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #fffefa;
+  --ink: #342537;
+  --dim: #756772;
+  --line: #e7deda;
+  --peach: #ffd8bd;
+  --accent: #b43724;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #f7f2eb;
+  font:
+    14px/1.5 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+}
+header,
+.row,
+nav,
+.brand,
+.tabs,
+.supplyRow > div:first-child,
+#suggest,
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 8px 13px;
+  border-radius: 12px;
+  min-width: 0;
+}
+button,
+select,
+input[type="color"] {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button:hover:not(:disabled) {
+  background: #ffeadd;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #1f7f79;
+  outline-offset: 2px;
+}
+.row {
+  justify-content: space-between;
+}
+header {
+  height: 86px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+header > .row,
+main,
+details,
+footer {
+  width: min(1180px, 92%);
+  margin: 0 auto;
+}
+.brand {
+  font:
+    900 29px/1.2 "Trebuchet MS",
+    Arial,
+    sans-serif;
+  letter-spacing: -1.4px;
+}
+header .row > span {
+  margin-right: auto;
+  margin-left: 15px;
+  border-left: 1px solid #ded2c7;
+  padding-left: 22px;
+  color: var(--dim);
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+.hot {
+  border: 0;
+  color: white;
+  background: var(--accent);
+  font-weight: 600;
+  padding: 11px 17px;
+}
+.hot:hover:not(:disabled) {
+  background: #882a22;
+}
+#demo,
+#undo,
+#all {
+  border: none;
+  background: transparent;
+  padding: 5px;
+  font-size: 13px;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 392px;
+  gap: 26px;
+  align-items: start;
+  padding: 24px 0;
+}
+article,
+aside > section,
+details {
+  background: var(--paper);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  padding: 23px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 23px;
+  letter-spacing: 1px;
+}
+h2 {
+  font-size: 18px;
+}
+.tabs {
+  border-radius: 14px;
+  background: #f2eee8;
+  padding: 4px;
+  gap: 3px;
+}
+.tabs button {
+  border: 0;
+  background: none;
+  padding: 7px 14px;
+  font-size: 13px;
+}
+.tabs button[aria-pressed="true"] {
+  background: #38283b;
+  color: white;
+}
+.lead {
+  margin-bottom: 16px;
+}
+.tray {
+  background:
+    radial-gradient(#bfa18b40 1px, transparent 1.2px) 0 0/12px 12px,
+    #efe3d3;
+  border-radius: 17px;
+  position: relative;
+  text-align: center;
+  padding: 16px 12px 12px;
+}
+.ruler {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 22px;
+  margin: 0 6px 15px;
+}
+#size {
+  font:
+    600 14px Consolas,
+    monospace;
+}
+.ruler button {
+  color: #322139;
+}
+#art {
+  display: block;
+  width: min(96%, 614px);
+  height: auto;
+  margin: auto;
+  background: #faf1e4;
+  box-shadow:
+    0 6px 18px #61391720,
+    0 0 0 8px #fffaf1,
+    0 3px 0 8px #cfbca8;
+  border-radius: 5px;
+  cursor: crosshair;
+}
+#tip {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #55433a;
+}
+.options {
+  margin-top: 18px;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+.options label {
+  gap: 6px;
+}
+.options button,
+.options select {
+  padding: 7px 10px;
+}
+#error {
+  color: var(--accent);
+  margin-top: 8px;
+}
+#error:empty {
+  display: none;
+}
+.reco {
+  background: var(--peach);
+  border: none;
+  margin-bottom: 17px;
+  padding: 20px 23px;
+}
+.reco label {
+  font-size: 13px;
+}
+.reco select {
+  background: #fff6ebbb;
+  border: none;
+  padding: 6px;
+}
+.reco button {
+  width: 50%;
+  border: 0;
+  background: #fff8ed;
+}
+#use {
+  background: #362338;
+  color: white;
+}
+#use:hover:not(:disabled) {
+  background: #5d374f;
+}
+#suggest {
+  gap: 9px;
+  margin: 9px 0 0;
+}
+#suggest i {
+  width: 40px;
+  height: 40px;
+  border-radius: 100%;
+  box-shadow:
+    inset -4px -6px 5px #390a2e30,
+    inset 3px 3px 3px #ffffff75,
+    0 3px 2px #a2867566;
+  position: relative;
+}
+#suggest i:before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  background: #2c16266b;
+  border-radius: 50%;
+  box-shadow:
+    inset 1px 2px 2px #260d1c99,
+    0 1px 2px #fff7;
+}
+#suggest strong {
+  font:
+    800 27px "Trebuchet MS",
+    sans-serif;
+}
+#suggest span {
+  font:
+    14px Consolas,
+    monospace;
+  color: #6c453b;
+}
+#suggest b {
+  font:
+    700 30px "Trebuchet MS",
+    sans-serif;
+  letter-spacing: -1px;
+  color: #a73320;
+  margin-left: auto;
+}
+#gain {
+  font-size: 13px;
+  color: #634237;
+  margin: 9px 0 15px;
+}
+#undo {
+  color: var(--dim);
+}
+.sums {
+  display: flex;
+  justify-content: space-between;
+  margin: 17px 0 18px;
+  border-radius: 13px;
+  background: #f6f1e9;
+  padding: 13px 15px;
+}
+.sums div {
+  font-size: 12px;
+  color: var(--dim);
+}
+.sums strong {
+  display: block;
+  font:
+    700 22px/1.35 "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+}
+#better {
+  color: #06716c;
+}
+.supplyRow {
+  display: grid;
+  grid-template-columns: 66px minmax(65px, 1fr) 44px 66px;
+  gap: 12px;
+  align-items: center;
+  height: 47px;
+  border-top: 1px solid #eee7df;
+  font-variant-numeric: tabular-nums;
+}
+.supplyRow > div:first-child {
+  gap: 4px;
+}
+.supplyRow input[type="color"] {
+  outline-offset: 0;
+  padding: 0;
+  width: 29px;
+  height: 29px;
+  overflow: hidden;
+  border-radius: 9px;
+  border: none;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid #0001;
+  border-radius: 9px;
+}
+.supplyRow button {
+  border: none;
+  font-weight: 700;
+  padding: 3px 7px;
+}
+.supplyRow button[aria-pressed="true"] {
+  background: #392435;
+  color: white;
+}
+.supplyRow input[type="number"] {
+  width: 100%;
+  font-size: 14px;
+  text-align: center;
+  padding: 5px 2px 5px 5px;
+  border-radius: 9px;
+}
+.supplyRow input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+}
+.meter {
+  height: 25px;
+  position: relative;
+  border-bottom: 4px solid #efe9e3;
+}
+.meter b {
+  font-size: 13px;
+  font-weight: 500;
+  position: absolute;
+  bottom: 2px;
+}
+.meter span {
+  position: absolute;
+  top: 100%;
+  height: 4px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.left,
+.head span:nth-child(n + 3) {
+  text-align: center;
+}
+.left {
+  font-size: 13px;
+  color: var(--dim);
+}
+.head {
+  height: 29px;
+  color: var(--dim);
+  font-size: 12px;
+  border: none;
+}
+.added {
+  background: #ffe9c4;
+}
+.supply p,
+details p {
+  font-size: 13px;
+  color: var(--dim);
+  margin-top: 12px;
+  line-height: 1.75;
+}
+details {
+  padding: 16px 23px;
+  border-radius: 17px;
+}
+summary {
+  cursor: pointer;
+}
+footer {
+  padding: 22px 0 32px;
+  color: var(--dim);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+@media (max-width: 1100px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 347px;
+    gap: 17px;
+  }
+  article,
+  aside > section {
+    padding: 17px;
+  }
+  .reco {
+    padding: 17px;
+  }
+  .supplyRow {
+    gap: 8px;
+  }
+  header .row > span {
+    display: none;
+  }
+  .tabs button {
+    padding: 6px 10px;
+  }
+}
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 0;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .reco {
+    margin: 0;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  nav {
+    gap: 6px;
+  }
+}
+@media (max-width: 680px) {
+  header {
+    height: auto;
+    padding: 18px 0;
+  }
+  header > .row {
+    flex-wrap: wrap;
+  }
+  nav {
+    margin-left: auto;
+  }
+  header > .row,
+  main,
+  details,
+  footer {
+    width: 94%;
+  }
+  nav button,
+  .hot,
+  #demo {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .brand {
+    gap: 6px;
+    font-size: 21px;
+  }
+  article,
+  aside > section {
+    padding: 13px;
+    border-radius: 18px;
+  }
+  h1 {
+    font-size: 18px;
+  }
+  .tabs {
+    gap: 0;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .tray {
+    padding: 13px 8px;
+  }
+  .ruler {
+    margin-bottom: 14px;
+  }
+  #art {
+    width: 94%;
+  }
+  #tip {
+    font-size: 12px;
+  }
+  .options label {
+    width: 47%;
+    justify-content: space-between;
+  }
+  .options button {
+    width: 48%;
+  }
+  .lead {
+    margin-bottom: 11px;
+  }
+  #gain {
+    font-size: 12px;
+  }
+}
+@media (max-width: 480px) {
+  header {
+    padding: 12px 0;
+  }
+  header .row {
+    gap: 7px;
+  }
+  nav {
+    display: contents;
+  }
+  #demo {
+    order: 3;
+    margin-left: auto;
+  }
+  #import {
+    order: 4;
+    padding: 5px 9px;
+  }
+  .hot {
+    order: 2;
+  }
+  nav #demo {
+    margin-left: 0;
+  }
+  h1 {
+    font-size: 16px;
+  }
+  .tabs button {
+    padding: 6px;
+  }
+  .supplyRow {
+    grid-template-columns: 56px minmax(56px, 1fr) 40px 58px;
+  }
+  .sums {
+    padding: 12px;
+  }
+  .sums strong {
+    font-size: 19px;
+  }
+  .supplyRow input[type="color"] {
+    width: 25px;
+    height: 25px;
+  }
+  .reco {
+    padding: 16px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+}
+@media (max-width: 370px) {
+  .lead {
+    flex-wrap: wrap;
+  }
+  .options button {
+    width: 46%;
+  }
+  #suggest b {
+    font-size: 24px;
+  }
+  #suggest strong {
+    font-size: 21px;
+  }
+  .reco label {
+    font-size: 12px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .reco {
+    padding: 12px;
+  }
+  .options select {
+    padding: 6px;
+  }
+  .supplyRow {
+    gap: 5px;
+  }
+}
+
+@media (max-width: 560px) {
+  header .row {
+    justify-content: center;
+    gap: 10px;
+  }
+  .brand {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  #demo {
+    order: 1;
+    margin-left: 0;
+  }
+  #import {
+    order: 2;
+    padding: 7px 10px;
+  }
+  .hot {
+    order: 3;
+  }
+  nav {
+    display: contents;
+  }
+  header .row > span {
+    display: none;
+  }
+}
+@media (max-width: 345px) {
+  header .row {
+    gap: 4px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="37" aria-hidden="true">
+            <g fill="none" stroke-width="7">
+              <circle cx="11" cy="11" r="6" stroke="#fb613f" />
+              <circle cx="30" cy="11" r="6" stroke="#ecac2a" />
+              <circle cx="11" cy="30" r="6" stroke="#127e75" />
+              <circle cx="30" cy="30" r="6" stroke="#373549" />
+            </g></svg
+          >BeadReserve
+        </div>
+        <span>拼豆余量工坊</span>
+        <nav>
+          <button id="demo">恢复示例</button><button id="import">导入图片 ↑</button
+          ><input hidden type="file" id="image" accept="image/png,image/jpeg,image/webp" /><button
+            class="hot"
+            id="save"
+          >
+            导出图纸 ↓
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <article>
+        <div class="row lead">
+          <h1 id="title">小池锦鲤</h1>
+          <div class="tabs">
+            <button id="bead">立体预览</button><button id="code">色号图</button
+            ><button id="original">原图</button>
+          </div>
+        </div>
+        <section class="tray">
+          <div class="ruler"><span id="size"></span><button id="all">显示全部</button></div>
+          <canvas width="1320" height="1320" id="art" aria-label="拼豆图案，点选一格查看同色位置"></canvas>
+          <div id="tip">点一颗豆子，找出图中所有同色位置。</div>
+        </section>
+        <div class="row options">
+          <label
+            >长边格数<select id="side">
+              <option>16</option>
+              <option>24</option>
+              <option>29</option>
+              <option selected>36</option>
+              <option>42</option>
+              <option>48</option>
+            </select></label
+          >
+          <label
+            >透明底<select id="alpha">
+              <option value="omit">空位</option>
+              <option value="white">填白</option>
+            </select></label
+          >
+          <button id="stockFile">保存配色</button><button id="load">读入配色</button
+          ><input hidden id="stockInput" type="file" accept=".json" />
+        </div>
+        <p id="error" role="alert"></p>
+      </article>
+      <aside>
+        <section class="reco">
+          <div class="row">
+            <h2>只补一包，选哪色？</h2>
+            <label
+              ><select id="pack" aria-label="每包数量">
+                <option>20</option>
+                <option selected>50</option>
+                <option>100</option>
+                <option>200</option>
+              </select>
+              颗</label
+            >
+          </div>
+          <div id="suggest"></div>
+          <div id="gain"></div>
+          <div class="row"><button id="try">预览补色</button><button id="use">计入库存 ＋</button></div>
+        </section>
+        <section class="supply">
+          <div class="row">
+            <h2>手边的豆子</h2>
+            <button id="undo">撤销改动 ↶</button>
+          </div>
+          <div class="sums">
+            <div>本图用量<strong id="used"></strong></div>
+            <div>库存合计<strong id="total"></strong></div>
+            <div>逐格误差降低<strong id="better"></strong></div>
+          </div>
+          <div class="supplyRow head">
+            <span>色号</span><span>用量 / 库存</span><span>余量</span><span>库存</span>
+          </div>
+          <div id="stock"></div>
+          <p>点色块挑选颜色，点字母查看位置。用量按当前预览计算。色号仅对应这张图的自定义色盘。</p>
+        </section>
+      </aside>
+    </main>
+    <details>
+      <summary>配色和补货建议是怎么算的？</summary>
+      <p>
+        作品会等比缩放到指定格数，再按格内像素的平均颜色配豆。透明底选「空位」时，平均不透明度低于 50%
+        的格子会留空。当前色盘固定十格，不用的颜色把库存设为零即可。
+      </p>
+      <p>
+        每格的误差为原图和所选豆子的 Oklab
+        距离平方，放大一百万倍后取整。程序在每种颜色库存都足够的条件下，最小化全图误差之和。「逐格误差降低」以从左上角逐行选择当前还有库存的最近色为对照。
+      </p>
+      <p>
+        补货建议会分别给十个颜色增加一包，再比较能降低多少总误差。预览时点确认才会改变库存。屏幕颜色与实物会有差异，建议使用自己的实测色值。程序不检查拼豆连接性，透明图案可能有独立小块。导出的
+        PNG 是带坐标和字母的对照图，未按实物尺寸排印。
+      </p>
+    </details>
+    <footer class="row"><span>BEADRESERVE　/　01</span><span>图片在本地处理</span></footer>
+    <script>
+      "use strict";
+const Beads = (() => {
+  function oklab(rgb) {
+    const [r, g, b] = rgb.map((x) => ((x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+  }
+  function rgb(hex) {
+    return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  }
+  function matrix(pixels, palette) {
+    const colors = palette.map((c) => oklab(rgb(c)));
+    return pixels.map((p) => {
+      const [l, a, b] = oklab(p);
+      return colors.map(([x, y, z]) => Math.round(((l - x) ** 2 + (a - y) ** 2 + (b - z) ** 2) * 1e6));
+    });
+  }
+  function total(costs, ids) {
+    return ids.reduce((s, c, i) => s + costs[i][c], 0);
+  }
+  function greedy(costs, cap) {
+    const stock = cap.slice();
+    return costs.map((row) => {
+      let best = -1;
+      for (let j = 0; j < stock.length; j++) if (stock[j] && (best < 0 || row[j] < row[best])) best = j;
+      if (best < 0) throw Error("库存不足");
+      stock[best]--;
+      return best;
+    });
+  }
+  // Compress pixel transfers into directed edges between color bins.
+  // For any fixed source bin and destination, only the cheapest move matters.
+  function optimize(costs, cap, seed = null, target = -1) {
+    const k = cap.length,
+      n = costs.length;
+    if (!k || cap.some((x) => !Number.isSafeInteger(x) || x < 0) || cap.reduce((a, b) => a + b, 0) < n)
+      throw Error("库存不足或数量有误");
+    const counts = Array(k).fill(0);
+    const ids = seed ? seed.slice() : costs.map((r) => r.indexOf(Math.min(...r)));
+    for (const c of ids) counts[c]++;
+    const count0 = counts.slice();
+    const prices = new Float64Array(k * k),
+      which = new Int32Array(k * k);
+    let dirty = Array(k).fill(true);
+    for (;;) {
+      if (target < 0 && counts.every((v, i) => v <= cap[i])) break;
+      if (target >= 0 && counts[target] === cap[target]) break;
+      for (let j = 0; j < k; j++) if (dirty[j]) prices.fill(Infinity, j * k, j * k + k);
+      for (let p = 0; p < n; p++) {
+        const a = ids[p];
+        if (!dirty[a]) continue;
+        const row = costs[p],
+          base = row[a];
+        for (let b = 0; b < k; b++) {
+          const e = a * k + b,
+            d = row[b] - base;
+          if (d < prices[e]) {
+            prices[e] = d;
+            which[e] = p;
+          }
+        }
+      }
+      dirty.fill(false);
+      const dist = counts.map((v, j) => (target >= 0 || v > cap[j] ? 0 : Infinity));
+      const prev = Array(k).fill(-1);
+      for (let r = 0; r < k - 1; r++) {
+        let changed = false;
+        for (let a = 0; a < k; a++)
+          if (dist[a] < Infinity) {
+            for (let b = 0; b < k; b++) {
+              const v = dist[a] + prices[a * k + b];
+              if (v < dist[b]) {
+                dist[b] = v;
+                prev[b] = a;
+                changed = true;
+              }
+            }
+          }
+        if (!changed) break;
+      }
+      let end = target;
+      if (target < 0) {
+        for (let b = 0; b < k; b++) if (counts[b] < cap[b] && (end < 0 || dist[b] < dist[end])) end = b;
+        if (end < 0 || !Number.isFinite(dist[end])) throw Error("无可用替换");
+      } else if (dist[end] >= 0) break;
+      let hops = 0;
+      while (prev[end] >= 0) {
+        if (++hops >= k) throw Error("替换路径异常");
+        const from = prev[end];
+        ids[which[from * k + end]] = end;
+        counts[from]--;
+        counts[end]++;
+        dirty[from] = dirty[end] = true;
+        end = from;
+      }
+      if (!hops) throw Error("未找到替换路径");
+    }
+    return { ids, counts, nearest: count0, error: total(costs, ids) };
+  }
+  function plan(costs, stock, bag) {
+    if (!Number.isSafeInteger(bag) || bag < 1) throw Error("补充包数量有误");
+    const shortage = costs.length - stock.reduce((a, b) => a + b, 0);
+    if (shortage > 0) {
+      if (shortage > bag) throw Error("一包仍不足");
+      const refills = stock
+        .map((_, index) => {
+          const cap = stock.slice();
+          cap[index] += bag;
+          const opt = optimize(costs, cap);
+          return { ...opt, index, gain: 0 };
+        })
+        .sort((a, b) => a.error - b.error || a.index - b.index);
+      const cap = stock.slice();
+      cap[refills[0].index] += bag;
+      return { base: null, shortage, refills, baseline: total(costs, greedy(costs, cap)) };
+    }
+    const base = optimize(costs, stock);
+    const baseline = total(costs, greedy(costs, stock));
+    const refills = stock
+      .map((x, i) => {
+        const cap = stock.slice();
+        cap[i] += bag;
+        if (base.counts[i] < stock[i]) return { ...base, index: i, gain: 0 };
+        const r = optimize(costs, cap, base.ids, i);
+        return { ...r, index: i, gain: base.error - r.error };
+      })
+      .sort((a, b) => b.gain - a.gain || a.index - b.index);
+    return { base, refills, baseline };
+  }
+  return { oklab, rgb, matrix, optimize, plan, greedy, total };
+})();
+if (typeof module !== "undefined") module.exports = Beads;
+
+    </script>
+    <script>
+      "use strict";
+function canvas(w, h = w) {
+  const a = document.createElement("canvas");
+  a.width = w;
+  a.height = h;
+  return a;
+}
+const initial = [
+  "#203749",
+  "#127d83",
+  "#48bcb5",
+  "#9ee6d2",
+  "#ffefcd",
+  "#fea931",
+  "#f65926",
+  "#b7351e",
+  "#f69cab",
+  "#f9faf3",
+];
+function koi() {
+  const a = canvas(900),
+    c = a.getContext("2d");
+  c.scale(2.5, 2.5);
+  c.lineJoin = "round";
+  c.lineCap = "round";
+  function shape(path, idx, width = 0, color = 0) {
+    const p = new Path2D(path);
+    c.fillStyle = initial[idx];
+    c.fill(p);
+    if (width) {
+      c.strokeStyle = initial[color];
+      c.lineWidth = width;
+      c.stroke(p);
+    }
+  }
+  function dot(x, y, r, col) {
+    c.fillStyle = initial[col];
+    c.beginPath();
+    c.arc(x, y, r, 0, 2 * Math.PI);
+    c.fill();
+  }
+  c.fillStyle = initial[1];
+  c.fillRect(0, 0, 360, 360);
+  for (const [x, y, r] of [
+    [10, 70, 112],
+    [183, 229, 131],
+    [340, 164, 78],
+  ]) {
+    dot(x, y, r, 2);
+    dot(x, y, r - 12, 1);
+    dot(x, y, r - 37, 2);
+    dot(x, y, r - 48, 1);
+  }
+  shape("M0 129Q67 102 138 191T290 230T360 234V360H0Z", 2);
+  shape("M0 296 Q100 192 220 265T360 285V360H0Z", 3);
+  shape("M0 344Q82 268 167 322T360 311V360H0Z", 1);
+  for (const [x, y] of [
+    [48, 47],
+    [278, 190],
+    [299, 286],
+    [138, 338],
+    [163, 34],
+    [100, 89],
+    [323, 117],
+  ]) {
+    dot(x, y, 9, 3);
+    dot(x - 13, y - 18, 5, 9);
+  }
+  // Split tail and translucent fins
+  shape("M215 142Q204 34 313 23 Q269 43 268 86Q326 31 350 64Q296 81 284 119Q275 141 235 150Z", 4, 9);
+  shape("M219 118Q221 57 283 38Q244 88 253 117Z", 6);
+  shape("M245 143Q289 64 325 67Q289 83 280 118L253 143Z", 6);
+  shape("M83 195Q29 159 68 121 Q131 109 153 178Z", 4, 8);
+  shape("M76 172L64 136Q107 133 124 163Z", 5);
+  shape("M159 250Q242 233 248 301Q208 333 140 296Z", 4, 9);
+  shape("M160 267Q208 251 230 299Q195 315 158 291Z", 6);
+  shape(
+    "M48 253C43 201 110 132 185 133 Q246 134 233 102L256 120C274 168 242 215 174 258Q84 330 48 253Z",
+    9,
+    10,
+  );
+  shape("M53 241Q51 202 91 173L119 190L139 234L102 268L66 261Z", 6);
+  shape("M68 214Q59 256 112 252L100 269L60 260Z", 7);
+  shape("M96 179Q117 155 157 145L161 181L135 200Z", 5);
+  shape("M163 141Q223 133 235 128L244 164L206 195L172 184Z", 6);
+  shape("M171 223L205 191L218 218L175 250L145 269L138 240Z", 6);
+  shape("M241 141L254 126L254 162L226 201L211 181Z", 0);
+  shape("M114 279Q138 245 131 231L154 223L161 258Z", 0);
+  dot(73, 217, 14, 0);
+  dot(126, 261, 13, 0);
+  dot(68, 212, 5, 9);
+  dot(123, 256, 4, 9);
+  for (const [x, y] of [
+    [54, 310],
+    [26, 275],
+    [312, 213],
+    [156, 84],
+    [91, 39],
+    [279, 320],
+  ]) {
+    shape(`M${x} ${y}q-4 -24 21 -26q3 24 -21 26Z`, 8);
+  }
+  return a;
+}
+function sample(img, side, omit) {
+  const k = side / Math.max(img.width, img.height),
+    w = Math.max(1, Math.round(img.width * k)),
+    h = Math.max(1, Math.round(img.height * k));
+  const a = canvas(w * 10, h * 10),
+    c = a.getContext("2d", { willReadFrequently: true });
+  c.imageSmoothingQuality = "high";
+  if (!omit) {
+    c.fillStyle = "white";
+    c.fillRect(0, 0, a.width, a.height);
+  }
+  c.drawImage(img, 0, 0, a.width, a.height);
+  const { data: d } = c.getImageData(0, 0, a.width, a.height),
+    cells = [],
+    pixels = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let sum = 0,
+        r = 0,
+        g = 0,
+        b = 0;
+      for (let row = 0; row < 10; row++)
+        for (let col = 0; col < 10; col++) {
+          const i = 4 * ((y * 10 + row) * a.width + x * 10 + col),
+            z = d[i + 3];
+          sum += z;
+          r += d[i] * z;
+          g += d[i + 1] * z;
+          b += d[i + 2] * z;
+        }
+      if (sum < 12750) cells.push(-1);
+      else {
+        cells.push(pixels.length);
+        pixels.push([r / sum, g / sum, b / sum]);
+      }
+    }
+  return { w, h, cells, pixels };
+}
+function token(hex) {
+  const a = canvas(120),
+    c = a.getContext("2d");
+  c.translate(60, 59);
+  function disk(r, fill, x = 0, y = 0) {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.arc(x, y, r, 0, 2 * Math.PI);
+    c.fill();
+  }
+  disk(48, "#48230850", 4, 7);
+  disk(48, hex, 0, 5);
+  disk(48, "#37152858", 0, 5);
+  disk(48, hex);
+  const g = c.createLinearGradient(-25, -42, 15, 48);
+  g.addColorStop(0, "#ffffff75");
+  g.addColorStop(0.25, "#ffffff10");
+  g.addColorStop(0.8, "#2518210a");
+  g.addColorStop(1, "#160a283f");
+  disk(48, g);
+  c.strokeStyle = "#ffffff77";
+  c.lineWidth = 4;
+  c.beginPath();
+  c.arc(0, 0, 42, 3.6, 4.8);
+  c.stroke();
+  disk(19, "#ffffff4d", 0, 2);
+  disk(18, "#20172a88");
+  disk(12, "#120b1a55", 0, 5);
+  return a;
+}
+function ink(hex) {
+  return Beads.oklab(Beads.rgb(hex))[0] > 0.68 ? "#302438" : "#ffffff";
+}
+const letter = (j) => String.fromCharCode(j + 65);
+function board(c, grid, ids, colors, mode, selected, step) {
+  const tiles = colors.map(token);
+  const { cells, w, h } = grid;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.font = "bold " + Math.round(step * 0.51) + "px Arial";
+  const dx = (c.canvas.width - w * step) / 2,
+    dy = (c.canvas.height - h * step) / 2;
+  cells.forEach((i, k) => {
+    const x = dx + (k % w) * step,
+      y = dy + Math.floor(k / w) * step;
+    const j = ids[i];
+    if (i < 0 || (selected >= 0 && j !== selected)) {
+      c.fillStyle = "#4c273021";
+      c.beginPath();
+      c.arc(x + step / 2, y + step / 2, step * 0.11, 0, 2 * Math.PI);
+      c.fill();
+    } else if (mode === "bead")
+      c.drawImage(tiles[j], x - step * 0.09, y - step * 0.09, step * 1.18, step * 1.18);
+    else {
+      c.fillStyle = colors[j];
+      c.fillRect(x + 1, y + 1, step - 2, step - 2);
+      c.fillStyle = ink(colors[j]);
+      c.fillText(letter(j), x + step / 2, y + step * 0.53);
+    }
+  });
+}
+function chart(grid, active, colors, stock) {
+  const { w, h } = grid,
+    step = 48,
+    off = 100;
+  const width = Math.max(1550, step * w + off * 2),
+    height = step * h + 510;
+  const a = canvas(width, height),
+    c = a.getContext("2d");
+  c.fillStyle = "#fff";
+  c.fillRect(0, 0, width, height);
+  c.fillStyle = "#382830";
+  c.font = "bold 50px Arial";
+  c.fillText("BeadReserve", 70, 88);
+  c.font = "32px Arial";
+  c.textAlign = "right";
+  c.fillText(w + " × " + h + "　 /　" + active.ids.length + " beads", width - 76, 87);
+  const b = canvas(w * step, h * step);
+  board(b.getContext("2d"), grid, active.ids, colors, "code", -1, step);
+  const left = (width - b.width) / 2,
+    top = 180;
+  c.drawImage(b, left, top);
+  c.font = "23px Arial";
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  for (let i = 0; i < w; i++) c.fillText(i + 1, left + (i + 0.5) * step, top - 25);
+  for (let i = 0; i < h; i++) c.fillText(i + 1, left - 32, top + (i + 0.5) * step);
+  c.strokeStyle = "#37253166";
+  c.lineWidth = 2;
+  for (let i = 0; i <= w; i += 5) {
+    c.beginPath();
+    c.moveTo(left + i * step, top);
+    c.lineTo(left + i * step, top + h * step);
+    c.stroke();
+  }
+  for (let i = 0; i <= h; i += 5) {
+    c.beginPath();
+    c.moveTo(left, top + i * step);
+    c.lineTo(left + w * step, top + i * step);
+    c.stroke();
+  }
+  c.strokeRect(left, top, w * step, h * step);
+  colors.forEach((hex, i) => {
+    const x = 55 + ((i % 5) * (width - 90)) / 5,
+      y = height - 250 + Math.floor(i / 5) * 102;
+    c.fillStyle = hex;
+    c.fillRect(x, y, 70, 70);
+    c.strokeRect(x, y, 70, 70);
+    c.fillStyle = ink(hex);
+    c.font = "bold 35px Arial";
+    c.textAlign = "center";
+    c.fillText(letter(i), x + 35, y + 35);
+    c.textAlign = "left";
+    c.fillStyle = "#312935";
+    c.font = "25px Arial";
+    c.fillText(hex, x + 86, y + 16);
+    c.fillText(active.counts[i] + " / " + stock[i], x + 86, y + 54);
+  });
+  return a;
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  c = $("art").getContext("2d");
+const supply = [110, 455, 346, 110, 45, 50, 102, 36, 65, 50];
+let colors,
+  stock,
+  img,
+  grid,
+  report,
+  mode,
+  focus,
+  trial,
+  historyStack,
+  pos,
+  version = 0;
+const data = () => ({ colors: colors.slice(), stock: stock.slice() });
+function remember(prev) {
+  historyStack.push(prev);
+  if (historyStack.length > 50) historyStack.shift();
+  $("undo").disabled = false;
+}
+const current = () => (trial ? report.refills[0] : report.base);
+const cap = () => stock.map((n, i) => n + (trial && i === current().index ? +$("pack").value : 0));
+const per = (a, b) => (b > 0 ? ((100 * a) / b).toFixed(1) + "%" : "0%");
+function inputs() {
+  $("stock").innerHTML = colors
+    .map(
+      (hex, i) => `<div class="supplyRow" id="row${i}">
+ <div><input aria-label="${letter(i)} 颜色" type="color" id="color${i}" value="${hex}">
+ <button id="choose${i}" aria-label="查看 ${letter(i)} 色">${letter(i)}</button></div>
+ <div class="meter"><span></span><b></b></div><span class="left"></span>
+ <input required type="number" id="amount${i}" aria-label="${letter(i)} 库存" min="0" max="99999" value="${stock[i]}"></div>`,
+    )
+    .join("");
+  colors.forEach((_, i) => {
+    $("choose" + i).onclick = () => {
+      focus = focus === i ? -1 : i;
+      pos = "";
+      if (mode === "original") mode = "bead";
+      paint();
+    };
+    $("color" + i).onchange = (e) => {
+      remember(data());
+      colors[i] = e.target.value;
+      compute();
+    };
+    $("amount" + i).onchange = (e) => {
+      if (!e.target.validity.valid) {
+        e.target.value = stock[i];
+        $("error").textContent = "库存应为 0–99999 的整数，已保留原值。";
+        return;
+      }
+      if (+e.target.value !== stock[i]) {
+        remember(data());
+        stock[i] = +e.target.value;
+        compute();
+      }
+    };
+  });
+}
+function reset() {
+  version++;
+  colors = initial.slice();
+  stock = supply.slice();
+  mode = "bead";
+  focus = -1;
+  pos = "";
+  historyStack = [];
+  $("undo").disabled = true;
+  img = koi();
+  $("side").value = 36;
+  $("alpha").value = "omit";
+  $("pack").value = 50;
+  $("title").textContent = "小池锦鲤";
+  inputs();
+  compute();
+}
+function compute() {
+  trial = false;
+  focus = -1;
+  pos = "";
+  report = null;
+  grid = sample(img, +$("side").value, $("alpha").value === "omit");
+  const n = grid.pixels.length,
+    sum = stock.reduce((a, b) => a + b, 0);
+  $("error").textContent = "";
+  if (n === 0) $("error").textContent = "没有可见格子，请更换作品或填白背景。";
+  else if (sum + +$("pack").value < n)
+    $("error").textContent = `还缺 ${n - sum} 颗。请减少长边格数或增加库存，当前只显示原图。`;
+  else {
+    const costs = Beads.matrix(grid.pixels, colors);
+    report = Beads.plan(costs, stock, +$("pack").value);
+    trial = !!report.shortage;
+  }
+  refresh();
+}
+function refresh() {
+  const n = grid.pixels.length,
+    available = cap();
+  const best = report?.refills[0],
+    rescue = !!report?.shortage,
+    ok = rescue || best?.gain > 0;
+  $("used").textContent = n;
+  $("total").textContent = available.reduce((a, b) => a + b, 0);
+  $("size").textContent = grid.w + " × " + grid.h + "　/　" + n + " 颗";
+  $("better").textContent = report
+    ? per(report.baseline - (report.base || best).error, report.baseline)
+    : "—";
+  $("better").title = rescue
+    ? "按补色后的库存与逐行贪心配色比较"
+    : "按本次补色前的实际库存与逐行贪心配色比较";
+  $("save").disabled = !report;
+  for (const id of ["code", "bead"]) $(id).disabled = !report;
+  $("use").disabled = !ok || stock[best.index] + +$("pack").value > 99999;
+  $("try").disabled = rescue || !ok;
+  $("try").textContent = rescue ? "一包补齐" : trial ? "回到现有库存" : "预览补色";
+  $("suggest").innerHTML = ok
+    ? `<i style="background:${colors[best.index]}"></i><strong>${letter(best.index)}</strong><span>${colors[best.index].toUpperCase()}</span><b>${rescue ? "补 " + $("pack").value : "−" + per(best.gain, report.base.error)}</b>`
+    : `<strong>${report ? "无需补色" : "等待配色"}</strong>`;
+  $("gain").textContent = rescue
+    ? "现有库存少 " + report.shortage + " 颗。正在预览误差最小的补色方案。"
+    : ok
+      ? `${trial ? "补色预览中" : "全图误差可再降低"} · ${best.ids.filter((v, i) => v !== report.base.ids[i]).length} 格会换色，新增使用 ${best.counts[best.index] - report.base.counts[best.index]} 颗。`
+      : report
+        ? "单独补充任一颜色都不能再降低误差。"
+        : "请先补足现有库存或缩小图案。";
+  colors.forEach((hex, i) => {
+    const row = $("row" + i);
+    const count = report ? current().counts[i] : 0;
+    row.querySelector(".left").textContent = report ? available[i] - count : "—";
+    row.querySelector(".meter b").textContent = report ? count + " / " + available[i] : "—";
+    row.querySelector(".meter span").style.cssText =
+      "background:" + hex + ";width:" + per(count, available[i]);
+    row.classList.toggle("added", trial && best.index === i);
+  });
+  paint();
+}
+function paint() {
+  const shown = report ? mode : "original";
+  for (const id of ["code", "bead", "original"]) $(id).setAttribute("aria-pressed", shown === id);
+  $("all").disabled = focus < 0;
+  colors.forEach((_, i) => $("choose" + i).setAttribute("aria-pressed", i === focus));
+  c.clearRect(0, 0, 1320, 1320);
+  if (shown === "original") {
+    const k = 1320 / Math.max(img.width, img.height);
+    c.drawImage(
+      img,
+      (1320 - img.width * k) / 2,
+      (1320 - img.height * k) / 2,
+      img.width * k,
+      img.height * k,
+    );
+    $("tip").textContent = "原始作品　·　图片仅在当前页面使用";
+  } else {
+    const step = 1320 / Math.max(grid.w, grid.h);
+    board(c, grid, current().ids, colors, mode, focus, step);
+    $("tip").textContent =
+      focus < 0
+        ? trial
+          ? "补色预览　·　导出会使用补色方案"
+          : "点一颗豆子，找出图中所有同色位置。"
+        : pos + letter(focus) + " 色　·　" + current().counts[focus] + " 颗　/　" + colors[focus];
+  }
+}
+$("art").onclick = (e) => {
+  if (mode === "original" || !report) return;
+  const rect = e.currentTarget.getBoundingClientRect(),
+    k = Math.max(grid.w, grid.h);
+  const x = Math.floor(((e.clientX - rect.left) / rect.width - 0.5) * k + grid.w / 2);
+  const y = Math.floor(((e.clientY - rect.top) / rect.height - 0.5) * k + grid.h / 2);
+  if (x < 0 || x >= grid.w || y < 0 || y >= grid.h) return;
+  const id = grid.cells[y * grid.w + x];
+  if (id < 0) return;
+  const color = current().ids[id];
+  focus = focus === color ? -1 : color;
+  pos = `第 ${y + 1} 行 ${x + 1} 列　`;
+  paint();
+};
+$("all").onclick = () => {
+  focus = -1;
+  pos = "";
+  paint();
+};
+for (const id of ["bead", "code", "original"])
+  $(id).onclick = () => {
+    mode = id;
+    focus = -1;
+    pos = "";
+    paint();
+  };
+for (const id of ["pack", "side", "alpha"]) $(id).onchange = compute;
+$("try").onclick = () => {
+  trial = !trial;
+  focus = -1;
+  pos = "";
+  if (mode === "original") mode = "bead";
+  refresh();
+};
+$("use").onclick = () => {
+  remember(data());
+  stock[report.refills[0].index] += +$("pack").value;
+  inputs();
+  compute();
+};
+$("undo").onclick = () => {
+  const prior = historyStack.pop();
+  if (!prior) return;
+  stock = prior.stock;
+  colors = prior.colors;
+  $("undo").disabled = historyStack.length === 0;
+  inputs();
+  compute();
+};
+$("import").onclick = () => $("image").click();
+$("demo").onclick = reset;
+$("image").onchange = async () => {
+  const f = $("image").files[0],
+    id = ++version;
+  $("image").value = "";
+  if (!f) return;
+  let bitmap;
+  try {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 25e6)
+      throw Error("请选择 25 MB 以内的 PNG、JPEG 或 WebP 图片");
+    bitmap = await createImageBitmap(f);
+    if (id !== version) return;
+    const k = Math.min(1, 2048 / Math.max(bitmap.width, bitmap.height));
+    const a = canvas(Math.max(1, Math.round(bitmap.width * k)), Math.max(1, Math.round(bitmap.height * k)));
+    a.getContext("2d").drawImage(bitmap, 0, 0, a.width, a.height);
+    img = a;
+    mode = "bead";
+    $("title").textContent = "我的作品";
+    compute();
+  } catch (e) {
+    $("error").textContent = e.message;
+  } finally {
+    bitmap?.close();
+  }
+};
+function save(name, blob) {
+  if (!blob) {
+    $("error").textContent = "导出失败";
+    return;
+  }
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(blob);
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$("save").onclick = () => {
+  if (report) {
+    const file = "BeadReserve" + (trial ? "-refill" : "") + ".png";
+    chart(grid, current(), colors, cap()).toBlob((b) => save(file, b));
+  }
+};
+$("stockFile").onclick = () =>
+  save(
+    "BeadReserve-palette.json",
+    new Blob([JSON.stringify(data(), null, 2)], { type: "application/json" }),
+  );
+$("load").onclick = () => $("stockInput").click();
+$("stockInput").onchange = async () => {
+  const f = $("stockInput").files[0];
+  $("stockInput").value = "";
+  if (!f) return;
+  try {
+    if (f.size > 10000) throw Error("过大");
+    const p = JSON.parse(await f.text());
+    if (
+      !Array.isArray(p.colors) ||
+      !Array.isArray(p.stock) ||
+      p.colors.length !== 10 ||
+      p.stock.length !== 10 ||
+      p.colors.some((v) => typeof v !== "string" || !/^#[0-9a-f]{6}$/i.test(v)) ||
+      p.stock.some((v) => !Number.isInteger(v) || v < 0 || v > 99999)
+    )
+      throw Error("格式错误");
+    remember(data());
+    stock = p.stock;
+    colors = p.colors;
+    inputs();
+    compute();
+  } catch {
+    $("error").textContent = "配色文件应包含 10 个十六进制颜色和对应的库存整数。";
+  }
+};
+reset();
+
+    </script>
+  </body>
+</html>

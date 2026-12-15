@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     page.on("pageerror",lambda e: errors.append(str(e)))
     page.on("request",lambda req: errors.append(req.url) if req.url.startswith("http") and
             urlparse(req.url).netloc!=urlparse(args.url).netloc else None)
-    page.set_default_timeout(12000)
+    page.set_default_timeout(60000 if args.url.startswith("https:") else 12000)
     page.goto(args.url)
     for w in [320,390,768,1024,1400]:
         page.set_viewport_size({"width":w,"height":920})
@@ -42,12 +42,13 @@ with sync_playwright() as pw:
     page.locator("#matches p").wait_for()
     search.press("Escape")
     assert page.locator("#matches").is_hidden()
-    for keyword,project in [("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
+    for keyword,project in [("晨鸣","DawnRoster"),("投影","MuralDock"),("clock order","SkewAtlas"),("拼豆","BeadReserve"),("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
         search.fill(keyword)
         page.locator("#matches a[href='#"+project+"']").wait_for()
         search.press("Enter")
         page.locator('#download[download="'+project+'.html"]').wait_for()
-    for name,ready in [("SeekShelter","#band"),("FolioRoom","#arrivals"),("TineOrbit","#board"),("SillSky","#sky"),
+    for name,ready in [("DawnRoster","#plot .lane:first-of-type"),("MuralDock","#dims"),("SkewAtlas","#answer"),("BeadReserve","#suggest"),
+                       ("SeekShelter","#band"),("FolioRoom","#arrivals"),("TineOrbit","#board"),("SillSky","#sky"),
                        ("MipHarbor","#lod"),("TraceFork","#budget"),("InkRejoin","#matrix"),("StepQuilt","#range"),
                        ("CellTuck","#solution"),("TwinTreat","#moved"),("PhaseParcel","#regions .row.on"),("RiseLedger","#lower"),
                        ("MoireRail","#aInfo"),("WrapTreaty","#matrix button.active"),
