@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>OhmPair · 双点诊断</title>
+<style>:root{--fg:#18332c;--muted:#5b7068;--green:#117359;--line:#dfe5df;--mono:"Consolas",monospace}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 "Segoe UI","Microsoft Yahei",sans-serif;background:#f4f5ef;color:var(--fg)}
+nav,main{width:min(1280px,93%);margin:auto}
+header{background:#fffefa;border-bottom:1px solid var(--line)}
+nav,.row,.brand,.heading,.preset,.volt,.switch,#read,#read label,footer{display:flex;align-items:center;gap:10px}
+nav{height:74px}
+.brand{font:bold 26px Arial;letter-spacing:-1.1px}
+.brand svg{width:39px}
+.caption{margin-left:8px;border-left:1px solid #cdd4cc;padding-left:18px;color:var(--muted)}
+.spacer{flex:1}
+button,select,input{font:inherit;color:inherit;min-width:0}
+button,select{border:1px solid #d6ded6;border-radius:9px;padding:8px 13px;font-weight:600;background:white;cursor:pointer;transition:background .15s}
+button:hover,select:hover{background:#edf5ed;border-color:#a8bbb3}
+button:active{transform:translateY(1px)}
+.primary{background:var(--fg);color:white;border-color:var(--fg);display:inline-flex;align-items:center;justify-content:center}
+.primary svg{width:18px;fill:none;stroke:white;stroke-width:1.8;margin-right:8px}
+.primary:hover{background:var(--green)}
+#guide{border-color:transparent}
+.heading{justify-content:space-between;margin:28px 0 22px}
+small,.tag,em,footer span{font:600 12px var(--mono);letter-spacing:1.2px;color:var(--green)}
+small b{display:inline-block;border-radius:50%;background:#28a67b;width:8px;height:8px;margin-right:4px}
+h1,h2{margin:0}
+h1{font-size:clamp(23px,2.4vw,34px);letter-spacing:-.8px;margin-top:3px}
+h2{font-size:18px}
+.preset,.volt,.muted,.legend,.switch,footer{color:var(--muted);font-size:13px}
+select{color:var(--fg);padding:7px 10px}
+.preset select{font-size:15px;min-width:150px}
+.columns{display:grid;grid-template-columns:1.17fr 1fr;gap:20px}
+.stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+.panel{padding:21px 24px;border:1px solid var(--line);border-radius:19px;box-shadow:0 2px 4px #13241504;background:#fff}
+.stack>.panel:last-child{flex-grow:1}
+.panel .row button{font-size:13px;padding:6px 10px}
+.tag{background:#e3f4eb;color:#157359;letter-spacing:0;padding:5px 9px;border-radius:6px}
+#board{margin:16px 0;filter:drop-shadow(0px 4px 2px #15312230)}
+svg{display:block;width:100%}
+g[role=button]{cursor:pointer;outline:none}
+g[role=button]:hover,g[role=button]:focus-visible{filter:brightness(1.25) drop-shadow(0 0 4px #ffd897)}
+.legend{gap:6px;font-size:12px}
+.legend strong{color:var(--fg);font-size:14px}
+.pad{border-radius:50%;font:700 13px/23px var(--mono);width:23px;text-align:center;color:var(--fg)}
+.x{background:#81e2bb}
+.y{background:#ffc25a;margin-left:7px}
+#controls{display:grid;grid-template-columns:1fr 1fr;gap:14px 32px;margin:16px 0 1px}
+#controls output{float:right;font:bold 15px var(--mono);color:var(--green)}
+input{accent-color:var(--green)}
+input[type=range]{width:100%;height:5px;margin:14px 0 6px;cursor:pointer}
+input[type=checkbox]{height:16px;width:16px;margin:0}
+.selectors{margin:16px 0 8px;gap:8px}
+.selectors select{flex:1;border:none;background:#eff7f3;color:#09624e;font:600 14px "Segoe UI","Microsoft Yahei",sans-serif;padding:9px}
+.selectors i{height:9px;width:9px;border-radius:50%;background:#008967}
+.selectors i+i,.selectors em+i{background:#e27521}
+#two{background:#fff2e6;color:#9a4c0b}
+em{font-size:11px;color:var(--muted)}
+#next{font-size:18px;line-height:22px}
+#chart{cursor:crosshair;touch-action:manipulation}
+#proof{background:#edf7f1;border-radius:11px;padding:13px 16px;font-size:13px;line-height:1.75}
+#proof strong{display:block;color:#0f674f;font-size:15px}
+#proof.ambiguous{background:#fff3e3}
+#proof.ambiguous strong{color:#8f460a}
+#read{margin:17px 0 12px}
+#read label{background:#f6f7f4;border-radius:8px;padding:9px 11px;flex:1;color:var(--muted);font-size:12px;min-width:0;border:1px solid var(--line)}
+#read input{border:0;width:100%;background:transparent;font:600 16px var(--mono);color:var(--fg);appearance:textfield}
+#read input::-webkit-inner-spin-button{display:none}
+#read button{padding:9px 18px}
+#compatible{font-size:13px;color:var(--muted)}
+#compatible b{display:inline-block;color:#075644;background:#e3f4eb;padding:1px 6px;border-radius:4px;margin:2px;font:600 13px var(--mono)}
+.ranking{margin-top:20px}
+#ranks{margin-top:14px}
+.rk{display:grid;grid-template-columns:65px 85px 1fr 110px 110px 110px;align-items:center;text-align:left;width:100%;padding:11px 16px;gap:16px;border-color:transparent;font:600 15px var(--mono)}
+.rk:first-child{font:13px "Segoe UI","Microsoft Yahei",sans-serif;color:var(--muted)}
+.rk.chosen{background:#edf7f1;color:var(--green)}
+.bar{height:8px;border-radius:3px;background:#e7ebe7;overflow:hidden}
+.bar span{background:#209977;display:block;height:100%}
+#more{display:block;margin:12px auto 0;border:none;color:var(--green)}
+footer{justify-content:space-between;margin:20px 0 35px;font-size:12px}
+dialog{width:min(90%,520px);color:var(--fg);border:none;border-radius:20px;padding:28px;line-height:1.9}
+dialog::backdrop{background:#0d291d77;backdrop-filter:blur(3px)}
+dialog input{padding:10px;width:100%;border:1px solid #ccc;border-radius:6px;margin-bottom:15px}
+@media(max-width:1050px){
+.columns{gap:12px;grid-template-columns:1fr 1fr}.stack{gap:12px}.panel{padding:16px}.legend{flex-wrap:wrap}.selectors{gap:5px}.rk{grid-template-columns:45px 70px 1fr 100px 100px 100px}
+}
+@media(max-width:890px){
+.columns{display:flex;flex-direction:column}.stack{display:contents}.compare{order:-1}.assembly{order:-2}.panel{padding:18px}nav,main{width:min(680px,95%)}.rk{grid-template-columns:40px 60px 1fr 75px 75px 75px;gap:6px}.caption,footer span{display:none}
+}
+@media(max-width:560px){
+nav{height:60px;gap:3px}.brand{font-size:20px;gap:5px}.brand svg{width:30px}button,select{font-size:12px;padding:7px 9px}nav button span,.primary svg,small,.legend .spacer,.ranking .muted{display:none}
+.heading{align-items:start;gap:9px;margin:18px 4px 12px;flex-wrap:wrap}h1{font-size:21px}.preset select{font-size:13px;min-width:130px;padding:4px}.panel{border-radius:14px;padding:14px 12px}h2{font-size:16px}.row{gap:6px}.panel .row button,.switch{font-size:12px}
+#board{margin:12px -6px 10px}.legend{justify-content:center}#hint{width:100%;text-align:center}#chart{margin:0 -9px}.selectors select{padding:8px 2px;font-size:12px}.selectors{gap:4px}#proof{padding:10px}#proof strong{font-size:14px}#read{gap:4px}#read label{padding:9px 6px;gap:3px}#read input{font-size:14px}#read button{padding:9px}#controls{gap:13px}.rk{grid-template-columns:20px 46px 1fr 1fr 1fr;padding:10px 3px;font-size:13px}.rk:first-child{font-size:11px}.rk>:nth-child(3){display:none}
+}
+</style>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg viewBox="0 0 42 42"><rect width="42" height="42" rx="12" fill="#183f36"/><path d="M8 25h5l4-13 7 19 4-13h6" fill="none" stroke="#fafcf3" stroke-width="3" stroke-linejoin="round"/><circle cx="8" cy="25" r="3" fill="#f9b74d"/><circle cx="34" cy="18" r="3" fill="#72dfaf"/></svg>OhmPair</div>
+<span class="caption">双点诊断</span><div class="spacer"></div>
+<button id="guide">使用说明</button><button id="reset">重置</button>
+<button class="primary" id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出<span>报告</span></button>
+</nav></header>
+<main>
+<div class="heading"><div><small><b></b> DC LAB &nbsp; / &nbsp; 01</small><h1>测哪两点，最容易找出错件？</h1></div>
+<label class="preset">实验板<select id="preset"><option>交错电桥</option><option>反向分压</option><option>对称梯形</option><option disabled>自定义阻值</option></select></label></div>
+<div class="columns">
+<div class="stack">
+<section class="panel assembly">
+<div class="row"><h2>测点布局</h2><span class="tag" id="rank"></span><div class="spacer"></div><button id="auto">选用最优组合</button></div>
+<div id="board"></div>
+<div class="row legend"><i class="pad x">X</i><strong id="xpad"></strong><i class="pad y">Y</i><strong id="ypad"></strong><div class="spacer"></div><span id="hint">点选两个焊盘切换组合 · 点击电阻改值</span></div>
+</section>
+<section class="panel"><div class="row"><h2>误差与错件</h2><span class="spacer"></span><label class="volt">共用电源 <select id="v"><option value="1800">1.8 V</option><option value="2500">2.5 V</option><option value="3300">3.3 V</option><option value="5000">5.0 V</option></select></label></div>
+<div id="controls"></div></section>
+</div>
+<div class="stack">
+<section class="panel compare">
+<div class="row"><h2>电压指纹</h2><div class="spacer"></div><label class="switch"><input type="checkbox" id="boxes" checked>显示单点范围</label></div>
+<div class="row selectors"><i></i><select id="one" aria-label="状态一"></select><em>VS</em><i></i><select id="two" aria-label="状态二"></select><button id="next" title="下一个对比案例" aria-label="下一个对比案例">→</button></div>
+<div id="chart"></div>
+<div id="proof" aria-live="polite"></div>
+</section>
+<section class="panel"><div class="row"><h2>读数反查</h2><div class="spacer"></div><button id="simulate">填入状态二标称值</button></div>
+<form id="read"><label><strong id="p1"></strong><input aria-label="X 毫伏" id="mx" type="number" step="any" required>mV</label><label><strong id="p2"></strong><input aria-label="Y 毫伏" id="my" type="number" step="any" required>mV</label><button class="primary">查找</button></form>
+<div id="compatible" aria-live="polite"></div>
+</section>
+</div></div>
+<section class="panel ranking"><div class="row"><h2>测点组合排名</h2><span class="muted" id="count"></span><div class="spacer"></div><button id="csv">下载 CSV ↓</button></div>
+<div id="ranks"></div><button id="more">展开全部 15 组 ↓</button></section>
+<footer>假设两点同时读数、共用电源，每次至多一个阻值偏移。重叠时保留候选，不代表一定可达。仅供电路仿真教学。<span>OHMPAIR / 0.1</span></footer>
+</main>
+<dialog id="info"><h2>如何读懂这块板？</h2>
+<p>它模拟一个纯电阻网络。每个电阻都可能偏大或偏小，加上正常，共 23 种状态。每种状态都考虑所有电阻的独立公差。每个组合需要比较 253 对状态。</p>
+<p>先点两个焊盘，或在排名中选一行。虚线框表示把两个读数分别看待的范围。彩色区域保留了同时测量时共用电压的关系，黑色虚线隔开两种可区分的状态。</p>
+<p>分离间隙是两区域之间的最大坐标差距离（L∞ 最短距离）。区域重叠或相接时无法证明可区分。点图或输入毫伏值可筛出所有尚不能排除的状态。</p>
+<p>模型假定理想高阻测量、共地、同一供电值，两通道各自允许给定的绝对误差。分时测量且供电发生变化、多个错件、接触不良或有源器件均超出范围。结果是数值仿真，不用于实物检修决策。</p>
+<form method="dialog"><button class="primary">知道了</button></form></dialog>
+<dialog id="edit"><form id="component"><h2 id="editname"></h2><p>设定标称阻值，范围 100 至 100000 Ω。</p><input id="ohm" type="number" aria-label="电阻值" required min="100" max="100000"><div class="row"><button class="primary">保存并重新计算</button><button type="button" id="cancel">取消</button></div></form></dialog>
+<script>"use strict";
+/* Voltages in mV, resistances in ohms. Nodes 0-5 are pads, 6 = VIN, 7 = 0. */
+const OhmPair=(()=>{
+  const edges=[[6,0],[0,1],[1,2],[2,7],[6,3],[3,4],[4,5],[5,7],[0,3],[1,4],[2,5]];
+  const samples=[
+    [1000,2200,1500,3300,3300,1000,2700,1200,1800,3900,2200],
+    [2200,1000,4700,1500,1200,2700,1000,3900,3300,1200,5100],
+    [1000,2200,2200,1000,1000,2200,2200,1000,2700,2700,2700]
+  ];
+  const defaultConfig=()=>({ohms:samples[0].slice(),v:3300,supply:3,tolerance:1,error:3,change:25});
+  const EPS=1e-6;
+  function validate(cfg){
+    const valid=(v,a,b)=>typeof v==="number"&&Number.isFinite(v)&&v>=a&&v<=b;
+    if(!cfg||!Array.isArray(cfg.ohms)||cfg.ohms.length!==edges.length||
+      cfg.ohms.some(r=>!valid(r,100,100000))||!valid(cfg.v,1200,5000)||
+      !valid(cfg.supply,0,10)||!valid(cfg.tolerance,0,10)||!valid(cfg.error,0,100)||
+      !valid(cfg.change,1,80))throw Error("请检查阻值范围 100–100000 Ω 和误差设置。");
+  }
+  function hypotheses(cfg){
+    const list=[{resistor:-1,mult:1,label:"OK"}];
+    for(let i=0;i<edges.length;i++)for(const dir of [-1,1])list.push({
+      resistor:i,mult:1+dir*cfg.change/100,label:"R"+(i+1)+(dir<0?"−":"+")
+    });
+    return list;
+  }
+  function solve(ohms,vin,buffer=new Float64Array(42)){
+    // SPD reduced nodal conductance system [G | b], fixed divider topology.
+    const m=buffer;m.fill(0);
+    for(let k=0;k<edges.length;k++){
+      const [i,j]=edges[k],g=1/ohms[k];
+      if(i<6)m[i*7+i]+=g;
+      if(j<6)m[j*7+j]+=g;
+      if(i<6&&j<6){m[i*7+j]-=g;m[j*7+i]-=g}
+      else if(i===6)m[j*7+6]+=vin*g;
+      else if(j===6)m[i*7+6]+=vin*g;
+    }
+    for(let k=0;k<6;k++){
+      for(let i=k+1;i<6;i++){
+        if(!m[i*7+k])continue;
+        const ratio=m[i*7+k]/m[k*7+k];
+        for(let j=k+1;j<7;j++)m[i*7+j]-=ratio*m[k*7+j];
+      }
+    }
+    const x=new Float64Array(6);
+    for(let i=5;i>=0;i--){
+      let v=m[i*7+6];
+      for(let k=i+1;k<6;k++)v-=m[i*7+k]*x[k];
+      x[i]=v/m[i*7+i];
+    }
+    return x;
+  }
+  const orient=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  function hull(points){
+    const p=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    if(p.length<2)return p;
+    const side=arr=>{
+      const out=[];
+      for(const q of arr){
+        while(out.length>1&&orient(out.at(-2),out.at(-1),q)<=0)out.pop();
+        out.push(q);
+      }
+      out.pop();return out;
+    };
+    const a=side(p),b=side(p.reverse());
+    if(a.length+b.length===2&&a[0][0]===b[0][0]&&a[0][1]===b[0][1])return a;
+    return a.concat(b);
+  }
+  // The supply is one unknown gain shared by BOTH voltages. Its extrema
+  // scale this polygon as a whole. Independent meter errors add a square.
+  function envelope(pts,supply,error){
+    let p=hull(pts);
+    if(supply)p=hull(p.flatMap(([x,y])=>[-1,1].map(k=>[x*(1+k*supply/100),y*(1+k*supply/100)])));
+    if(error)p=hull(p.flatMap(([x,y])=>[[x-error,y-error],[x+error,y-error],[x+error,y+error],[x-error,y+error]]));
+    return p;
+  }
+  function interval(poly,x,y){
+    let min=Infinity,max=-Infinity;
+    for(const p of poly){const v=p[0]*x+p[1]*y;min=Math.min(v,min);max=Math.max(v,max)}
+    return [min,max];
+  }
+  function apart(u,v){return Math.max(u[0]-v[1],v[0]-u[1])}
+  // Separating axes of the two polygons plus x,y. L1-normalized axes
+  // make the positive maximum the L-infinity separation distance.
+  function compare(a,b){
+    const dx=apart(interval(a,1,0),interval(b,1,0)),dy=apart(interval(a,0,1),interval(b,0,1));
+    let gap=Math.max(dx,dy),axis=dx>dy?[1,0]:[0,1];
+    for(const poly of [a,b])for(let i=0;i<poly.length;i++){
+      const u=poly[i],v=poly[(i+1)%poly.length];
+      const x=v[1]-u[1],y=u[0]-v[0],l=Math.abs(x)+Math.abs(y);
+      if(l<EPS)continue;
+      const d=apart(interval(a,x/l,y/l),interval(b,x/l,y/l));
+      if(d>gap){gap=d;axis=[x/l,y/l]}
+    }
+    return {dx,dy,gap,axis,joint:gap>EPS,box:Math.max(dx,dy)>EPS};
+  }
+  function contains(poly,p){
+    for(const k of [0,1]){
+      const [lo,hi]=interval(poly,1-k,k);
+      if(p[k]<lo-EPS||p[k]>hi+EPS)return false;
+    }
+    for(let i=0;i<poly.length;i++){
+      const a=poly[i],b=poly[(i+1)%poly.length];
+      if(orient(a,b,p)<-EPS*Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])))return false;
+    }
+    return true;
+  }
+  function corners(cfg,mode){
+    const base=cfg.ohms.map((r,k)=>r*(mode.resistor===k?mode.mult:1));
+    const states=[],m=new Float64Array(42),r=new Float64Array(base.length);
+    const n=cfg.tolerance?1<<base.length:1;
+    for(let mask=0;mask<n;mask++){
+      for(let k=0;k<base.length;k++)r[k]=base[k]*(1+((mask>>k)&1?1:-1)*cfg.tolerance/100);
+      states.push(solve(r,cfg.v,m));
+    }
+    return states;
+  }
+  function evaluate(cfg){
+    validate(cfg);
+    const modes=hypotheses(cfg),data=modes.map(m=>corners(cfg,m)),pairs=[];
+    const count=modes.length*(modes.length-1)/2;
+    for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){
+      const polygons=data.map(states=>envelope(states.map(a=>[a[i],a[j]]),cfg.supply,cfg.error));
+      const checks=[],uncertain=new Set();
+      let joint=0,box=0,margin=Infinity,ok=0;
+      for(let x=0;x<modes.length;x++)for(let y=x+1;y<modes.length;y++){
+        const c=compare(polygons[x],polygons[y]);
+        if(c.joint){joint++;margin=Math.min(margin,c.gap);if(x===0)ok++}
+        else{uncertain.add(x);uncertain.add(y)}
+        if(c.box)box++;
+        checks.push({x,y,...c});
+      }
+      pairs.push({i,j,polygons,checks,joint,box,ok,isolated:modes.length-uncertain.size,
+        margin:joint?margin:0});
+    }
+    pairs.sort((a,b)=>b.joint-a.joint||b.isolated-a.isolated||b.ok-a.ok||b.margin-a.margin||a.i-b.i||a.j-b.j);
+    return {cfg,modes,count,pairs,solves:data.length*data[0].length};
+  }
+  return {edges,samples,defaultConfig,validate,hypotheses,solve,hull,envelope,compare,contains,corners,evaluate,interval,EPS};
+})();
+if(typeof module!=="undefined")module.exports=OhmPair;
+</script>
+<script>"use strict";
+const A=OhmPair,$=id=>document.getElementById(id),abc="ABCDEF";
+const fields=[["supply","电源波动",0,10,.5,"%"],["tolerance","电阻公差",0,10,.5,"%"],["error","仪表误差",0,50,1," mV"],["change","错件偏移",5,80,5,"%"]];
+const defaultHint=$("hint").textContent;
+let cfg=A.defaultConfig(),r,p,pending=null,selected=0,expanded=false,mark=null,editing,coord;
+const text=(x,y,s,fill="#c4e8d8",size=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+fill+'" font-size="'+size+'">'+s+'</text>';
+const circle=(x,y,rad,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+c+'"/>';
+const idPair=q=>abc[q.i]+abc[q.j];
+const ohms=n=>n>=1000?(n/1000)+"k":n+"Ω";
+function board(){
+  const coords=[[190,97],[340,97],[490,97],[190,293],[340,293],[490,293],[40,195],[640,195]];
+  const grad=(id,cols,xy="x1='0' y1='0' x2='0' y2='1'")=>'<linearGradient id="'+id+'" '+xy+'>'+cols.map((c,i)=>'<stop offset="'+i/(cols.length-1)+'" stop-color="'+c+'"/>').join("")+'</linearGradient>';
+  let s='<svg viewBox="0 0 680 395" xmlns="http://www.w3.org/2000/svg" font-family="Consolas,monospace" font-weight="bold" aria-label="十一电阻电桥">'+
+    '<defs>'+grad("pcb",["#1d614e","#134839","#103b33"],"x2='1' y2='1'")+grad("tin",["#879f9c","#f5fff9","#9bada8","#53645c"])+
+    grad("cer",["#785b3e","#e6c18f","#ffe6b6","#dfb582","#98734d","#654628"])+grad("gold",["#ffe6a4","#c4812c","#ffe0a1"])+
+    '<pattern id="dots" patternUnits="userSpaceOnUse" width="14" height="14"><circle cx="7" cy="7" r=".9" fill="#ccffe2" opacity=".18"/></pattern></defs>'+
+    '<rect x="1" y="3" width="678" height="391" rx="17" fill="#062b22"/><rect x="1" y="1" width="678" height="388" rx="17" fill="url(#pcb)" stroke="#3d7a60" stroke-width="2"/>'+
+    '<rect x="8" y="8" width="664" height="374" rx="12" fill="url(#dots)" stroke="#89be9555"/>';
+  for(const x of [26,654])for(const y of [26,364]){
+    s+=circle(x,y,12,"#0a3227")+circle(x,y,10,"url(#tin)")+circle(x,y,7,"#122720")+circle(x-1,y-1,5,"#233f34");
+  }
+  s+=text(98,34,"OP / 11R","#a6d3b9",16)+text(583,34,"REV. 01","#a6d3b9",14)+text(340,368,"OHMPAIR   •   BRIDGE ARRAY","#86b39f",13);
+  const traces="M40 97H640V293H40Z M190 97V293 M340 97V293 M490 97V293";
+  for(const [c,w] of [["#0c382c",16],["#2b7c5f",12],["#3a8767",3]]){
+    s+='<path d="'+traces+'" fill="none" stroke-linejoin="round" stroke="'+c+'" stroke-width="'+w+'"/>';
+  }
+  for(const x of [92,570])for(let y=160;y<240;y+=18)for(let j=0;j<2;j++){
+    s+=circle(x+18*j,y,4,"#699073")+circle(x+18*j,y,2.5,"#143126");
+  }
+  for(let k=0;k<11;k++){
+    const vert=k>=8,x=vert?coords[k-8][0]:115+150*(k%4),y=vert?195:k<4?97:293;
+    const value=ohms(cfg.ohms[k]);
+    const colors=["#382f28","#904e36","#b13d29","#d57729","#f3c949","#207454","#2a4c8a","#925485","#797e7a","#fffbee"];
+    const digs=String(cfg.ohms[k]),bands=[colors[digs[0]],colors[digs[1]],colors[digs[2]],colors[digs.length-3],({.5:"#207454",1:"#904e36",2:"#b13d29",5:"#c9a145",10:"#a6a7ad"})[cfg.tolerance]];
+    s+='<g transform="translate('+x+' '+y+')" role="button" data-r="'+k+'" tabindex="0" aria-label="R'+(k+1)+' '+value+'"><rect x="-54" y="-45" width="108" height="90" fill="transparent"/>'+
+      '<g transform="rotate('+(vert?90:0)+')"><rect x="-38" y="-16" width="76" height="32" rx="4" fill="none" stroke="#b3d5b1" opacity=".62"/>';
+    for(const dx of [-46,46])s+=circle(dx,0,10,"#103429")+circle(dx,0,8,"url(#tin)")+circle(dx,0,4,"#546459");
+    s+='<rect x="-47" y="-3" width="94" height="6" fill="url(#tin)"/><rect x="-33" y="-8" width="66" height="25" rx="9" fill="#021b1590"/>'+
+      '<rect x="-33" y="-12" width="66" height="24" rx="8" fill="url(#cer)"/>';
+    if(bands[4]&&digs.slice(3).replaceAll("0","")==="")bands.forEach((c,i)=>{s+='<rect x="'+[-26,-16,-6,4,21][i]+'" y="-12" width="6" height="24" fill="'+c+'" opacity=".95"/>'});
+    s+='<rect x="-29" y="-8" width="58" height="4" rx="3" fill="#fff8db33"/></g>'+
+      text(vert?-40:0,vert?5:-23,"R"+(k+1),"#e0f0dc",16)+text(vert?43:0,vert?5:35,value,"#bee1c8",15)+'</g>';
+  }
+  for(let k=0;k<8;k++){
+    const [x,y]=coords[k],t=k===p.i?"X":k===p.j?"Y":"";
+    const col=k===pending?"#fff":t==="X"?"#7bf2c3":"#ffc15a";
+    s+='<g transform="translate('+x+' '+y+')" '+(k<6?'role="button" tabindex="0" data-k="'+k+'" aria-label="测点 '+abc[k]+'"':'')+'>'+
+      circle(0,0,26,"transparent")+circle(0,0,20,"#0b3128")+circle(0,0,16,"url(#gold)")+circle(0,0,11,"#0b2d27");
+    if(t||k===pending)s+='<circle r="23" stroke="'+col+'" stroke-width="4" fill="none"/>';
+    if(k<6)s+=text(0,6,abc[k],"#fffdee",17);
+    else s+=circle(0,0,6,"url(#tin)")+text(0,-28,k===6?cfg.v/1000+"V":"GND","#e1e6cb",15);
+    if(t)s+=circle(0,-42,12,col)+text(0,-37,t,"#102b22",15);
+    s+="</g>";
+  }
+  $("board").innerHTML=s+"</svg>";
+  $("hint").textContent=pending===null?defaultHint:"已选 "+abc[pending]+"，再选一点 · 再点取消";
+}
+function draw(){
+  const {joint,gap,axis:[a,b]}=p.checks[selected],polys=[p.polygons[+$('one').value],p.polygons[+$('two').value]],pts=polys.flat();
+  function scale(k,start,end){
+    const [lo,hi]=A.interval(pts,1-k,k),span=Math.max(hi-lo,5),mid=(lo+hi)/2;
+    const d=span/4,m=10**Math.floor(Math.log10(d)),step=[1,2,2.5,5,10].find(f=>f*m>=d)*m;
+    const min=mid-.63*span,max=mid+.63*span;
+    const f=v=>start+(end-start)*(v-min)/(max-min);
+    f.inv=v=>min+(v-start)*(max-min)/(end-start);
+    f.ticks=[];
+    for(let i=Math.ceil(min/step);i*step<max;i++)f.ticks.push(+(i*step).toFixed(2));
+    return f;
+  }
+  const X=scale(0,58,536),Y=scale(1,264,22);
+  coord=(u,v)=>[X.inv(u),Y.inv(v)];
+  let s='<svg viewBox="0 0 550 310" font-family="Consolas,monospace" role="img" aria-label="电压联合包络图"><defs><clipPath id="clip"><rect x="58" y="22" width="478" height="242"/></clipPath></defs>';
+  const line=(x1,y1,x2,y2,c="#dfe6e2",dash="",w=1)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+  s+='<rect x="58" y="22" width="478" height="242" fill="#f8faf8"/>';
+  for(const v of X.ticks)s+=line(X(v),22,X(v),264)+text(X(v),283,v,"#5b6f66",13);
+  for(const v of Y.ticks)s+=line(58,Y(v),536,Y(v))+text(29,Y(v)+5,v,"#5b6f66",13);
+  s+=text(33,13,abc[p.j]+" / mV","#2c5447",13)+text(298,305,abc[p.i]+" / mV","#2c5447",13);
+  s+='<g clip-path="url(#clip)">';
+  if(joint){
+    const [s1,s2]=polys.map(poly=>A.interval(poly,a,b)),t=(Math.max(s1[0],s2[0])+Math.min(s1[1],s2[1]))/2;
+    if(Math.abs(b)>.00001)s+=line(58,Y((t-a*X.inv(58))/b),536,Y((t-a*X.inv(536))/b),"#26453d","6 5",1.6);
+    else s+=line(X(t/a),22,X(t/a),264,"#26453d","6 5",1.6);
+  }
+  polys.forEach((poly,k)=>{
+    const c=k?"#d96917":"#008465";
+    const [l,r]=A.interval(poly,1,0).map(X),[bt,top]=A.interval(poly,0,1).map(Y);
+    if($("boxes").checked)s+='<rect x="'+l+'" y="'+top+'" width="'+(r-l)+'" height="'+(bt-top)+'" fill="'+c+'" fill-opacity=".055" stroke="'+c+'" stroke-width="1.3" stroke-dasharray="4 4"/>';
+    if(poly.length===1)s+=circle(l,top,5,c);
+    else s+='<polygon points="'+poly.map(([x,y])=>X(x)+","+Y(y)).join(" ")+'" fill="'+c+'" fill-opacity=".32" stroke="'+c+'" stroke-linejoin="round" stroke-width="2.2"/>';
+  });
+  if(mark){
+    const [u,v]=[X(mark[0]),Y(mark[1])];
+    s+=line(u,22,u,264,"#0d2721","2 2")+line(58,v,536,v,"#0d2721","2 2")+circle(u,v,7,"#0d2721")+circle(u,v,4,"white");
+  }
+  $("chart").innerHTML=s+"</g></svg>";
+  const c=p.checks[selected],fmt=n=>Math.abs(n)<.01?"< 0.01":n.toFixed(2);
+  $("proof").className=joint?"":"ambiguous";
+  $("proof").innerHTML="<strong>"+(joint?"联合可区分 &nbsp; · &nbsp; 间隙 "+fmt(gap)+" mV":"包络相交或接触，无法确认可区分")+"</strong>"+
+    (c.box?"单独看 "+abc[c.dx>c.dy?p.i:p.j]+" 点也能区分。":joint?"两个单点范围均有重叠，共用供电使联合区域分开。":"这两个状态仍可能混淆。试试调整公差或更换测点。");
+}
+function rank(){
+  const best=r.pairs[0];
+  $("rank").textContent="TOP "+(r.pairs.indexOf(p)+1)+" / 15";
+  $("auto").disabled=p===best&&pending===null;
+  $("count").textContent="共 "+r.count+" 对状态 · "+r.solves.toLocaleString("en-US")+" 次求解";
+  let s='<div class="rk"><span>#</span><span>测点</span><span>可区分比例</span><span>联合分析</span><span>独立范围</span><span>正常对错件</span></div>';
+  r.pairs.slice(0,expanded?15:3).forEach((q,i)=>{
+    s+='<button class="rk '+(p===q?"chosen":"")+'" data-p="'+i+'"><span>'+(i+1)+'</span><span>'+abc[q.i]+' + '+abc[q.j]+'</span><div class="bar"><span style="width:'+q.joint/r.count*100+'%"></span></div><span>'+q.joint+'/253</span><span>'+q.box+'/253</span><span>'+q.ok+'/22</span></button>';
+  });
+  $("ranks").innerHTML=s;$("more").textContent=expanded?"收起 ↑":"展开全部 15 组 ↓";
+}
+function clearReading(){
+  mark=null;$("mx").value=$("my").value="";
+  $("compatible").textContent="点击图中任意位置，或输入两个电压，查看候选状态。";
+}
+function example(idx){
+  selected=idx;
+  $("one").value=p.checks[idx].x;$("two").value=p.checks[idx].y;
+  clearReading();draw();
+}
+function cases(){
+  const score=c=>c.joint?(c.box?1:c.x===0?3:2):0;
+  return p.checks.map((c,i)=>i).sort((a,b)=>score(p.checks[b])-score(p.checks[a])||p.checks[b].gap-p.checks[a].gap);
+}
+function selectPair(q){
+  p=q;pending=null;
+  $("p1").textContent=$("xpad").textContent=abc[p.i];$("p2").textContent=$("ypad").textContent=abc[p.j];
+  board();example(cases()[0]);rank();
+}
+function recalc(keep=false){
+  const previous=keep&&p?idPair(p):null;
+  r=A.evaluate(cfg);
+  $("one").innerHTML=$("two").innerHTML=r.modes.map((m,i)=>'<option value="'+i+'">'+(i?m.label.slice(0,-1)+" "+m.label.slice(-1)+cfg.change+"%":"正常状态")+'</option>').join("");
+  selectPair(r.pairs.find(q=>idPair(q)===previous)||r.pairs[0]);
+}
+function read(x,y){
+  mark=[x,y];
+  const ids=p.polygons.flatMap((poly,i)=>A.contains(poly,mark)?[i]:[]);
+  $("compatible").innerHTML=ids.length?"保留 "+ids.length+" 项 &nbsp;"+ids.map(i=>"<b>"+(i?r.modes[i].label:"正常")+"</b>").join(""):"无匹配。请检查单位、模型设置和共用电源假设。";
+  draw();
+}
+function fill(x,y){
+  $("mx").value=x;$("my").value=y;read(x,y);
+}
+function interact(e){
+  const target=e.target.closest("[data-k],[data-r]");
+  if(!target)return;
+  if(target.hasAttribute("data-r")){
+    editing=+target.dataset.r;$("ohm").value=cfg.ohms[editing];
+    $("editname").textContent="修改 R"+(editing+1);$("edit").showModal();$("ohm").select();return;
+  }
+  const k=+target.dataset.k;
+  if(k===pending)pending=null;
+  else if(pending===null)pending=k;
+  else return selectPair(r.pairs.find(q=>q.i===Math.min(k,pending)&&q.j===Math.max(k,pending)));
+  board();rank();
+  $("board").querySelector('[data-k="'+k+'"]').focus({preventScroll:true});
+}
+$("board").onclick=interact;
+$("board").onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();interact(e)}};
+$("component").onsubmit=e=>{
+  e.preventDefault();cfg.ohms[editing]=+$("ohm").value;$("edit").close();$("preset").selectedIndex=3;recalc(true);
+};
+$("cancel").onclick=()=>$("edit").close();
+$("preset").onchange=e=>{cfg.ohms=A.samples[e.target.selectedIndex].slice();recalc()};
+$("v").onchange=e=>{cfg.v=+e.target.value;recalc(true)};
+$("boxes").onchange=draw;
+$("next").onclick=()=>{const order=cases();example(order[(order.indexOf(selected)+1)%order.length])};
+for(const id of ["one","two"])$(id).onchange=()=>{
+  const other=id==="one"?"two":"one";
+  if($(id).value===$(other).value)$(other).value=(+$(id).value+1)%r.modes.length;
+  const x=+$("one").value,y=+$("two").value;
+  selected=p.checks.findIndex(c=>c.x===Math.min(x,y)&&c.y===Math.max(x,y));
+  clearReading();draw();
+};
+$("chart").onclick=e=>{
+  const svg=$("chart").querySelector("svg"),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  if(pt.x>=58&&pt.x<=536&&pt.y>=22&&pt.y<=264)fill(...coord(pt.x,pt.y).map(v=>+v.toFixed(3)));
+};
+$("read").onsubmit=e=>{e.preventDefault();read(+$("mx").value,+$("my").value)};
+$("read").oninput=()=>{mark=null;$("compatible").textContent="点击查找，更新匹配结果。";draw()};
+$("simulate").onclick=()=>{
+  const mode=r.modes[+$("two").value],v=A.solve(cfg.ohms.map((val,i)=>i===mode.resistor?val*mode.mult:val),cfg.v);
+  fill(v[p.i],v[p.j]);
+};
+$("guide").onclick=()=>$("info").showModal();
+$("more").onclick=()=>{expanded=!expanded;rank()};
+$("auto").onclick=()=>selectPair(r.pairs[0]);
+$("ranks").onclick=e=>{const q=e.target.closest("[data-p]");if(q){selectPair(r.pairs[+q.dataset.p]);$("board").scrollIntoView({block:"center"})}};
+function save(filename,type,data){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+$("csv").onclick=()=>save("OhmPair.csv","text/csv",["pair,joint,box,healthy_distinguished,isolated,min_positive_gap_mV",...r.pairs.map(q=>[idPair(q),q.joint,q.box,q.ok,q.isolated,q.margin].join(","))].join("\r\n"));
+$("export").onclick=()=>save("OhmPair.json","application/json",JSON.stringify({version:1,unit:"mV",commonSupply:true,selected:idPair(p),...r}));
+function reset(){
+  cfg=A.defaultConfig();expanded=false;$("v").value=cfg.v;$("preset").selectedIndex=0;$("boxes").checked=true;
+  $("controls").innerHTML=fields.map(([k,label,min,max,step])=>'<label><output id="val'+k+'"></output>'+label+'<input aria-label="'+label+'" id="'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+cfg[k]+'"></label>').join("");
+  for(const [k,,,,,unit] of fields){
+    $(k).oninput=()=>$("val"+k).textContent="±"+$(k).value+unit;
+    $(k).oninput();$(k).onchange=()=>{cfg[k]=+$(k).value;recalc(true)};
+  }
+  recalc();
+}
+$("reset").onclick=reset;reset();
+</script>
+</body></html>

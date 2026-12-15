@@ -1,0 +1,31 @@
+# FieldKit Studio
+
+[**Open the collection · 打开在线工具展**](https://wangjiajie265-svg.github.io/FieldKitStudio/)
+
+A small bilingual gallery of four offline-first tools. Each Chinese-language app runs in a browser tab or as a single downloaded file. All four include a built-in example. No build step, CDN, application backend or analytics script.
+
+| 在线试用 · Live demo | What to try | Source and reproducible tests |
+|---|---|---|
+| [海报避缝 · FoldGap](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/FoldGap.html) | Move paper seams off the sun and boat in a tiled poster | [FoldGap](https://github.com/wangjiajie265-svg/FoldGap) |
+| [定长循环 · DriftSplice](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/DriftSplice.html) | Keep a bell intact in an eight-second ambience loop | [DriftSplice](https://github.com/wangjiajie265-svg/DriftSplice) |
+| [球局补位 · CourtPatch](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/CourtPatch.html) | Repair doubles lineups when the third court closes | [CourtPatch](https://github.com/wangjiajie265-svg/CourtPatch) |
+| [双点诊断 · OhmPair](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/OhmPair.html) | Compare independent voltage ranges against joint envelopes | [OhmPair](https://github.com/wangjiajie265-svg/OhmPair) |
+
+打开工具展，选择项目后点击「立即使用」。点击「离线下载」保存完整的 HTML，双击即可运行。页面不向服务器发送导入的文件、名单或测量值。访问在线版时浏览器仍会向 GitHub Pages 请求静态页面和图片。示例只用于说明各工具的适用范围，各仓库含模型假设和对照实验。
+
+## Integrity
+
+The [manifest](releases.json) pins the exact v0.1.0 release files, screenshots and source commits. The gallery serves those HTML files unchanged. Verify before publishing gallery updates. Run the optional upstream check to compare against anonymous GitHub release downloads.
+
+```sh
+python tests/verify.py
+python tests/verify.py --upstream
+python -m pip install playwright
+python -m playwright install chromium
+python tests/studio.py
+python -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+The browser test also accepts a deployed base URL with a trailing slash via `--url`. It checks both gallery languages, five viewport sizes, the four downloads, launches and back navigation.
+
+[MIT License](LICENSE)

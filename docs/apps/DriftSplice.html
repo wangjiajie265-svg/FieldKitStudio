@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; base-uri 'none'; form-action 'none'"
+    />
+    <title>DriftSplice · 定长循环</title>
+    <style>
+      :root {
+  --bg: #121117;
+  --panel: #1c1b24;
+  --text: #f4f3fa;
+  --muted: #aeabbf;
+  --edge: #33313f;
+  --lila: #b9a8ff;
+  --mint: #7fe8cc;
+  --coral: #fc9c89;
+  --mono: Consolas, monospace;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+}
+nav,
+main {
+  width: min(94%, 1240px);
+  margin: auto;
+}
+nav,
+.row,
+.logo,
+.field,
+.field span,
+.range,
+.transport,
+.switch,
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  height: 80px;
+}
+.logo {
+  font: bold 26px Arial;
+  letter-spacing: -1px;
+}
+.caption {
+  color: var(--muted);
+  padding-left: 17px;
+  border-left: 1px solid var(--edge);
+  margin-left: 7px;
+}
+.spacer {
+  flex: 1;
+}
+button,
+input {
+  background: #292832;
+  color: inherit;
+  border: 1px solid #41404e;
+  border-radius: 9px;
+  font: inherit;
+  min-width: 0;
+  padding: 9px 15px;
+  accent-color: var(--lila);
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.16s;
+}
+button:hover {
+  background: #3a3748;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.text,
+#help {
+  background: none;
+  border: none;
+  padding: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.text:hover,
+#help:hover {
+  color: white;
+}
+.primary,
+.save {
+  background: var(--lila);
+  color: #1d1432;
+  border-color: transparent;
+}
+.primary:hover {
+  background: #d0c5ff;
+}
+.save {
+  background: var(--mint);
+  color: #0e2926;
+}
+.save:hover {
+  background: #a6f2de;
+}
+section {
+  padding: 22px 26px;
+  border-radius: 17px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  min-width: 0;
+}
+small {
+  font: 600 12px var(--mono);
+  letter-spacing: 1.6px;
+  color: var(--lila);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.3px;
+  margin-top: 2px;
+}
+#filename {
+  word-break: break-all;
+}
+#meta,
+#total,
+#status,
+#details,
+.scale,
+.legend,
+.strip .row,
+.time span,
+.readouts label {
+  color: var(--muted);
+  font-size: 13px;
+}
+#meta,
+#total,
+#position {
+  font-family: var(--mono);
+}
+#source {
+  background: linear-gradient(120deg, #201e2b 0%, #1a1a22 76%);
+}
+#listen,
+#best {
+  font-size: 13px;
+  padding: 7px 13px;
+}
+#track {
+  margin: 12px 0;
+  height: 185px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+#track svg,
+#mapwrap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.legend {
+  gap: 20px;
+  font-size: 12px;
+}
+.legend span {
+  gap: 6px;
+}
+.legend span:before {
+  content: "";
+  height: 8px;
+  width: 8px;
+  border-radius: 2px;
+  background: var(--coral);
+}
+.legend .head:before {
+  background: var(--lila);
+}
+.legend .keep:before {
+  background: var(--mint);
+}
+em {
+  font-style: normal;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+}
+.controls h2 {
+  margin-bottom: 16px;
+}
+.field {
+  justify-content: space-between;
+  margin-bottom: 11px;
+}
+.field span {
+  background: #13121a;
+  border-radius: 9px;
+  border: 1px solid #393648;
+  padding: 0 9px;
+  min-width: 142px;
+  color: var(--muted);
+  font: 14px var(--mono);
+}
+.field input {
+  padding: 9px 0;
+  width: 87px;
+  background: none;
+  color: #f8f7ff;
+  border: 0;
+  font: bold 18px var(--mono);
+  text-align: right;
+}
+input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+}
+.rule {
+  border-top: 1px solid var(--edge);
+  margin: 8px 0 15px;
+}
+input[type="checkbox"] {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+}
+label.row {
+  cursor: pointer;
+  gap: 7px;
+}
+.range {
+  gap: 7px;
+  margin: 11px 0 9px;
+  color: var(--muted);
+}
+.range input {
+  width: 100%;
+  padding: 9px 4px;
+  text-align: center;
+  background: #13121a;
+  color: var(--mint);
+  font: 600 15px var(--mono);
+}
+input:disabled {
+  opacity: 0.4;
+}
+#details {
+  font-size: 12px;
+  min-height: 38px;
+  margin-bottom: 13px;
+}
+#run {
+  margin-top: auto;
+  width: 100%;
+}
+#mapwrap {
+  height: 157px;
+  margin: 11px 0 5px;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.scale {
+  font-size: 12px;
+  gap: 7px;
+}
+.scale i {
+  height: 8px;
+  width: 78px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #7fe8cc, #4c4987, #ed886f);
+}
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 16px;
+  border-top: 1px solid var(--edge);
+  padding-top: 13px;
+}
+.readouts strong,
+.readouts label {
+  display: block;
+}
+.readouts strong {
+  font: bold 24px var(--mono);
+  margin-top: 5px;
+  letter-spacing: -0.5px;
+}
+.readouts strong span {
+  font-size: 14px;
+  color: var(--muted);
+}
+#worst {
+  color: var(--mint);
+}
+#baseline {
+  color: var(--coral);
+}
+.strip {
+  margin-top: 11px;
+  font: 13px var(--mono);
+  color: var(--muted);
+  justify-content: space-between;
+}
+.transport {
+  gap: 18px;
+  padding: 17px 24px;
+  background: #24222e;
+}
+#play {
+  background: var(--lila);
+  border: 0;
+  color: #1d1432;
+  padding: 13px;
+  border-radius: 50%;
+  display: flex;
+}
+.time span,
+.time b {
+  display: block;
+  font: 14px var(--mono);
+}
+.time b {
+  font: bold 17px var(--mono);
+}
+.switch {
+  gap: 2px;
+  background: #15141c;
+  border-radius: 10px;
+  padding: 4px;
+}
+.switch button {
+  background: none;
+  border: none;
+  padding: 6px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.switch .on {
+  background: #443962;
+  color: #e0d8ff;
+}
+#status {
+  margin: 12px auto 24px;
+  text-align: center;
+  min-height: 22px;
+}
+.error {
+  color: var(--coral) !important;
+}
+.drag #source {
+  outline: 2px dashed var(--lila);
+}
+dialog {
+  width: min(92%, 530px);
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  line-height: 1.9;
+}
+dialog p {
+  margin: 15px 0;
+  color: #d1cee2;
+}
+dialog::backdrop {
+  background: #080810a8;
+  backdrop-filter: blur(4px);
+}
+@media (max-width: 950px) {
+  .layout {
+    grid-template-columns: 270px 1fr;
+  }
+  .transport {
+    gap: 10px;
+  }
+  section {
+    padding: 18px;
+  }
+  .readouts strong {
+    font-size: 20px;
+  }
+  .field span {
+    min-width: 110px;
+  }
+  .field input {
+    width: 63px;
+  }
+  #total {
+    display: none;
+  }
+  .strip {
+    font-size: 12px;
+  }
+  .scale em {
+    max-width: 225px;
+  }
+}
+@media (max-width: 790px) {
+  nav {
+    height: 65px;
+  }
+  .caption,
+  .legend em,
+  #meta {
+    display: none;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 20px;
+  }
+  .controls > .row:first-child,
+  .controls h2,
+  .rule {
+    display: none;
+  }
+  .range,
+  .field,
+  #details {
+    margin: 0;
+  }
+  .transport {
+    flex-wrap: wrap;
+  }
+  .range {
+    grid-column: 2;
+  }
+  .transport .spacer {
+    display: none;
+  }
+  #track {
+    height: 145px;
+  }
+}
+@media (max-width: 590px) {
+  nav {
+    gap: 5px;
+  }
+  .logo {
+    font-size: 18px;
+    gap: 4px;
+  }
+  .logo svg {
+    width: 25px;
+  }
+  nav button,
+  #help,
+  button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .legend {
+    gap: 11px;
+  }
+  .legend .spacer {
+    display: none;
+  }
+  #help {
+    font-size: 0;
+    padding: 5px;
+  }
+  #help:after {
+    content: "?";
+    font: bold 15px Arial;
+  }
+  .transport #report {
+    margin-left: 0;
+  }
+  h1,
+  h2 {
+    font-size: 18px;
+  }
+  small {
+    font-size: 11px;
+  }
+  section {
+    padding: 14px;
+  }
+  #listen {
+    white-space: nowrap;
+  }
+  .controls {
+    gap: 8px 12px;
+  }
+  .field {
+    display: block;
+    font-size: 13px;
+  }
+  .field span {
+    margin-top: 5px;
+    justify-content: space-between;
+  }
+  .field input {
+    font-size: 16px;
+    flex: 1;
+  }
+  .controls .row {
+    font-size: 12px;
+  }
+  .range {
+    gap: 4px;
+  }
+  .range input {
+    font-size: 12px;
+  }
+  #details {
+    min-height: auto;
+  }
+  #mapwrap {
+    height: 139px;
+  }
+  .scale em {
+    max-width: 155px;
+  }
+  .scale {
+    font-size: 11px;
+  }
+  .scale i {
+    width: 48px;
+  }
+  .readouts strong {
+    font-size: 18px;
+  }
+  .readouts strong span,
+  .readouts label {
+    font-size: 11px;
+  }
+  .strip {
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .transport {
+    padding: 14px;
+    gap: 12px;
+  }
+  .time {
+    margin-right: auto;
+  }
+  .switch button {
+    padding: 6px 12px;
+  }
+  #play {
+    padding: 11px;
+  }
+  .transport label {
+    font-size: 12px;
+  }
+  .save {
+    flex: 1;
+  }
+  .transport #report {
+    margin-left: auto;
+  }
+  #report {
+    margin-left: 0;
+  }
+  .transport .save {
+    flex: none;
+    white-space: nowrap;
+  }
+  .transport {
+    justify-content: space-between;
+  }
+  .transport label + label {
+    margin-right: 6%;
+  }
+  #status {
+    font-size: 12px;
+  }
+}
+@media (max-width: 390px) {
+  nav button {
+    padding: 7px 5px;
+  }
+  .logo {
+    font-size: 16px;
+  }
+  .readouts strong {
+    font-size: 16px;
+  }
+  .range span:last-child {
+    display: none;
+  }
+  .scale em {
+    max-width: 135px;
+  }
+  section {
+    padding: 12px;
+  }
+  .transport label + label {
+    margin-right: 0;
+  }
+  .transport .save {
+    flex: 1;
+  }
+  .transport #report {
+    margin-left: 0;
+  }
+  .strip {
+    font-size: 10px;
+  }
+}
+
+@media (max-width:590px) {
+  .transport{display:grid;grid-template-columns:auto 1fr auto;gap:12px 9px;align-items:center}
+  .transport .switch{justify-self:end}
+  .transport label{white-space:nowrap;grid-column:auto;justify-self:start}
+  .transport label:first-of-type{grid-column:1/3}
+  .transport label+label{justify-self:end;margin:0}
+  .transport #report{grid-column:1/3;width:100%}
+  .transport .save{width:100%;padding:7px 4px}
+  .scale{white-space:nowrap}
+  .scale em{white-space:normal;max-width:44%}
+  .scale i{width:32px}
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="logo">
+          <svg viewBox="0 0 48 48" width="40">
+            <g fill="none" stroke-linecap="round" stroke-width="4">
+              <path stroke="#a995ff" d="M5 22V26M12 14V34M19 6V42M26 13V35M33 19V29M40 23V25" />
+              <path stroke="#77eccf" d="M19 35V42M26 25V35M33 16V29M40 9V25" />
+            </g></svg
+          >DriftSplice
+        </div>
+        <span class="caption">定长循环</span>
+        <div class="spacer"></div>
+        <button id="help">使用说明</button>
+        <button id="demo">载入示例</button>
+        <button class="primary" id="open">＋ 导入音频</button
+        ><input id="file" type="file" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a" hidden />
+      </nav>
+    </header>
+    <main>
+      <section id="source">
+        <div class="row">
+          <div>
+            <small>01　/　SOURCE</small>
+            <h1 id="filename"></h1>
+          </div>
+          <div class="spacer"></div>
+          <div id="meta"></div>
+          <button id="listen">▷ 原声</button>
+        </div>
+        <div id="track">
+          <svg
+            id="wave"
+            viewBox="0 0 1160 183"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label="源音频波形和接缝选择"
+          ></svg>
+        </div>
+        <div class="row legend">
+          <span class="tail">接缝尾段</span><span class="head">接缝头段</span
+          ><span class="keep">原样保留</span>
+          <div class="spacer"></div>
+          <em>拖动波形圈选保留区 · 可拖入音频文件</em>
+        </div>
+      </section>
+      <div class="layout">
+        <section class="controls">
+          <div class="row">
+            <small>02　/　LOOP</small>
+            <div class="spacer"></div>
+            <button id="reset" class="text">重置参数</button>
+          </div>
+          <h2>输出设置</h2>
+          <label class="field"
+            >循环时长<span
+              ><input id="length" type="number" step=".001" min=".5" aria-label="循环时长" />秒</span
+            ></label
+          >
+          <label class="field"
+            >淡化时长<span
+              ><input id="fade" type="number" step="1" min="20" max="2000" aria-label="淡化毫秒" />ms</span
+            ></label
+          >
+          <div class="rule"></div>
+          <label class="row"><input id="lock" type="checkbox" />保护指定片段</label>
+          <div class="range">
+            <input id="a" aria-label="保留起点秒" type="number" step=".001" min="0" /><span>→</span
+            ><input id="b" aria-label="保留终点秒" type="number" step=".001" min="0" /><span>秒</span>
+          </div>
+          <p id="details"></p>
+          <button id="run" class="primary">重新扫描</button>
+        </section>
+        <section id="analysis">
+          <div class="row">
+            <div>
+              <small>03　/　SEAM LAB</small>
+              <h2>接缝扫描</h2>
+            </div>
+            <div class="spacer"></div>
+            <span id="total"></span><button id="best">回到推荐点</button>
+          </div>
+          <div id="mapwrap">
+            <svg
+              id="heat"
+              viewBox="0 0 760 154"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="候选接缝起点与增益热图"
+            ></svg>
+          </div>
+          <div class="row scale">
+            <em>横轴为起点，纵轴为淡化中点增益</em>
+            <div class="spacer"></div>
+            低偏差 <i></i> 高偏差
+          </div>
+          <div class="readouts">
+            <div><label>源起点</label><strong id="start"></strong></div>
+            <div><label>最大电平偏差</label><strong id="worst"></strong></div>
+            <div><label>同点普通淡化</label><strong id="baseline"></strong></div>
+          </div>
+          <div class="row strip"><span id="bands"></span><span id="position"></span></div>
+        </section>
+      </div>
+      <section class="transport">
+        <button id="play" aria-label="播放或停止">
+          <svg viewBox="0 0 24 24" width="24"><path fill="currentColor" d="M6 3v18l15-9Z" /></svg>
+        </button>
+        <div class="time"><b id="now">00:00.00</b><span id="duration"></span></div>
+        <div class="switch">
+          <button id="linear">普通</button><button id="tuned" class="on">所选</button>
+        </div>
+        <label class="row"><input type="checkbox" id="seam" checked />只听接缝</label>
+        <label class="row"><input type="checkbox" id="mono" />单声道</label>
+        <div class="spacer"></div>
+        <button id="report">报告</button><button id="export" class="save">导出所选 WAV ↓</button>
+      </section>
+      <p id="status" role="status"></p>
+    </main>
+    <dialog id="guide">
+      <h2>给一段环境声找循环接缝</h2>
+      <p>
+        导入浏览器能解码的单声道或双声道音频（1–120 秒，最大 64
+        MiB）。所有计算留在本机。音频按浏览器音频上下文的采样率解码。内置示例由程序合成，6 秒附近有一声铃。
+      </p>
+      <p>
+        设置输出时长和交叠淡化时长，源录音至少要有二者之和。框选的片段原样留在循环中。颜色标出首尾两段，输出开头用尾段逐渐过渡到头段，其余部分保留解码后的原采样。
+      </p>
+      <p>
+        点击热图选择接缝和曲线。深灰格会超过满幅，不能选。推荐点按左右声道及混合单声道的局部功率偏差、平均偏差和头尾电平差综合排序。扫描网格可能错过更佳位置，数值也无法衡量节拍、音色或语义是否自然。
+      </p>
+      <p>
+        用播放按钮试听。普通模式使用同位置、不做增益补偿的平滑淡化。只听接缝会从拼接处前约半秒开始，播过接缝后停止。关闭该选项可连续循环。试听选项仅影响监听，导出始终使用所选曲线和源声道，格式为
+        32 位浮点 WAV。
+      </p>
+      <form method="dialog"><button class="primary">知道了</button></form>
+    </dialog>
+    <script id="engine">
+      "use strict";
+const DriftSplice = (() => {
+  // t interpolates from the tail to the head. Family parameter a is the
+  // fractional boost at the midpoint. All curves have flat tips at both ends.
+  const curves = [-0.12, 0, 0.12, 0.25, Math.SQRT2 - 1, 0.56, 0.75],
+    bands = 12;
+  function ramp(F) {
+    const w = new Float64Array(F),
+      h = new Float64Array(F);
+    for (let i = 0; i < F; i++) {
+      const x = i / (F - 1);
+      w[i] = x * x * (3 - 2 * x);
+      h[i] = 4 * w[i] * (1 - w[i]);
+    }
+    return { w, h };
+  }
+  function domain(N, L, F, keep) {
+    if (![N, L, F].every(Number.isInteger) || L < 4 || F < bands || 2 * F > L || N < L + F)
+      throw Error("音源至少需要覆盖循环时长与淡化时长之和，淡化不能超过循环的一半。");
+    let first = 0,
+      last = N - L - F;
+    if (keep) {
+      const [a, b] = keep;
+      if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b > N || b <= a)
+        throw Error("保留区间必须位于音源内，且终点晚于起点。");
+      // [a,b) must lie inside the unchanged interval [s+F,s+L).
+      first = Math.max(0, b - L);
+      last = Math.min(last, a - F);
+    }
+    if (first > last) throw Error("找不到完整保留该区间的接缝。请缩短保留段或淡化时间，也可以加长循环。");
+    return { first, last };
+  }
+  function validate(ch) {
+    if (
+      !Array.isArray(ch) ||
+      ![1, 2].includes(ch.length) ||
+      !ch[0].length ||
+      ch.some((c) => c.length !== ch[0].length)
+    )
+      throw Error("需要单声道或双声道音源。");
+    for (const c of ch)
+      for (let i = 0; i < c.length; i++)
+        if (!Number.isFinite(c[i]) || Math.abs(c[i]) > 1)
+          throw Error("音源有非数值或超过满幅的采样，请先调整音量。");
+  }
+  // For each fixed blend b and h=4w(1-w), sum b², 2hb², h²b².
+  // Exactly evaluate the power of all gain curves as quadratics, without
+  // rendering every candidate. Keep L/R and the mono fold-down independent.
+  function profile(ch, L, F, s, shape) {
+    const { w, h } = shape,
+      m = ch.length === 1 ? 1 : 3;
+    const left = ch[0],
+      right = ch[1] || left,
+      stride = bands * 4;
+    const stats = new Float64Array(stride * m),
+      tails = [0, 0, 0],
+      heads = [0, 0, 0];
+    let maxA = Infinity;
+    for (let i = 0; i < F; i++) {
+      const u = left[s + L + i],
+        v = left[s + i],
+        r = right[s + L + i],
+        q = right[s + i],
+        p = w[i],
+        g = h[i];
+      const group = Math.floor((i * bands) / F) * 4;
+      for (let k = 0; k < m; k++) {
+        const old = k === 0 ? u : k === 1 ? r : (u + r) / 2,
+          next = k === 0 ? v : k === 1 ? q : (v + q) / 2;
+        const base = (1 - p) * old + p * next,
+          sq = base * base,
+          idx = k * stride + group;
+        tails[k] += old * old;
+        heads[k] += next * next;
+        stats[idx] += (1 - p) * old * old + p * next * next;
+        stats[idx + 1] += sq;
+        stats[idx + 2] += 2 * g * sq;
+        stats[idx + 3] += g * g * sq;
+        if (k < 2 && g > 0 && Math.abs(base) > 0.57) maxA = Math.min(maxA, (1 / Math.abs(base) - 1) / g);
+      }
+    }
+    let mismatch = 0;
+    const floor = 1e-7;
+    for (let k = 0; k < m; k++)
+      mismatch = Math.max(
+        mismatch,
+        Math.abs(10 * Math.log10((tails[k] + floor * F) / (heads[k] + floor * F))),
+      );
+    const options = curves.map((a) => {
+      if (a > maxA) return null;
+      let worst = 0,
+        sum = 0;
+      const db = [];
+      for (let k = 0; k < m; k++) {
+        const channel = [];
+        for (let j = 0; j < bands; j++) {
+          const idx = k * stride + j * 4,
+            eps = floor * (Math.ceil(((j + 1) * F) / bands) - Math.ceil((j * F) / bands));
+          const energy = stats[idx + 1] + a * (stats[idx + 2] + a * stats[idx + 3]);
+          const d = 10 * Math.log10((Math.max(0, energy) + eps) / (stats[idx] + eps));
+          channel.push(d);
+          worst = Math.max(worst, Math.abs(d));
+          sum += Math.abs(d);
+        }
+        db.push(channel);
+      }
+      const mean = sum / (m * bands);
+      return { a, worst, mean, db, score: worst + 0.25 * mean + 0.15 * mismatch };
+    });
+    return { s, mismatch, options };
+  }
+  function search(ch, { L, F, keep = null, steps = 180 }) {
+    validate(ch);
+    if (!Number.isInteger(steps) || steps < 2 || steps > 512) throw Error("扫描步数超出范围。");
+    const bounds = domain(ch[0].length, L, F, keep),
+      { first, last } = bounds,
+      shape = ramp(F);
+    const size = Math.min(last - first + 1, steps),
+      grid = [];
+    let best = null;
+    for (let i = 0; i < size; i++) {
+      const s = first + Math.round(((last - first) * i) / Math.max(1, size - 1));
+      const p = profile(ch, L, F, s, shape);
+      grid.push(p);
+      p.options.forEach((o, j) => {
+        if (!o) return;
+        if (!best || o.score < best.score || (o.score === best.score && Math.abs(o.a) < Math.abs(best.a)))
+          best = { i, j, a: o.a, score: o.score };
+      });
+    }
+    return { L, F, keep, bounds, grid, best };
+  }
+  function render(ch, { L, F, s, a }) {
+    if (!Number.isInteger(s) || s < 0 || s + L + F > ch[0].length || !Number.isFinite(a))
+      throw Error("无效的接缝参数。");
+    const { w, h } = ramp(F);
+    return ch.map((c) => {
+      const out = new Float32Array(L);
+      for (let i = 0; i < F; i++) out[i] = ((1 - w[i]) * c[s + L + i] + w[i] * c[s + i]) * (1 + a * h[i]);
+      out.set(c.subarray(s + F, s + L), F);
+      return out;
+    });
+  }
+  function wav(ch, rate) {
+    const count = ch.length,
+      frames = ch[0].length,
+      bytes = frames * count * 4;
+    const buf = new ArrayBuffer(56 + bytes),
+      v = new DataView(buf);
+    const ascii = (i, s) => Array.from(s).forEach((x, k) => v.setUint8(i + k, x.charCodeAt(0)));
+    const u16 = (i, n) => v.setUint16(i, n, true),
+      u32 = (i, n) => v.setUint32(i, n, true);
+    ascii(0, "RIFF");
+    u32(4, 48 + bytes);
+    ascii(8, "WAVE");
+    ascii(12, "fmt ");
+    u32(16, 16);
+    u16(20, 3);
+    u16(22, count);
+    u32(24, rate);
+    u32(28, rate * count * 4);
+    u16(32, count * 4);
+    u16(34, 32);
+    ascii(36, "fact");
+    u32(40, 4);
+    u32(44, frames);
+    ascii(48, "data");
+    u32(52, bytes);
+    for (let i = 0; i < frames; i++)
+      for (let k = 0; k < count; k++) v.setFloat32(56 + 4 * (i * count + k), ch[k][i], true);
+    return buf;
+  }
+  function demo(rate = 48000, seed = 447) {
+    const channels = [new Float32Array(rate * 14), new Float32Array(rate * 14)];
+    const rnd = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 2147483648 - 1;
+    };
+    const tau = 2 * Math.PI;
+    let foam = 0,
+      wind = 0,
+      side = 0;
+    for (let i = 0; i < channels[0].length; i++) {
+      const t = i / rate;
+      const swell = 0.55 + 0.35 * Math.sin(1.82 * t + 0.5 * Math.sin(t * 0.9)) + 0.09 * Math.sin(4 * t);
+      foam = 0.83 * foam + 0.17 * rnd();
+      wind = 0.986 * wind + 0.014 * rnd();
+      side = 0.87 * side + 0.13 * rnd();
+      const bells =
+        t < 6.1
+          ? 0
+          : 0.042 *
+            Math.exp(-1.55 * (t - 6.1)) *
+            (1 - Math.exp(-70 * (t - 6.1))) *
+            (Math.sin(t * tau * 523.25) + 0.5 * Math.sin(t * tau * 787.4));
+      const bed =
+        (0.56 * foam + 0.48 * wind) * swell +
+        0.022 * Math.sin(t * tau * 110.06 + 0.75 * Math.sin(2 * t)) +
+        bells;
+      channels[0][i] = bed + 0.12 * side;
+      channels[1][i] = bed - 0.16 * side + 0.021 * Math.sin(t * tau * 164.8);
+    }
+    return channels;
+  }
+  return { curves, bands, ramp, domain, validate, profile, search, render, wav, demo };
+})();
+if (typeof module !== "undefined") module.exports = DriftSplice;
+
+    </script>
+    <script>
+      "use strict";
+const D = DriftSplice,
+  $ = (id) => document.getElementById(id);
+let audio = null,
+  rate = 48000,
+  ch,
+  result = null,
+  pick,
+  job = null,
+  revision = 0,
+  reader = 0,
+  drag = null,
+  monitor = "tuned",
+  source = null,
+  playing = "",
+  startAt = 0,
+  offset = 0,
+  cycle = 0,
+  raf = 0;
+const sec = (x) => (x / rate).toFixed(3),
+  frames = (x) => Math.round(x * rate);
+const fmt = (x) => {
+  const t = Math.round(x * 100);
+  return (
+    String(Math.floor(t / 6000)).padStart(2, "0") + ":" + ((t % 6000) / 100).toFixed(2).padStart(5, "0")
+  );
+};
+const rect = (x, y, w, h, c, opacity = 1) =>
+  '<rect x="' +
+  x +
+  '" y="' +
+  y +
+  '" width="' +
+  w +
+  '" height="' +
+  h +
+  '" fill="' +
+  c +
+  '" opacity="' +
+  opacity +
+  '"/>';
+const txt = (x, y, t, c = "#b3afc6", s = 13, anchor = "middle") =>
+  '<text x="' +
+  x +
+  '" y="' +
+  y +
+  '" text-anchor="' +
+  anchor +
+  '" fill="' +
+  c +
+  '" font-family="Consolas, monospace" font-size="' +
+  s +
+  '">' +
+  t +
+  "</text>";
+function status(msg, error = false) {
+  if (error && !result) $("details").textContent = msg;
+  $("status").textContent = msg;
+  $("status").classList.toggle("error", error);
+}
+function getAudio() {
+  if (!audio) audio = new AudioContext({ sampleRate: 48000 });
+  return audio;
+}
+function resize(id, w, h) {
+  const svg = $(id);
+  svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+}
+function wave(preview = null) {
+  const W = $("track").clientWidth,
+    H = $("track").clientHeight,
+    n = ch[0].length;
+  if (!W) return;
+  resize("wave", W, H);
+  const x = (k) => (W * k) / n,
+    Y = H * 0.55;
+  const keep = preview || ($("lock").checked ? [frames(+$("a").value), frames(+$("b").value)] : null);
+  let bg = "",
+    fg = "",
+    defs = "",
+    base = "#615c7d";
+  const ticks = W < 560 ? 4 : 10;
+  for (let k = 0; k <= ticks; k++) {
+    const z = k / ticks;
+    bg +=
+      rect(z * W, 23, 1, H - 23, "#393645") +
+      txt(
+        z * W,
+        13,
+        ((n / rate) * z).toFixed(1) + "s",
+        "#a6a2b8",
+        11,
+        k === 0 ? "start" : k === ticks ? "end" : "middle",
+      );
+  }
+  if (result) {
+    const { s, L, F } = settings();
+    bg += rect(x(s), 24, x(L + F), H - 24, "#b5a2ff", 0.07);
+    for (const [start, c] of [
+      [s, "#b49cff"],
+      [s + L, "#ff998c"],
+    ]) {
+      bg += rect(x(start), 24, x(F), H - 24, c, 0.19);
+      fg += rect(x(start), 24, 1, H - 24, c) + rect(x(start + F) - 1, 24, 1, H - 24, c);
+    }
+    const stops = [
+      [0, base],
+      [s, base],
+      [s, "#c8b7ff"],
+      [s + F, "#af9af5"],
+      [s + L, "#9485e6"],
+      [s + L, "#ffac90"],
+      [s + L + F, "#ff9a82"],
+      [s + L + F, base],
+    ];
+    defs +=
+      '<linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
+      W +
+      '" y2="0">' +
+      stops.map(([t, c]) => '<stop offset="' + t / n + '" stop-color="' + c + '"/>').join("") +
+      "</linearGradient>";
+    base = "url(#ink)";
+  }
+  let path = "",
+    peak = 0;
+  const maxes = [];
+  for (let k = 0; k < W; k += 2) {
+    let m = 0;
+    const end = Math.min(n, Math.floor(((k + 2) * n) / W));
+    for (let i = Math.floor((k * n) / W); i < end; i++)
+      m = Math.max(m, Math.abs(ch[0][i]), ch[1] ? Math.abs(ch[1][i]) : 0);
+    peak = Math.max(peak, m);
+    maxes.push(m);
+  }
+  for (let j = 0; j < maxes.length; j++) {
+    const h = Math.max(1, Math.pow(maxes[j] / (peak || 1), 0.8) * H * 0.39);
+    path += "M" + (j * 2 + 0.75) + " " + (Y - h).toFixed(1) + "v" + (2 * h).toFixed(1);
+  }
+  const bars = '<path d="' + path + '" fill="none" stroke-width="1.45" stroke="';
+  if (keep && keep[1] > keep[0] && keep[0] >= 0 && keep[1] <= n) {
+    const [a, b] = keep.map(x),
+      color = "#84efd2";
+    bg += rect(a, 24, b - a, H - 24, color, 0.13);
+    defs += '<clipPath id="protected">' + rect(a, 24, b - a, H, "white") + "</clipPath>";
+    fg +=
+      bars +
+      color +
+      '" clip-path="url(#protected)"/>' +
+      rect(a, 24, 1.4, H - 24, color) +
+      rect(b - 1.4, 24, 1.4, H - 24, color);
+    for (const z of [a, b]) fg += rect(z - 3, 24, 6, 11, color);
+  }
+  $("wave").innerHTML = "<defs>" + defs + "</defs>" + bg + bars + base + '"/>' + fg;
+}
+function settings() {
+  const { L, F } = result,
+    p = result.grid[pick.i],
+    o = p.options[pick.j];
+  return { s: p.s, L, F, a: o.a };
+}
+function color(v) {
+  const stops = [
+    [123, 239, 203],
+    [95, 81, 159],
+    [56, 45, 79],
+    [192, 90, 110],
+    [251, 155, 127],
+  ];
+  const t = Math.max(0, Math.min(3.999, Math.log2(0.5 + v) * 1.58)),
+    k = Math.floor(t);
+  return "rgb(" + stops[k].map((c, i) => Math.round(c + (t - k) * (stops[k + 1][i] - c))).join(",") + ")";
+}
+function gain(a) {
+  return (a > 0 ? "+" : "") + Math.round(a * 100) + "%";
+}
+function heat() {
+  if (!result) return;
+  const W = $("mapwrap").clientWidth,
+    H = $("mapwrap").clientHeight;
+  const grid = result.grid,
+    h = (H - 23) / D.curves.length,
+    w = (W - 45) / grid.length;
+  resize("heat", W, H);
+  let s = "";
+  D.curves.forEach((a, j) => {
+    const y = (D.curves.length - j - 1) * h;
+    s += txt(37, y + h / 2 + 4, gain(a), j === pick.j ? "#fbfaff" : "#b7aec8", 11, "end");
+    grid.forEach((p, i) => {
+      const o = p.options[j];
+      s += rect(45 + i * w, y, w + 0.25, h - 1, o ? color(o.score) : "#100f14");
+    });
+  });
+  const ticks = grid.length === 1 ? 0 : Math.min(grid.length - 1, W < 550 ? 3 : 6);
+  for (let t = 0; t <= ticks; t++) {
+    const i = Math.round((t / (ticks || 1)) * (grid.length - 1));
+    s += txt(
+      t === 0 ? 45 : t === ticks ? W : 45 + (i + 0.5) * w,
+      H - 4,
+      sec(grid[i].s) + "s",
+      "#bdb8ca",
+      11,
+      t === 0 ? "start" : t === ticks ? "end" : "middle",
+    );
+  }
+  const x = 45 + w * (pick.i + 0.5),
+    y = h * (D.curves.length - pick.j - 0.5);
+  s +=
+    rect(x - 0.75, 0, 1.5, H - 23, "#fff", 0.7) +
+    '<circle cx="' +
+    x +
+    '" cy="' +
+    y +
+    '" r="5.8" stroke="white" stroke-width="2.5" fill="#221842"/>';
+  $("heat").innerHTML = s;
+}
+function show() {
+  const p = result.grid[pick.i],
+    o = p.options[pick.j],
+    base = p.options[1],
+    { s, L, F } = settings();
+  $("total").textContent = result.grid.length + " × " + D.curves.length + " 组";
+  $("start").innerHTML = sec(s) + " <span>s</span>";
+  $("worst").innerHTML = o.worst.toFixed(2) + " <span>dB</span>";
+  $("baseline").innerHTML = base.worst.toFixed(2) + " <span>dB</span>";
+  $("position").textContent = "中点增益 " + gain(o.a);
+  $("bands").textContent =
+    o.db
+      .map(
+        (db, i) =>
+          (ch.length === 1 ? "MONO" : ["L", "R", "MONO"][i]) +
+          " " +
+          Math.max(...db.map(Math.abs)).toFixed(2),
+      )
+      .join("　") + " dB";
+  $("duration").textContent = fmt(L / rate);
+  $("details").textContent =
+    "输出 " +
+    L.toLocaleString("en-US") +
+    " 帧 · 淡化 " +
+    F.toLocaleString("en-US") +
+    " 帧。" +
+    (result.keep ? "保留段从成品第 " + sec(result.keep[0] - s) + " 秒开始。" : "未指定保护区间。");
+  $("best").disabled = pick.i === result.best.i && pick.j === result.best.j;
+  wave();
+  heat();
+}
+function enable(v) {
+  for (const id of ["linear", "tuned", "play", "export", "report", "best"]) $(id).disabled = !v;
+}
+function clear() {
+  stop();
+  revision++;
+  if (job) job.terminate();
+  job = null;
+  result = null;
+  enable(false);
+  $("heat").innerHTML = "";
+  $("total").textContent = $("bands").textContent = $("position").textContent = "";
+  for (const id of ["start", "worst", "baseline", "duration"]) $(id).textContent = "—";
+  $("details").textContent = "调整参数后，请重新扫描接缝。";
+  wave();
+}
+function scan() {
+  clear();
+  const id = revision;
+  const L = frames(+$("length").value),
+    F = frames(+$("fade").value / 1000),
+    keep = $("lock").checked ? [frames(+$("a").value), frames(+$("b").value)] : null;
+  try {
+    if (
+      L < rate * 0.5 ||
+      F < rate * 0.02 ||
+      F > rate * 2 ||
+      ($("lock").checked && (!$("a").value || !$("b").value))
+    )
+      throw Error("循环至少 0.5 秒，淡化 20–2000 毫秒。请填好保留区间。");
+    D.domain(ch[0].length, L, F, keep);
+    status("正在扫描候选接缝…");
+    const script =
+      $("engine").textContent +
+      "\nself.onmessage=e=>{try{postMessage(DriftSplice.search(e.data.ch,e.data.params))}catch(err){postMessage({error:err.message})}}";
+    const url = URL.createObjectURL(new Blob([script], { type: "text/javascript" }));
+    job = new Worker(url);
+    URL.revokeObjectURL(url);
+    job.onmessage = (e) => {
+      if (id !== revision) return;
+      job.terminate();
+      job = null;
+      if (e.data.error) {
+        status(e.data.error, true);
+        return;
+      }
+      result = e.data;
+      pick = result.best;
+      enable(true);
+      show();
+      status("已选推荐接缝 · 点击色块换方案，试听设置不会改变导出文件。");
+    };
+    job.onerror = () => {
+      if (id === revision) status("计算线程启动失败，请在支持本地 Worker 的浏览器中打开。", true);
+    };
+    job.postMessage({ ch, params: { L, F, keep } });
+  } catch (e) {
+    status(e.message, true);
+  }
+}
+let playbackTicket = 0;
+const idle = $("play").innerHTML;
+function stop() {
+  playbackTicket++;
+  cancelAnimationFrame(raf);
+  if (source) {
+    source.onended = null;
+    source.stop();
+    source.disconnect();
+    source = null;
+  }
+  playing = "";
+  $("play").innerHTML = idle;
+  $("listen").textContent = "▷ 原声";
+  $("now").textContent = fmt(0);
+}
+async function play(mode) {
+  stop();
+  if (!mode || (!result && mode !== "src")) return;
+  const ticket = playbackTicket;
+  try {
+    const ctx = getAudio();
+    await ctx.resume();
+    if (ticket !== playbackTicket) return;
+    const raw = mode === "src";
+    const cfg = raw ? null : settings();
+    const signals = raw ? ch : D.render(ch, { ...cfg, a: monitor === "linear" ? 0 : cfg.a });
+    const mono = $("mono").checked && signals.length === 2;
+    const n = signals[0].length;
+    const buffer = ctx.createBuffer(mono ? 1 : signals.length, n, rate);
+    if (mono) {
+      const c = buffer.getChannelData(0);
+      for (let i = 0; i < n; i++) c[i] = (signals[0][i] + signals[1][i]) * 0.5;
+    } else signals.forEach((c, k) => buffer.copyToChannel(c, k));
+    source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = !raw;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.72;
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    source.onended = () => {
+      if (ticket === playbackTicket) stop();
+    };
+    cycle = n / rate;
+    offset = 0;
+    startAt = ctx.currentTime;
+    if (!raw && $("seam").checked) {
+      const pre = Math.min(0.5, (cfg.L - cfg.F) / rate / 2);
+      offset = cycle - pre;
+      const len = pre * 2 + cfg.F / rate;
+      gain.gain.setValueAtTime(0, startAt);
+      gain.gain.linearRampToValueAtTime(0.72, startAt + 0.012);
+      gain.gain.setValueAtTime(0.72, startAt + len - 0.012);
+      gain.gain.linearRampToValueAtTime(0, startAt + len);
+      source.start(startAt, offset, len);
+    } else source.start(startAt);
+    playing = mode;
+    if (raw) $("listen").textContent = "■ 停止";
+    else
+      $("play").innerHTML =
+        '<svg width="24" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" fill="currentColor" rx="2"/></svg>';
+    function tick() {
+      $("now").textContent = fmt((ctx.currentTime - startAt + offset) % cycle);
+      raf = requestAnimationFrame(tick);
+    }
+    tick();
+  } catch {
+    stop();
+    status("试听失败，请检查浏览器的音频权限。", true);
+  }
+}
+function preset(isDemo) {
+  const duration = ch[0].length / rate;
+  $("lock").checked = isDemo;
+  $("a").value = isDemo ? 6 : (duration * 0.47).toFixed(3);
+  $("b").value = isDemo ? 7.9 : (duration * 0.54).toFixed(3);
+  $("a").disabled = $("b").disabled = !isDemo;
+  $("length").value = isDemo ? 8 : (duration * 0.65).toFixed(3);
+  $("fade").value = isDemo ? 800 : Math.min(1000, Math.floor(duration * 100));
+  scan();
+}
+let isDemo = true;
+function load(signals, sr, file, demo) {
+  stop();
+  ch = signals;
+  rate = sr;
+  isDemo = demo;
+  $("filename").textContent = file;
+  $("meta").textContent =
+    sec(ch[0].length) + " s　/　" + rate / 1000 + " kHz　/　" + (ch.length === 2 ? "STEREO" : "MONO");
+  preset(demo);
+}
+function example() {
+  reader++;
+  load(D.demo(), 48000, "暮潮 · 潮声与风铃", true);
+}
+async function readFile(file) {
+  if (!file) return;
+  const token = ++reader;
+  if (file.size > 64 * 1024 * 1024) {
+    status("请导入小于 64 MiB 的音频文件。", true);
+    return;
+  }
+  stop();
+  status("正在解码音频…");
+  try {
+    const ctx = getAudio();
+    const buffer = await ctx.decodeAudioData(await file.arrayBuffer());
+    if (token !== reader) return;
+    if (buffer.numberOfChannels > 2 || buffer.duration < 1 || buffer.duration > 120) {
+      status("请使用 1–120 秒的单声道或双声道录音。", true);
+      return;
+    }
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, k) => buffer.getChannelData(k));
+    D.validate(channels);
+    load(channels, buffer.sampleRate, file.name, false);
+  } catch (e) {
+    if (token === reader)
+      status(
+        e.message.includes("满幅") ? e.message : "无法解码音频，请尝试 WAV 或其他浏览器支持的格式。",
+        true,
+      );
+  }
+}
+function choose(i, j) {
+  if (!result.grid[i]?.options[j]) {
+    status("该组合可能超过满幅，请选择其他色块。", true);
+    return;
+  }
+  stop();
+  pick = { i, j };
+  show();
+  status("已更新接缝。导出将使用当前选择。");
+}
+$("heat").onclick = (e) => {
+  if (!result) return;
+  const area = $("heat").getBoundingClientRect(),
+    n = result.grid.length;
+  const i = Math.floor(((e.clientX - area.left - 45) * n) / (area.width - 45)),
+    j = D.curves.length - 1 - Math.floor(((e.clientY - area.top) * D.curves.length) / (area.height - 23));
+  if (i >= 0 && i < n && j >= 0 && j < D.curves.length) choose(i, j);
+};
+$("best").onclick = () => choose(result.best.i, result.best.j);
+const frameAt = (e) => {
+  const rect = $("wave").getBoundingClientRect();
+  return Math.max(
+    0,
+    Math.min(ch[0].length, Math.round(((e.clientX - rect.left) * ch[0].length) / rect.width)),
+  );
+};
+$("wave").onpointerdown = (e) => {
+  drag = frameAt(e);
+  $("wave").setPointerCapture(e.pointerId);
+};
+$("wave").onpointermove = (e) => {
+  if (drag !== null) wave([drag, frameAt(e)].sort((a, b) => a - b));
+};
+$("wave").onpointercancel = () => {
+  drag = null;
+  wave();
+};
+$("wave").onpointerup = (e) => {
+  if (drag === null) return;
+  const [a, b] = [drag, frameAt(e)].sort((a, b) => a - b);
+  drag = null;
+  if (b - a < rate * 0.02) {
+    wave();
+    return;
+  }
+  $("lock").checked = true;
+  $("a").disabled = $("b").disabled = false;
+  $("a").value = (a / rate).toFixed(8);
+  $("b").value = (b / rate).toFixed(8);
+  scan();
+};
+for (const id of ["a", "b", "length", "fade", "lock"])
+  $(id).oninput = () => {
+    $("a").disabled = $("b").disabled = !$("lock").checked;
+    clear();
+    status("参数已修改，点击重新扫描。");
+  };
+$("run").onclick = scan;
+$("reset").onclick = () => preset(isDemo);
+$("help").onclick = () => $("guide").showModal();
+$("open").onclick = () => $("file").click();
+$("file").onchange = (e) => {
+  readFile(e.target.files[0]);
+  e.target.value = "";
+};
+document.ondragover = (e) => {
+  e.preventDefault();
+  document.body.classList.add("drag");
+};
+document.ondragleave = () => document.body.classList.remove("drag");
+document.ondrop = (e) => {
+  e.preventDefault();
+  document.body.classList.remove("drag");
+  readFile(e.dataTransfer.files[0]);
+};
+$("demo").onclick = example;
+$("play").onclick = () => play(playing === "loop" ? "" : "loop");
+$("listen").onclick = () => play(playing === "src" ? "" : "src");
+for (const id of ["linear", "tuned"])
+  $(id).onclick = () => {
+    monitor = id;
+    for (const k of ["linear", "tuned"]) $(k).classList.toggle("on", k === id);
+    play("loop");
+  };
+for (const id of ["mono", "seam"])
+  $(id).onchange = () => {
+    if (playing) play(playing);
+  };
+function save(ext, type, body) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], { type }));
+  a.download = "DriftSplice." + ext;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$("export").onclick = () => save("wav", "audio/wav", D.wav(D.render(ch, settings()), rate));
+$("report").onclick = () =>
+  save(
+    "json",
+    "application/json",
+    JSON.stringify({
+      version: 1,
+      rate,
+      channels: ch.length,
+      sourceFrames: ch[0].length,
+      selected: settings(),
+      curves: D.curves,
+      analysis: result,
+    }),
+  );
+window.addEventListener("resize", () => {
+  if (ch) {
+    wave();
+    heat();
+  }
+});
+example();
+
+    </script>
+  </body>
+</html>

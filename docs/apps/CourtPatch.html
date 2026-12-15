@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>CourtPatch · 球局补位</title>
+    <style>
+      :root {
+  --ink: #111d38;
+  --blue: #224cde;
+  --muted: #5d6881;
+  --line: #dce1ef;
+  --lime: #d5fd59;
+  --bg: #f2f4fa;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+nav,
+main {
+  width: min(94%, 1230px);
+  margin: auto;
+}
+nav,
+.title,
+.brand,
+.sub,
+.field,
+.compare,
+.actions,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+nav {
+  height: 72px;
+}
+.brand {
+  font: bold italic 27px Arial;
+  letter-spacing: -1.2px;
+  margin-right: 9px;
+}
+.tagline {
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding-left: 15px;
+}
+#help {
+  margin-left: auto;
+  border-color: transparent;
+}
+button,
+select,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  padding: 8px 13px;
+  min-width: 0;
+  accent-color: var(--blue);
+}
+button,
+select {
+  font-weight: 600;
+  cursor: pointer;
+}
+button {
+  transition:
+    background 0.15s,
+    border 0.15s;
+}
+button:hover {
+  border-color: #6a8bff;
+  background: #eef3ff;
+}
+button:active {
+  transform: translateY(1px);
+}
+.dark {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.dark:hover {
+  background: #2048d4;
+}
+.link {
+  color: var(--blue);
+  background: none;
+  border: none;
+  padding: 6px 0;
+}
+.banner {
+  margin: 22px 0 18px;
+  border-radius: 21px;
+  overflow: hidden;
+  background: linear-gradient(114deg, #102ea2, #2857f6 63%, #2546d3);
+  color: white;
+  position: relative;
+  padding: 24px 36px;
+  display: flex;
+  align-items: center;
+  height: 168px;
+}
+.art {
+  position: absolute;
+  height: 100%;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.banner div {
+  z-index: 1;
+}
+small,
+footer span {
+  font: 700 12px Arial;
+  letter-spacing: 1.6px;
+}
+small,
+h1 span {
+  color: var(--lime);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font:
+    bold italic 46px/1.35 "Microsoft Yahei",
+    sans-serif;
+  letter-spacing: -1.6px;
+  margin: 3px 0 7px;
+}
+.banner p {
+  color: #f0f4ff;
+  font-size: 15px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 312px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.work {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  padding: 22px 24px;
+  min-width: 0;
+  box-shadow: 0 3px 9px #13245203;
+}
+.title {
+  min-height: 34px;
+  margin-bottom: 14px;
+}
+.title h2 {
+  font-size: 19px;
+  margin-right: auto;
+}
+.title button,
+.sub,
+.field,
+.compare,
+#lock,
+.panel p,
+footer {
+  font-size: 13px;
+}
+.field {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.field select {
+  background: var(--bg);
+  font-size: 14px;
+}
+.sub,
+.compare,
+#lock,
+.panel p,
+footer {
+  color: var(--muted);
+}
+.sub {
+  justify-content: space-between;
+  margin: 15px 0 9px;
+  border-top: 1px solid #e9ecf4;
+  padding-top: 14px;
+}
+.sub b {
+  color: var(--blue);
+}
+#courts,
+#roster,
+#choices,
+#stage,
+.two {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#courts button,
+#roster button {
+  padding: 8px 3px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#roster button:before {
+  content: "";
+  display: inline-block;
+  background: #4168ed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+#roster .out:before {
+  background: #94a0b8;
+}
+#roster .out,
+#courts .out {
+  text-decoration: line-through;
+  background: #f2f3f7;
+  color: #747e94;
+  border-color: transparent;
+}
+#courts button {
+  background: #edf2ff;
+  color: #2047c4;
+  border-color: #c5d2ff;
+}
+#note {
+  margin-top: 15px;
+  font-size: 12px;
+}
+#choices {
+  grid-template-columns: repeat(auto-fit, minmax(137px, 1fr));
+  gap: 10px;
+}
+#choices button {
+  position: relative;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: #414d6c;
+  font-weight: 500;
+}
+#choices strong {
+  font: bold 30px Arial;
+  color: var(--ink);
+  margin-right: 5px;
+}
+#choices span {
+  display: block;
+  font-size: 13px;
+  margin-top: 4px;
+}
+#choices .on {
+  background: #204ee7;
+  color: white;
+  border-color: var(--blue);
+  box-shadow: 0 4px 12px #143ad32b;
+}
+#choices .on strong {
+  color: white;
+}
+#choices .on:after {
+  content: "✓";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 20px;
+  text-align: center;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--lime);
+  font: bold 14px/20px Arial;
+}
+#trade {
+  margin-top: 13px;
+}
+#trade b {
+  color: var(--ink);
+}
+#timeline {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 1px 0 3px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#timeline button {
+  flex: 1 0 43px;
+  padding: 6px;
+  font: 600 15px/22px Arial;
+  color: #4a5b83;
+  background: #f3f6fb;
+  border: 0;
+}
+#timeline .locked {
+  color: #8b97b0;
+  background: repeating-linear-gradient(-45deg, #f4f5f8, #f4f5f8 4px, #e9ebf2 5px, #e9ebf2 6px);
+}
+#timeline .on {
+  color: white;
+  background: var(--ink);
+}
+#timeline .changed:after {
+  content: "";
+  display: inline-block;
+  background: #4b74fa;
+  border-radius: 50%;
+  width: 5px;
+  height: 5px;
+  margin: 0 0 3px 4px;
+}
+#timeline .changed.on:after {
+  background: var(--lime);
+}
+#stage {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.court {
+  margin: auto 0;
+  min-width: 0;
+}
+.pitch {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.08;
+  background: linear-gradient(135deg, #1e54cb, #3871f0);
+  border-radius: 12px;
+  color: white;
+}
+.pitch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pitch strong,
+.pitch i,
+.seat {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.pitch strong {
+  font: bold italic 12px Arial;
+  left: 50%;
+  top: 50%;
+  text-align: center;
+  padding: 6px;
+  background: #112e82;
+  border: 1px solid #97b2ff;
+  border-radius: 50%;
+}
+.seat {
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 24px;
+  left: 26%;
+  top: 29%;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 4px 0 #09226c44;
+  max-width: 38%;
+}
+.seat b {
+  font: 600 12px/25px Arial;
+  text-align: center;
+  background: #e8eeff;
+  width: 25px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #2550d2;
+}
+.seat span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.seat.right {
+  left: 74%;
+}
+.seat.low {
+  top: 71%;
+}
+.seat.in {
+  background: var(--lime);
+}
+.seat.in b {
+  background: #1c3116;
+  color: var(--lime);
+}
+.court p {
+  display: flex;
+  gap: 10px;
+  margin-top: 9px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.court p b {
+  white-space: nowrap;
+  color: var(--ink);
+}
+.chg {
+  color: var(--blue);
+}
+.compare {
+  gap: 4px;
+  margin-right: 9px;
+}
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0 3px;
+  vertical-align: middle;
+}
+#bench {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  margin-top: 15px;
+  padding-top: 14px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--muted);
+}
+#bench b {
+  color: var(--ink);
+  white-space: nowrap;
+}
+#overview {
+  margin-top: 18px;
+}
+#matrix {
+  overflow: auto;
+  margin-top: 15px;
+}
+table {
+  width: 100%;
+  font-size: 13px;
+  text-align: center;
+  border-spacing: 4px;
+}
+th,
+td {
+  padding: 5px;
+  border-radius: 5px;
+  min-width: 32px;
+}
+th:first-child {
+  position: sticky;
+  left: 0;
+  white-space: nowrap;
+  text-align: left;
+  background: white;
+  max-width: 140px;
+}
+th button {
+  display: block;
+  max-width: 100%;
+  padding: 3px 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--blue);
+  border: none;
+}
+td {
+  background: #edf1ff;
+  color: #1943bc;
+  font-weight: 600;
+}
+td.rest {
+  background: #f7f8fa;
+  color: #a0aabe;
+}
+td.in {
+  background: var(--lime);
+  color: #1b3806;
+}
+td.past {
+  background: #ebeef3;
+  color: #596786;
+}
+footer {
+  justify-content: space-between;
+  margin: 20px auto 30px;
+}
+dialog {
+  overflow-wrap: anywhere;
+  width: min(94%, 550px);
+  padding: 24px;
+  border: none;
+  border-radius: 20px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #0a163382;
+  backdrop-filter: blur(4px);
+}
+dialog p,
+dialog label {
+  display: block;
+  margin: 14px 0;
+  line-height: 1.8;
+}
+textarea,
+dialog input[type="number"] {
+  width: 100%;
+  display: block;
+  margin-top: 8px;
+}
+textarea {
+  resize: vertical;
+}
+.two {
+  grid-template-columns: 1fr 1fr;
+}
+.two label {
+  margin: 0;
+}
+#invalid {
+  color: #ad2414;
+}
+.actions {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+#shareModes button {
+  font-size: 13px;
+}
+#shareModes .on {
+  background: var(--blue);
+  color: white;
+}
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 13px 22px;
+  background: var(--ink);
+  color: white;
+  border-radius: 10px;
+  z-index: 5;
+}
+@media (max-width: 1080px) {
+  .layout {
+    grid-template-columns: 265px 1fr;
+  }
+  .panel {
+    padding: 16px;
+  }
+  #roster button {
+    font-size: 12px;
+  }
+  .seat {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .seat b {
+    width: 18px;
+    line-height: 18px;
+    font-size: 10px;
+  }
+  .art {
+    right: -80px;
+  }
+  #choices {
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  }
+  #choices button {
+    padding: 11px;
+  }
+}
+@media (max-width: 880px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .work {
+    gap: 12px;
+  }
+  #roster {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .banner {
+    height: 145px;
+    padding: 20px 26px;
+  }
+  .art {
+    right: -130px;
+  }
+  .tagline {
+    display: none;
+  }
+  .field {
+    margin-bottom: 8px;
+  }
+  .sub {
+    padding-top: 8px;
+    margin-top: 8px;
+  }
+  .title {
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 38px;
+  }
+}
+@media (max-width: 620px) {
+  nav {
+    height: 61px;
+    gap: 3px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 5px;
+    margin: 0;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  button,
+  select,
+  .title button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  #setup span,
+  #setup strong,
+  footer span {
+    display: none;
+  }
+  .banner {
+    margin: 12px 0;
+    height: 120px;
+    padding: 14px 17px;
+    border-radius: 15px;
+  }
+  .art {
+    right: -44px;
+    height: 84%;
+    bottom: 7px;
+  }
+  .banner p {
+    font-size: 12px;
+  }
+  h1 {
+    font-size: 31px;
+  }
+  small {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .panel {
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .title h2 {
+    font-size: 17px;
+  }
+  .title {
+    gap: 5px;
+  }
+  .field select {
+    padding: 5px 10px;
+  }
+  #roster {
+    gap: 5px;
+  }
+  #roster button {
+    padding: 7px 2px;
+  }
+  #roster button:before {
+    display: none;
+  }
+  #choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #choices strong {
+    font-size: 24px;
+  }
+  #choices button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  #choices span {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  #stage {
+    grid-template-columns: 1fr;
+  }
+  .seat {
+    font-size: 14px;
+    padding-right: 10px;
+  }
+  .seat b {
+    width: 22px;
+    line-height: 22px;
+  }
+  .panel p,
+  .compare,
+  footer,
+  #lock {
+    font-size: 12px;
+  }
+  .compare {
+    margin-right: 4px;
+  }
+  dialog {
+    padding: 16px;
+  }
+  #shareModes button {
+    font-size: 12px;
+  }
+  #toast {
+    width: 90%;
+  }
+}
+@media (max-width: 390px) {
+  .art {
+    right: -53px;
+    height: 76%;
+  }
+  .banner p {
+    font-size: 11px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .brand svg {
+    width: 25px;
+  }
+  nav button {
+    padding: 6px 5px;
+  }
+  #roster {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true">
+            <rect width="42" height="42" rx="11" fill="#204fe6" />
+            <path
+              d="M12 11H34L26 19H12ZM8 23H29L22 31H8Z"
+              fill="#d7ff58"
+              transform="skewX(-8) translate(3)"
+            /></svg
+          >CourtPatch
+        </div>
+        <span class="tagline">羽毛球双打轮转</span>
+        <button id="help">规则</button><button id="sample">恢复示例</button>
+        <button id="setup" class="dark"><strong>＋</strong> <span>录入</span>球局</button>
+      </nav>
+    </header>
+    <main>
+      <section class="banner">
+        <div>
+          <small>DOUBLES &nbsp; / &nbsp; SESSION DESK</small>
+          <h1>球局补位<span>.</span></h1>
+          <p id="summary"></p>
+        </div>
+        <svg viewBox="0 0 660 180" aria-hidden="true" class="art">
+          <defs>
+            <linearGradient id="light">
+              <stop stop-color="#a0defb" />
+              <stop offset=".5" stop-color="#f9ffff" />
+              <stop offset="1" stop-color="#c2dbfc" />
+            </linearGradient>
+            <radialGradient id="cork" cx=".35" cy=".2" r=".86">
+              <stop stop-color="#fff" />
+              <stop offset=".56" stop-color="#edfaff" />
+              <stop offset="1" stop-color="#abbbf6" />
+            </radialGradient>
+            <pattern width="8" height="8" id="dots" patternUnits="userSpaceOnUse">
+              <circle cx="3" cy="3" r="1.3" fill="#edffff" opacity=".29" />
+            </pattern>
+            <g id="feather">
+              <path
+                d="M-7 -41L-14 -130Q-10 -161 0 -171Q12 -157 14 -132L7 -41Z"
+                stroke="#b9d7fb"
+                stroke-width="1.2"
+                fill="url(#light)"
+              />
+              <path d="M0 -166V-22" stroke="#d0e1fa" stroke-width="4" />
+              <path d="M0 -166V-22" stroke="#fbffff" stroke-width="2" />
+            </g>
+          </defs>
+          <path d="M0 180 334 0H472L150 180Z" fill="url(#dots)" />
+          <path d="M200 180 560 -20M400 200 710 31M532 180 691 90" stroke="#618bff" stroke-width="2" />
+          <path d="M215 168 465 26M365 125 684 -49M550 138 770 17" stroke="#d3ff54" stroke-width="6" />
+          <g transform="translate(346 142) rotate(58) scale(1.14)">
+            <path d="M-26 -32 -62 -149Q0 -154 62 -149L26 -32" fill="#7aadf5" />
+            <use href="#feather" transform="rotate(-21)" />
+            <use href="#feather" transform="rotate(21)" />
+            <use href="#feather" transform="rotate(-13)" />
+            <use href="#feather" transform="rotate(13)" />
+            <use href="#feather" transform="rotate(-6)" />
+            <use href="#feather" transform="rotate(6)" />
+            <use href="#feather" />
+            <path
+              d="M-34 -63 Q0 -50 34 -63M-31 -49Q0 -36 31 -49"
+              fill="none"
+              stroke="#92b1e3"
+              stroke-width="4"
+            />
+            <path
+              d="M-34 -65 Q0 -52 34 -65M-31 -51Q0 -38 31 -51"
+              fill="none"
+              stroke="#fff"
+              stroke-width="3"
+            />
+            <path d="M-26 -26 Q0 -16 26 -26V-1C26 33 -26 33 -26 -1Z" fill="url(#cork)" />
+            <path d="M-27 -26Q0 -15 27 -26V-14Q0 -3 -27 -14Z" fill="#112458" />
+            <path d="M-27 -22Q0 -11 27 -22V-18Q0 -7 -27 -18Z" fill="#d7ff58" />
+          </g>
+        </svg>
+      </section>
+      <div class="layout">
+        <aside class="panel">
+          <div class="title">
+            <h2>现场变动</h2>
+            <button id="undo" class="link">清空变动</button>
+          </div>
+          <label class="field">从哪一轮生效<select id="from"></select></label>
+          <div class="sub">可用场地 <b id="courtCount"></b></div>
+          <div id="courts"></div>
+          <div class="sub">到场球员 <b id="people"></b></div>
+          <div id="roster"></div>
+          <p id="note"></p>
+        </aside>
+        <div class="work">
+          <section class="panel" id="options">
+            <div class="title">
+              <h2>补位方案</h2>
+              <span id="lock"></span>
+            </div>
+            <div id="choices"></div>
+            <p id="trade" aria-live="polite"></p>
+          </section>
+          <section class="panel" id="display">
+            <div class="title">
+              <h2>上场名单</h2>
+              <label class="compare"><input type="checkbox" id="original" />看原表</label>
+              <button id="share" class="dark">分享名单 <span>↗</span></button>
+            </div>
+            <div id="timeline"></div>
+            <div id="stage"></div>
+            <div id="bench"></div>
+          </section>
+        </div>
+      </div>
+      <section class="panel" id="overview">
+        <div class="title">
+          <h2>全场轮转</h2>
+          <button id="download">保存方案</button><button id="load">读取方案</button
+          ><input type="file" accept=".json" id="file" hidden />
+        </div>
+        <p id="key">
+          格内数字表示场地号 &nbsp; · &nbsp; 亮色为新补位 &nbsp; · &nbsp; 横线为休息 &nbsp; · &nbsp;
+          点昵称查个人安排
+        </p>
+        <div id="matrix"></div>
+      </section>
+      <footer>只在当前浏览器内计算　·　关闭前请保存方案<span>COURTPATCH &nbsp; / &nbsp; 0.1</span></footer>
+    </main>
+    <dialog id="setupDialog">
+      <form id="form">
+        <div class="title">
+          <h2>录入球局</h2>
+          <button type="button" data-close>关闭</button>
+        </div>
+        <label
+          >球员名单 · 4 至 24 人<textarea
+            id="names"
+            rows="3"
+            required
+            placeholder="用逗号或换行分隔昵称"
+          ></textarea>
+        </label>
+        <div class="two">
+          <label>场地数<input id="nc" type="number" required min="1" max="5" /></label
+          ><label>轮数<input id="nr" type="number" required min="1" max="16" /></label>
+        </div>
+        <label class="check"><input id="manual" type="checkbox" />使用我已有的上场表</label>
+        <div id="existing" hidden>
+          <p>
+            每行一轮，依次填写每片场地的四个昵称，左队在前。用逗号或制表符分隔，不填轮次或场号。每轮场地数相同，未上场的人留在上方球员名单中。
+          </p>
+          <textarea id="rows" rows="6" aria-label="上场表"></textarea>
+        </div>
+        <p id="invalid" role="alert"></p>
+        <button class="dark">使用这份球局</button>
+      </form>
+    </dialog>
+    <dialog id="shareDialog">
+      <div class="title">
+        <h2 id="shareTitle">分享名单</h2>
+        <button data-close>关闭</button>
+      </div>
+      <div id="shareModes">
+        <button id="roundOnly">本轮</button><button id="remaining">全部剩余轮次</button
+        ><button id="diff">只看变动</button>
+      </div>
+      <textarea id="message" rows="11" aria-label="可复制的名单" readonly></textarea>
+      <div class="actions">
+        <button id="textFile">下载文本</button><button class="dark" id="copy">复制到剪贴板</button>
+      </div>
+    </dialog>
+    <dialog id="rules">
+      <div class="title">
+        <h2>怎样看方案？</h2>
+        <button data-close>关闭</button>
+      </div>
+      <p>
+        选择变动开始的轮次，点选离场球员和停用场地。之前的轮次完全锁定。新建球局可自动轮转，也可粘贴已有排表。示例中的名字均为虚构。
+      </p>
+      <p>
+        <b>场次差</b
+        >是仍在场球员整场打球次数的最大值减最小值，计入已打轮次。<b>换位数</b>只计算保留场地上名字发生改变的位置，一人换多轮会重复计数。取消场地的原位置单独列出，不计入换位。
+      </p>
+      <p>
+        每个选项都给出达到相应场次差时的最少换位，左边优先均衡，右边优先少改。上场表只在新补入的位置交换人选以减少重复搭档，不保证实力平衡、轮休连续性或搭档最优。
+      </p>
+      <p>
+        所有轮次时长视为相同。变动一次生效并持续到最后一轮。可用人数不足时优先保留编号靠前的场地。方案文件含昵称及原表，请妥善保管。
+      </p>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <script>
+      "use strict";
+const CourtPatch = (() => {
+  const ids = (n) => Array.from({ length: n }, (_, i) => i);
+  function validate(plan) {
+    const { names, rounds } = plan;
+    if (
+      !Array.isArray(names) ||
+      names.length < 4 ||
+      names.length > 24 ||
+      names.some(
+        (x) =>
+          typeof x !== "string" ||
+          !x.trim() ||
+          x !== x.trim() ||
+          x.length > 18 ||
+          /[,，;；\x00-\x1f]/.test(x),
+      ) ||
+      new Set(names).size !== names.length
+    )
+      throw Error("请用 4 至 24 个不同的昵称，每个最多 18 个字符。");
+    if (!Array.isArray(rounds) || !rounds.length || rounds.length > 16) throw Error("请设定 1 至 16 轮。");
+    for (const [i, row] of rounds.entries()) {
+      if (
+        !Array.isArray(row) ||
+        !row.length ||
+        row.length > 20 ||
+        row.length % 4 ||
+        row.length !== rounds[0].length ||
+        new Set(row).size !== row.length ||
+        row.some((k) => !Number.isInteger(k) || k < 0 || k >= names.length)
+      )
+        throw Error(
+          "第 " + (i + 1) + " 轮有重复球员、未知昵称或场上人数不正确。每场 4 人，每轮场地数相同。",
+        );
+    }
+  }
+  // Improve only the new seats. No move of a surviving original seat.
+  function arrange(row, holes, replacements, history) {
+    const used = ids(24).map(() => new Int16Array(24)),
+      met = ids(24).map(() => new Int16Array(24));
+    function update(hist) {
+      hist.forEach((a, i) => {
+        if (a < 0) return;
+        for (let j = i - (i % 4); j < i - (i % 4) + 4; j++)
+          if (j !== i) {
+            (j === (i ^ 1) ? used : met)[a][hist[j]]++;
+          }
+      });
+    }
+    for (const h of history) update(h);
+    const score = () => {
+      let d = 0;
+      for (let i = 0; i < row.length; i += 4)
+        if (row[i] >= 0) {
+          for (let j = i; j < i + 4; j++)
+            for (let k = j + 1; k < i + 4; k++) {
+              const a = row[j],
+                b = row[k];
+              d += k === (j ^ 1) ? 5 * used[a][b] : met[a][b];
+            }
+        }
+      return d;
+    };
+    holes.forEach((i, k) => {
+      row[i] = replacements[k];
+    });
+    if (holes.length < 2) return;
+    const swap = (a, b) => {
+      const t = row[a];
+      row[a] = row[b];
+      row[b] = t;
+    };
+    let best = score();
+    for (let sweep = 0; sweep < 4 && best; sweep++) {
+      let improved = false;
+      for (const a of holes)
+        for (const b of holes)
+          if (a < b) {
+            swap(a, b);
+            const s = score();
+            if (s < best) {
+              best = s;
+              improved = true;
+            } else swap(a, b);
+          }
+      if (!improved) break;
+    }
+  }
+  function create(names, courts, roundCount, seed = 42) {
+    if (!Number.isInteger(courts) || courts < 1 || courts > 5 || courts * 4 > names.length)
+      throw Error("每片场地需要 4 人，最多 5 片。");
+    if (!Number.isInteger(roundCount) || roundCount < 1 || roundCount > 16)
+      throw Error("轮数应为 1 至 16 的整数。");
+    const rounds = [],
+      size = 4 * courts;
+    for (let r = 0; r < roundCount; r++) {
+      const row = ids(size).map((k) => (size * r + k) % names.length);
+      for (let k = size - 1; k > 0; k--) {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        const j = seed % (k + 1);
+        [row[k], row[j]] = [row[j], row[k]];
+      }
+      arrange(row, ids(size), row.slice(), rounds);
+      rounds.push(row);
+    }
+    const plan = { names: names.slice(), rounds };
+    validate(plan);
+    return plan;
+  }
+  function parse(names, source) {
+    const rows = source
+      .trim()
+      .split(/\r?\n/)
+      .map((s) =>
+        s
+          .trim()
+          .split(/[\t,，;；]/)
+          .map((n) => names.indexOf(n.trim())),
+      );
+    const plan = { names: names.slice(), rounds: rows };
+    validate(plan);
+    return plan;
+  }
+  function graph(n) {
+    const g = ids(n).map(() => []);
+    function edge(u, v, cap, cost) {
+      const a = { v, cap, cost },
+        b = { v: u, cap: 0, cost: -cost };
+      a.rev = b;
+      b.rev = a;
+      g[u].push(a);
+      g[v].push(b);
+      return a;
+    }
+    function push(from, to) {
+      let flow = 0;
+      for (;;) {
+        const dist = Array(n).fill(Infinity),
+          prev = Array(n),
+          queue = [from],
+          queued = new Uint8Array(n);
+        dist[from] = 0;
+        // Shortest residual augmenting path, including negative reverse costs.
+        for (let h = 0; h < queue.length; h++) {
+          const u = queue[h];
+          queued[u] = 0;
+          for (const e of g[u])
+            if (e.cap && dist[e.v] > dist[u] + e.cost) {
+              dist[e.v] = dist[u] + e.cost;
+              prev[e.v] = e;
+              if (!queued[e.v]) {
+                queued[e.v] = 1;
+                queue.push(e.v);
+              }
+            }
+        }
+        if (!prev[to]) return flow;
+        for (let v = to; v !== from; v = prev[v].rev.v) {
+          prev[v].cap--;
+          prev[v].rev.cap++;
+        }
+        flow++;
+      }
+    }
+    return { edge, push };
+  }
+  function solve(plan, { from, absent = [], closed = [] }) {
+    validate(plan);
+    const { names, rounds } = plan,
+      players = ids(names.length),
+      courts = ids(rounds[0].length / 4);
+    const known = (set, domain) =>
+      Array.isArray(set) && new Set(set).size === set.length && set.every((k) => domain.includes(k));
+    if (
+      !Number.isInteger(from) ||
+      from < 0 ||
+      from >= rounds.length ||
+      !known(absent, players) ||
+      !known(closed, courts)
+    )
+      throw Error("轮次、离场名单或场地编号有误。");
+    const active = players.filter((k) => !absent.includes(k)),
+      n = active.length;
+    const available = courts.filter((k) => !closed.includes(k)),
+      open = available.slice(0, Math.floor(n / 4));
+    if (!open.length) throw Error("至少保留一片场地和 4 名球员。");
+    const auto = available.slice(open.length),
+      m = rounds.length - from,
+      size = 4 * open.length;
+    const prior = players.map((k) => rounds.slice(0, from).filter((row) => row.includes(k)).length);
+    const total = active.reduce((sum, k) => sum + prior[k], 0) + m * size;
+    const original = rounds
+      .slice(from)
+      .map((row) => row.filter((k, i) => open.includes(i >> 2) && active.includes(k)));
+    const forced = original.reduce((sum, kept) => sum + size - kept.length, 0);
+    const inverse = size > n - size,
+      units = inverse ? n - size : size;
+    function window(lo, hi) {
+      const bottom = active.map((k) => Math.max(0, lo - prior[k]));
+      const top = active.map((k) => Math.min(m, hi - prior[k]));
+      const sum = (a) => a.reduce((x, y) => x + y, 0);
+      if (bottom.some((x, i) => x > top[i]) || sum(bottom) > size * m || sum(top) < size * m) return null;
+      const src = n + m,
+        dst = src + 1,
+        net = graph(dst + 1),
+        required = [];
+      const links = active.map((k, i) => {
+        const min = inverse ? m - top[i] : bottom[i],
+          max = inverse ? m - bottom[i] : top[i];
+        required.push(net.edge(src, i, min, 0));
+        net.edge(src, i, max - min, units * m + 1);
+        return original.map((row, r) => net.edge(i, n + r, 1, row.includes(k) === inverse ? 1 : 0));
+      });
+      for (let r = 0; r < m; r++) net.edge(n + r, dst, units, 0);
+      if (net.push(src, dst) !== units * m || required.some((e) => e.cap)) return null;
+      const play = original.map((row, t) => active.filter((k, i) => (links[i][t].cap === 0) !== inverse));
+      const changes = play.reduce(
+        (sum, row, t) => sum + row.filter((k) => !original[t].includes(k)).length,
+        0,
+      );
+      return { play, changes };
+    }
+    function materialize(solution) {
+      const rows = rounds.slice(0, from).map((row) => row.slice()),
+        counts = prior.slice(),
+        edits = [];
+      for (const [t, play] of solution.play.entries()) {
+        const old = rounds[t + from],
+          row = old.map((k, i) => (open.includes(i >> 2) && play.includes(k) ? k : -1));
+        const holes = ids(row.length).filter((i) => open.includes(i >> 2) && row[i] === -1);
+        arrange(
+          row,
+          holes,
+          play.filter((k) => !row.includes(k)),
+          rows,
+        );
+        holes.forEach((i) => edits.push({ r: t + from, i, was: old[i], now: row[i] }));
+        for (const k of play) counts[k]++;
+        rows.push(row);
+      }
+      const values = active.map((k) => counts[k]);
+      return {
+        rows,
+        counts,
+        changes: edits.length,
+        edits,
+        min: Math.min(...values),
+        max: Math.max(...values),
+        gap: Math.max(...values) - Math.min(...values),
+      };
+    }
+    const frontier = [];
+    // Every schedule of spread d has an interval [low,low+d] containing the mean.
+    for (let d = 0; d <= rounds.length; d++) {
+      let best = null;
+      for (let low = Math.max(0, Math.ceil(total / n) - d); low <= Math.floor(total / n); low++) {
+        const option = window(low, low + d);
+        if (option && (!best || option.changes < best.changes)) best = option;
+        if (best?.changes === forced) break;
+      }
+      if (best && (!frontier.length || best.changes < frontier.at(-1).changes))
+        frontier.push(materialize(best));
+      if (best?.changes === forced) break;
+    }
+    return { from, absent, closed, active, open, auto, forced, prior, frontier };
+  }
+  return { validate, create, parse, solve };
+})();
+if (typeof module !== "undefined") module.exports = CourtPatch;
+
+    </script>
+    <script>
+      "use strict";
+const A = CourtPatch,
+  $ = (id) => document.getElementById(id);
+let plan,
+  state,
+  solution,
+  choice = 0,
+  current,
+  showOld = false,
+  timer;
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const seq = (n) => Array.from({ length: n }, (_, i) => i),
+  num = (i) => String(i + 1).padStart(2, "0");
+const chosen = () => solution.frontier[choice],
+  name = (k) => esc(plan.names[k]);
+const courts = () => seq(plan.rounds[0].length / 4);
+function notify(s) {
+  $("toast").textContent = s;
+  $("toast").hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("toast").hidden = true), 3500);
+}
+function sample() {
+  const names = "阿川 小满 飞扬 一鸣 林溪 阿霖 千夏 木木 大海 阿哲 清禾 知远 夏至 北辰 小柚".split(" ");
+  install(A.create(names, 3, 9, 18), { from: 3, absent: [0], closed: [2] });
+}
+function install(p, s, index = 0) {
+  const next = A.solve(p, s);
+  plan = p;
+  state = { from: s.from, absent: s.absent, closed: s.closed };
+  solution = next;
+  choice = Number.isInteger(index) && next.frontier[index] ? index : 0;
+  current = s.from;
+  showOld = false;
+  $("original").checked = false;
+  $("summary").textContent =
+    p.names.length + " 位球员　/　" + courts().length + " 片场地　/　" + p.rounds.length + " 轮";
+  $("from").innerHTML = p.rounds
+    .map((_, i) => '<option value="' + i + '">第 ' + (i + 1) + " 轮</option>")
+    .join("");
+  $("from").value = s.from;
+  const chip = (key, k, label) =>
+    "<button data-" +
+    key +
+    '="' +
+    k +
+    '" title="' +
+    label +
+    '" aria-pressed="' +
+    !s[key].includes(k) +
+    '" class="' +
+    (s[key].includes(k) ? "out" : "") +
+    '">' +
+    label +
+    "</button>";
+  $("courts").innerHTML = courts()
+    .map((k) => chip("closed", k, k + 1 + " 号" + (next.auto.includes(k) ? " 停" : "")))
+    .join("");
+  $("roster").innerHTML = p.names.map((_, k) => chip("absent", k, name(k))).join("");
+  $("people").textContent = next.active.length + " / " + p.names.length;
+  $("courtCount").textContent = next.open.length + " / " + courts().length;
+  $("note").textContent = next.auto.length
+    ? "人数不足，自动停用 " + next.auto.map((k) => k + 1).join("、") + " 号场。"
+    : "点昵称设为离场，点场地设为停用。再次点击可恢复。";
+  $("lock").textContent = s.from ? "已锁定前 " + s.from + " 轮" : "从首轮开始调整";
+  render();
+}
+function render() {
+  const f = chosen(),
+    { from, forced, frontier, open } = solution;
+  $("choices").innerHTML = frontier
+    .map(
+      (q, i) =>
+        '<button data-choice="' +
+        i +
+        '" aria-pressed="' +
+        (i === choice) +
+        '" class="' +
+        (i === choice ? "on" : "") +
+        '"><strong>' +
+        q.changes +
+        "</strong> 个换位<span>场次差 " +
+        q.gap +
+        " 轮</span></button>",
+    )
+    .join("");
+  const loss = 4 * (courts().length - open.length) * (plan.rounds.length - from);
+  $("trade").innerHTML =
+    "留场球员每人打 <b>" +
+    (f.min === f.max ? f.min : f.min + "–" + f.max) +
+    " 轮</b>。" +
+    (f.changes === forced ? "已达到最少换位。" : "比最少换位方案多改 " + (f.changes - forced) + " 处。") +
+    (loss ? "另取消 " + loss + " 个场上位置。" : "");
+  stage();
+  matrix();
+}
+function stage() {
+  const { active, from, open } = solution,
+    f = chosen(),
+    past = current < from;
+  const old = plan.rounds[current],
+    row = showOld ? old : f.rows[current],
+    available = past || showOld ? courts() : open;
+  $("timeline").innerHTML = plan.rounds
+    .map(
+      (_, i) =>
+        '<button aria-label="第 ' +
+        (i + 1) +
+        ' 轮" data-t="' +
+        i +
+        '" class="' +
+        (i === current ? "on " : "") +
+        (i < from ? "locked" : f.edits.some((e) => e.r === i) ? "changed" : "") +
+        '">' +
+        num(i) +
+        "</button>",
+    )
+    .join("");
+  const lane = $("timeline"),
+    key = lane.children[current];
+  if (
+    key.offsetLeft < lane.scrollLeft ||
+    key.offsetLeft + key.offsetWidth > lane.scrollLeft + lane.offsetWidth
+  )
+    lane.scrollLeft = key.offsetLeft - lane.offsetWidth / 2;
+  $("stage").innerHTML = available
+    .map((c) => {
+      const edits = [];
+      const seats = row
+        .slice(c * 4, c * 4 + 4)
+        .map((k, j) => {
+          const prev = old[c * 4 + j],
+            inbound = k !== prev;
+          if (inbound) edits.push(name(prev) + " → " + name(k));
+          return (
+            '<div class="seat ' +
+            (j >= 2 ? "right " : "") +
+            (j % 2 ? "low " : "") +
+            (inbound ? "in" : "") +
+            '" title="' +
+            name(k) +
+            '"><b>' +
+            num(k) +
+            "</b><span>" +
+            name(k) +
+            "</span></div>"
+          );
+        })
+        .join("");
+      return (
+        '<div class="court"><div class="pitch"><svg viewBox="0 0 416 200" aria-hidden="true"><path d="M12 12H404V188H12Z M12 28H404 M12 172H404 M36 12V188 M380 12V188 M150 12V188 M266 12V188 M12 100H150 M266 100H404" stroke="#b4d4ff" stroke-width="1.6" opacity=".73" fill="none"/><path d="M208 3V197" stroke="white" stroke-width="2" stroke-dasharray="4 4"/></svg>' +
+        seats +
+        "<strong>VS</strong></div><p><b>" +
+        (c + 1) +
+        ' 号场</b><span class="' +
+        (edits.length ? "chg" : "") +
+        '">' +
+        (past ? "已锁定" : showOld ? "原始排表" : edits.join("　") || "阵容不变") +
+        "</span></p></div>"
+      );
+    })
+    .join("");
+  const bench = (past || showOld ? seq(plan.names.length) : active).filter((k) => !row.includes(k));
+  $("bench").innerHTML =
+    "<b>第 " +
+    (current + 1) +
+    " 轮 · 休息</b><span>" +
+    (bench.map(name).join("　") || "本轮全员上场") +
+    "</span>";
+}
+function matrix() {
+  const f = chosen();
+  $("matrix").innerHTML =
+    "<table><thead><tr><th>球员</th>" +
+    f.rows.map((_, i) => "<th>" + num(i) + "</th>").join("") +
+    "<th>合计</th></tr></thead><tbody>" +
+    plan.names
+      .map(
+        (_, k) =>
+          '<tr><th><button data-person="' +
+          k +
+          '" title="' +
+          name(k) +
+          '">' +
+          num(k) +
+          "　" +
+          name(k) +
+          "</button></th>" +
+          f.rows
+            .map((row, t) => {
+              const seat = row.indexOf(k),
+                out = t >= state.from && state.absent.includes(k);
+              return (
+                '<td class="' +
+                (seat < 0 ? "rest" : t < state.from ? "past" : plan.rounds[t][seat] !== k ? "in" : "") +
+                '">' +
+                (out ? "离" : seat < 0 ? "–" : 1 + (seat >> 2)) +
+                "</td>"
+              );
+            })
+            .join("") +
+          "<th>" +
+          f.counts[k] +
+          "</th></tr>",
+      )
+      .join("") +
+    "</tbody></table>";
+}
+function update(s) {
+  try {
+    install(plan, { ...state, ...s });
+  } catch (e) {
+    notify(e.message);
+    $("from").value = state.from;
+  }
+}
+for (const [id, key] of [
+  ["roster", "absent"],
+  ["courts", "closed"],
+])
+  $(id).onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const k = +b.dataset[key],
+      list = state[key];
+    update({ [key]: list.includes(k) ? list.filter((i) => i !== k) : list.concat(k) });
+  };
+$("from").onchange = (e) => update({ from: +e.target.value });
+$("undo").onclick = () => update({ absent: [], closed: [] });
+$("choices").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  choice = +b.dataset.choice;
+  showOld = false;
+  $("original").checked = false;
+  render();
+};
+$("timeline").onclick = (e) => {
+  if (e.target.matches("button")) {
+    current = +e.target.dataset.t;
+    stage();
+  }
+};
+$("original").onchange = (e) => {
+  showOld = e.target.checked;
+  stage();
+};
+$("sample").onclick = sample;
+$("help").onclick = () => $("rules").showModal();
+document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+$("manual").onchange = () => {
+  $("existing").hidden = !$("manual").checked;
+  $("nc").disabled = $("nr").disabled = $("manual").checked;
+};
+$("setup").onclick = () => {
+  $("names").value = plan.names.join("，");
+  $("nc").value = courts().length;
+  $("nr").value = plan.rounds.length;
+  $("rows").value = plan.rounds.map((row) => row.map((k) => plan.names[k]).join(",")).join("\n");
+  $("manual").checked = false;
+  $("manual").onchange();
+  $("invalid").textContent = "";
+  $("setupDialog").showModal();
+};
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  try {
+    const names = $("names")
+      .value.split(/[,，;；\n\t]/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+    const p = $("manual").checked
+      ? A.parse(names, $("rows").value)
+      : A.create(names, +$("nc").value, +$("nr").value);
+    install(p, { from: 0, absent: [], closed: [] });
+    $("setupDialog").close();
+  } catch (error) {
+    $("invalid").textContent = error.message;
+  }
+};
+function download(file, type, body) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], { type }));
+  a.download = file;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$("download").onclick = () =>
+  download(
+    "CourtPatch.json",
+    "application/json",
+    JSON.stringify({ version: 1, plan, state, choice, output: chosen() }),
+  );
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 200000) throw Error();
+    const d = JSON.parse(await file.text());
+    if (d.version !== 1 || !Array.isArray(d.state.absent) || !Array.isArray(d.state.closed)) throw Error();
+    install({ names: d.plan.names, rounds: d.plan.rounds }, d.state, d.choice);
+    notify("已读取原表，重新计算方案。");
+  } catch {
+    notify("方案文件无效，请选择 CourtPatch 保存的 JSON。");
+  }
+};
+function share(mode, k) {
+  const f = chosen(),
+    { names } = plan,
+    { active, from, open } = solution;
+  $("shareModes").hidden = mode === "person";
+  $("shareModes")
+    .querySelectorAll("button")
+    .forEach((b) => b.classList.toggle("on", b.id === mode));
+  $("shareTitle").textContent = mode === "person" ? names[k] + " 的排表" : "分享名单";
+  $("copy").textContent = "复制到剪贴板";
+  function describe(t) {
+    const row = f.rows[t],
+      list = ["第 " + (t + 1) + " 轮"];
+    for (const c of t < from ? courts() : open) {
+      const [a, b, u, v] = row.slice(c * 4, c * 4 + 4).map((i) => names[i]);
+      list.push(c + 1 + " 号场　" + a + " / " + b + "  vs  " + u + " / " + v);
+    }
+    const rest = (t < from ? seq(names.length) : active).filter((i) => !row.includes(i));
+    if (rest.length) list.push("休息　" + rest.map((i) => names[i]).join("、"));
+    return list.join("\n");
+  }
+  let lines = [];
+  if (mode === "person") {
+    lines = [
+      names[k] + " · 共 " + f.counts[k] + " 轮",
+      ...f.rows.map((row, t) => {
+        const i = row.indexOf(k);
+        return (
+          "第 " +
+          (t + 1) +
+          " 轮　" +
+          (i >= 0
+            ? 1 + (i >> 2) + " 号场　搭档 " + names[row[i ^ 1]]
+            : t >= from && !active.includes(k)
+              ? "离场"
+              : "休息")
+        );
+      }),
+    ];
+  } else if (mode === "roundOnly") lines = [describe(current)];
+  else if (mode === "remaining") lines = f.rows.slice(from).map((_, i) => describe(i + from) + "\n");
+  else {
+    lines = ["第 " + (from + 1) + " 轮起　保留 " + open.map((c) => c + 1).join("、") + " 号场"];
+    if (state.absent.length) lines.push("离场　" + state.absent.map((i) => names[i]).join("、"));
+    lines.push(
+      ...f.edits.map(
+        (e) =>
+          "第 " + (e.r + 1) + " 轮　" + (1 + (e.i >> 2)) + " 号场　" + names[e.was] + " → " + names[e.now],
+      ),
+    );
+    if (!f.changes) lines.push("保留场地的名单不变");
+  }
+  $("message").value = lines.join("\n");
+  if (!$("shareDialog").open) $("shareDialog").showModal();
+}
+$("share").onclick = () => {
+  showOld = false;
+  $("original").checked = false;
+  stage();
+  share("roundOnly");
+};
+for (const id of ["roundOnly", "remaining", "diff"]) $(id).onclick = () => share(id);
+$("matrix").onclick = (e) => {
+  const b = e.target.closest("[data-person]");
+  if (b) share("person", +b.dataset.person);
+};
+$("copy").onclick = async () => {
+  const box = $("message");
+  box.focus();
+  box.select();
+  try {
+    await navigator.clipboard.writeText(box.value);
+    $("copy").textContent = "已复制";
+  } catch {
+    $("copy").textContent = "已选中，请手动复制";
+  }
+};
+$("textFile").onclick = () => download("CourtPatch.txt", "text/plain;charset=utf-8", $("message").value);
+sample();
+
+    </script>
+  </body>
+</html>

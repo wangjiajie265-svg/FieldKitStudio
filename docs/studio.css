@@ -1,0 +1,351 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f5f0;
+  color: #1b1e1a;
+  font:
+    15px/1.65 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+}
+header,
+main,
+footer {
+  width: min(1230px, 92%);
+  margin: auto;
+}
+header,
+footer,
+.right,
+.mark,
+.intro,
+.picks a,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+header,
+footer,
+.intro {
+  justify-content: space-between;
+}
+header {
+  height: 82px;
+  border-bottom: 1px solid #d7d8cf;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+.mark {
+  font: 700 26px Arial;
+  letter-spacing: -1px;
+  gap: 9px;
+}
+.mark span {
+  font-weight: 400;
+  color: #63655e;
+  margin-left: -4px;
+}
+button,
+.git,
+.actions a {
+  font:
+    600 14px "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+  color: #20221d;
+  cursor: pointer;
+  background: none;
+  border-radius: 9px;
+  border: 1px solid #cccfc2;
+  padding: 10px 16px;
+  display: inline-block;
+}
+.git {
+  color: white;
+  background: #1e211b;
+  border-color: transparent;
+}
+.intro {
+  margin: 30px 0 23px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+small,
+.picks i {
+  font:
+    600 12px Consolas,
+    monospace;
+  letter-spacing: 1.4px;
+  color: #777970;
+}
+h1 {
+  font-size: clamp(28px, 3.3vw, 48px);
+  letter-spacing: -1.8px;
+  line-height: 1.25;
+  margin-top: 8px;
+}
+.intro p {
+  max-width: 405px;
+  color: #5e6257;
+  font-size: 14px;
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 17px;
+}
+.picks a {
+  padding: 18px 20px;
+  border: 1px solid #d9dcd2;
+  border-radius: 14px;
+  background: #fffdf9;
+  gap: 14px;
+  transition: transform 0.18s;
+}
+.picks a:hover {
+  transform: translateY(-2px);
+}
+.picks a[aria-current="true"] {
+  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.picks a[aria-current="true"] svg,
+.picks a[aria-current="true"] i,
+.picks a[aria-current="true"] b {
+  color: white;
+}
+.picks svg {
+  width: 34px;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.picks span {
+  font: bold 18px Arial;
+  letter-spacing: -0.4px;
+}
+.picks b {
+  font:
+    normal 13px "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+  display: block;
+  color: #606257;
+  margin-top: 5px;
+  letter-spacing: 0;
+}
+.picks i {
+  margin-left: auto;
+  align-self: flex-start;
+}
+section {
+  border-radius: 20px;
+  border: 1px solid #d8dbd0;
+  background: white;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 38% 62%;
+}
+.copy {
+  padding: clamp(24px, 3vw, 43px);
+}
+.copy small,
+.source {
+  color: var(--ink);
+}
+h2 {
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -1px;
+  margin: 8px 0;
+}
+.copy p {
+  line-height: 1.8;
+  color: #494e42;
+}
+.example {
+  border-left: 3px solid var(--ink);
+  margin: 25px 0;
+  padding-left: 14px;
+  font-size: 14px;
+}
+.example b {
+  color: var(--ink);
+}
+.example p {
+  margin-top: 4px;
+}
+.actions {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.actions a {
+  padding: 13px 20px;
+  font-size: 15px;
+}
+.actions .run {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.source {
+  display: inline-block;
+  font-size: 14px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+button:hover,
+.actions a:hover,
+.git:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 2px 6px #171a0b15;
+}
+.preview {
+  position: relative;
+  background: var(--paper);
+  overflow: hidden;
+}
+.preview img {
+  position: absolute;
+  top: 7%;
+  left: 6%;
+  width: 88%;
+  border-radius: 10px;
+  box-shadow: 0 5px 25px #0002;
+  transition: transform 0.22s;
+}
+.preview:hover img {
+  transform: translateY(-5px);
+}
+footer {
+  padding: 22px 0;
+  font-size: 13px;
+  color: #676a60;
+}
+footer a {
+  font-family: Consolas, monospace;
+  white-space: nowrap;
+}
+@media (max-width: 1020px) {
+  .picks a {
+    padding: 16px 13px;
+  }
+  .picks i {
+    display: none;
+  }
+  .intro p {
+    max-width: 36%;
+  }
+  section {
+    grid-template-columns: 43% 57%;
+  }
+  .preview img {
+    width: 94%;
+    left: 3%;
+  }
+  .copy {
+    padding: 22px;
+  }
+  .actions a {
+    padding: 11px 14px;
+  }
+}
+@media (max-width: 770px) {
+  .picks {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .picks a {
+    padding: 13px;
+    gap: 10px;
+  }
+  .picks span {
+    font-size: 16px;
+  }
+  .picks svg {
+    width: 26px;
+  }
+  header {
+    height: 64px;
+  }
+  .mark {
+    font-size: 20px;
+  }
+  .mark svg {
+    width: 27px;
+  }
+  .right {
+    gap: 4px;
+  }
+  button,
+  .git {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .intro {
+    display: block;
+    margin: 20px 0 14px;
+  }
+  .intro p {
+    max-width: 100%;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+  }
+  .preview {
+    height: clamp(200px, 57vw, 348px);
+    order: -1;
+  }
+  .preview img {
+    width: 90%;
+    left: 5%;
+  }
+  .copy {
+    padding: 20px;
+  }
+  .copy p {
+    font-size: 14px;
+  }
+  .example {
+    margin: 17px 0;
+  }
+  .actions a {
+    font-size: 14px;
+  }
+  h2 {
+    margin: 2px 0;
+  }
+  .source {
+    margin-top: 10px;
+  }
+  footer {
+    font-size: 12px;
+  }
+}
+@media (max-width: 385px) {
+  .mark span {
+    display: none;
+  }
+  .picks a {
+    padding: 10px;
+    gap: 8px;
+  }
+  .picks span {
+    font-size: 14px;
+  }
+  .picks svg {
+    width: 21px;
+  }
+}

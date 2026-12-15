@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>FoldGap · 海报避缝</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f5f1;
+  color: #212523;
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+  --muted: #686c68;
+  --line: #dfdfd9;
+  --red: #cc3d1c;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+nav,
+main {
+  max-width: 1260px;
+  width: 94%;
+  margin: auto;
+}
+nav,
+.brand,
+.row,
+.top,
+.field,
+.field span,
+.switch,
+.tools label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  height: 73px;
+}
+.brand {
+  font: bold 29px Arial;
+  letter-spacing: -1.5px;
+}
+nav span {
+  border-left: 1px solid #ccc;
+  margin-left: 10px;
+  padding-left: 20px;
+  color: var(--muted);
+}
+.space {
+  flex: 1;
+}
+button,
+input,
+select {
+  border: 1px solid #d7d9d2;
+  background: white;
+  color: inherit;
+  border-radius: 7px;
+  font: inherit;
+  padding: 9px 15px;
+  min-width: 0;
+  accent-color: #e54922;
+}
+button,
+select {
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover {
+  background: #f2f1eb;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ink {
+  color: white;
+  background: #242725;
+  border-color: #242725;
+}
+.ink:hover {
+  background: #434743;
+}
+.link,
+#how {
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 4px;
+}
+.link:hover,
+#how:hover {
+  color: var(--red);
+}
+.top {
+  justify-content: space-between;
+  margin: 24px 0 20px;
+}
+small {
+  font:
+    bold 12px Consolas,
+    monospace;
+  letter-spacing: 1.2px;
+  color: var(--red);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 34px;
+  margin-top: 3px;
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 18px;
+}
+#desc {
+  max-width: 49%;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font:
+    14px Consolas,
+    "Microsoft Yahei",
+    monospace;
+  color: var(--muted);
+}
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 345px;
+  gap: 18px;
+  align-items: start;
+}
+section {
+  border-radius: 15px;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 20px 23px;
+  min-width: 0;
+}
+section button {
+  font-size: 13px;
+}
+.switch {
+  background: #f3f3ef;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 10px;
+}
+.switch button {
+  padding: 6px 14px;
+  border: none;
+  color: var(--muted);
+  background: none;
+}
+.switch .on {
+  background: #fff;
+  color: #252823;
+  box-shadow: 0 1px 4px #282a241c;
+}
+#desk {
+  background: #edece6 radial-gradient(#d5d3ca 0.75px, transparent 1px) 0 0/15px 15px;
+  margin: 15px 0 12px;
+  border-radius: 9px;
+  padding: 27px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  height: clamp(430px, 40vw, 575px);
+}
+#art {
+  position: relative;
+  box-shadow:
+    0 4px 12px #2f281d25,
+    0 1px 3px #37342938;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+canvas,
+#overlay {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#overlay {
+  position: absolute;
+  inset: 0;
+}
+.tools button {
+  padding: 6px 12px;
+}
+.tools label {
+  font-size: 13px;
+  gap: 6px;
+}
+input[type="checkbox"] {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+p,
+footer,
+#size,
+#layout {
+  font-size: 13px;
+  color: var(--muted);
+}
+.viewer p,
+.sheets p {
+  margin-top: 9px;
+}
+.side {
+  padding: 24px;
+}
+.field {
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.field span {
+  padding: 4px 12px 4px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: #fafaf8;
+}
+.field input {
+  width: 80px;
+  border: none;
+  text-align: right;
+  background: none;
+  color: #20241e;
+  font:
+    600 20px Consolas,
+    monospace;
+  padding: 5px 0;
+}
+#size {
+  margin-top: 8px;
+  text-align: right;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin: 16px 0 18px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.pair select {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  padding: 9px;
+}
+#fields label {
+  display: block;
+  margin-top: 17px;
+}
+#fields output {
+  float: right;
+  font:
+    600 15px Consolas,
+    monospace;
+}
+input[type="range"] {
+  width: 100%;
+  height: 5px;
+  padding: 0;
+  margin: 12px 0 4px;
+}
+.summary {
+  margin: 21px 0 17px;
+  background: #f6f5f0;
+  border-radius: 10px;
+  padding: 13px 15px;
+}
+.summary .row {
+  justify-content: space-between;
+}
+#pages {
+  font-size: 22px;
+}
+#measure {
+  margin: 6px 0;
+  font-weight: 600;
+}
+#result {
+  font-size: 12px;
+  color: #33664d;
+  min-height: 38px;
+}
+.warn {
+  color: #ad2c0e !important;
+}
+.solid {
+  background: #df421a;
+  color: white;
+  width: 100%;
+  font-size: 16px;
+  border: none;
+  padding: 13px;
+}
+.solid:hover {
+  background: #bf3514;
+}
+.sheets {
+  margin-top: 18px;
+}
+#cards {
+  margin-top: 15px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 10px;
+}
+.card {
+  display: flex;
+  gap: 12px;
+  background: #f6f5f1;
+  border-radius: 8px;
+  align-items: center;
+  padding: 13px;
+}
+.card canvas {
+  width: 67px;
+  height: 60px;
+  object-fit: contain;
+}
+.card b {
+  font:
+    600 16px Consolas,
+    monospace;
+}
+.card div {
+  font-size: 12px;
+  color: var(--muted);
+}
+footer {
+  margin: 20px 0 28px;
+}
+dialog {
+  max-width: min(520px, 94%);
+  border: none;
+  border-radius: 18px;
+  padding: 24px;
+  line-height: 1.8;
+}
+dialog::backdrop {
+  background: #10160c77;
+}
+dialog p {
+  margin: 13px 0;
+  font-size: 14px;
+  color: #343833;
+}
+@media (max-width: 1000px) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr) 295px;
+    gap: 12px;
+  }
+  section,
+  .side {
+    padding: 16px;
+  }
+  #desk {
+    padding: 16px;
+    height: 390px;
+  }
+  .switch button {
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 790px) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
+  #desk {
+    height: clamp(278px, 65vw, 480px);
+  }
+  nav span,
+  #desc {
+    display: none;
+  }
+  h1 {
+    font-size: 27px;
+  }
+  .top {
+    margin: 16px 0;
+  }
+  .sheets {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 540px) {
+  nav {
+    height: 60px;
+    gap: 4px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 25px;
+  }
+  nav button,
+  #how {
+    font-size: 12px;
+    padding: 7px 6px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .switch button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  section,
+  .side {
+    padding: 13px;
+  }
+  #desk {
+    margin: 11px -6px;
+    padding: 9px;
+    height: clamp(205px, 62vw, 335px);
+  }
+  p,
+  footer {
+    font-size: 12px;
+  }
+  #cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .card {
+    flex-direction: column;
+    gap: 4px;
+    align-items: start;
+    padding: 9px;
+  }
+}
+@media (max-width: 360px) {
+  #how {
+    font-size: 0;
+  }
+  #how:after {
+    content: "?";
+    font-size: 14px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="38" aria-hidden="true">
+            <path fill="#f6532c" d="M0 0H16V40H0ZM20 0H40V16H20Z M20 20H33V33H20Z" /></svg
+          >FoldGap
+        </div>
+        <span>海报避缝</span>
+        <div class="space"></div>
+        <button id="how">拼贴说明</button><button id="sample">示例</button
+        ><button id="load" class="ink">＋ 导入图片</button
+        ><input type="file" accept="image/png,image/jpeg,image/webp" id="file" hidden />
+      </nav>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <small>POSTER WORKSHOP　/　01</small>
+          <h1>把拼缝移到留白处。</h1>
+        </div>
+        <div id="desc"></div>
+      </div>
+      <div class="panels">
+        <section class="viewer">
+          <div class="row">
+            <h2>拼接预览</h2>
+            <div class="space"></div>
+            <div class="switch">
+              <button id="smart" class="on">智能避缝</button><button id="even">等距参考</button>
+            </div>
+          </div>
+          <div id="desk">
+            <div id="art">
+              <canvas id="poster"></canvas
+              ><svg id="overlay" role="img" aria-label="海报保护区和拼接缝"></svg>
+            </div>
+          </div>
+          <div class="row tools">
+            <label><input type="checkbox" id="visible" checked />显示保护框</label
+            ><span class="space"></span><button id="undo">撤销</button><button id="clear">清空</button>
+          </div>
+          <p>在画面上拖出保护框，标记不能被接缝穿过的区域。虚线表示拼好后能看见的接缝。</p>
+        </section>
+        <section class="side">
+          <div class="row">
+            <h2>打印设置</h2>
+            <div class="space"></div>
+            <button id="reset" class="link">恢复默认</button>
+          </div>
+          <label class="field"
+            >成品宽度 <span><input type="number" id="width" min="25" max="2000" step="1" />mm</span></label
+          >
+          <div id="size"></div>
+          <div class="pair">
+            <label
+              >纸张<select id="paper">
+                <option>A4</option>
+                <option>A3</option>
+                <option>Letter</option>
+              </select></label
+            >
+            <label
+              >方向<select id="orientation">
+                <option value="auto">自动选择</option>
+                <option value="landscape">横向</option>
+                <option value="portrait">纵向</option>
+              </select></label
+            >
+          </div>
+          <div id="fields"></div>
+          <div class="summary">
+            <div class="row"><strong id="pages"></strong><span id="layout"></span></div>
+            <div id="measure"></div>
+            <p id="result" role="status"></p>
+          </div>
+          <button id="export" class="solid">导出拼贴 PDF ↓</button>
+        </section>
+      </div>
+      <section class="sheets">
+        <div class="row">
+          <h2>逐页裁切尺寸</h2>
+          <div class="space"></div>
+          <button class="link" id="save">保存布局 JSON</button>
+        </div>
+        <p>尺寸含搭接区，按行从左到右拼贴。右边一张盖住左边的搭接边，下一行盖住上一行。</p>
+        <div id="cards"></div>
+      </section>
+      <footer>
+        图片在本地处理，导出为白底 JPEG 嵌入 PDF。请按实际大小打印，先量一量页眉的 50 mm 标尺。
+      </footer>
+    </main>
+    <dialog id="help">
+      <h2>从一张图到一面墙</h2>
+      <p>
+        导入 PNG、JPEG 或
+        WebP。拖动鼠标或手指框出重点。设置成品宽度，高度按图片比例计算。智能避缝依次优先减少穿框次数、用纸张数、接缝附近的画面细节。保护距离会向外扩展每一个框。
+      </p>
+      <p>
+        保护框是人工标记，算法不识别人脸或文字。若无法避开，界面会提示冲突。等距参考使用同样纸张和页数，切换时导出也会随之更新。
+      </p>
+      <p>
+        使用支持的纸型，按实际尺寸（100%）打印。先试印一张，量页眉 50 mm
+        标尺。关闭缩放与无边距扩印。如果裁切标记被截断，请增大页边距或调整打印机设置。
+      </p>
+      <p>
+        按每页四角短线裁去白边，别切掉图片本身。按 A1、A2…
+        的顺序，让后一张盖住前一张重复的画面，下一行同理。保护的是最终可见接缝，纸下仍有重复图案。
+      </p>
+      <p>边缘可用范围、缩放和色差取决于打印机。默认示例由程序绘制，可自由打印。</p>
+      <form method="dialog"><button class="ink">知道了</button></form>
+    </dialog>
+    <script>
+      "use strict";
+const FoldGap = (() => {
+  const papers = { A4: [210, 297], A3: [297, 420], Letter: [215.9, 279.4] };
+  // Average RGB edge strength crossing each possible axis-aligned seam.
+  function energy({ width: w, height: h, data }) {
+    const X = new Float64Array(w),
+      Y = new Float64Array(h);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const k = 4 * (y * w + x);
+        for (let c = 0; c < 3; c++) {
+          if (x) X[x] += Math.abs(data[k + c] - data[k - 4 + c]) / (3 * h);
+          if (y) Y[y] += Math.abs(data[k + c] - data[k - 4 * w + c]) / (3 * w);
+        }
+      }
+    return [X, Y];
+  }
+  function score(size, signal, ranges, guard) {
+    const sums = [0];
+    for (const v of signal) sums.push(sums.at(-1) + v);
+    return (p) => {
+      const k = signal.length / size;
+      const i = Math.max(0, Math.floor((p - 1.5) * k)),
+        j = Math.min(signal.length, Math.ceil((p + 1.5) * k));
+      const hits = ranges.reduce(
+        (n, [a, b]) => n + Number(p >= a * size - guard && p <= b * size + guard),
+        0,
+      );
+      return { hits, energy: (sums[j] - sums[i]) / Math.max(1, j - i) };
+    };
+  }
+  function assess(points, cost) {
+    const stats = points.slice(1, -1).map(cost);
+    return {
+      points,
+      parts: points.length - 1,
+      hits: stats.reduce((s, a) => s + a.hits, 0),
+      energy: stats.reduce((s, a) => s + a.energy, 0),
+    };
+  }
+  // Dynamic program over internal cuts on a 1 mm grid. A non-final tile
+  // prints overlap beyond its nominal edge. The last tile needs no overhang.
+  function axis(size, capacity, overlap, cost, min = 25) {
+    if (size <= capacity) return assess([0, size], cost);
+    if (size > 4000 || capacity < min + overlap + 1 || min < 1) throw Error("纸幅不足或尺寸过大。");
+    const last = Math.ceil(size),
+      dp = [{ hits: 0, parts: 0, energy: 0, prev: -1 }];
+    for (let k = 1; k <= last; k++) {
+      const end = k === last ? size : k,
+        cap = capacity - (k === last ? 0 : overlap);
+      let prev = -1,
+        winner = null;
+      for (let j = Math.max(0, Math.ceil(end - cap - 1e-8)); j <= end - min + 1e-8; j++) {
+        const q = dp[j];
+        if (!q) continue;
+        if (
+          !winner ||
+          q.hits < winner.hits ||
+          (q.hits === winner.hits &&
+            (q.parts < winner.parts || (q.parts === winner.parts && q.energy < winner.energy)))
+        ) {
+          winner = q;
+          prev = j;
+        }
+      }
+      if (winner) {
+        const here = k === last ? { hits: 0, energy: 0 } : cost(k);
+        dp[k] = {
+          hits: winner.hits + here.hits,
+          parts: winner.parts + 1,
+          energy: winner.energy + here.energy,
+          prev,
+        };
+      }
+    }
+    if (!dp[last]) throw Error("不能按当前边距分割，请换纸或减小尺寸。");
+    const points = [size];
+    for (let j = dp[last].prev; j > 0; j = dp[j].prev) points.push(j);
+    points.push(0);
+    return assess(points.reverse(), cost);
+  }
+  function solve(config, signals, regions = []) {
+    const { width, height, paper, margin, overlap, orientation, guard } = config;
+    const valid = (n, lo, hi) => Number.isFinite(n) && n >= lo && n <= hi;
+    if (
+      !Object.hasOwn(papers, paper) ||
+      !["auto", "portrait", "landscape"].includes(orientation) ||
+      !valid(width, 25, 2000) ||
+      !valid(height, 25, 3000) ||
+      !valid(margin, 12, 30) ||
+      !valid(overlap, 0, 15) ||
+      !valid(guard, 0, 10)
+    )
+      throw Error("请检查成品尺寸、纸型、边距和搭接宽度。高度须在 25–3000 mm 之间。");
+    if (
+      !regions.every((a) => a.length === 4 && a.every((x) => valid(x, 0, 1)) && a[2] > a[0] && a[3] > a[1])
+    )
+      throw Error("保护框超出了画面。");
+    const costs = [width, height].map((d, i) =>
+      score(
+        d,
+        signals[i],
+        regions.map((a) => [a[i], a[i + 2]]),
+        guard,
+      ),
+    );
+    function make(landscape) {
+      const [pw, ph] = landscape ? papers[paper].slice().reverse() : papers[paper];
+      const dims = [width, height],
+        caps = [pw - 2 * margin, ph - 2 * margin];
+      const axes = dims.map((d, i) => axis(d, caps[i], overlap, costs[i]));
+      const even = dims.map((d, i) => {
+        const count = axes[i].parts,
+          step = Math.min(d / count, caps[i] - overlap);
+        return assess([0, ...Array.from({ length: count - 1 }, (_, j) => (j + 1) * step), d], costs[i]);
+      });
+      const pack = ([x, y]) => ({
+        x,
+        y,
+        hits: x.hits + y.hits,
+        energy: x.energy + y.energy,
+        pages: x.parts * y.parts,
+      });
+      return { landscape, pw, ph, smart: pack(axes), even: pack(even) };
+    }
+    const plans = orientation === "auto" ? [make(false), make(true)] : [make(orientation === "landscape")];
+    plans.sort(({ smart: a }, { smart: b }) => a.hits - b.hits || a.pages - b.pages || a.energy - b.energy);
+    const best = plans[0];
+    if (best.smart.pages > 100) throw Error("需要超过 100 张纸，请缩小尺寸或减少保护框。");
+    return { ...best, config };
+  }
+  function tiles(plan, mode = "smart") {
+    const { x, y } = plan[mode],
+      cells = [],
+      o = plan.config.overlap;
+    for (let r = 0; r < y.parts; r++)
+      for (let c = 0; c < x.parts; c++) {
+        const u = x.points[c],
+          v = y.points[r],
+          w = x.points[c + 1] - u,
+          h = y.points[r + 1] - v;
+        cells.push({
+          id: (r < 26 ? String.fromCharCode(65 + r) : "R" + (r + 1) + "-") + (c + 1),
+          r,
+          c,
+          u,
+          v,
+          w,
+          h,
+          printW: w + (c + 1 < x.parts ? o : 0),
+          printH: h + (r + 1 < y.parts ? o : 0),
+        });
+      }
+    return cells;
+  }
+  // Keep one full-resolution JPEG XObject. Each page clips and translates it
+  // in physical millimetres, avoiding independent per-tile image resampling.
+  function pdf(plan, mode, jpeg, iw, ih) {
+    const { width, height, overlap } = plan.config,
+      { pw, ph } = plan;
+    const cells = tiles(plan, mode);
+    const data = [],
+      offsets = [0],
+      encoder = new TextEncoder();
+    let pos = 0;
+    const put = (b) => {
+      if (typeof b === "string") b = encoder.encode(b);
+      data.push(b);
+      pos += b.length;
+    };
+    const begin = (id) => {
+      offsets[id] = pos;
+      put(id + " 0 obj\n");
+    };
+    const end = () => put("\nendobj\n");
+    const obj = (id, str) => {
+      begin(id);
+      put(str);
+      end();
+    };
+    const pt = (x) => +((x * 72) / 25.4).toFixed(5);
+    const nf = (x) => Number(x.toFixed(2));
+    put("%PDF-1.5\n");
+    put(new Uint8Array([37, 200, 217, 203, 224, 10]));
+    obj(1, "<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>");
+    obj(
+      2,
+      "<< /Type /Pages /Count " +
+        cells.length +
+        " /Kids [" +
+        cells.map((_, i) => 5 + i * 2 + " 0 R").join(" ") +
+        "] >>",
+    );
+    begin(3);
+    put(
+      "<< /Type /XObject /Subtype /Image /Width " +
+        iw +
+        " /Height " +
+        ih +
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+        jpeg.length +
+        " >>\nstream\n",
+    );
+    put(jpeg);
+    put("\nendstream");
+    end();
+    obj(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+    cells.forEach(({ id, u, v, w, h, printW, printH }, i) => {
+      const page = 5 + i * 2,
+        l = (pw - printW) / 2,
+        t = (ph - printH) / 2,
+        right = l + printW,
+        b = t + printH;
+      obj(
+        page,
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
+          pt(pw) +
+          " " +
+          pt(ph) +
+          "] /Resources << /Font << /F1 4 0 R >> /XObject << /Art 3 0 R >> >> /Contents " +
+          (page + 1) +
+          " 0 R >>",
+      );
+      let s =
+        "q\n" +
+        [pt(l), pt(ph - b), pt(printW), pt(printH)].join(" ") +
+        " re W n\n" +
+        [pt(width), 0, 0, pt(height), pt(l - u), pt(ph - t + v - height)].join(" ") +
+        " cm\n/Art Do\nQ\n0.45 w 0.12 G\n";
+      const line = (x, y, a, b) => {
+        s += pt(x) + " " + pt(ph - y) + " m " + pt(a) + " " + pt(ph - b) + " l S\n";
+      };
+      for (const x of [l, right]) {
+        line(x, t - 4, x, t - 1);
+        line(x, b + 1, x, b + 4);
+      }
+      for (const y of [t, b]) {
+        line(l - 4, y, l - 1, y);
+        line(right + 1, y, right + 4, y);
+      }
+      const text = (x, y, n, label) => {
+        s += "BT /F1 " + n + " Tf " + pt(x) + " " + pt(ph - y) + " Td (" + label + ") Tj ET\n";
+      };
+      text(
+        14,
+        7,
+        9,
+        "FOLDGAP   /   " + id + "    +    " + (i + 1) + " of " + cells.length + "    /    PRINT AT 100%",
+      );
+      const start = pw - 64;
+      line(start, 6, start + 50, 6);
+      line(start, 5, start, 7);
+      line(start + 50, 5, start + 50, 7);
+      text(start - 12, 7, 8, "50 mm");
+      text(
+        14,
+        ph - 7,
+        8,
+        "CUT   " +
+          nf(printW) +
+          " x " +
+          nf(printH) +
+          " mm       /       OVERLAP   RIGHT " +
+          nf(printW - w) +
+          " mm    BOTTOM " +
+          nf(printH - h) +
+          " mm",
+      );
+      begin(page + 1);
+      put("<< /Length " + encoder.encode(s).length + " >>\nstream\n" + s + "endstream");
+      end();
+    });
+    const start = pos;
+    put("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+    for (const o of offsets.slice(1)) put(String(o).padStart(10, "0") + " 00000 n \n");
+    put("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + start + "\n%%EOF\n");
+    return new Blob(data, { type: "application/pdf" });
+  }
+  return { energy, score, axis, solve, tiles, pdf, papers };
+})();
+if (typeof module !== "undefined") module.exports = FoldGap;
+
+    </script>
+    <script>
+      "use strict";
+const G = FoldGap,
+  $ = (id) => document.getElementById(id),
+  canvas = $("poster");
+let plan,
+  regions = [],
+  mode = "smart",
+  signals,
+  drag,
+  stamp = 0,
+  filename;
+const mm = (x) => +x.toFixed(2);
+function illustration() {
+  canvas.width = 3000;
+  canvas.height = 2000;
+  const c = canvas.getContext("2d", { willReadFrequently: true });
+  c.save();
+  c.scale(2.5, 2.5);
+  let seed = 81;
+  const rand = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const box = (x, y, w, h, col) => {
+    c.fillStyle = col;
+    c.fillRect(x, y, w, h);
+  };
+  const label = (s, x, y, font, color) => {
+    c.fillStyle = color;
+    c.font = font;
+    c.fillText(s, x, y);
+  };
+  const path = (d, color) => {
+    c.fillStyle = color;
+    c.fill(new Path2D(d));
+  };
+  const ink = "#162f39",
+    cream = "#fff3d9",
+    red = "#f3542e";
+  box(0, 0, 1200, 800, cream);
+  c.save();
+  c.beginPath();
+  c.rect(30, 30, 1140, 685);
+  c.clip();
+  const gradient = c.createLinearGradient(0, 30, 0, 550);
+  gradient.addColorStop(0, "#ffd293");
+  gradient.addColorStop(0.72, "#f6b178");
+  gradient.addColorStop(1, "#e57857");
+  box(30, 30, 1140, 685, gradient);
+  c.fillStyle = red;
+  c.beginPath();
+  c.arc(600, 204, 72, 0, 2 * Math.PI);
+  c.fill();
+  function ridge(points, color, fuzz) {
+    c.beginPath();
+    c.moveTo(points[0][0], 715);
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i - 1],
+        [u, v] = points[i];
+      for (let t = x; t < u; t += 1.5) c.lineTo(t, y + ((v - y) * (t - x)) / (u - x) - rand() * fuzz);
+    }
+    c.lineTo(1200, 715);
+    c.closePath();
+    c.fillStyle = color;
+    c.fill();
+  }
+  for (let i = 0; i < 23; i++) {
+    const x = rand() * 1100,
+      y = 175 + rand() * 140;
+    if (x > 340 && x < 680) continue;
+    box(x, y, 35 + rand() * 130, 1 + rand() * 4, "#ffe4afaa");
+  }
+  ridge(
+    [
+      [0, 305],
+      [100, 260],
+      [290, 322],
+      [420, 256],
+      [510, 312],
+      [703, 214],
+      [764, 254],
+      [887, 135],
+      [990, 203],
+      [1050, 164],
+      [1200, 276],
+    ],
+    "#c26954",
+    6,
+  );
+  path("M748 260L887 135L969 190L917 176L897 192L878 168L859 206L843 191Z", cream);
+  ridge(
+    [
+      [0, 240],
+      [128, 354],
+      [256, 319],
+      [328, 352],
+      [440, 314],
+      [537, 344],
+      [628, 278],
+      [717, 319],
+      [925, 228],
+      [1023, 263],
+      [1200, 168],
+    ],
+    "#735059",
+    9,
+  );
+  ridge(
+    [
+      [0, 342],
+      [125, 309],
+      [266, 355],
+      [350, 349],
+      [415, 359],
+      [490, 330],
+      [553, 358],
+      [670, 324],
+      [770, 351],
+      [927, 308],
+      [1150, 227],
+      [1200, 241],
+    ],
+    "#31545b",
+    8,
+  );
+  box(20, 366, 1170, 350, "#ffb270");
+  for (let j = 0; j < 620; j++) {
+    const x = rand() * 1200,
+      y = 366 + rand() * 320;
+    box(x, y, rand() * 80, rand() * 3, rand() < 0.5 ? "#da714a55" : "#ffeab060");
+  }
+  for (let i = 0; i < 70; i++) {
+    const y = 366 + i * 3.4,
+      w = (35 + rand() * 88) * (1 + i / 140);
+    box(600 - w * 0.5 + rand() * 29 - 13, y, w, rand() * 3 + 1, "#ffe4a6");
+  }
+  path("M235 414Q275 420 341 409L325 424H255Z M282 367V410H251Z M288 379V408H316Z", ink);
+  box(284, 363, 2, 51, ink);
+  box(244, 431, 88, 2, "#80493a");
+  ridge(
+    [
+      [0, 437],
+      [115, 469],
+      [318, 537],
+      [530, 599],
+      [690, 602],
+      [815, 550],
+      [998, 471],
+      [1200, 435],
+    ],
+    "#24545b",
+    5,
+  );
+  function forest(x1, x2, y1, y2, dy, col, count) {
+    for (let i = 0; i < count; i++) {
+      const t = rand(),
+        x = x1 + t * (x2 - x1),
+        y = y1 + (y2 - y1) * t,
+        h = 25 + (1 - t) * dy * rand();
+      c.save();
+      c.translate(x, y);
+      c.scale(h / 105, h / 105);
+      path("M0 -100L-9 -66H-5L-17 -43H-10L-24 -16H-3V4H3V-16H24L10 -43H17L5 -66H9Z", col);
+      c.restore();
+    }
+  }
+  forest(1190, 674, 450, 618, 178, "#24545b", 85);
+  forest(0, 485, 448, 605, 155, "#24545b", 82);
+  ridge(
+    [
+      [0, 545],
+      [180, 598],
+      [455, 640],
+      [610, 675],
+      [844, 597],
+      [1010, 582],
+      [1200, 491],
+    ],
+    ink,
+    6,
+  );
+  forest(1180, 762, 537, 648, 193, ink, 64);
+  forest(0, 390, 571, 662, 140, ink, 64);
+  for (const [x, y, s] of [
+    [421, 191, 0.7],
+    [462, 162, 0.9],
+    [406, 147, 0.56],
+    [707, 131, 0.61],
+    [756, 102, 0.77],
+  ]) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    path("M-23 -6Q-10 -9 0 1Q6 -10 26 -12Q8 -7 1 7Q-8 -3 -23 -6", ink);
+    c.restore();
+  }
+  label("NORTH", 64, 140, "900 100px Arial", ink);
+  label("S O U N D    /    0 8", 71, 180, "bold 22px Arial", ink);
+  label("F I E L D    N O T E S      •      V O L .   0 1", 70, 682, "bold 18px Arial", cream);
+  c.restore();
+  label("LAKE AT DUSK", 32, 766, "bold 32px Arial", ink);
+  label("S T U D Y    I N    A M B E R    &    B L U E", 716, 763, "bold 18px Arial", ink);
+  box(1132, 741, 36, 26, red);
+  c.restore();
+  const pixels = c.getImageData(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const delta = (rand() - 0.5) * 14;
+    for (let k = 0; k < 3; k++) pixels.data[i + k] += delta;
+  }
+  c.putImageData(pixels, 0, 0);
+}
+function ingest(title, boxes) {
+  const small = document.createElement("canvas"),
+    scale = Math.min(1, 1200 / Math.max(canvas.width, canvas.height));
+  small.width = Math.max(1, Math.round(canvas.width * scale));
+  small.height = Math.max(1, Math.round(canvas.height * scale));
+  const ctx = small.getContext("2d");
+  ctx.drawImage(canvas, 0, 0, small.width, small.height);
+  signals = G.energy(ctx.getImageData(0, 0, small.width, small.height));
+  filename = title;
+  regions = boxes;
+  mode = "smart";
+  $("visible").checked = true;
+  $("desc").textContent = title + "   /   " + canvas.width + " × " + canvas.height + " px";
+  reset();
+}
+function reset() {
+  $("width").value = Math.min(462, Math.floor((2900 * canvas.width) / canvas.height));
+  $("paper").value = "A4";
+  $("orientation").value = "auto";
+  for (const [key, val] of [
+    ["margin", 16],
+    ["overlap", 8],
+    ["guard", 2],
+  ])
+    $(key).value = val;
+  mode = "smart";
+  compute();
+}
+function example() {
+  stamp++;
+  illustration();
+  ingest("暮色湖畔", [
+    [0.435, 0.154, 0.565, 0.354],
+    [0.186, 0.446, 0.292, 0.548],
+  ]);
+}
+function compute() {
+  const width = +$("width").value,
+    height = (width * canvas.height) / canvas.width;
+  const config = { width, height, paper: $("paper").value, orientation: $("orientation").value };
+  for (const key of ["margin", "overlap", "guard"]) {
+    config[key] = +$(key).value;
+    $("val" + key).textContent = config[key] + " mm";
+  }
+  try {
+    plan = G.solve(config, signals, regions);
+    render();
+  } catch (e) {
+    plan = null;
+    for (const key of ["pages", "measure", "layout", "cards", "size"]) $(key).textContent = "";
+    $("result").textContent = e.message;
+    $("result").className = "warn";
+    $("export").disabled = $("save").disabled = true;
+    draw();
+  }
+}
+function draw(draft = null) {
+  const desk = $("desk"),
+    pad = parseFloat(getComputedStyle(desk).paddingLeft);
+  const scale = Math.min(
+    (desk.clientWidth - 2 * pad) / canvas.width,
+    (desk.clientHeight - 2 * pad) / canvas.height,
+  );
+  const w = canvas.width * scale,
+    h = canvas.height * scale;
+  $("art").style.width = w + "px";
+  $("art").style.height = h + "px";
+  $("overlay").setAttribute("viewBox", "0 0 " + w + " " + h);
+  let s = "";
+  if (plan) {
+    const q = plan[mode],
+      { width, height } = plan.config;
+    const line = (x, y, u, v) =>
+      '<path d="M' +
+      x +
+      " " +
+      y +
+      " L" +
+      u +
+      " " +
+      v +
+      '" stroke="white" stroke-width="3" opacity=".86"/><path d="M' +
+      x +
+      " " +
+      y +
+      " L" +
+      u +
+      " " +
+      v +
+      '" stroke="#152422" stroke-width="1.65" stroke-dasharray="5 4"/>';
+    for (const x of q.x.points.slice(1, -1)) s += line((x * w) / width, 0, (x * w) / width, h);
+    for (const y of q.y.points.slice(1, -1)) s += line(0, (y * h) / height, w, (y * h) / height);
+    for (const t of G.tiles(plan, mode)) {
+      if ((t.w * w) / width < 37 || (t.h * h) / height < 28) continue;
+      s +=
+        '<g transform="translate(' +
+        ((t.u * w) / width + 6) +
+        " " +
+        ((t.v * h) / height + 6) +
+        ')"><rect width="27" height="18" rx="4" fill="#162820" opacity=".84"/><text x="13.5" y="13" text-anchor="middle" font-size="11" fill="white" font-family="monospace">' +
+        t.id +
+        "</text></g>";
+    }
+  }
+  const boxes = $("visible").checked ? regions.slice() : [];
+  if (draft) boxes.push(draft);
+  for (const [x, y, r, b] of boxes) {
+    const d = "M" + x * w + " " + y * h + "H" + r * w + "V" + b * h + "H" + x * w + "Z";
+    s +=
+      '<path d="' +
+      d +
+      '" stroke="#102d32" stroke-width="3" fill="#a2ffd1" fill-opacity=".07"/><path d="' +
+      d +
+      '" stroke="#81ffd9" stroke-width="1.7" fill="none"/>';
+    for (const u of [x, r])
+      for (const v of [y, b])
+        s +=
+          '<rect x="' +
+          (u * w - 2.6) +
+          '" y="' +
+          (v * h - 2.6) +
+          '" width="5.2" height="5.2" stroke="#173e3d" fill="#d0fff4"/>';
+  }
+  $("overlay").innerHTML = s;
+}
+function render() {
+  const q = plan[mode],
+    { width, height, paper } = plan.config;
+  $("export").disabled = $("save").disabled = false;
+  $("size").textContent =
+    mm(width) + " × " + mm(height) + " mm   ·   " + Math.round((canvas.width * 25.4) / width) + " ppi";
+  $("pages").textContent = q.pages + " 张 " + paper;
+  $("layout").textContent =
+    (plan.landscape ? "横向" : "纵向") + " · " + q.x.parts + " 列 × " + q.y.parts + " 行";
+  $("measure").textContent = "穿框 " + q.hits + " 次  /  " + regions.length + " 个保护区";
+  $("result").className = q.hits ? "warn" : "";
+  $("result").textContent =
+    (mode === "smart"
+      ? "同页数等距参考穿框 " + plan.even.hits + " 次。"
+      : "智能避缝穿框 " + plan.smart.hits + " 次。") +
+    (q.hits
+      ? "当前接缝进入了保护区或保护距离。"
+      : regions.length
+        ? "已避开全部保护区。"
+        : "拖动可添加需要保护的区域。");
+  for (const k of ["smart", "even"]) $(k).classList.toggle("on", k === mode);
+  $("undo").disabled = $("clear").disabled = !regions.length;
+  $("export").textContent = "导出" + (mode === "smart" ? "避缝" : "等距") + " PDF ↓";
+  draw();
+  const cards = $("cards");
+  cards.replaceChildren();
+  for (const t of G.tiles(plan, mode)) {
+    const card = document.createElement("div");
+    card.className = "card";
+    const thumb = document.createElement("canvas"),
+      k = canvas.width / width;
+    const ratio = 125 / Math.max(t.printW, t.printH);
+    thumb.width = Math.max(1, Math.round(t.printW * ratio));
+    thumb.height = Math.max(1, Math.round(t.printH * ratio));
+    thumb
+      .getContext("2d")
+      .drawImage(canvas, t.u * k, t.v * k, t.printW * k, t.printH * k, 0, 0, thumb.width, thumb.height);
+    card.innerHTML =
+      "<div><b>" +
+      t.id +
+      "</b><br>" +
+      mm(t.printW) +
+      " × " +
+      mm(t.printH) +
+      " mm<br>右搭 " +
+      mm(t.printW - t.w) +
+      " · 下搭 " +
+      mm(t.printH - t.h) +
+      "</div>";
+    card.prepend(thumb);
+    cards.append(card);
+  }
+}
+function point(e) {
+  const r = $("art").getBoundingClientRect(),
+    unit = (x) => Math.max(0, Math.min(1, x));
+  return [unit((e.clientX - r.left) / r.width), unit((e.clientY - r.top) / r.height)];
+}
+function box(e) {
+  const [a, b] = point(e),
+    [x, y] = drag;
+  return [Math.min(a, x), Math.min(b, y), Math.max(a, x), Math.max(b, y)];
+}
+$("art").onpointerdown = (e) => {
+  if (e.button !== 0) return;
+  drag = point(e);
+  $("art").setPointerCapture(e.pointerId);
+};
+$("art").onpointermove = (e) => {
+  if (drag) draw(box(e));
+};
+$("art").onpointercancel = () => {
+  drag = null;
+  draw();
+};
+$("art").onpointerup = (e) => {
+  if (!drag) return;
+  const q = box(e);
+  drag = null;
+  if (q[2] - q[0] > 0.008 && q[3] - q[1] > 0.008) {
+    regions.push(q);
+    $("visible").checked = true;
+    mode = "smart";
+    compute();
+  } else draw();
+};
+$("fields").innerHTML = [
+  ["margin", "页边距", 12, 30],
+  ["overlap", "搭接宽度", 0, 15],
+  ["guard", "保护距离", 0, 10],
+]
+  .map(
+    ([key, label, lo, hi]) =>
+      "<label>" +
+      label +
+      '<output id="val' +
+      key +
+      '"></output><input type="range" id="' +
+      key +
+      '" min="' +
+      lo +
+      '" max="' +
+      hi +
+      '"></label>',
+  )
+  .join("");
+for (const k of ["width", "paper", "orientation", "margin", "overlap", "guard"]) $(k).oninput = compute;
+for (const k of ["smart", "even"])
+  $(k).onclick = () => {
+    if (plan) {
+      mode = k;
+      render();
+    }
+  };
+$("visible").onchange = () => draw();
+$("undo").onclick = () => {
+  regions.pop();
+  compute();
+};
+$("clear").onclick = () => {
+  regions = [];
+  compute();
+};
+$("reset").onclick = reset;
+$("sample").onclick = example;
+$("how").onclick = () => $("help").showModal();
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  const id = ++stamp;
+  try {
+    if (f.size > 40 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(f.type))
+      throw Error();
+    const pic = await createImageBitmap(f);
+    if (stamp !== id) {
+      pic.close();
+      return;
+    }
+    if (pic.width * pic.height > 24000000 || Math.max(pic.width, pic.height) > 10000) {
+      pic.close();
+      throw Error();
+    }
+    canvas.width = pic.width;
+    canvas.height = pic.height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(pic, 0, 0);
+    pic.close();
+    ingest(f.name, []);
+  } catch {
+    $("result").className = "warn";
+    $("result").textContent =
+      "导入失败，请选用 40 MiB、2400 万像素以内的 PNG、JPEG 或 WebP，最长边不超过 10000 px。";
+  }
+};
+function save(blob, ext) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "FoldGap." + ext;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("save").onclick = () =>
+  save(
+    new Blob([JSON.stringify({ version: 1, mode, regions, plan, tiles: G.tiles(plan, mode) }, null, 2)], {
+      type: "application/json",
+    }),
+    "json",
+  );
+$("export").onclick = async () => {
+  const p = plan,
+    m = mode,
+    w = canvas.width,
+    h = canvas.height;
+  try {
+    const data = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.975));
+    if (!data || data.type !== "image/jpeg") throw Error();
+    save(G.pdf(p, m, new Uint8Array(await data.arrayBuffer()), w, h), "pdf");
+  } catch {
+    $("result").textContent = "无法编码 PDF，请减小原图尺寸后重试。";
+  }
+};
+window.addEventListener("resize", () => draw());
+example();
+
+    </script>
+  </body>
+</html>

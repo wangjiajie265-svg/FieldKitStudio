@@ -1,0 +1,51 @@
+"""Run a local loopback check or pass --url for the deployed smoke test."""
+import argparse
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+from threading import Thread
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+
+parser=argparse.ArgumentParser()
+parser.add_argument("--url")
+parser.add_argument("--channel")
+args=parser.parse_args()
+root=Path(__file__).resolve().parents[1]
+if not args.url:
+    server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(root/"docs")))
+    Thread(target=server.serve_forever,daemon=True).start()
+    args.url="http://127.0.0.1:%d/" % server.server_port
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(channel=args.channel)
+    page=browser.new_page()
+    errors=[]
+    page.on("pageerror",lambda e: errors.append(str(e)))
+    page.on("request",lambda req: errors.append(req.url) if req.url.startswith("http") and
+            urlparse(req.url).netloc!=urlparse(args.url).netloc else None)
+    page.set_default_timeout(12000)
+    page.goto(args.url)
+    for w in [320,390,768,1024,1400]:
+        page.set_viewport_size({"width":w,"height":920})
+        for lang in range(2):
+            page.locator("#lang").click()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    for name,ready in [("FoldGap","#export:enabled"),("DriftSplice","#export:enabled"),
+                       ("CourtPatch","#choices .on"),("OhmPair","#chart svg")]:
+        page.locator(".picks a[href='#"+name+"']").click()
+        page.locator('#download[download="'+name+'.html"]').wait_for()
+        page.locator("#shot").evaluate("(el) => el.decode()")
+        with page.expect_download() as event:
+            page.locator("#download").click()
+        assert event.value.path().read_bytes()==(root/"docs/apps"/(name+".html")).read_bytes()
+        page.locator("#go").click()
+        page.locator(ready).wait_for()
+        assert name in page.title()
+        print(page.title(),flush=True)
+        page.go_back()
+        assert page.url.endswith("#"+name)
+    assert not errors,errors
+    browser.close()
+if args.url.startswith("http://127.0.0.1"):
+    server.shutdown()

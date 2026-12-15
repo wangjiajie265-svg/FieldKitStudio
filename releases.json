@@ -1,0 +1,30 @@
+[
+  {
+    "name": "FoldGap",
+    "version": "0.1.0",
+    "revision": "3e92aac269650bf4ef346828df1cc32fde29e341",
+    "sha256": "674589d72771cf31bac9d02bb3f69d80b7b1efdb1f232e0d482bfed948711269",
+    "preview": "8c48fd234e5ff2047249af8ec661d081f53d95a8e8a6fdf756a793137a3f1467"
+  },
+  {
+    "name": "DriftSplice",
+    "version": "0.1.0",
+    "revision": "4d155d4cafbf47cb25ccb643a5fbd8ba86eb8af8",
+    "sha256": "b393907ed6cf8c3f4dd25a909ff3f02de33b0646c48b373a6101e733a4818dd2",
+    "preview": "9664597586fd320e44605d03e923a3cbc7160cff9c12fc3bd529f0eb8f17a2f8"
+  },
+  {
+    "name": "CourtPatch",
+    "version": "0.1.0",
+    "revision": "819e281ec5c5680aa7a7f3eb425c33be2809394a",
+    "sha256": "3e3bccd3e8b3ebb5463b3b0e1f3a4907c72128c0bcbeb38d978d1c1924d7010a",
+    "preview": "c255f2a3b3e2ff28f12724fbd9b06612f4fa6d8bc7d760e0108ad2b107ea2494"
+  },
+  {
+    "name": "OhmPair",
+    "version": "0.1.0",
+    "revision": "9545d344fbd4a438e3cfcfedd47fb1bdb85d0978",
+    "sha256": "cf6893e51120205e6d0b16e594d24de3c8daf74fc9b2d34637d84e3095cdfcd9",
+    "preview": "85c29c065155b013c41948a941b88d4c7eb70859ac9fedc2625ca2e59664e769"
+  }
+]

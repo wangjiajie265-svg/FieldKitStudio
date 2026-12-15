@@ -1,0 +1,24 @@
+"""Check pinned files. --upstream additionally checks anonymous GitHub downloads."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import urllib.request
+
+root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser()
+parser.add_argument("--upstream",action="store_true")
+options = parser.parse_args()
+manifest = json.loads((root/"releases.json").read_text())
+assert {item["name"] for item in manifest} == {"FoldGap","CourtPatch","OhmPair","DriftSplice"}
+for item in manifest:
+    name = item["name"]
+    app = (root/"docs/apps"/(name+".html")).read_bytes()
+    shot = (root/"docs/images"/(name+".png")).read_bytes()
+    assert hashlib.sha256(app).hexdigest() == item["sha256"]
+    assert hashlib.sha256(shot).hexdigest() == item["preview"]
+    if options.upstream:
+        link = f"https://github.com/wangjiajie265-svg/{name}/releases/download/v{item['version']}/{name}.html"
+        with urllib.request.urlopen(link,timeout=50) as stream:
+            assert stream.read() == app
+    print("OK",name)
