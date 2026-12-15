@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "WingRelay",
+    "#1c1e24",
+    "#ff926b",
+    [
+      "后台换麦表",
+      "THEATRE",
+      "按登台时段和后台工位安排手持麦，检查临时停工的影响，导出交接单。",
+      "点击工位行第 5 格，观察最少用麦量如何从 5 支变成 6 支。",
+    ],
+    [
+      "Backstage mic planner",
+      "THEATRE",
+      "Fit handoffs into staffed slots, test closures and print a running order with a mic plot.",
+      "Close the preparation slot at minute five and watch the minimum rise from five units to six.",
+    ],
+  ],
+  [
+    "BankFugue",
+    "#222339",
+    "#c0ff59",
+    [
+      "共享内存布局",
+      "CUDA",
+      "追踪线程和存储体映射，搜索 2²⁵ 种变换，导出 CUDA 索引并独立穷举复核。",
+      "选「副对角」，在补一列与搜索结果之间切换，观察 32 条线程如何分流。",
+    ],
+    [
+      "Shared memory layout",
+      "CUDA",
+      "Trace warp-to-bank mappings, search 2²⁵ XOR layouts, export CUDA and independently verify the result.",
+      "Pick the anti-diagonal read and compare a padded tile with the synthesized layout.",
+    ],
+  ],
+  [
+    "LumaSweep",
+    "#291828",
+    "#ffbf80",
+    [
+      "长曝光光绘",
+      "LIGHT",
+      "从紫色光迹估算手的移动速度，重排发光顺序并补偿亮度，用手机画出长曝光图案。",
+      "切到未校正观察鱼尾，再用示例紫线模拟拍摄时的挥动速度。",
+    ],
+    [
+      "Motion-corrected light painting",
+      "LIGHT",
+      "Read a rising calibration trace, adjust geometry and light output, and paint a long exposure with a phone.",
+      "Compare the koi tail before correction and sample the magenta calibration trace.",
+    ],
+  ],
+  [
+    "PinchScope",
+    "#3f49df",
+    "#e6eafd",
+    [
+      "响应式遮挡检查",
+      "QA",
+      "逐像素检查按钮命中情况，标出短暂遮挡，给出覆盖所有连续问题区间的最少复现宽度。",
+      "选 724 px 查看「下一集」被挡住的位置，再增加一个像素检查变化。",
+    ],
+    [
+      "Responsive hit testing",
+      "QA",
+      "Locate narrow hit-test failures and compute the fewest integer widths needed to reproduce all observed intervals.",
+      "Inspect the next-episode button at 724 px and advance one pixel to see the overlap disappear.",
+    ],
+  ],
+  [
     "ReplayContour",
     "#102343",
     "#d9e5ff",

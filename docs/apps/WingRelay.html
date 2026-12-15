@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WingRelay · 后台换麦表</title>
+    <style>
+      :root {
+  --paper: #f5f3ec;
+  --ink: #1c1e24;
+  --soft: #646774;
+  --line: #cecfc8;
+  --red: #eb5034;
+  --dark: #191c24;
+  font:
+    14px/1.5 "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  width: min(1260px, 94%);
+}
+header,
+nav,
+.brand,
+.lead,
+#numbers,
+.row,
+.options,
+.options label,
+.plotHead,
+.plotFoot,
+.legend,
+#compare button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header {
+  padding: 20px 0;
+  border-bottom: 2px solid var(--ink);
+}
+.brand strong {
+  font:
+    900 italic 26px/1 Arial,
+    sans-serif;
+  letter-spacing: -0.055em;
+}
+.brand span {
+  border-left: 1px solid var(--line);
+  padding-left: 13px;
+}
+button,
+select,
+input,
+textarea {
+  border: 1px solid #c0c2bd;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+select,
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button {
+  padding: 9px 15px;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: 0.16s;
+}
+button:enabled:hover {
+  background: #e7e4db;
+}
+button.dark {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+button.dark:enabled:hover {
+  background: #3d404b;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+.scroller:focus-visible {
+  outline: 3px solid #207eb7;
+  outline-offset: 1px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+small {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+h1 {
+  font-size: clamp(24px, 3vw, 39px);
+  margin-top: 3px;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 20px;
+}
+h3 {
+  margin: 18px 0 5px;
+}
+.lead {
+  margin: 28px 0;
+}
+.lead small {
+  color: #ba431f;
+}
+#numbers {
+  gap: 26px;
+  white-space: nowrap;
+}
+#numbers > div {
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 12px;
+}
+#numbers span {
+  display: block;
+  font-size: 13px;
+}
+#numbers strong {
+  font: 800 37px/1.15 Arial;
+  color: var(--ink);
+}
+#numbers > div:nth-child(2) strong {
+  color: var(--red);
+}
+.options {
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+  justify-content: flex-start;
+  gap: clamp(15px, 3.3vw, 50px);
+  flex-wrap: wrap;
+}
+.options label {
+  gap: 7px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+select,
+input,
+textarea {
+  padding: 7px 9px;
+  background: #fffdf8;
+}
+.options select,
+.options input {
+  font-weight: 600;
+  padding: 6px;
+  width: 63px;
+  text-align: center;
+}
+.options input {
+  width: 68px;
+}
+#reset {
+  margin-left: auto;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#status {
+  margin: 13px 0;
+  color: #515763;
+  font-size: 13px;
+}
+#status.short,
+#problem {
+  color: #a73625;
+  font-weight: 600;
+}
+.plot {
+  padding: 20px 24px 14px;
+  border-radius: 18px;
+  background: var(--dark);
+  color: #fff;
+  box-shadow: 0 15px 28px #36333715;
+}
+.plotHead {
+  font-weight: 600;
+  font-size: 16px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #3c414f;
+}
+.live {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff764a;
+  margin: 0 8px 2px 0;
+  box-shadow: 0 0 10px #f9714c70;
+}
+#duration {
+  font-size: 12px;
+  font-weight: 400;
+  color: #b7bdce;
+  letter-spacing: 0;
+  margin-left: 14px;
+}
+.legend {
+  font-size: 12px;
+  gap: 22px;
+  color: #cfd3e1;
+  font-weight: 400;
+}
+.legend span:nth-child(2) {
+  color: #ffbb71;
+}
+.scroller {
+  overflow-x: auto;
+  scrollbar-color: #636776 #202530;
+  scrollbar-width: thin;
+}
+#board {
+  min-width: var(--width);
+  padding: 10px 0;
+}
+.lane {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  color: #dce2ef;
+  height: 49px;
+}
+.lane > div:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--dark);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  font:
+    600 15px "Segoe UI",
+    sans-serif;
+}
+.lane.axis,
+.lane.staff {
+  height: 43px;
+}
+.lane.axis > div:first-child,
+.lane.staff > div:first-child {
+  font-size: 12px;
+  color: #acb3c2;
+}
+.lane .track {
+  position: relative;
+  border-top: 1px solid #292e38;
+  background: linear-gradient(90deg, #363945 1px, transparent 1px) 0 0 / var(--step) 100%;
+}
+.axis .track {
+  background: none;
+  border: none;
+}
+.axis .track span {
+  position: absolute;
+  color: #b2b7c5;
+  font:
+    11px/1.5 Consolas,
+    monospace;
+  top: 1px;
+}
+.axis .track .end {
+  right: 0;
+  text-align: right;
+}
+.track button {
+  font-weight: 600;
+  border: 0;
+  overflow: hidden;
+  padding: 0 4px;
+  text-overflow: ellipsis;
+}
+.role,
+.swap,
+.held {
+  position: absolute;
+}
+.track .role {
+  top: 6px;
+  height: 36px;
+  background: var(--tint);
+  color: #151d2a;
+  border-radius: 6px;
+  width: 100%;
+  box-shadow: inset 0 0 0 1.5px var(--dark);
+}
+.track .role:hover:enabled {
+  background: #fff;
+}
+.track .swap {
+  top: 8px;
+  color: #ffba73;
+  height: 32px;
+  font-size: 17px;
+  padding: 0;
+}
+.held {
+  top: 50%;
+  border-top: 1px dashed;
+  opacity: 0.7;
+}
+.staff .track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--step);
+  align-items: center;
+}
+.staff button {
+  border-radius: 4px;
+  background: #2b303b;
+  color: #d1d5df;
+  height: 29px;
+  font-size: 12px;
+  box-shadow: inset 0 0 0 1.5px var(--dark);
+}
+.staff .full {
+  background: #553934;
+  color: #ffb496;
+}
+.staff .critical {
+  box-shadow:
+    inset 0 -4px #ff7859,
+    inset 0 0 0 1.5px var(--dark);
+}
+.staff .closed {
+  background: repeating-linear-gradient(-45deg, #5c2333 0 3px, #872f48 3px 6px);
+  color: white;
+}
+.staff button:enabled:hover,
+.track .swap:hover:enabled {
+  background: #54596b;
+}
+.plotFoot {
+  border-top: 1px solid #383d49;
+  color: #b7bfce;
+  padding-top: 12px;
+  font-size: 13px;
+}
+#note {
+  overflow-wrap: anywhere;
+}
+.plotFoot button {
+  color: #fff;
+  border-color: #545866;
+  padding: 5px 10px;
+}
+.plotFoot button:hover:enabled {
+  background: #383d49;
+}
+.below {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 38px;
+  margin: 32px 0;
+}
+.below section,
+.below aside {
+  min-width: 0;
+}
+.below h2 small {
+  color: #ac442f;
+}
+#first {
+  font-size: 13px;
+  padding: 12px 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+tr {
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+tr.active {
+  background: #ffdec4;
+}
+th,
+td {
+  padding: 10px 4px;
+}
+th {
+  font-size: 12px;
+  color: var(--soft);
+  font-weight: 500;
+}
+td:nth-child(3) {
+  overflow-wrap: anywhere;
+}
+td:first-child {
+  white-space: nowrap;
+}
+aside {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  background: #efede4;
+  align-self: start;
+}
+p {
+  color: var(--soft);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+#compare {
+  margin: 15px 0;
+}
+#compare button {
+  width: 100%;
+  padding: 7px 11px;
+  font-size: 13px;
+  border-color: transparent;
+}
+#compare button[aria-pressed="true"] {
+  background: #fffdf7;
+  border-color: #e6bd9f;
+}
+#compare i {
+  flex: 1;
+  height: 8px;
+  background: #d8d7cd;
+  overflow: hidden;
+  border-radius: 4px;
+}
+#compare i span {
+  display: block;
+  height: 100%;
+  background: var(--red);
+}
+#proof,
+#warning {
+  font-size: 13px;
+  margin-top: 8px;
+}
+footer {
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  padding: 18px 0;
+  color: var(--soft);
+}
+dialog {
+  max-height: 90vh;
+  width: min(570px, 94vw);
+  padding: 24px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 15px;
+}
+dialog::backdrop {
+  background: #17191eb8;
+}
+dialog p {
+  margin: 8px 0 12px;
+}
+dialog label {
+  display: block;
+  margin: 12px 0;
+}
+dialog label input,
+textarea {
+  width: 100%;
+  display: block;
+  margin-top: 5px;
+}
+textarea {
+  height: 30vh;
+  resize: vertical;
+  font:
+    14px/1.7 Consolas,
+    monospace;
+}
+@media (max-width: 970px) {
+  .brand span {
+    display: none;
+  }
+  .options {
+    gap: 12px 20px;
+  }
+  #numbers {
+    gap: 14px;
+  }
+  #numbers > div {
+    padding-left: 12px;
+  }
+  .below {
+    gap: 18px;
+    grid-template-columns: 1.5fr 1fr;
+  }
+  .plot {
+    padding: 16px;
+  }
+  .lead {
+    margin: 20px 0;
+  }
+  #numbers strong {
+    font-size: 29px;
+  }
+}
+@media (max-width: 780px) {
+  .below {
+    display: block;
+  }
+  .below aside {
+    margin-top: 24px;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .options label {
+    justify-content: start;
+  }
+  #reset {
+    margin: 0;
+    grid-column: 1/-1;
+    justify-self: start;
+    padding: 0;
+  }
+  #numbers strong {
+    font-size: 26px;
+  }
+  .legend {
+    gap: 10px;
+  }
+  .brand strong {
+    font-size: 20px;
+  }
+  .brand {
+    gap: 6px;
+  }
+  header {
+    padding: 12px 0;
+  }
+  nav {
+    gap: 5px;
+  }
+  nav button {
+    padding: 7px 8px;
+  }
+  .lead {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 570px) {
+  header {
+    flex-wrap: wrap;
+  }
+  .brand svg {
+    width: 30px;
+    height: 30px;
+  }
+  .brand span {
+    display: inline;
+    font-size: 13px;
+  }
+  nav {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  nav button:last-child {
+    margin-left: auto;
+  }
+  .lead {
+    margin: 16px 0;
+  }
+  #numbers {
+    width: 100%;
+  }
+  #numbers > div:first-child {
+    border: 0;
+    padding-left: 0;
+  }
+  #numbers > div {
+    padding-left: 6vw;
+  }
+  .options {
+    gap: 12px 5px;
+  }
+  .options label {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .options select,
+  .options input {
+    width: 54px;
+    font-size: 12px;
+  }
+  .plotHead {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .plot {
+    padding: 13px;
+  }
+  .legend {
+    gap: 18px;
+  }
+  .plotFoot {
+    font-size: 12px;
+    align-items: flex-start;
+  }
+  .row button {
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .lane {
+    grid-template-columns: 46px 1fr;
+  }
+  table {
+    font-size: 12px;
+  }
+  th,
+  td {
+    padding: 9px 2px;
+  }
+  .below {
+    margin-top: 22px;
+  }
+  aside {
+    padding: 14px;
+  }
+  dialog {
+    padding: 15px;
+  }
+}
+@media (max-width: 365px) {
+  .options label {
+    font-size: 11px;
+  }
+  .options select,
+  .options input {
+    width: 48px;
+    padding: 6px 2px;
+  }
+  .below .row {
+    flex-wrap: wrap;
+  }
+  th,
+  td {
+    font-size: 11px;
+  }
+}
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  body {
+    width: 100%;
+    background: white;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    font-size: 11px;
+  }
+  nav,
+  button:not(.track button):not(#compare button),
+  .plotFoot,
+  dialog,
+  footer,
+  .options,
+  .legend {
+    display: none !important;
+  }
+  header {
+    padding: 0 0 6px;
+  }
+  .lead {
+    margin: 10px 0;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  #numbers strong {
+    font-size: 19px;
+  }
+  .plot {
+    border-radius: 4px;
+    padding: 8px;
+    box-shadow: none;
+  }
+  #board {
+    min-width: 0;
+  }
+  .lane {
+    height: 36px;
+    grid-template-columns: 45px 1fr;
+    break-inside: avoid;
+  }
+  .track .role {
+    font-size: 11px;
+    top: 3px;
+    height: 29px;
+  }
+  .track button {
+    padding: 0;
+  }
+  .scroller {
+    overflow: visible;
+  }
+  .lane > div:first-child {
+    position: static;
+  }
+  .below {
+    margin: 16px 0;
+  }
+  .below aside {
+    display: none;
+  }
+  .below {
+    display: block;
+  }
+  #first {
+    padding: 5px 0;
+  }
+  th,
+  td {
+    padding: 5px;
+  }
+  .staff button {
+    font-size: 9px;
+  }
+  .axis .track span {
+    font-size: 9px;
+  }
+  .plotHead {
+    padding-bottom: 6px;
+  }
+}
+
+#full {
+  display: none;
+  margin: 16px auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 780px) {
+  #full {
+    display: block;
+  }
+  .lane.axis > div:first-child {
+    font-size: 10px;
+  }
+  .plotFoot {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  #full {
+    display: none;
+  }
+  #full.dense {
+    display: block;
+    break-before: page;
+  }
+  .brand svg {
+    width: 28px;
+    height: 28px;
+  }
+  .brand strong {
+    font-size: 18px;
+  }
+  .brand span {
+    font-size: 12px;
+  }
+  .lead {
+    margin: 6px 0;
+  }
+  .lead small {
+    display: none;
+  }
+  #status {
+    margin: 6px 0;
+    font-size: 11px;
+  }
+  #board {
+    padding: 3px 0;
+  }
+  .lane {
+    height: 30px;
+  }
+  .lane.axis,
+  .lane.staff {
+    height: 35px;
+  }
+  .lane .track .role {
+    height: 24px;
+    top: 2px;
+  }
+  .lane .track .swap {
+    height: 24px;
+    top: 2px;
+    font-size: 10px;
+  }
+  .below {
+    margin: 8px 0;
+  }
+  .row h2 {
+    font-size: 16px;
+  }
+  #first {
+    font-size: 11px;
+  }
+  th,
+  td {
+    padding: 4px 0;
+  }
+  .lane > div:first-child {
+    font-size: 12px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="43" height="43" viewBox="0 0 44 44" fill="none">
+          <rect width="44" height="44" rx="12" fill="#f45a3c" />
+          <path
+            d="M8 16L17 32L26 16M18 12L27 28L36 12"
+            stroke="#191924"
+            stroke-width="4.6"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <strong>WingRelay</strong><span>后台换麦表</span>
+      </div>
+      <nav>
+        <button id="rules">使用说明</button><button id="open">编辑场次</button
+        ><button class="dark" id="print">打印排班 ↗</button>
+      </nav>
+    </header>
+    <main>
+      <section class="lead">
+        <div>
+          <small>BACKSTAGE　/　MIC PLOT</small>
+          <h1 id="title"></h1>
+        </div>
+        <div id="numbers"></div>
+      </section>
+      <div class="options">
+        <label
+          >可用麦克风<select id="packs" aria-label="可用麦克风"></select
+          >支</label
+        >
+        <label
+          >换麦工位<select id="crew" aria-label="同时换麦工位"></select
+          >个</label
+        >
+        <label
+          >提前就绪<select id="ready" aria-label="提前就绪"></select
+          >格</label
+        >
+        <label
+          >每格时长<input
+            id="seconds"
+            type="number"
+            min="10"
+            max="600"
+            step="1"
+            aria-label="每格秒数"
+          />秒</label
+        >
+        <button id="reset">恢复样例</button>
+      </div>
+      <p id="status" role="status"></p>
+      <section class="plot">
+        <div class="plotHead">
+          <div><span class="live"></span> 麦克风走位 <small id="duration"></small></div>
+          <div class="legend"><span>▬　在台</span><span>◆　换麦</span><span>┄　保留</span></div>
+        </div>
+        <div class="scroller" tabindex="0" aria-label="时间轴可横向滚动"><div id="board"></div></div>
+        <div class="plotFoot">
+          <span id="note">点工位格子可安排暂停，点彩色条查看演出安排。</span
+          ><button id="clear">清除暂停</button>
+        </div>
+      </section>
+      <div class="below">
+        <section>
+          <div class="row">
+            <h2>交接单 <small id="changes"></small></h2>
+            <div><button id="csv">导出 CSV</button> <button id="json">保存方案</button></div>
+          </div>
+          <p id="first"></p>
+          <table>
+            <thead>
+              <tr>
+                <th>换麦时间</th>
+                <th>麦号</th>
+                <th>交出 → 接收</th>
+                <th>下次登台</th>
+              </tr>
+            </thead>
+            <tbody id="tasks"></tbody>
+          </table>
+        </section>
+        <aside>
+          <h2>多借一支，少换几次</h2>
+          <div id="compare"></div>
+          <h3>最少用量依据</h3>
+          <p id="proof"></p>
+          <p id="warning"></p>
+        </aside>
+      </div>
+      <section id="full">
+        <h2>按登台顺序核对</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>时段</th>
+              <th>演员</th>
+              <th>麦号</th>
+              <th>登台</th>
+              <th>退场</th>
+            </tr>
+          </thead>
+          <tbody id="call"></tbody>
+        </table>
+      </section>
+    </main>
+    <footer>
+      WingRelay　/　排练前请复核演员上下场时间、交接时长和设备状态。所有排班均保存在当前页面，离开前可导出方案。
+    </footer>
+    <dialog id="editor">
+      <div class="row">
+        <h2>编辑上场时段</h2>
+        <button data-close>关闭</button>
+      </div>
+      <label>演出名称<input id="show" maxlength="42" /></label>
+      <p>
+        每行填写 演员代号,开始格,结束格。开演为第 0 格。第 0 到第 5 格表示上场 5
+        格。可从表格粘贴三列，相同演员代号可复用自己的麦。
+      </p>
+      <textarea id="lines" spellcheck="false" aria-label="演出时段"></textarea>
+      <label>全部工位暂停的起始格，用逗号分隔<input id="breaks" placeholder="例如 7,15" /></label>
+      <p id="problem" role="alert"></p>
+      <div class="row">
+        <button id="load">读取方案 JSON</button><input type="file" accept=".json" hidden id="file" /><button
+          id="apply"
+          class="dark"
+        >
+          应用并排班
+        </button>
+      </div>
+    </dialog>
+    <dialog id="help">
+      <div class="row">
+        <h2>一格就是一次换麦</h2>
+        <button data-close>关闭</button>
+      </div>
+      <h3>先选好格长</h3>
+      <p>
+        按手持麦的交回、整理、检查与放到候场领取点估算每格时长，按排练情况预留足够时间。格长只把格数换算成分钟和秒。更改格长时，演出时段的格数不变。
+      </p>
+      <h3>每人一支，交接有上限</h3>
+      <p>
+        演员在结束格起点把麦交到后台。换好后可在领取点暂放，不要求接收者在场。换人占用一格，一个工位每格最多做一次。提前就绪是换完到下一次登台之间至少留空的格数。各支麦可互换。首批用麦在开演前就放好，同一支麦再次交给同一人无需重新整理。
+      </p>
+      <h3>停工与保留</h3>
+      <p>
+        同一支麦可以一直为同一演员保留，期间不占用工位。点击工位格子可让这一格全体暂停换麦。同一演员再次领麦需要重新检查时，把前后两个时段写成不同代号。
+      </p>
+      <h3>如何选方案</h3>
+      <p>
+        只要支数足够，就先让交接次数最少，再减少占用支数。当设备不足，预览会按最低需求排班，并标记缺口。点击对照条可切换支数。模型没有考虑场地距离、贴身佩戴、特定麦型号和临时返场，请在排练时复核。
+      </p>
+    </dialog>
+    <script>
+      "use strict";
+const Wing = (() => {
+  const ok = (value, message) => {
+    if (!value) throw Error(message);
+  };
+  const int = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+  function normalize({ roles, crew, ready, closed = [], packs, seconds }) {
+    ok(Array.isArray(roles) && int(roles.length, 1, 64), "请输入 1 到 64 个上场时段。");
+    ok(int(crew, 1, 8) && int(ready, 0, 12), "换麦工位为 1 到 8，提前量为 0 到 12 格。");
+    ok(int(packs, 1, 64), "可用麦克风数量为 1 到 64。");
+    ok(int(seconds, 10, 600), "每格时长为 10 到 600 秒。");
+    const scenes = roles
+      .map((r, k) => {
+        ok(
+          r &&
+            typeof r.person === "string" &&
+            r.person.trim() &&
+            Array.from(r.person).length <= 20 &&
+            !/[\n\r\t,，]/.test(r.person),
+          `第 ${k + 1} 行需要 1 到 20 个字的演员代号。`,
+        );
+        ok(
+          int(r.start, 0, 119) && int(r.end, r.start + 1, 120),
+          `第 ${k + 1} 行的时间应为 0 到 120 的整数，结束必须晚于开始。`,
+        );
+        return { person: r.person.trim(), start: r.start, end: r.end, id: k + 1 };
+      })
+      .sort((a, b) => a.start - b.start || a.end - b.end || a.id - b.id);
+    const last = new Map();
+    for (const s of scenes) {
+      ok(!last.has(s.person) || last.get(s.person) <= s.start, `演员「${s.person}」有重叠时段，请先合并。`);
+      last.set(s.person, s.end);
+    }
+    const horizon = Math.max(...scenes.map((r) => r.end));
+    ok(
+      Array.isArray(closed) && closed.every((t) => int(t, 0, horizon - 1)),
+      "有暂停工位的格子超出了演出范围。",
+    );
+    return {
+      scenes,
+      crew,
+      ready,
+      closed: [...new Set(closed)].sort((a, b) => a - b),
+      packs,
+      seconds,
+      horizon,
+    };
+  }
+  function network(count) {
+    const list = Array.from({ length: count }, () => []);
+    function edge(i, j, cap, cost = 0) {
+      const a = { from: i, to: j, residual: cap, capacity: cap, cost },
+        b = { from: j, to: i, residual: 0, capacity: 0, cost: -cost };
+      a.reverse = b;
+      b.reverse = a;
+      list[i].push(a);
+      list[j].push(b);
+      return a;
+    }
+    // Successive shortest augmenting paths. A reverse arc can revise an earlier handoff.
+    function augment(source, sink) {
+      const prev = Array(count),
+        dist = Array(count).fill(Infinity),
+        queue = [source],
+        waiting = new Uint8Array(count);
+      dist[source] = 0;
+      for (let i = 0; i < queue.length; i++) {
+        const u = queue[i];
+        waiting[u] = 0;
+        for (const a of list[u]) {
+          if (a.residual === 0 || dist[a.to] <= dist[u] + a.cost) continue;
+          dist[a.to] = dist[u] + a.cost;
+          prev[a.to] = a;
+          if (!waiting[a.to]) {
+            waiting[a.to] = 1;
+            queue.push(a.to);
+          }
+        }
+      }
+      if (!prev[sink]) {
+        const cut = [];
+        list.forEach((edges, u) => {
+          if (dist[u] !== Infinity)
+            for (const e of edges)
+              if (e.capacity && dist[e.to] === Infinity)
+                cut.push({ from: u, to: e.to, capacity: e.capacity });
+        });
+        return { done: true, cut };
+      }
+      for (let v = sink; v !== source; ) {
+        const a = prev[v];
+        a.residual--;
+        a.reverse.residual++;
+        v = a.from;
+      }
+      return { done: false, cost: dist[sink] };
+    }
+    return { edge, augment };
+  }
+  function solve(config) {
+    const problem = normalize(config);
+    const { scenes, crew, ready, closed, packs, horizon: h } = problem;
+    const n = scenes.length,
+      source = 2 * (n + h),
+      sink = source + 1;
+    const { edge, augment } = network(sink + 1);
+    const connections = [],
+      arrivals = [],
+      leaves = [];
+    const penalty = n * h + 1;
+    for (let i = 0; i < n; i++) {
+      edge(source, i, 1);
+      edge(n + i, sink, 1);
+      for (let j = i + 1; j < n; j++)
+        if (scenes[i].end <= scenes[j].start && scenes[i].person === scenes[j].person)
+          connections.push({ i, j, arc: edge(i, n + j, 1) });
+    }
+    for (let t = 0; t < h; t++) {
+      if (closed.includes(t)) continue;
+      const before = 2 * n + t,
+        after = before + h;
+      edge(before, after, crew, penalty + t);
+      for (let i = 0; i < n; i++) {
+        if (scenes[i].end <= t) arrivals.push({ t, index: i, arc: edge(i, before, 1) });
+        if (t + 1 + ready <= scenes[i].start) leaves.push({ t, index: i, arc: edge(after, n + i, 1) });
+      }
+    }
+    function snapshot() {
+      const next = new Map(),
+        prev = new Set(),
+        slots = Array.from({ length: h }, () => []);
+      for (const { i, j, arc } of connections)
+        if (!arc.residual) {
+          next.set(i, { index: j, slot: null });
+          prev.add(j);
+        }
+      for (const { t, index, arc } of arrivals) if (!arc.residual) slots[t].push(index);
+      const used = Array(h).fill(0);
+      for (const { t, index, arc } of leaves)
+        if (!arc.residual) {
+          const i = slots[t][used[t]++];
+          next.set(i, { index, slot: t });
+          prev.add(index);
+        }
+      const paths = [],
+        transfers = [];
+      for (let i = 0; i < n; i++) {
+        if (prev.has(i)) continue;
+        const path = [],
+          unit = paths.length + 1;
+        for (let k = i; k !== undefined; ) {
+          const link = next.get(k);
+          path.push(k);
+          if (link && link.slot !== null) transfers.push({ unit, t: link.slot, from: k, to: link.index });
+          k = link?.index;
+        }
+        paths.push(path);
+      }
+      transfers.sort((a, b) => a.t - b.t || a.unit - b.unit);
+      return { paths, transfers, used, units: paths.length, count: transfers.length };
+    }
+    const byPacks = Array(n + 1).fill(null);
+    let cut,
+      flow = 0,
+      cost = 0;
+    while (true) {
+      const row = snapshot();
+      ok(row.units === n - flow && row.count === Math.floor(cost / penalty), "交接路径与费用不一致。");
+      byPacks[row.units] = row;
+      const a = augment(source, sink);
+      if (a.done) {
+        cut = a.cut;
+        break;
+      }
+      cost += a.cost;
+      flow++;
+    }
+    const minimum = n - flow,
+      feasible = minimum <= packs;
+    const cap = Math.min(n, Math.max(minimum, packs));
+    let chosen = byPacks[minimum];
+    for (let m = minimum + 1; m <= cap; m++) if (byPacks[m].count < chosen.count) chosen = byPacks[m];
+    const overlap = Math.max(
+      ...Array.from({ length: h }, (_, t) => scenes.filter((r) => r.start <= t && r.end > t).length),
+    );
+    const certificate = { links: flow, cut, capacity: cut.reduce((s, c) => s + c.capacity, 0), n, h };
+    return { ...problem, chosen, minimum, feasible, byPacks, overlap, certificate };
+  }
+  function parse(text) {
+    return text
+      .split(/\r?\n/)
+      .filter((s) => s.trim())
+      .map((s, i) => {
+        const row = s.split(/[,，\t]/).map((x) => x.trim());
+        ok(
+          row.length === 3 && row.slice(1).every((t) => /^\d+$/.test(t)),
+          `第 ${i + 1} 行请填写 演员,开始格,结束格。`,
+        );
+        return { person: row[0], start: Number(row[1]), end: Number(row[2]) };
+      });
+  }
+  function clock(t, seconds) {
+    const s = t * seconds;
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+  return { solve, parse, clock, normalize };
+})();
+if (typeof module !== "undefined") module.exports = Wing;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const source = `阿澈,0,5
+林岚,0,6
+南星,1,5
+沈舟,2,6
+小夏,8,12
+方禾,8,14
+小满,8,13
+南星,8,12
+何夕,15,20
+阿澈,15,19
+林岚,16,20
+沈舟,17,21
+小夏,23,27
+南星,23,29
+方禾,24,29
+何夕,25,30`;
+const palette = [
+  "#ff926b",
+  "#8ecbfb",
+  "#dac1f8",
+  "#bce087",
+  "#ffcf71",
+  "#6dddd1",
+  "#ffa2bc",
+  "#e6ee91",
+  "#c1c4f8",
+];
+const rowName = (i) => "M" + String(i).padStart(2, "0");
+const escape = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+let config, plan;
+const time = (t) => Wing.clock(t, plan.seconds);
+function dropdown(id, min, max) {
+  $(id).innerHTML = Array.from({ length: max - min + 1 }, (_, i) => `<option>${i + min}</option>`).join("");
+}
+dropdown("packs", 1, 64);
+dropdown("ready", 0, 12);
+dropdown("crew", 1, 8);
+const controlKeys = ["packs", "ready", "crew", "seconds"];
+function demo() {
+  update({
+    title: "春夜来信 · 彩排场",
+    roles: Wing.parse(source),
+    crew: 1,
+    ready: 1,
+    closed: [],
+    seconds: 60,
+    packs: 5,
+  });
+}
+function update(next) {
+  if (typeof next.title !== "string" || !next.title.trim() || next.title.length > 42)
+    throw Error("请填写不超过 42 字的演出名称。");
+  const solution = Wing.solve(next);
+  config = {
+    title: next.title.trim(),
+    roles: next.roles.map(({ person, start, end }) => ({ person: person.trim(), start, end })),
+    closed: solution.closed,
+  };
+  for (const k of controlKeys) {
+    config[k] = solution[k];
+    $(k).value = solution[k];
+  }
+  plan = solution;
+  render();
+}
+function render() {
+  const {
+    scenes,
+    chosen,
+    overlap,
+    minimum,
+    packs,
+    feasible,
+    crew,
+    horizon: h,
+    closed,
+    byPacks,
+    certificate: c,
+  } = plan;
+  $("title").textContent = config.title;
+  $("numbers").innerHTML = [
+    ["同时登台", overlap, "人"],
+    ["最少用麦", minimum, "支"],
+    ["方案交接", chosen.count, "次"],
+  ]
+    .map(([label, num, unit]) => `<div><span>${label}</span><strong>${num}</strong> ${unit}</div>`)
+    .join("");
+  $("status").classList.toggle("short", !feasible);
+  $("status").textContent = feasible
+    ? `本场使用 ${chosen.units} 支，另有 ${packs - chosen.units} 支空闲。每个工位换一次麦需 ${config.seconds} 秒，提前 ${plan.ready * config.seconds} 秒就绪。`
+    : `设备不足，还差 ${minimum - packs} 支。下方是借齐 ${minimum} 支后的预案。`;
+  $("duration").textContent = `${time(h)}　/　${scenes.length} 个时段`;
+  $("changes").textContent = chosen.count + " 次";
+  const names = [...new Set(scenes.map((r) => r.person))];
+  const at = (t) => (100 * t) / h + "%";
+  const positions = (a, b) => `left:${at(a)};width:${at(b - a)};`;
+  const critical = [];
+  let bars = `<div class="lane axis"><div>格 / 分秒</div><div class="track">`;
+  for (let i = 0; i <= h; i += Math.max(1, Math.round(h / 8))) {
+    if (i > 0 && i > h - Math.max(1, h / 12)) break;
+    bars += `<span style="left:${at(i)}">${i}<br>${time(i)}</span>`;
+  }
+  bars += `<span class="end">${h}<br>${time(h)}</span></div></div>`;
+  for (const [j, path] of chosen.paths.entries()) {
+    const id = rowName(j + 1);
+    bars += `<div class="lane"><div>${id}</div><div class="track">`;
+    path.forEach((k, index) => {
+      const s = scenes[k],
+        label = escape(s.person);
+      const tint = palette[names.indexOf(s.person) % palette.length];
+      const note = `${id}　${label}　${time(s.start)} — ${time(s.end)}`;
+      if (index) {
+        const previous = path[index - 1],
+          end = scenes[previous].end;
+        const swap = chosen.transfers.find((t) => t.to === k);
+        if (!swap && end < s.start)
+          bars += `<i class="held" style="${positions(end, s.start)}border-color:${tint}"></i>`;
+        if (swap) {
+          const hint = `${id}　${time(swap.t)} 换麦　${escape(scenes[previous].person)} → ${label}`;
+          bars += `<button class="swap" style="${positions(swap.t, swap.t + 1)}" title="${hint}" data-task="${k}" aria-label="${hint}">◆</button>`;
+        }
+      }
+      bars += `<button class="role" style="${positions(s.start, s.end)}--tint:${tint}" aria-label="${note}" data-role="${k}" title="${note}">${label}</button>`;
+    });
+    bars += "</div></div>";
+  }
+  bars += `<div class="lane staff"><div>工位</div><div class="track">`;
+  for (let t = 0; t < h; t++) {
+    const closedNow = closed.includes(t),
+      used = chosen.used[t];
+    const alt = used ? Wing.solve({ ...config, closed: [...closed, t] }) : null;
+    const risk = alt && alt.minimum > minimum;
+    if (risk) critical.push(t);
+    const msg = `${time(t)}　${closedNow ? "暂停换麦" : used + " / " + crew + " 工位使用中"}${alt ? "　暂停后至少需 " + alt.minimum + " 支" : ""}`;
+    bars += `<button data-t="${t}" aria-pressed="${closedNow}" title="${msg}" aria-label="${msg}" class="${risk ? "critical " : ""}${closedNow ? "closed" : used === crew ? "full" : ""}">${closedNow ? "×" : used || "·"}</button>`;
+  }
+  $("board").innerHTML = bars + "</div></div>";
+  $("board").style.setProperty("--width", Math.max(620, h * 32 + 76) + "px");
+  $("board").style.setProperty("--step", 100 / h + "%");
+  $("note").textContent =
+    `${closed.length ? "暂停 " + closed.length + " 格。" : ""}点击工位格可暂停换麦。${critical.length ? "红线标记的 " + critical.length + " 格单独暂停会增加最低用麦量。" : "点彩色条查看演出时段。"}`;
+  $("clear").disabled = !closed.length;
+  $("first").textContent =
+    "开演前先分配　" + chosen.paths.map((p, i) => rowName(i + 1) + " " + scenes[p[0]].person).join("　");
+  $("tasks").innerHTML =
+    chosen.transfers
+      .map(
+        ({ unit, t, from, to }) =>
+          `<tr id="task${to}"><td>${time(t)} – ${time(t + 1)}</td><td>${rowName(unit)}</td><td>${escape(scenes[from].person)} → ${escape(scenes[to].person)}</td><td>${time(scenes[to].start)}</td></tr>`,
+      )
+      .join("") || '<tr><td colspan="4">无需交接，按开演前分配使用。</td></tr>';
+  $("status").textContent += `　${crew} 个工位，暂停格 ${closed.length ? closed.join(" / ") : "无"}。`;
+  const unit = new Map();
+  chosen.paths.forEach((path, i) => path.forEach((k) => unit.set(k, i + 1)));
+  $("full").classList.toggle(
+    "dense",
+    h > 40 || scenes.some((s) => ((s.end - s.start) * 950) / h < 16 * Array.from(s.person).length + 8),
+  );
+  $("call").innerHTML = scenes
+    .map(
+      ({ person, start, end }, i) =>
+        `<tr><td>${i + 1}</td><td>${escape(person)}</td><td>${rowName(unit.get(i))}</td><td>${time(start)}</td><td>${time(end)}</td></tr>`,
+    )
+    .join("");
+  const end = Math.min(scenes.length, Math.max(minimum + 3, chosen.units + 1));
+  const options = Array.from({ length: end - minimum + 1 }, (_, i) => minimum + i).filter(
+    (m) => m < minimum + 5 || Math.abs(m - chosen.units) <= 1,
+  );
+  $("compare").innerHTML = options
+    .map((m) => {
+      const q = byPacks[m];
+      return `<button data-budget="${m}" aria-pressed="${chosen.units === m}"><b>${m} 支</b><i><span style="width:${(100 * q.count) / Math.max(1, byPacks[minimum].count)}%"></span></i><span>${q.count} 次</span></button>`;
+    })
+    .join("");
+  $("proof").textContent =
+    `${scenes.length} 段演出中，最多能将 ${c.links} 对前后时段串到同一支麦上，因此至少需要 ${minimum} 支。当前方案已达到 ${chosen.count} 次交接。`;
+  $("warning").textContent =
+    minimum > overlap
+      ? `仅按登台人数会少算 ${minimum - overlap} 支。试试增加工位或调整提前量，比较最少用麦。`
+      : "本次最少支数与登台峰值相同。可暂停紧张时段的换麦工位，模拟人员离岗。";
+}
+function highlight(id) {
+  document
+    .querySelectorAll("#tasks tr")
+    .forEach((row) => row.classList.toggle("active", row.id === "task" + id));
+}
+$("board").onclick = (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const { t, task, role } = btn.dataset;
+  if (t !== undefined) {
+    const i = Number(t),
+      closed = config.closed.includes(i) ? config.closed.filter((v) => v !== i) : [...config.closed, i];
+    update({ ...config, closed });
+    $("board").querySelector(`[data-t="${t}"]`).focus({ preventScroll: true });
+    return;
+  }
+  $("note").textContent = btn.title;
+  highlight(task ?? role);
+};
+$("compare").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) update({ ...config, packs: Number(b.dataset.budget) });
+};
+for (const k of controlKeys)
+  $(k).onchange = () => {
+    const value = Number($(k).value);
+    try {
+      update({ ...config, [k]: value });
+    } catch (e) {
+      $(k).value = config[k];
+      $("note").textContent = e.message;
+    }
+  };
+$("clear").onclick = () => update({ ...config, closed: [] });
+$("reset").onclick = demo;
+$("open").onclick = () => {
+  $("show").value = config.title;
+  $("lines").value = config.roles.map((r) => [r.person, r.start, r.end].join(",")).join("\n");
+  $("breaks").value = config.closed.join(",");
+  $("problem").textContent = "";
+  $("editor").showModal();
+};
+$("rules").onclick = () => $("help").showModal();
+document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+$("apply").onclick = () => {
+  try {
+    const text = $("breaks").value.trim();
+    const closed = text ? text.split(/[,，\s]+/).map((c) => (/^\d+$/.test(c) ? Number(c) : NaN)) : [];
+    update({ ...config, title: $("show").value, roles: Wing.parse($("lines").value), closed });
+    $("editor").close();
+  } catch (e) {
+    $("problem").textContent = e.message;
+  }
+};
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 500000) throw Error();
+    const doc = JSON.parse(await f.text());
+    if (doc.schema !== "wing-relay/1") throw Error();
+    update(doc.config);
+    $("editor").close();
+  } catch {
+    $("problem").textContent = "读取失败，请选用本页保存的 JSON 方案。";
+  }
+};
+function download(name, mime, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$("json").onclick = () => {
+  const { chosen, minimum, feasible, scenes, certificate } = plan;
+  download(
+    "WingRelay.json",
+    "application/json",
+    JSON.stringify(
+      { schema: "wing-relay/1", config, minimum, feasible, scenes, chosen, certificate },
+      null,
+      2,
+    ),
+  );
+};
+$("csv").onclick = () => {
+  const { chosen, scenes, feasible } = plan;
+  const rows = [["状态", "起始时间", "就绪时间", "麦号", "交出", "接收", "下次登台"]];
+  const label = feasible ? "排练预案" : "需补麦";
+  chosen.paths.forEach((path, j) =>
+    rows.push([
+      label,
+      "演出前",
+      "演出前",
+      rowName(j + 1),
+      "",
+      scenes[path[0]].person,
+      time(scenes[path[0]].start),
+    ]),
+  );
+  for (const { t, unit, from, to } of chosen.transfers)
+    rows.push([
+      label,
+      time(t),
+      time(t + 1),
+      rowName(unit),
+      scenes[from].person,
+      scenes[to].person,
+      time(scenes[to].start),
+    ]);
+  const quote = (text) => '"' + (/^\s*[=+@-]/.test(text) ? "'" : "") + text.replaceAll('"', '""') + '"';
+  download(
+    "WingRelay.csv",
+    "text/csv;charset=utf-8",
+    "\ufeff" + rows.map((r) => r.map(quote).join(",")).join("\r\n"),
+  );
+};
+$("print").onclick = () => window.print();
+demo();
+
+    </script>
+  </body>
+</html>

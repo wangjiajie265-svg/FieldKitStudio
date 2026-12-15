@@ -1,5 +1,33 @@
 [
   {
+    "name": "WingRelay",
+    "version": "0.1.0",
+    "revision": "c6b1ff78eb082f5cb37d23465ee61a22902eb578",
+    "sha256": "32878b71e12006f2141568fd70bb6117dcd99ac89cbb3789012e93a5e9f4e1d6",
+    "preview": "2d9cbf94d8e17ef0e32c6faf4fbccb9196740dbfe8ee2d368fe2c11640bf954b"
+  },
+  {
+    "name": "BankFugue",
+    "version": "0.1.0",
+    "revision": "471370b6acc6c276d668e6777858dfe96d36a6b7",
+    "sha256": "e76b8ddef3287958200eee0f66313a236d04732e1a0b5b219e61e6daa08db2da",
+    "preview": "b208824ddac88f02f2fd2c68617910841a40ce366aebdd4c1517338f89e1fdbd"
+  },
+  {
+    "name": "LumaSweep",
+    "version": "0.1.0",
+    "revision": "a6876aac524132387df5646809323dca6927b90b",
+    "sha256": "fc4299e439f0368079008f4baad32b6992edb4a26247754bff54a91436fb2db0",
+    "preview": "8845afec68ab4b168bf4d20c5c005faa02e78ab2706d8977f2bed44e162ec00c"
+  },
+  {
+    "name": "PinchScope",
+    "version": "0.1.0",
+    "revision": "d54b1c1e6132245c8d0a541517b7bcbf48faaeef",
+    "sha256": "f04b2c3d261af5ac0929095db476f2332811e1c595789158478386bab4f54576",
+    "preview": "ca6d7db5fdcead4978494c5b76b26e8c1a3b01006e274fbca083459d81c5bbde"
+  },
+  {
     "name": "ReplayContour",
     "version": "0.1.0",
     "revision": "592238fae9f8cadcd85f02f325f8262832f9f0a0",

@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BankFugue · CUDA 共享内存布局</title>
+    <style>
+      :root {
+  color-scheme: dark;
+  --bg: #0d1016;
+  --card: #181b23;
+  --ink: #f4f4fc;
+  --soft: #a3adbf;
+  --line: #2c3341;
+  --accent: #c0ff59;
+  --purple: #b5a8ff;
+  --orange: #ff947d;
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  width: min(1280px, 94%);
+}
+header,
+.brand,
+nav,
+.spread,
+.hero,
+.spec,
+.pattern,
+.pattern button,
+.inspector,
+.inspector label,
+.matrix {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  color: var(--accent);
+  font: bold 25px Arial;
+  letter-spacing: -0.05em;
+}
+button,
+input,
+select {
+  background: #202532;
+  border: 1px solid #384154;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  padding: 9px 14px;
+  min-width: 0;
+}
+button,
+select,
+input[type="range"] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button {
+  font-size: 13px;
+  transition: 0.15s;
+}
+button:hover:enabled {
+  border-color: #7584a0;
+  background: #2c3140;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.lime {
+  background: var(--accent);
+  color: #19201c;
+  font-weight: 700;
+  border-color: var(--accent);
+}
+button.lime:hover:enabled {
+  background: #d3ff8d;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#rules,
+.link {
+  border-color: transparent;
+  background: transparent;
+}
+.link {
+  color: var(--purple);
+  padding: 4px 6px;
+}
+.hero {
+  padding: 23px 0;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-weight: 600;
+  font-size: 31px;
+  line-height: 1.3;
+  margin-top: 6px;
+  letter-spacing: 0.015em;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+small,
+.spec,
+.labels,
+#badge,
+#trace,
+.pattern b,
+#space {
+  font:
+    13px/1.5 Consolas,
+    "SFMono-Regular",
+    "Microsoft YaHei",
+    monospace;
+}
+small {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--purple);
+}
+.spec {
+  color: var(--soft);
+  gap: 10px;
+}
+.spec span {
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+  border-radius: 30px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 302px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+aside,
+.panel,
+#cards button {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  min-width: 0;
+}
+aside,
+.panel {
+  padding: 22px;
+}
+p,
+footer {
+  color: var(--soft);
+  line-height: 1.75;
+  font-size: 13px;
+}
+aside p,
+.comparison p {
+  margin-top: 8px;
+}
+#patterns {
+  margin: 18px 0 13px;
+  display: grid;
+  gap: 7px;
+}
+.pattern {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #12161f;
+  gap: 0;
+  padding: 2px;
+}
+.pattern.active {
+  background: #26243d;
+  border-color: #8875ea;
+}
+.pattern button {
+  background: transparent !important;
+  border-color: transparent;
+  padding: 7px;
+  gap: 10px;
+  border-radius: 7px;
+}
+.pattern button:first-child {
+  flex: 1;
+  text-align: left;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.pattern svg {
+  color: var(--purple);
+  flex: none;
+  background: #191928;
+  border-radius: 4px;
+}
+.pattern b {
+  display: block;
+  color: var(--soft);
+  font-size: 11px;
+  margin-top: 2px;
+}
+.pattern button:last-child {
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 8px 6px;
+  color: var(--purple);
+}
+#add {
+  width: 100%;
+  border-style: dashed;
+  color: var(--soft);
+}
+.side {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+#space {
+  display: block;
+  font-size: 24px;
+  margin-top: 4px;
+}
+.right {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+#cards {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+}
+#cards button {
+  text-align: left;
+  padding: 15px 18px;
+}
+#cards button[aria-pressed="true"] {
+  background: #202d1a;
+  border-color: #a9ee4d;
+}
+#cards button:hover {
+  border-color: #7e879d;
+}
+#cards span,
+#cards small {
+  display: block;
+}
+#cards span {
+  font-size: 14px;
+  font-weight: 500;
+}
+#cards small {
+  font-size: 12px;
+  color: var(--soft);
+}
+#cards strong {
+  font:
+    600 37px/1.45 Consolas,
+    monospace;
+  letter-spacing: -0.05em;
+}
+#cards [aria-pressed="true"] strong {
+  color: var(--accent);
+}
+#cards em {
+  font-size: 12px;
+  color: var(--soft);
+  font-style: normal;
+  margin-left: 9px;
+}
+#badge {
+  background: #29391f;
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 4px 11px;
+  white-space: nowrap;
+}
+#badge.hit {
+  background: #4a2725;
+  color: var(--orange);
+}
+.labels {
+  font-size: 12px;
+  color: var(--soft);
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+#wires {
+  width: 100%;
+  display: block;
+  margin: 12px 0;
+  fill: none;
+  cursor: crosshair;
+  background-image: radial-gradient(#393c51 0.85px, transparent 0.85px);
+  background-size: 13px 13px;
+}
+#wires text {
+  font:
+    bold 13px Consolas,
+    monospace;
+  text-anchor: middle;
+}
+#wires + .labels {
+  margin-top: 0;
+}
+.inspector {
+  margin-top: 17px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  flex-wrap: wrap;
+}
+.inspector label {
+  color: var(--soft);
+  font-size: 13px;
+}
+input[type="range"] {
+  padding: 0;
+  accent-color: var(--accent);
+  width: clamp(120px, 17vw, 250px);
+}
+#trace {
+  color: var(--accent);
+}
+.matrix {
+  gap: 25px;
+  justify-content: flex-start;
+}
+.matrix div:first-child {
+  flex: 1;
+}
+#mask {
+  font:
+    21px/1.6 Consolas,
+    monospace;
+  margin: 5px 0;
+}
+#bits {
+  display: grid;
+  grid-template-columns: repeat(5, 13px);
+  gap: 3px;
+}
+#bits span {
+  background: #32384b;
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+}
+#bits .set {
+  background: var(--purple);
+}
+#show {
+  color: var(--purple);
+}
+.comparison {
+  margin: 18px 0;
+}
+#rows {
+  margin-top: 16px;
+}
+#rows > * {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(4, 1fr);
+  gap: 6px;
+  align-items: center;
+  border: 0;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  padding: 12px 8px;
+  background: transparent;
+  border-radius: 0;
+  width: 100%;
+  font-size: 13px;
+}
+#rows > div {
+  color: var(--soft);
+}
+#rows span {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#rows b {
+  font-weight: 500;
+}
+.good {
+  color: var(--accent);
+}
+.bad,
+#error {
+  color: var(--orange);
+}
+footer {
+  padding: 0 0 24px;
+}
+dialog {
+  background: var(--card);
+  border: 1px solid #475066;
+  border-radius: 16px;
+  width: min(630px, 94vw);
+  padding: 22px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #02040aba;
+}
+dialog p {
+  margin: 9px 0 16px;
+}
+dialog label {
+  display: block;
+  color: var(--soft);
+  margin-top: 12px;
+  font-size: 13px;
+}
+dialog label input,
+dialog label select {
+  display: block;
+  color: var(--ink);
+  width: 100%;
+  margin-top: 5px;
+  font-size: 14px;
+}
+dialog .spread label {
+  flex: 1;
+}
+pre {
+  background: #0d1119;
+  padding: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .panel,
+  aside {
+    padding: 16px;
+  }
+  #cards button {
+    padding: 12px;
+  }
+  #cards strong {
+    font-size: 30px;
+  }
+  .pattern svg {
+    width: 32px;
+  }
+  .pattern button:first-child {
+    gap: 6px;
+  }
+  #trace {
+    font-size: 12px;
+  }
+  .matrix {
+    gap: 12px;
+  }
+  #mask {
+    font-size: 17px;
+  }
+  .right {
+    gap: 12px;
+  }
+  .pattern b {
+    font-size: 10px;
+  }
+}
+@media (max-width: 920px) {
+  .layout {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  #patterns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .right {
+    display: block;
+  }
+  .right .panel {
+    margin-top: 12px;
+  }
+  #cards span {
+    font-size: 13px;
+  }
+  #cards small {
+    font-size: 11px;
+  }
+  .spec {
+    font-size: 11px;
+  }
+  .side {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    align-items: center;
+  }
+  .side p {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  #space {
+    font-size: 18px;
+  }
+  .hero {
+    padding: 18px 0;
+  }
+}
+@media (max-width: 620px) {
+  header {
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 9px 0;
+  }
+  nav {
+    width: 100%;
+    gap: 3px;
+    justify-content: flex-start;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  #header {
+    margin-left: auto;
+  }
+  .brand svg {
+    width: 31px;
+    height: 31px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  .hero {
+    align-items: flex-start;
+  }
+  .spec {
+    display: grid;
+    gap: 0;
+    text-align: right;
+  }
+  .spec span {
+    border: 0;
+    padding: 0;
+  }
+  .hero small {
+    font-size: 10px;
+  }
+  #cards {
+    gap: 5px;
+  }
+  #cards button {
+    padding: 9px 7px;
+    border-radius: 10px;
+  }
+  #cards span {
+    font-size: 12px;
+  }
+  #cards small {
+    font-size: 10px;
+    letter-spacing: -0.06em;
+  }
+  #cards em {
+    display: none;
+  }
+  #cards strong {
+    font-size: 24px;
+  }
+  .panel,
+  aside {
+    padding: 14px;
+  }
+  .labels {
+    margin-top: 12px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  #position {
+    font-size: 10px;
+  }
+  .matrix {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .matrix div:first-child {
+    flex-basis: 68%;
+  }
+  #mask {
+    font-size: 16px;
+  }
+  .inspector {
+    gap: 9px;
+  }
+  .inspector label {
+    width: 100%;
+  }
+  .inspector input {
+    flex: 1;
+  }
+  #bits {
+    grid-template-columns: repeat(5, 11px);
+  }
+  #bits span {
+    width: 11px;
+    height: 11px;
+  }
+  #patterns {
+    grid-template-columns: 1fr;
+  }
+  #rows > * {
+    font-size: 11px;
+    padding: 10px 0;
+    gap: 3px;
+  }
+  #trace {
+    font-size: 11px;
+  }
+}
+@media (max-width: 365px) {
+  #cards button {
+    padding: 7px 4px;
+  }
+  #cards span {
+    font-size: 10px;
+  }
+  #cards small {
+    font-size: 9px;
+  }
+  #mask {
+    font-size: 14px;
+  }
+  #rows > * {
+    font-size: 10px;
+  }
+  #name {
+    font-size: 14px;
+  }
+  #badge {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .side {
+    display: block;
+  }
+}
+
+.import {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#issue {
+  color: var(--orange);
+}
+@media (max-width: 1100px) {
+  .import button {
+    padding: 9px 4px;
+  }
+}
+@media (max-width: 650px) {
+  #wires text {
+    font-size: 26px;
+    opacity: 0;
+  }
+  #wires .major text {
+    opacity: 1;
+  }
+  #wires .selected text:first-of-type,
+  #wires .target text:last-of-type {
+    opacity: 1;
+    font-weight: bold;
+  }
+  #wires .major:has(+ .selected) text:first-of-type,
+  #wires .selected + .major text:first-of-type,
+  #wires .major:has(+ .target) text:last-of-type,
+  #wires .target + .major text:last-of-type {
+    opacity: 0;
+  }
+  #wires text:last-of-type {
+    transform: translateY(9px);
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          width="41"
+          height="41"
+          viewBox="0 0 42 42"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="3.6"
+          stroke-linecap="round"
+        >
+          <path d="M4 9h8c11 0 7 24 17 24h9M4 33h8c11 0 7-24 17-24h9M4 21h7M31 21h7" /></svg
+        >BankFugue
+      </div>
+      <nav>
+        <button id="rules">计算说明</button><button id="report">方案 JSON</button
+        ><button id="header" class="lime">下载 .cuh　↗</button>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <small>CUDA　/　SHARED MEMORY</small>
+          <h1>共享内存布局</h1>
+        </div>
+        <div class="spec"><span>32 × 32 tile</span><span>32-bit 读取</span><span>4 KiB</span></div>
+      </section>
+      <div class="layout">
+        <aside>
+          <div class="spread">
+            <h2>读取模式</h2>
+            <button id="reset" class="link">恢复示例</button>
+          </div>
+          <p>每个线程读一行中的一个数。选中一行看走线，右侧数字代表读取权重。</p>
+          <div id="patterns"></div>
+          <div class="import">
+            <button id="add">＋ 添加模式</button><button id="read">读取方案</button
+            ><input type="file" id="file" accept=".json" hidden />
+          </div>
+          <p id="issue" role="status" hidden></p>
+          <div class="side">
+            <small>SEARCH SPACE</small><strong id="space"></strong>
+            <p id="stats"></p>
+          </div>
+        </aside>
+        <section class="right">
+          <div id="cards"></div>
+          <div class="panel">
+            <div class="spread">
+              <h2 id="name"></h2>
+              <span id="badge"></span>
+            </div>
+            <div class="spread labels"><span>线程　LANE</span><span id="position"></span></div>
+            <svg
+              id="wires"
+              viewBox="0 -18 860 286"
+              role="img"
+              aria-label="32 个线程到共享内存存储体的映射"
+            ></svg>
+            <div class="spread labels"><span>存储体　BANK</span><span id="util"></span></div>
+            <div class="inspector">
+              <label>查看线程 <input type="range" id="lane" min="0" max="31" step="1" value="11" /></label
+              ><span id="trace"></span>
+            </div>
+          </div>
+          <div class="panel matrix">
+            <div>
+              <small>最佳 XOR 变换</small>
+              <h2 id="mask"></h2>
+              <p id="summary"></p>
+            </div>
+            <div id="bits" role="img" aria-label="五个输入行位到五个输出位的二进制映射"></div>
+            <div><button id="show">查看索引代码 →</button></div>
+          </div>
+        </section>
+      </div>
+      <section class="panel comparison">
+        <h2>逐模式核对</h2>
+        <p>数字为单条读取中同一存储体的最多不同地址数，越小越好。这里没有测量执行时间。</p>
+        <div id="rows"></div>
+      </section>
+      <footer>
+        BankFugue　 /　 GF(2)　·　浏览器本地计算　·　不覆盖向量读写、跨行重复访问或硬件专用指令
+      </footer>
+    </main>
+    <dialog id="help">
+      <div class="spread">
+        <h2>怎么看这张图</h2>
+        <button data-close>关闭</button>
+      </div>
+      <h3>每个线程读一个数</h3>
+      <p>
+        一个线程束的 32 个线程分别读取第 0 至 31 行。每行有 32 个连续的 32
+        位元素。每个线程只访问一个地址，读取都落在不同的行。图上两条线落到同一个
+        BANK，表示它们要从同一存储体读取不同地址。
+      </p>
+      <h3>比较的是整组模式</h3>
+      <p>
+        四个卡片分别是行宽 32、补一列变成行宽
+        33、列号异或行号、自动搜索。卡片的大数字是所有模式中的最坏冲突度。次要指标是各模式冲突度乘权重后求和。补一列会额外使用
+        128 字节。
+      </p>
+      <h3>搜索的范围</h3>
+      <p>
+        每个行号位控制一个 5 位掩码，选中的掩码逐位异或，再与逻辑列号异或。搜索遍历或排除全部 2²⁵
+        种组合，先压低最坏冲突度，再比较加权和、掩码中 1 的个数和编码值。只保证这个范围内的最优性。
+      </p>
+      <h3>在 CUDA 中使用</h3>
+      <p>
+        下载的头文件固定对应搜索结果。分配连续的 1024 个 32
+        位单元，读写两侧都要用相同索引函数，并正确同步。实际速度还受地址计算、编译器和硬件等影响。仓库 tools
+        目录提供独立的 CUDA 穷举验证程序。
+      </p>
+    </dialog>
+    <dialog id="code">
+      <div class="spread">
+        <h2>导出的 CUDA 索引</h2>
+        <button data-close>关闭</button>
+      </div>
+      <pre id="snippet"></pre>
+      <button id="again" class="lime">下载 bankfugue.cuh</button>
+    </dialog>
+    <dialog id="editor">
+      <div class="spread">
+        <h2 id="editTitle">读取模式</h2>
+        <button data-close>关闭</button>
+      </div>
+      <label>预设<select id="preset"></select></label>
+      <label>名称<input id="patternName" maxlength="24" /></label>
+      <label>五个列掩码，从行号最低位开始<input id="masks" spellcheck="false" /></label>
+      <p>例如 1 2 4 8 16 表示列号等于行号。行号为 5 时，列号是第 1 和第 3 个掩码与偏移量的异或。</p>
+      <div class="spread">
+        <label>异或偏移<input id="bias" type="number" min="0" max="31" /></label
+        ><label>权重<input id="weight" type="number" min="1" max="9" /></label>
+      </div>
+      <p id="error" role="alert"></p>
+      <div class="spread">
+        <button id="remove">删除此模式</button><button id="apply" class="lime">保存并搜索</button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+const Fugue = (() => {
+  const presets = [
+    { name: "列读取", a: [0, 0, 0, 0, 0], offset: 0, weight: 4 },
+    { name: "主对角", a: [1, 2, 4, 8, 16], offset: 0, weight: 3 },
+    { name: "副对角", a: [1, 2, 4, 8, 16], offset: 31, weight: 2 },
+    { name: "位反转", a: [16, 8, 4, 2, 1], offset: 0, weight: 2 },
+    { name: "循环左移", a: [2, 4, 8, 16, 1], offset: 0, weight: 1 },
+    { name: "跨偶列", a: [2, 4, 8, 16, 0], offset: 0, weight: 1 },
+    { name: "蝴蝶配对", a: [1, 2, 4, 8, 16], offset: 8, weight: 1 },
+    { name: "格雷编码", a: [1, 3, 6, 12, 24], offset: 0, weight: 1 },
+  ];
+  const identity = 0x1041041;
+  const columns = (key) => [0, 5, 10, 15, 20].map((k) => (key >>> k) & 31);
+  const pack = (a) => a.reduce((key, x, i) => key | (x << (5 * i)), 0);
+  function mix(key, r) {
+    let bits = 0;
+    for (let i = 0; i < 5; i++) if ((r >> i) & 1) bits ^= (key >>> (5 * i)) & 31;
+    return bits;
+  }
+  function pop(x) {
+    let n = 0;
+    for (; x; x &= x - 1) n++;
+    return n;
+  }
+  function valid(p) {
+    if (!Array.isArray(p) || !p.length || p.length > 10) throw Error("请选择 1 到 10 个读取模式。");
+    for (const x of p) {
+      if (
+        !x ||
+        typeof x.name !== "string" ||
+        !x.name.trim() ||
+        Array.from(x.name).length > 24 ||
+        !Array.isArray(x.a) ||
+        x.a.length !== 5 ||
+        ![...x.a, x.offset].every((v) => Number.isInteger(v) && v >= 0 && v < 32) ||
+        !Number.isInteger(x.weight) ||
+        x.weight < 1 ||
+        x.weight > 9
+      )
+        throw Error("每个模式需 5 个 0 至 31 的掩码、一个偏移和 1 至 9 的整数权重。");
+    }
+    return p;
+  }
+  function inspect(p, key) {
+    const loads = Array(32).fill(0);
+    const accesses = Array.from({ length: 32 }, (_, lane) => {
+      const col = mix(pack(p.a), lane) ^ p.offset;
+      const bank = key === "pad" ? (lane + col) & 31 : mix(key, lane) ^ col;
+      loads[bank]++;
+      return { lane, col, bank };
+    });
+    return { accesses, loads, degree: Math.max(...loads), used: loads.filter(Boolean).length };
+  }
+  function evaluate(patterns, key) {
+    const degrees = patterns.map((p) => inspect(p, key).degree);
+    return {
+      key,
+      peak: Math.max(...degrees),
+      cost: degrees.reduce((s, d, i) => s + d * patterns[i].weight, 0),
+      taps: key === "pad" ? null : pop(key),
+      degrees,
+    };
+  }
+  function less(a, b) {
+    return (
+      a.peak < b.peak ||
+      (a.peak === b.peak &&
+        (a.cost < b.cost ||
+          (a.cost === b.cost && (a.taps < b.taps || (a.taps === b.taps && a.key < b.key)))))
+    );
+  }
+  // Bit i of span says whether vector i can be generated. Permute by XOR with v.
+  function extend(span, v) {
+    let s = span;
+    if (v & 1) s = ((s & 0x55555555) << 1) | ((s >>> 1) & 0x55555555);
+    if (v & 2) s = ((s & 0x33333333) << 2) | ((s >>> 2) & 0x33333333);
+    if (v & 4) s = ((s & 0x0f0f0f0f) << 4) | ((s >>> 4) & 0x0f0f0f0f);
+    if (v & 8) s = ((s & 0x00ff00ff) << 8) | ((s >>> 8) & 0x00ff00ff);
+    if (v & 16) s = (s << 16) | (s >>> 16);
+    return span | s;
+  }
+  function search(patterns) {
+    valid(patterns);
+    let best = evaluate(patterns, 0);
+    const order = Array.from({ length: 32 }, (_, i) => i).sort((a, b) => pop(a) - pop(b) || a - b);
+    const cuts = Array(5).fill(0);
+    let leaves = 0,
+      nodes = 0;
+    const byKey = new Map();
+    for (const p of patterns) byKey.set(pack(p.a), (byKey.get(pack(p.a)) || 0) + p.weight);
+    const keys = [...byKey.keys()],
+      weights = [...byKey.values()];
+    const n = keys.length;
+    const spans = new Int32Array(6 * n).fill(1),
+      degrees = new Uint8Array(6 * n).fill(1);
+    function descend(d, key, taps) {
+      for (const c of order) {
+        nodes++;
+        const k = key | (c << (5 * d)),
+          t = taps + pop(c);
+        let peak = 1,
+          cost = 0;
+        for (let j = 0; j < n; j++) {
+          const v = ((keys[j] >>> (5 * d)) & 31) ^ c,
+            i = n * d + j;
+          const span = spans[i];
+          const repeated = (span >>> v) & 1;
+          const degree = degrees[i] << repeated;
+          if (degree > best.peak) {
+            peak = degree;
+            break;
+          }
+          peak = Math.max(peak, degree);
+          cost += degree * weights[j];
+          spans[i + n] = repeated ? span : extend(span, v);
+          degrees[i + n] = degree;
+        }
+        // Nullity, tap count and the unsigned partial key can only increase.
+        if (
+          peak > best.peak ||
+          (peak === best.peak &&
+            (cost > best.cost ||
+              (cost === best.cost && (t > best.taps || (t === best.taps && k >= best.key)))))
+        ) {
+          cuts[d]++;
+          continue;
+        }
+        if (d < 4) descend(d + 1, k, t);
+        else {
+          leaves++;
+          const q = { key: k, taps: t, peak, cost };
+          if (less(q, best)) best = q;
+        }
+      }
+    }
+    descend(0, 0, 0);
+    const covered = leaves + cuts.reduce((a, c, j) => a + c * 32 ** (4 - j), 0);
+    const result = evaluate(patterns, best.key);
+    if (covered !== 2 ** 25 || best.peak !== result.peak || best.cost !== result.cost)
+      throw Error("搜索结果与逐线程核对不一致。");
+    return { ...result, columns: columns(best.key), covered, nodes, cuts, leaves };
+  }
+  function header(key) {
+    const terms = columns(key)
+      .map((v, i) => (v ? `  m ^= (0u - ((row >> ${i}) & 1u)) & ${v}u;` : ""))
+      .filter(Boolean);
+    return `// BankFugue | logical 32x32, one unsigned or float per cell
+// Use this same function on both sides of the shared-memory exchange.
+// row and col must be in [0,31]. Synchronize producers before consuming.
+#ifndef BANKFUGUE_INDEX_CUH
+#define BANKFUGUE_INDEX_CUH
+__device__ __forceinline__ unsigned bankfugue_index(unsigned row, unsigned col) {
+  unsigned m = 0u;
+${terms.join("\n")}
+  return row * 32u + (col ^ m);
+}
+#endif
+`;
+  }
+  return { presets, identity, valid, mix, pop, pack, columns, inspect, evaluate, search, extend, header };
+})();
+if (typeof module !== "undefined") module.exports = Fugue;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const labels = ["行宽 32", "补一列", "行列 XOR", "搜索结果"];
+const pretty = (n) => n.toLocaleString("en-US");
+const escapeText = (s) =>
+  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const pad = (n) => String(n).padStart(2, "0");
+let patterns,
+  active = 0,
+  view = 3,
+  best,
+  results,
+  editing,
+  mapping;
+function thumb(p) {
+  const path = Array.from(
+    { length: 32 },
+    (_, i) => `M${Fugue.mix(Fugue.pack(p.a), i) ^ p.offset} ${i}h1`,
+  ).join("");
+  return `<svg viewBox="-2 -2 36 36" width="36" height="36" aria-hidden="true"><path stroke="currentColor" stroke-width="1.65" stroke-linecap="round" d="${path}"/></svg>`;
+}
+function search() {
+  best = Fugue.search(patterns);
+  results = [0, "pad", Fugue.identity].map((key) => Fugue.evaluate(patterns, key)).concat(best);
+  $("mask").textContent = best.columns.map(pad).join(" · ");
+  $("summary").textContent = `${best.taps} 个置位　/　读写共用同一变换`;
+  $("space").textContent = pretty(best.covered);
+  $("stats").textContent = `检查 ${pretty(best.nodes)} 个前缀。用已确定的冲突下界跳过其余分支。`;
+  $("bits").innerHTML = Array.from(
+    { length: 25 },
+    (_, i) => `<span class="${(best.columns[i % 5] >> (4 - Math.floor(i / 5))) & 1 ? "set" : ""}"></span>`,
+  ).join("");
+  $("snippet").textContent = Fugue.header(best.key);
+  $("add").disabled = patterns.length >= 10;
+  render();
+}
+function render() {
+  const p = patterns[active];
+  $("issue").hidden = true;
+  $("patterns").innerHTML = patterns
+    .map(
+      (q, i) => `<div class="pattern ${i === active ? "active" : ""}">
+ <button data-pattern="${i}" aria-pressed="${i === active}">${thumb(q)}<span>${escapeText(q.name)}<b>${q.a.join(" ")}　⊕ ${q.offset}</b></span></button>
+ <button data-edit="${i}" aria-label="编辑第 ${i + 1} 个模式">×${q.weight}　✎</button></div>`,
+    )
+    .join("");
+  $("cards").innerHTML = results
+    .map(
+      (r, i) => `<button data-view="${i}" aria-pressed="${i === view}">
+ <span>${labels[i]}</span><strong>${r.peak}</strong><em>最坏</em><small>加权和　${r.cost}</small></button>`,
+    )
+    .join("");
+  mapping = Fugue.inspect(p, results[view].key);
+  $("name").textContent = p.name + "　/　" + labels[view];
+  $("badge").classList.toggle("hit", mapping.degree > 1);
+  $("badge").textContent = mapping.degree > 1 ? `${mapping.degree} 路冲突` : "无冲突";
+  $("util").textContent = `${mapping.used} / 32 个存储体被访问`;
+  $("position").textContent = `列掩码 ${p.a.join(" ")}　⊕ ${p.offset}`;
+  $("rows").innerHTML =
+    `<div><span>模式 / 权重</span>${labels.map((s) => `<b>${s}</b>`).join("")}</div>` +
+    patterns
+      .map(
+        (q, i) => `<button data-jump="${i}"><span>${escapeText(q.name)} ×${q.weight}</span>
+ ${results.map((r) => `<b class="${r.degrees[i] === 1 ? "good" : "bad"}">${r.degrees[i]}</b>`).join("")}</button>`,
+      )
+      .join("");
+  draw();
+}
+function draw() {
+  const n = Number($("lane").value);
+  const { accesses, loads } = mapping;
+  const { col, bank } = accesses[n];
+  const x = (i) => 27 + i * 26;
+  const wires = accesses.slice().sort((a, b) => Number(a.lane === n) - Number(b.lane === n));
+  $("wires").innerHTML =
+    wires
+      .map(({ lane: i, bank: j }) => {
+        const a = x(i),
+          b = x(j);
+        const color = loads[j] > 1 ? "#ff886d" : "#9e92ff";
+        return `<path d="M${a} 35C${a} 119 ${b} 131 ${b} 215" stroke="${i === n ? "#c0ff59" : color}" stroke-width="${i === n ? 3 : 1.65}" opacity="${i === n ? 1 : loads[j] > 1 ? 0.72 : 0.57}"/>`;
+      })
+      .join("") +
+    accesses
+      .map(({ lane: i }) => {
+        const tint = loads[i] > 1 ? "#ff876f" : loads[i] ? "#a595ff" : "#444657";
+        return `<g class="cell ${i % 4 === 0 ? "major" : ""} ${i === n ? "selected" : ""} ${i === bank ? "target" : ""}" transform="translate(${x(i)} 0)"><text y="15" fill="${n === i ? "#c0ff59" : "#bbbdca"}">${pad(i)}</text>
+   <rect x="-7" width="14" y="23" height="13" rx="3" fill="${i === n ? "#c0ff59" : "#788296"}"/>
+   <rect x="-8" width="16" y="214" height="13" rx="3" fill="${bank === i ? "#c0ff59" : tint}"/>
+   <text y="245" fill="${bank === i ? "#c0ff59" : tint}">${pad(i)}</text>
+   <title>BANK ${pad(i)} · ${loads[i]} 个地址</title></g>`;
+      })
+      .join("");
+  $("trace").textContent =
+    `L${pad(n)}　→　[${pad(n)}, ${pad(col)}]　→　B${pad(bank)}　·　${loads[bank]} 个地址`;
+}
+$("lane").oninput = draw;
+$("wires").onclick = (e) => {
+  const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform($("wires").getScreenCTM().inverse());
+  $("lane").value = Math.round((pt.x - 27) / 26);
+  draw();
+};
+function fields(p) {
+  $("patternName").value = p.name;
+  $("masks").value = p.a.join(" ");
+  $("bias").value = p.offset;
+  $("weight").value = p.weight;
+  $("error").textContent = "";
+}
+function edit(i) {
+  editing = i;
+  $("preset").value = "";
+  fields(i === -1 ? Fugue.presets[7] : patterns[i]);
+  $("remove").hidden = i === -1 || patterns.length === 1;
+  $("editTitle").textContent = i === -1 ? "添加读取模式" : "编辑读取模式";
+  $("editor").showModal();
+}
+$("preset").innerHTML =
+  '<option value="">自定义</option>' +
+  Fugue.presets.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+$("preset").onchange = (e) => {
+  if (e.target.value !== "") fields(Fugue.presets[Number(e.target.value)]);
+};
+$("patterns").onclick = (e) => {
+  const item = e.target.closest("button");
+  if (!item) return;
+  if (item.hasAttribute("data-edit")) edit(Number(item.dataset.edit));
+  else {
+    active = Number(item.dataset.pattern);
+    render();
+    $("patterns").querySelector(`[data-pattern="${active}"]`).focus({ preventScroll: true });
+  }
+};
+$("cards").onclick = (e) => {
+  const el = e.target.closest("[data-view]");
+  if (!el) return;
+  view = Number(el.dataset.view);
+  render();
+  $("cards").querySelector(`[data-view="${view}"]`).focus({ preventScroll: true });
+};
+$("rows").onclick = (e) => {
+  const row = e.target.closest("[data-jump]");
+  if (row) {
+    active = Number(row.dataset.jump);
+    render();
+    $("cards").scrollIntoView({ block: "start" });
+  }
+};
+$("apply").onclick = () => {
+  try {
+    const item = {
+      name: $("patternName").value.trim(),
+      a: $("masks")
+        .value.trim()
+        .split(/[\s,，]+/)
+        .map((s) => (/^\d+$/.test(s) ? Number(s) : NaN)),
+      offset: $("bias").valueAsNumber,
+      weight: $("weight").valueAsNumber,
+    };
+    const next = patterns.slice();
+    const i = editing === -1 ? next.length : editing;
+    next[i] = item;
+    patterns = Fugue.valid(next);
+    active = i;
+    view = 3;
+    $("editor").close();
+    search();
+  } catch (e) {
+    $("error").textContent = e.message;
+  }
+};
+$("remove").onclick = () => {
+  if (patterns.length === 1 || editing < 0) return;
+  patterns.splice(editing, 1);
+  active = Math.min(patterns.length - 1, editing);
+  $("editor").close();
+  search();
+};
+$("rules").onclick = () => $("help").showModal();
+$("show").onclick = () => $("code").showModal();
+$("add").onclick = () => edit(-1);
+document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+function file(name, content) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type: "application/octet-stream" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$("header").onclick = $("again").onclick = () => file("bankfugue.cuh", Fugue.header(best.key));
+$("report").onclick = () =>
+  file("BankFugue.json", JSON.stringify({ schema: "bankfugue/1", patterns, best }, null, 2) + "\n");
+function reset() {
+  patterns = Fugue.presets.slice(0, 6);
+  view = 3;
+  active = 0;
+  $("lane").value = 11;
+  search();
+}
+$("reset").onclick = reset;
+reset();
+
+$("read").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 50000) throw Error();
+    const doc = JSON.parse(await file.text());
+    if (doc.schema !== "bankfugue/1") throw Error();
+    patterns = Fugue.valid(doc.patterns).map(({ name, a, offset, weight }) => ({
+      name,
+      a,
+      offset,
+      weight,
+    }));
+    active = 0;
+    view = 3;
+    search();
+  } catch {
+    $("issue").hidden = false;
+    $("issue").textContent = "方案格式不符。请导入本应用生成的 JSON。";
+  }
+};
+
+    </script>
+  </body>
+</html>
