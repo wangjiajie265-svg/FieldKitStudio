@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ShardSatchel · 分卷行囊</title>
+    <style>
+      :root {
+  --ink: #18264a;
+  --blue: #334cd5;
+  --sub: #68728b;
+  --line: #e3e7f1;
+  --bg: #f0f3f9;
+  --gold: #ffc65d;
+  --green: #3ec5b1;
+  font:
+    15px/1.5 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+header,
+nav,
+.brand,
+.intro,
+.line,
+.seg,
+.actions,
+.key,
+#paging,
+.post {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header,
+main {
+  max-width: 1224px;
+  margin: auto;
+  padding: 20px 26px;
+}
+header {
+  border-bottom: 1px solid #dce1ef;
+}
+.brand {
+  letter-spacing: -1px;
+  font-size: 24px;
+  font-weight: 800;
+}
+nav {
+  gap: 5px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+a {
+  border: 0;
+  background: none;
+  font-size: 14px;
+  border-radius: 10px;
+  font-weight: 620;
+  cursor: pointer;
+  padding: 10px 16px;
+  touch-action: manipulation;
+}
+button:hover:not(:disabled) {
+  background: #2638680c;
+  color: var(--blue);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #7585ff;
+  outline-offset: 2px;
+}
+.outline {
+  border: 1px solid #c2cde8;
+  background: #f9faff;
+}
+.primary,
+a {
+  background: var(--blue);
+  color: white;
+}
+.primary:hover:not(:disabled),
+a:hover {
+  color: white;
+  background: #233faf;
+}
+a {
+  text-decoration: none;
+  display: inline-block;
+}
+.intro {
+  align-items: end;
+  margin: 6px 0 20px;
+}
+small,
+.drive > span,
+.cell,
+.cells button,
+.index,
+#badge,
+#rows,
+code {
+  font:
+    600 13px/1.4 Consolas,
+    "SFMono-Regular",
+    monospace;
+}
+.intro small {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--blue);
+}
+.intro span {
+  font-size: 14px;
+  color: var(--sub);
+  padding-bottom: 5px;
+}
+h1 {
+  font-size: 35px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+.layout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(343px, 0.86fr) minmax(0, 1.7fr);
+  gap: 20px;
+}
+.post,
+section,
+dialog {
+  background: white;
+  border-radius: 21px;
+  border: 1px solid #e3e8f2;
+  padding: 21px 23px;
+  box-shadow: 0 5px 10px #24356304;
+}
+.post {
+  padding: 16px 20px;
+  gap: 17px;
+  justify-content: start;
+  margin-bottom: 15px;
+}
+.post .image {
+  transform: rotate(-4deg);
+  border: 4px solid #fff;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px #142c5540;
+  flex: 0 0 45%;
+  background: var(--blue);
+}
+.post img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5/3;
+}
+#icon {
+  display: grid;
+  place-items: center;
+  color: white;
+  aspect-ratio: 5/3;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+.post > div + div {
+  overflow: hidden;
+}
+#name {
+  display: block;
+  max-width: 100%;
+  font-size: 18px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#size {
+  display: block;
+  font-size: 14px;
+  color: var(--sub);
+}
+#pick,
+#add,
+#clear {
+  padding: 5px 0;
+  color: var(--blue);
+  font-size: 13px;
+}
+#pick {
+  margin-top: 3px;
+}
+.label {
+  margin-top: 16px;
+  font-size: 14px;
+}
+.seg {
+  padding: 4px;
+  border-radius: 10px;
+  background: #eef1f9;
+  gap: 3px;
+}
+.seg button {
+  padding: 6px 10px;
+  color: var(--sub);
+  font-size: 13px;
+  border-radius: 7px;
+}
+.seg button[aria-pressed="true"] {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 2px 6px #142c5512;
+}
+select,
+.drive input {
+  background: #f7f9fe;
+  border: 1px solid #dfe5f3;
+  border-radius: 9px;
+  padding: 6px 9px;
+  min-width: 0;
+}
+select {
+  min-width: 148px;
+  font-weight: 560;
+  font-size: 14px;
+}
+.driveHead,
+.drive {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 37px 1fr 1.05fr 22px;
+  gap: 16px;
+  padding: 7px 0;
+}
+.driveHead {
+  font-size: 12px;
+  color: var(--sub);
+  margin: 18px 0 3px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.driveHead b {
+  font-weight: 570;
+}
+.drive > span {
+  font-size: 14px;
+  color: #344479;
+}
+.drive input {
+  width: 100%;
+  font-size: 14px;
+}
+.drive div > span {
+  font-size: 13px;
+  font-weight: 610;
+}
+.rail {
+  height: 5px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #e6ebf4;
+  margin-top: 5px;
+}
+.rail i {
+  background: #6579ea;
+  height: 100%;
+  display: block;
+  border-radius: 4px;
+}
+.drive button {
+  padding: 0;
+  width: 25px;
+  height: 25px;
+  font-size: 18px;
+  color: var(--sub);
+}
+.settings p,
+footer,
+dialog p {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.8;
+}
+.settings p {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.matrix {
+  padding: 23px 26px;
+}
+#badge {
+  background: #eff2fc;
+  color: #475caa;
+  border-radius: 20px;
+  font-size: 12px;
+  padding: 6px 13px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1.18fr 1.17fr 0.9fr;
+  gap: 8px;
+  padding: 19px 0 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.stats div {
+  font-size: 13px;
+  color: var(--sub);
+}
+.stats div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 22px;
+}
+.stats strong {
+  font-size: 23px;
+  color: var(--ink);
+  letter-spacing: -0.6px;
+  display: block;
+  margin-top: 4px;
+}
+.stats div:first-child strong {
+  color: var(--blue);
+}
+.tip,
+.below {
+  font-size: 13px;
+  color: var(--sub);
+}
+#plot {
+  overflow-x: auto;
+  padding: 5px 1px 4px;
+  scrollbar-width: thin;
+}
+.cells {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 34px repeat(var(--cols), 1fr);
+  column-gap: 6px;
+  row-gap: 5px;
+}
+.index {
+  text-align: left;
+  color: #8b94ac;
+  font-size: 12px;
+  letter-spacing: -0.6px;
+}
+.cells button {
+  padding: 4px 0 6px;
+  color: var(--ink);
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid #dbe0f1;
+  background: #f9faff;
+  margin-bottom: 4px;
+}
+.cells button[aria-pressed="true"],
+.index.short {
+  color: #b73546;
+  background: #fff1f1;
+  border-color: #ecacac;
+  text-decoration: line-through;
+}
+.cell {
+  text-align: center;
+  border-radius: 5px;
+  color: white;
+  padding: 5px 1px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #435cdd;
+}
+.cell.p {
+  background: #ffda80;
+  color: #6d4309;
+}
+.cell.q {
+  background: #87e0ca;
+  color: #0d5a50;
+}
+.cell.blank {
+  background: #f2f4fa;
+  align-self: stretch;
+}
+.cell.lost {
+  background: repeating-linear-gradient(135deg, #fff1f2 0 6px, #ffdfe3 6px 8px);
+  color: #a04a56;
+  text-decoration: line-through;
+}
+.empty {
+  padding: 52px 24px;
+  border-radius: 14px;
+  color: var(--sub);
+  background: #f6f7fc;
+  text-align: center;
+}
+.below {
+  margin: 12px 0;
+}
+.key {
+  gap: 18px;
+}
+.key span:before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  display: inline-block;
+  border-radius: 3px;
+  background: #435cdd;
+  margin-right: 6px;
+}
+.key span:nth-child(2):before {
+  background: #ffda80;
+}
+.key span:nth-child(3):before {
+  background: #87e0ca;
+}
+#paging button {
+  padding: 1px 7px;
+  background: #f1f4fb;
+}
+#page {
+  font-size: 12px;
+}
+.proof {
+  padding: 13px 16px;
+  background: #eaf8f3;
+  color: #176854;
+  border-radius: 13px;
+  margin: 17px 0;
+}
+.proof p {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.proof.bad,
+.error {
+  background: #fff2f3 !important;
+  color: #a03440 !important;
+}
+.actions {
+  justify-content: end;
+}
+.actions button {
+  padding: 11px 26px;
+}
+#result,
+#message {
+  padding: 12px 14px;
+  background: #eef2fb;
+  border-radius: 12px;
+  font-size: 14px;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+code {
+  font-size: 12px;
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--sub);
+  margin-top: 4px;
+}
+#message a {
+  margin-top: 12px;
+}
+#downloads {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#downloads a {
+  font-size: 13px;
+  margin-top: 8px;
+  padding: 7px 11px;
+}
+footer {
+  text-align: center;
+  margin: 20px auto;
+}
+dialog {
+  width: min(94vw, 570px);
+  color: var(--ink);
+  box-shadow: 0 32px 72px #12295023;
+}
+dialog::backdrop {
+  background: #18264a99;
+}
+dialog h3 {
+  font-size: 15px;
+  margin: 13px 0 4px;
+}
+dialog p {
+  font-size: 14px;
+}
+#parts {
+  display: block;
+  margin: 16px 0;
+  padding: 16px;
+  width: 100%;
+  border-radius: 10px;
+  background: #f5f7fb;
+}
+@media (max-width: 1040px) {
+  .layout {
+    gap: 14px;
+  }
+  header,
+  main {
+    padding: 17px 18px;
+  }
+  .stats strong {
+    font-size: 20px;
+  }
+  .stats div + div {
+    padding-left: 12px;
+  }
+  .matrix,
+  .settings {
+    padding: 18px;
+  }
+  .cells {
+    column-gap: 4px;
+  }
+  .below {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 820px) {
+  .layout {
+    grid-template-columns: 100%;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) 1.6fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .post {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .post .image {
+    flex: 0;
+  }
+  .post > div + div {
+    text-align: center;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand svg {
+    width: 35px;
+    height: 35px;
+  }
+  nav button {
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 630px) {
+  header {
+    flex-wrap: wrap;
+  }
+  nav {
+    width: 100%;
+  }
+  main,
+  header {
+    padding: 13px;
+  }
+  .intro {
+    align-items: start;
+    flex-direction: column;
+    gap: 2px;
+    margin: 1px 0 8px;
+  }
+  .intro span {
+    font-size: 13px;
+  }
+  aside {
+    display: block;
+  }
+  .post {
+    flex-direction: row;
+    align-items: center;
+    padding: 14px 18px;
+  }
+  .post .image {
+    flex: 0 0 40%;
+  }
+  .post > div + div {
+    text-align: left;
+  }
+  .stats div + div {
+    padding-left: 7px;
+  }
+  .stats strong {
+    font-size: 17px;
+  }
+  .stats div {
+    font-size: 12px;
+  }
+  .matrix,
+  .settings {
+    padding: 15px;
+  }
+  .cell {
+    font-size: 12px;
+  }
+  .proof .line {
+    flex-wrap: wrap;
+  }
+  #badge {
+    padding: 5px 8px;
+  }
+  #plot {
+    padding-bottom: 7px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .cells {
+    grid-template-columns: 28px repeat(var(--cols), 1fr);
+  }
+  .driveHead,
+  .drive {
+    gap: 10px;
+    padding: 5px 0;
+  }
+  .driveHead {
+    padding-top: 10px;
+  }
+}
+@media (max-width: 375px) {
+  header,
+  main {
+    padding: 10px;
+  }
+  .stats strong {
+    font-size: 14px;
+  }
+  .stats {
+    gap: 4px;
+  }
+  .stats div {
+    font-size: 11px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .matrix,
+  .settings {
+    padding: 12px;
+  }
+  .seg button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .actions button {
+    padding: 10px 17px;
+  }
+  #badge {
+    font-size: 11px;
+  }
+  .cells {
+    column-gap: 3px;
+  }
+}
+
+.stats div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rail {
+  min-width: 30px;
+}
+.drive div > span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 400px) {
+  .cells {
+    grid-template-columns: 26px repeat(var(--cols), minmax(39px, 1fr));
+  }
+  .cells button {
+    font-size: 12px;
+  }
+  .cell {
+    font-size: 11px;
+  }
+  .index {
+    font-size: 10px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+          <rect x="1" y="1" width="40" height="40" rx="11" fill="#324ad8" />
+          <path d="M8 11h26v20H8Z" fill="#fff" />
+          <path d="M8 12L21 23L34 12" fill="#fdca5a" stroke="#324ad8" stroke-width="2" />
+          <path d="M21 20V31" stroke="#324ad8" stroke-width="2" /></svg
+        >ShardSatchel
+      </div>
+      <nav>
+        <button id="guide">使用说明</button><button id="reset">还原样例</button
+        ><button id="open" class="outline">还原已有分卷 ↗</button>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <small>VOLUME PLANNER　 /　 01</small>
+          <h1>分卷行囊</h1>
+        </div>
+        <span>一个文件，分到容量不同的存储介质上。</span>
+      </div>
+      <div class="layout">
+        <aside>
+          <div class="post">
+            <div class="image"><img id="card" alt="样例明信片" /><span id="icon" hidden>FILE</span></div>
+            <div><b id="name"></b><span id="size"></span><button id="pick">更换文件 ↗</button></div>
+            <input id="source" type="file" hidden />
+          </div>
+          <section class="settings">
+            <div class="line">
+              <h2>分卷设置</h2>
+              <button id="add">＋ 加一卷</button>
+            </div>
+            <div class="line label">
+              允许丢失
+              <div class="seg">
+                <button data-r="1" aria-pressed="false">任意 1 卷</button
+                ><button data-r="2" aria-pressed="true">任意 2 卷</button>
+              </div>
+            </div>
+            <label class="line label"
+              >分块大小<select id="block">
+                <option>16 KiB</option>
+                <option>64 KiB</option>
+                <option selected>256 KiB</option>
+                <option>1024 KiB</option>
+                <option>4096 KiB</option>
+              </select></label
+            >
+            <div class="driveHead"><b>卷号</b><b>可用 MiB</b><b>实际占用</b><span></span></div>
+            <div id="drives"></div>
+            <p>每卷预留 4 KiB 卷头。填写扣除文件系统开销后的可用容量，单位为 MiB。</p>
+          </section>
+        </aside>
+        <article>
+          <section class="matrix">
+            <div class="line">
+              <h2>分卷布局</h2>
+              <span id="badge"></span>
+            </div>
+            <div class="stats">
+              <div>当前最大载荷<strong id="capacity"></strong></div>
+              <div>写入总量<strong id="total"></strong></div>
+              <div>校验块数<strong id="extra"></strong></div>
+            </div>
+            <div class="line tip"><span>点卷号模拟丢失</span><button id="clear">全部找回</button></div>
+            <div id="plot"></div>
+            <div class="line below">
+              <div class="key"><span>原文</span><span>校验 P</span><span>校验 Q</span></div>
+              <div id="paging">
+                <button id="prev" aria-label="上一页">←</button><small id="page"></small
+                ><button id="next" aria-label="下一页">→</button>
+              </div>
+            </div>
+            <div class="proof" id="proof">
+              <div class="line"><b id="verdict"></b><span id="rows"></span></div>
+              <p id="note"></p>
+            </div>
+            <div class="actions">
+              <button id="trial" class="outline">试还原</button
+              ><button id="split" class="primary">生成分卷 ↓</button>
+            </div>
+            <div id="result" role="status" hidden></div>
+            <div id="downloads"></div>
+          </section>
+        </article>
+      </div>
+      <footer>离线处理 · 文件不会上传　 /　每卷应放在独立介质上。分卷不加密，请保留原件和独立备份。</footer>
+    </main>
+    <dialog id="help">
+      <div class="line">
+        <h2>怎样分卷和还原</h2>
+        <button data-close>关闭</button>
+      </div>
+      <h3>01　先试一遍</h3>
+      <p>
+        内置一张 1920 × 1152 的 BMP
+        明信片。点布局顶部的卷号模拟丢失，再点「试还原」。程序会在本机实际生成分卷，用剩余卷重建所有字节，比较
+        SHA-256。模拟丢失只影响试还原，生成分卷时保留全部卷。
+      </p>
+      <h3>02　带走分卷</h3>
+      <p>
+        换成自己的文件后，填写各存储介质能分配给它的容量。生成后分别下载每一卷，放到独立介质里。同一硬盘的多个分区可能一起丢失。分卷不加密，持有足够分卷的人能读出内容。浏览器限原文件
+        64 MiB 和分卷合计 160 MiB，大文件可用源码附带的 Node.js 命令行。
+      </p>
+      <h3>03　还原</h3>
+      <p>
+        点「还原已有分卷」，一次选择同一批次中所有能找到的 .sat
+        文件。文件名不参与重建。分卷不记录原文件名，下载后请自行改回扩展名。损坏的数据区按缺卷处理。如果卷头无法读取，请取消选择该卷。对可信原件独立记录
+        SHA-256。内置摘要用于检查损坏，无法证明来源。
+      </p>
+      <h3>04　读懂布局</h3>
+      <p>
+        同一行称为条带，原文按 D 编号连续排列。每行给不同卷各写一块。P 为异或校验，Q
+        为有限域加权校验。每行最多能缺失与校验块数相同的块。图中浅灰空位表示小卷提前用完。总量包含末块填充和使用中的卷头。
+      </p>
+    </dialog>
+    <dialog id="restore">
+      <div class="line">
+        <h2>还原已有分卷</h2>
+        <button data-close>关闭</button>
+      </div>
+      <p>一次选入同批次的现有 .sat 文件，最多 10 卷。校验通过后可下载为 restored.bin，再改回原始扩展名。</p>
+      <input id="parts" type="file" multiple accept=".sat" /><button id="read" class="primary">
+        校验并还原
+      </button>
+      <div id="message" role="status" hidden></div>
+    </dialog>
+    <script>
+      "use strict";
+const Satchel = (() => {
+  const header = 4096,
+    MiB = 1048576,
+    maxSize = 2 ** 45;
+  function check(ok, reason) {
+    if (!ok) throw Error(reason);
+  }
+  const integer = (x, a, b) => Number.isSafeInteger(x) && a <= x && x <= b;
+  function plan(size, block, r, caps) {
+    check(integer(size, 1, maxSize), "文件大小需在 1 B 到 32 TiB 之间。");
+    check(integer(block, 4096, 8 * MiB) && block % 4096 === 0, "分块需为 4 KiB 的倍数，最大 8 MiB。");
+    check(r === 1 || r === 2, "请选择容忍丢失 1 或 2 卷。");
+    check(
+      Array.isArray(caps) && integer(caps.length, r + 1, 10) && caps.every((x) => integer(x, 0, maxSize)),
+      "卷数或容量无效。",
+    );
+    const pages = caps.map((c) => Math.max(0, Math.floor((c - header) / block)));
+    const order = pages.map((_, i) => i).sort((i, j) => pages[j] - pages[i] || i - j);
+    const need = Math.ceil(size / block);
+    const f = (t) => pages.reduce((s, c) => s + Math.min(c, t), 0) - r * t;
+    let lo = 1,
+      hi = pages[order[r]];
+    const capacity = f(hi);
+    const base = { size, block, r, caps: [...caps], pages, capacity, need };
+    if (need > capacity) return { ...base, ok: false, deficit: need - capacity };
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (f(mid) >= need) hi = mid;
+      else lo = mid + 1;
+    }
+    const rows = hi,
+      used = caps.map(() => 0);
+    // Fill the r+1 largest volumes first. Each gets one page in every row.
+    let left = need + rows * r;
+    for (const i of order) {
+      used[i] = Math.min(left, rows, pages[i]);
+      left -= used[i];
+    }
+    check(left === 0 && used[order[r]] === rows, "内部布局错误。");
+    const bytes = used.map((u) => (u ? header + block * u : 0));
+    return { ...base, ok: true, used, bytes, rows, total: bytes.reduce((s, x) => s + x, 0) };
+  }
+  function stripe(m, k) {
+    check(m.ok && integer(k, 0, m.rows - 1), "无效条带。");
+    const active = [];
+    let first = -k * m.r;
+    for (let i = 0; i < m.used.length; i++) {
+      if (m.used[i] > k) active.push(i);
+      first += Math.min(k, m.used[i]);
+    }
+    const j = k % active.length;
+    const rotated = active.slice(j).concat(active.slice(0, j));
+    const [p, q] = rotated;
+    const data = rotated.slice(m.r);
+    return { first, active, data, p, q: m.r === 2 ? q : null };
+  }
+  function missing(m, k, lost) {
+    const { active } = stripe(m, k);
+    return Math.max(0, active.filter((i) => lost.has(i)).length - m.r);
+  }
+  // Eight-bit field, reducing x^8 with x^4+x^3+x^2+1.
+  function product(a, b) {
+    let result = 0;
+    while (b) {
+      if (b & 1) result ^= a;
+      b >>>= 1;
+      a <<= 1;
+      if (a & 256) a ^= 0x11d;
+    }
+    return result;
+  }
+  const tables = Array.from({ length: 256 }, (_, a) =>
+    Uint8Array.from({ length: 256 }, (_, b) => product(a, b)),
+  );
+  const inverse = tables.map((t) => t.indexOf(1));
+  function mix(out, src, coefficient) {
+    if (coefficient === 1) {
+      for (let j = 0; j < src.length; j++) out[j] ^= src[j];
+    } else {
+      const t = tables[coefficient];
+      for (let j = 0; j < src.length; j++) out[j] ^= t[src[j]];
+    }
+  }
+  function encode(row, volumes) {
+    const p = volumes[row.p],
+      q = row.q === null ? null : volumes[row.q];
+    p.fill(0);
+    if (q) q.fill(0);
+    for (const i of row.data) {
+      mix(p, volumes[i], 1);
+      if (q) mix(q, volumes[i], i + 1);
+    }
+  }
+  function decode(row, volumes, block) {
+    const lost = row.data.filter((i) => !volumes[i]);
+    if (!lost.length) return row.data.map((i) => volumes[i]);
+    const p = volumes[row.p] ? new Uint8Array(volumes[row.p]) : null;
+    const q = row.q !== null && volumes[row.q] ? new Uint8Array(volumes[row.q]) : null;
+    check(lost.length <= Number(!!p) + Number(!!q), "缺失的分卷过多，无法还原。");
+    for (const i of row.data)
+      if (volumes[i]) {
+        if (p) mix(p, volumes[i], 1);
+        if (q) mix(q, volumes[i], i + 1);
+      }
+    const [x, y] = lost;
+    const out = volumes.slice();
+    if (lost.length === 1) {
+      if (p) out[x] = p;
+      else {
+        out[x] = new Uint8Array(block);
+        mix(out[x], q, inverse[x + 1]);
+      }
+    } else {
+      // P=x+y, Q=ax+by. Field addition is XOR.
+      mix(q, p, y + 1);
+      out[x] = new Uint8Array(block);
+      mix(out[x], q, inverse[(x + 1) ^ (y + 1)]);
+      mix(p, out[x], 1);
+      out[y] = p;
+    }
+    return row.data.map((i) => out[i]);
+  }
+  const hex = (value) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+  function describe(m, digest, hashes) {
+    check(
+      m.ok &&
+        hex(digest) &&
+        Array.isArray(hashes) &&
+        hashes.length === m.caps.length &&
+        hashes.every((x, i) => (m.used[i] ? hex(x) : x === null)),
+      "分卷摘要无效。",
+    );
+    return { format: "ShardSatchel/1", size: m.size, block: m.block, r: m.r, caps: m.caps, digest, hashes };
+  }
+  function pack(manifest, id) {
+    check(integer(id, 0, manifest.hashes.length - 1) && manifest.hashes[id], "卷标无效。");
+    const json = new TextEncoder().encode(JSON.stringify({ ...manifest, id }));
+    check(json.length < header, "分卷头太大。");
+    const bytes = new Uint8Array(header);
+    bytes.set(json);
+    return bytes;
+  }
+  function unpack(bytes) {
+    check(bytes.length === header && bytes.indexOf(0) > 0, "分卷头截断。");
+    const end = bytes.indexOf(0);
+    check(!bytes.subarray(end).some(Boolean), "分卷头填充损坏。");
+    const obj = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, end)));
+    check(obj?.format === "ShardSatchel/1", "未知的分卷格式。");
+    const { size, block, r, caps, digest, hashes, id } = obj;
+    const layout = plan(size, block, r, caps);
+    const manifest = describe(layout, digest, hashes);
+    check(integer(id, 0, caps.length - 1) && hashes[id], "卷号无效。");
+    return { layout, manifest, id, key: JSON.stringify(manifest) };
+  }
+  function accept(state, entry) {
+    if (state.base) check(state.base.key === entry.key, "混入了不同批次的分卷。");
+    else state.base = entry;
+    check(!state.seen.has(entry.id), "同一卷被重复选择。");
+    state.seen.add(entry.id);
+  }
+  function available(layout, valid) {
+    check(
+      layout.used.filter((n, i) => n && !valid[i]).length <= layout.r,
+      "缺失或损坏的卷过多，无法还原。",
+    );
+  }
+  return {
+    MiB,
+    header,
+    maxSize,
+    plan,
+    stripe,
+    missing,
+    encode,
+    decode,
+    describe,
+    pack,
+    unpack,
+    accept,
+    available,
+    check,
+    product,
+  };
+})();
+if (typeof module !== "undefined") module.exports = Satchel;
+
+    </script>
+    <script>
+      "use strict";
+const Files = (() => {
+  const S = Satchel,
+    limit = 64 * S.MiB;
+  const sha = async (bytes) =>
+    [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
+      .map((x) => x.toString(16).padStart(2, "0"))
+      .join("");
+  async function split(bytes, m) {
+    S.check(
+      m.ok && bytes.length === m.size && m.size <= limit && m.total <= 160 * S.MiB,
+      "浏览器模式限制为文件 64 MiB、分卷合计 160 MiB，请使用命令行。",
+    );
+    const bodies = m.used.map((n) => (n ? new Uint8Array(n * m.block) : null));
+    for (let k = 0; k < m.rows; k++) {
+      const row = S.stripe(m, k),
+        blocks = bodies.map((b) => b?.subarray(k * m.block, (k + 1) * m.block));
+      for (const [slot, i] of row.data.entries()) {
+        const start = (row.first + slot) * m.block;
+        blocks[i].set(bytes.subarray(start, start + m.block));
+      }
+      S.encode(row, blocks);
+    }
+    const digest = await sha(bytes);
+    const hashes = await Promise.all(bodies.map((b) => (b ? sha(b) : null)));
+    const manifest = S.describe(m, digest, hashes);
+    const parts = bodies.map((b, id) =>
+      b ? new Blob([S.pack(manifest, id), b], { type: "application/octet-stream" }) : null,
+    );
+    return { parts, digest };
+  }
+  async function restore(files) {
+    S.check(files.length && files.length <= 10, "请选择 1 至 10 个分卷。");
+    const state = { base: null, seen: new Set() },
+      valid = [],
+      bad = [];
+    for (const blob of files) {
+      const entry = S.unpack(new Uint8Array(await blob.slice(0, S.header).arrayBuffer()));
+      S.accept(state, entry);
+      const { layout: m, manifest, id } = entry;
+      S.check(m.size <= limit && m.total <= 160 * S.MiB, "此批次较大，请用命令行还原。");
+      if (blob.size === m.bytes[id]) {
+        const payload = new Uint8Array(await blob.slice(S.header).arrayBuffer());
+        if ((await sha(payload)) === manifest.hashes[id]) {
+          valid[id] = payload;
+          continue;
+        }
+      }
+      bad.push(id + 1);
+    }
+    const { layout: m, manifest } = state.base;
+    S.available(m, valid);
+    const result = new Uint8Array(m.size);
+    for (let k = 0; k < m.rows; k++) {
+      const row = S.stripe(m, k);
+      const blocks = valid.map((b) => b?.subarray(k * m.block, (k + 1) * m.block));
+      for (const [j, b] of S.decode(row, blocks, m.block).entries()) {
+        const start = (row.first + j) * m.block;
+        result.set(b.subarray(0, Math.min(m.block, m.size - start)), start);
+      }
+    }
+    const digest = await sha(result);
+    S.check(digest === manifest.digest, "最终文件摘要未通过校验。");
+    return { result, digest, bad };
+  }
+  return { split, restore, sha };
+})();
+
+// A generated 24-bit BMP also exercises a final partially filled page.
+function postcard() {
+  const w = 1920,
+    h = 1152,
+    canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const c = canvas.getContext("2d");
+  let seed = 81;
+  function random() {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  function path(s, color) {
+    c.fillStyle = color;
+    c.fill(new Path2D(s));
+  }
+  function circle(x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+  }
+  const sky = c.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#304fc5");
+  sky.addColorStop(0.44, "#ff9180");
+  sky.addColorStop(0.72, "#ffce8d");
+  sky.addColorStop(1, "#ffe4aa");
+  c.fillStyle = sky;
+  c.fillRect(0, 0, w, h);
+  for (let j = 0; j < 330; j++) circle(random() * w, random() ** 2 * 515, random() * 2.6, "#fff2d8");
+  circle(1230, 479, 235, "#fff8bf");
+  path(
+    "M0 525L149 571L470 312L529 396L587 367L991 670L1289 601L1515 383L1711 542L1920 432V900H0Z",
+    "#8461a1",
+  );
+  path("M212 521L469 312L529 396L587 367L783 515L608 450L570 471L450 402L321 480L327 440Z", "#ffdaac");
+  path("M1393 505L1515 383L1670 509L1512 455Z", "#ffd7aa");
+  path("M0 372L295 616L549 510L952 773H0Z", "#484e9c");
+  path("M1920 478L1740 600L1539 527L1224 771H1920Z", "#514794");
+  c.fillStyle = "#ffa58e";
+  c.fillRect(0, 765, w, h - 765);
+  for (let i = 0; i < 220; i++) {
+    c.fillStyle = i % 2 ? "#ffdb98" : "#e77f90";
+    c.fillRect(1230 + (random() - 0.5) * 445, 770 + random() * 369, random() * 80 + 5, random() * 6 + 2);
+  }
+  function bank(left, color, offset) {
+    c.save();
+    if (!left) {
+      c.translate(w, 0);
+      c.scale(-1, 1);
+    }
+    const edge = left ? 1170 : 516;
+    const level = (x) => offset + Math.sin(x / 176) * 69 + x * 0.38;
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(0, 1152);
+    for (let x = 0; x < edge; x++) c.lineTo(x, level(x));
+    c.lineTo(edge, 1152);
+    c.fill();
+    for (let i = 0; i < 170; i++) {
+      const x = random() * edge,
+        y = level(x) + 25,
+        H = (53 + random() * 281) * (1 - (x / edge) * 0.9);
+      for (let j = 0; j < 4; j++) {
+        const top = y - H + j * 0.19 * H,
+          width = H * (0.059 + j * 0.027);
+        c.beginPath();
+        c.moveTo(x, top);
+        c.lineTo(x + width, top + 0.44 * H);
+        c.lineTo(x - width, top + 0.44 * H);
+        c.fill();
+      }
+    }
+    c.restore();
+  }
+  bank(false, "#30265c", 690);
+  bank(true, "#212650", 712);
+  for (const [x, y, r] of [
+    [739, 343, 1],
+    [860, 236, 0.7],
+    [954, 301, 0.55],
+  ]) {
+    c.save();
+    c.translate(x, y);
+    c.scale(r, r);
+    path("M-81 -44Q-31 -49 0 0Q23 -50 70 -57Q15 -21 0 23Q-26 -21 -81 -44", "#2e2455");
+    c.restore();
+  }
+  const data = c.getImageData(0, 0, w, h).data;
+  const out = new Uint8Array(w * h * 3 + 54),
+    v = new DataView(out.buffer);
+  const put = (k, value) => v.setUint32(k, value, true);
+  out.set([66, 77]);
+  put(2, out.length);
+  put(10, 54);
+  put(14, 40);
+  put(18, w);
+  put(22, h);
+  put(26, 1 + 24 * 65536);
+  put(34, out.length - 54);
+  let index = 54;
+  for (let y = h - 1; y >= 0; y--)
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      out[index++] = data[i + 2];
+      out[index++] = data[i + 1];
+      out[index++] = data[i];
+    }
+  return { bytes: out, preview: canvas.toDataURL("image/png") };
+}
+
+    </script>
+    <script>
+      "use strict";
+const S = Satchel,
+  $ = (id) => document.getElementById(id);
+const mb = (bytes) => (bytes / S.MiB).toFixed(2) + " MiB";
+const label = (i) => "V" + String(i + 1).padStart(2, "0");
+const example = postcard(),
+  perPage = 12;
+let input = null,
+  tolerance,
+  caps,
+  m,
+  lost,
+  page,
+  revision = 0,
+  busy = false,
+  restoreURL,
+  links = [];
+const size = () => (input ? input.size : example.bytes.length);
+const block = () => parseInt($("block").value) * 1024;
+function clearDownloads() {
+  for (const href of links) URL.revokeObjectURL(href);
+  links = [];
+  $("downloads").replaceChildren();
+  $("result").hidden = true;
+}
+function status(el, text, fail = false) {
+  el.textContent = text;
+  el.hidden = false;
+  el.classList.toggle("error", fail);
+}
+function link(el, text, filename, blob) {
+  const a = document.createElement("a");
+  a.download = filename;
+  a.href = URL.createObjectURL(blob);
+  a.textContent = text;
+  el.appendChild(a);
+  return a.href;
+}
+function renderDrives() {
+  $("drives").innerHTML = caps
+    .map(
+      (value, i) => `<div class="drive">
+   <span>${label(i)}</span>
+   <input type="number" value="${Number.isFinite(value) ? value : ""}" min="0" max="33554432" step="any" data-i="${i}" aria-label="${label(i)} 可用 MiB">
+   <div><span id="used${i}"></span><div class="rail"><i id="rail${i}"></i></div></div>
+   <button data-del="${i}" aria-label="移除 ${label(i)}" ${caps.length <= tolerance + 1 ? "disabled" : ""}>×</button>
+ </div>`,
+    )
+    .join("");
+  $("add").disabled = caps.length >= 10;
+  document
+    .querySelectorAll("[data-r]")
+    .forEach((el) => el.setAttribute("aria-pressed", String(+el.dataset.r === tolerance)));
+}
+function render() {
+  $("trial").disabled = busy || !m?.ok || lost.size > tolerance;
+  $("split").disabled = busy || !m?.ok;
+  $("clear").disabled = !lost.size;
+  $("prev").disabled = page === 0;
+  $("next").disabled = !m?.ok || (page + 1) * perPage >= m.rows;
+  $("paging").hidden = !m?.ok || m.rows <= perPage;
+  if (!m?.ok) {
+    $("plot").innerHTML =
+      `<div class="empty">${m ? "当前容量不足，请增加可用空间或减小分块。" : "请输入有效的卷容量。"}</div>`;
+    $("proof").className = "proof bad";
+    $("badge").textContent = "等待调整";
+    $("verdict").textContent = m ? `还缺 ${m.deficit} 个数据块` : "检查容量";
+    $("note").textContent = m
+      ? "总载荷受小卷限制，给最大卷增加容量未必有帮助。"
+      : "每卷容量应在 0 至 33554432 MiB 之间。";
+    $("rows").textContent = "";
+    return;
+  }
+  const start = page * perPage,
+    end = Math.min(m.rows, start + perPage);
+  $("page").textContent = `${start + 1}–${end} / ${m.rows}`;
+  $("badge").textContent = `${m.rows} 行　/　容错 ${m.r} 卷`;
+  const cell = (i, cls, text) => `<span class="cell ${cls} ${lost.has(i) ? "lost" : ""}">${text}</span>`;
+  let html = `<div class="cells" style="--cols:${caps.length};min-width:${Math.max(250, caps.length * 46 + 40)}px"><span class="index">#</span>`;
+  html += caps
+    .map(
+      (_, i) =>
+        `<button data-loss="${i}" aria-pressed="${lost.has(i)}" ${m.used[i] ? "" : "disabled"}>${label(i)}</button>`,
+    )
+    .join("");
+  for (let k = start; k < end; k++) {
+    const row = S.stripe(m, k);
+    html += `<span class="index ${S.missing(m, k, lost) ? "short" : ""}">${k + 1}</span>`;
+    for (let i = 0; i < caps.length; i++) {
+      const slot = row.data.indexOf(i);
+      if (slot >= 0) html += cell(i, "data", "D" + String(row.first + slot + 1).padStart(2, "0"));
+      else if (i === row.p) html += cell(i, "p", "P");
+      else if (i === row.q) html += cell(i, "q", "Q");
+      else html += '<span class="cell blank"></span>';
+    }
+  }
+  const scroll = $("plot").scrollLeft;
+  $("plot").innerHTML = html + "</div>";
+  $("plot").scrollLeft = scroll;
+  const levels = Array.from(lost, (i) => m.used[i]).sort((x, y) => y - x);
+  const bad = levels[m.r] || 0;
+  $("proof").className = "proof" + (bad ? " bad" : "");
+  $("verdict").textContent = bad
+    ? "无法完整还原"
+    : lost.size
+      ? "布局允许还原"
+      : "可容忍任意 " + m.r + " 卷缺失";
+  $("rows").textContent = bad ? `${bad} 行缺块` : `${m.rows} / ${m.rows} 行可解`;
+  $("note").textContent = bad
+    ? "前 " + bad + " 行缺少的块数超过校验块数，请找回至少一卷。"
+    : lost.size
+      ? "模拟缺失 " +
+        [...lost]
+          .sort((a, b) => a - b)
+          .map(label)
+          .join("、") +
+        "。试还原可实际验证剩余分卷。"
+      : "点卷号测试缺卷组合，再用「试还原」核对全部字节。";
+}
+function update() {
+  revision++;
+  clearDownloads();
+  lost = new Set();
+  page = 0;
+  try {
+    m = S.plan(
+      size(),
+      block(),
+      tolerance,
+      caps.map((x) => Math.floor(x * S.MiB)),
+    );
+  } catch {
+    m = null;
+  }
+  $("name").textContent = input ? input.name : "Alpine.bmp";
+  $("size").textContent = size() < S.MiB ? size().toLocaleString("en-US") + " B" : mb(size());
+  $("card").hidden = !!input;
+  $("icon").hidden = !input;
+  $("capacity").textContent = m ? mb(m.capacity * m.block) : "—";
+  $("total").textContent = m?.ok ? mb(m.total) : "—";
+  $("extra").textContent = m?.ok ? m.r * m.rows + " 块" : "—";
+  for (let i = 0; i < caps.length; i++) {
+    const used = m?.ok ? m.bytes[i] : 0;
+    $("used" + i).textContent = used ? (used / S.MiB).toFixed(3) : "—";
+    $("rail" + i).style.width = (used ? (100 * used) / m.caps[i] : 0) + "%";
+  }
+  render();
+}
+function reset() {
+  input = null;
+  tolerance = 2;
+  caps = [5, 4, 3, 2, 1.5, 1];
+  $("block").selectedIndex = 2;
+  renderDrives();
+  update();
+}
+$("add").onclick = () => {
+  if (caps.length < 10) {
+    caps.push(2);
+    renderDrives();
+    update();
+  }
+};
+$("drives").onclick = (e) => {
+  const el = e.target.closest("[data-del]");
+  if (!el || caps.length <= tolerance + 1) return;
+  caps.splice(+el.dataset.del, 1);
+  renderDrives();
+  update();
+};
+$("drives").oninput = (e) => {
+  const i = e.target.dataset.i;
+  if (i === undefined) return;
+  caps[+i] = e.target.valueAsNumber;
+  update();
+};
+for (const b of document.querySelectorAll("[data-r]"))
+  b.onclick = () => {
+    tolerance = +b.dataset.r;
+    if (caps.length <= tolerance) caps.push(1);
+    renderDrives();
+    update();
+  };
+$("block").onchange = update;
+$("plot").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const i = +b.dataset.loss;
+  if (lost.has(i)) lost.delete(i);
+  else lost.add(i);
+  revision++;
+  $("result").hidden = true;
+  render();
+  document.querySelector(`[data-loss="${i}"]`)?.focus({ preventScroll: true });
+};
+$("clear").onclick = () => {
+  lost.clear();
+  revision++;
+  $("result").hidden = true;
+  render();
+};
+$("next").onclick = () => {
+  page++;
+  render();
+};
+$("prev").onclick = () => {
+  page--;
+  render();
+};
+$("pick").onclick = () => $("source").click();
+$("source").onchange = (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  if (!file.size || file.size > 64 * S.MiB) {
+    status($("result"), "浏览器请选择 1 B 至 64 MiB 的文件。当前文件未变。", true);
+    return;
+  }
+  input = file;
+  update();
+};
+$("reset").onclick = reset;
+$("guide").onclick = () => $("help").showModal();
+$("open").onclick = () => $("restore").showModal();
+for (const b of document.querySelectorAll("[data-close]")) b.onclick = () => b.closest("dialog").close();
+function digestLine(el, digest) {
+  const code = document.createElement("code");
+  code.textContent = "SHA-256  " + digest;
+  el.appendChild(code);
+}
+async function run(trial) {
+  const token = revision,
+    layout = m,
+    excluded = new Set(lost);
+  if (busy || !layout?.ok) return;
+  busy = true;
+  render();
+  if (!trial) clearDownloads();
+  const result = $("result");
+  status(result, trial ? "正在生成与重建…" : "正在分卷并计算摘要…");
+  try {
+    const bytes = input ? new Uint8Array(await input.arrayBuffer()) : example.bytes;
+    S.check(window.crypto?.subtle, "此环境无法使用 SHA-256，请用新版浏览器打开本地 HTML。");
+    const { parts, digest } = await Files.split(bytes, layout);
+    if (token !== revision) return;
+    if (trial) {
+      const recovered = await Files.restore(parts.filter((b, i) => b && !excluded.has(i)));
+      if (token !== revision) return;
+      S.check(
+        recovered.digest === digest &&
+          recovered.result.length === bytes.length &&
+          recovered.result.every((b, i) => b === bytes[i]),
+        "重建内容不匹配。",
+      );
+      status(
+        result,
+        `已用剩余 ${parts.filter((b, i) => b && !excluded.has(i)).length} 卷还原，${bytes.length.toLocaleString("en-US")} 字节逐一相同。`,
+      );
+    } else {
+      status(result, "已生成。请分别下载下方每一卷，并记下原文件扩展名。");
+      for (const [i, part] of parts.entries())
+        if (part) links.push(link($("downloads"), label(i) + " ↓", label(i) + ".sat", part));
+    }
+    digestLine(result, digest);
+  } catch (e) {
+    if (token === revision) status(result, e.message, true);
+  } finally {
+    busy = false;
+    render();
+  }
+}
+$("trial").onclick = () => run(true);
+$("split").onclick = () => run(false);
+function resetRestore() {
+  if (restoreURL) URL.revokeObjectURL(restoreURL);
+  restoreURL = null;
+  $("message").hidden = true;
+  $("message").replaceChildren();
+}
+$("parts").onchange = resetRestore;
+$("read").onclick = async () => {
+  resetRestore();
+  const el = $("message");
+  $("read").disabled = $("parts").disabled = true;
+  status(el, "正在核对摘要…");
+  try {
+    const { result, digest, bad } = await Files.restore([...$("parts").files]);
+    status(
+      el,
+      "校验通过，已重建 " +
+        result.length.toLocaleString("en-US") +
+        " 字节。" +
+        (bad.length ? "已跳过损坏卷 " + bad.join("、") + "。" : ""),
+    );
+    digestLine(el, digest);
+    restoreURL = link(
+      el,
+      "下载 restored.bin ↓",
+      "restored.bin",
+      new Blob([result], { type: "application/octet-stream" }),
+    );
+  } catch (e) {
+    status(el, e instanceof SyntaxError ? "分卷头损坏，请剔除该卷后重试。" : e.message, true);
+  } finally {
+    $("read").disabled = $("parts").disabled = false;
+  }
+};
+$("card").src = example.preview;
+reset();
+
+    </script>
+  </body>
+</html>

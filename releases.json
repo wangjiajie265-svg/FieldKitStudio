@@ -1,5 +1,33 @@
 [
   {
+    "name": "CuePollen",
+    "version": "0.1.0",
+    "revision": "0ae915191352bd0a90dc4bdc71903bfd1c631d65",
+    "sha256": "733778a3b75b51a33b011b2345c385e91d899fc482356f351e3f1cccd8345ca5",
+    "preview": "aaeaabca02aaca9f8f7090ed5ccc1d01fb596847fbb5dba63f644e9580cdc644"
+  },
+  {
+    "name": "TrapToucan",
+    "version": "0.1.0",
+    "revision": "1f88227ef9b9b25e8e815c69ce354ef7a687590a",
+    "sha256": "66ddd69daa182c156c9ff4d25895953ff649aa2e7af5d7f5d4dff3ac10cb52b6",
+    "preview": "ad29b13bd6a9acc4215ef1103787831c313304c43a240edcb373f709dc18a883"
+  },
+  {
+    "name": "ShardSatchel",
+    "version": "0.1.0",
+    "revision": "663d40040cfce4a9ebcb2af85fabd9c97a63ed74",
+    "sha256": "05fe43bd96c610476ae610479b8e452027f50357aaa2d0e440f1854716d52b69",
+    "preview": "c5e44ff29f97ad597cc0999c03125f9e444708268833797450aa06697efe9486"
+  },
+  {
+    "name": "TideMirror",
+    "version": "0.1.0",
+    "revision": "f030a5e735cf53c68c691edc8f7b08b4b016eccf",
+    "sha256": "770fa8ed8662566937d7c9947346d34b9cb399d870713621fa0b941f2e9cdada",
+    "preview": "b5699528cf7ba5326e5bed19a27e6c4d0f8a3ffaaf2c8691948e6866320e7bac"
+  },
+  {
     "name": "WingRelay",
     "version": "0.1.0",
     "revision": "c6b1ff78eb082f5cb37d23465ee61a22902eb578",

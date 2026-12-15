@@ -1,0 +1,1477 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TideMirror · 水波时间反演</title>
+    <style>
+      :root {
+  --bg: #09141c;
+  --panel: #111f29;
+  --ink: #ecf4f6;
+  --muted: #98afb9;
+  --line: #253945;
+  --mint: #7ce9cd;
+  --sand: #ffbb82;
+  color-scheme: dark;
+  font:
+    15px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+header,
+.brand,
+nav,
+.line,
+.intro,
+.right,
+.seg,
+.switch,
+.pair,
+.presets,
+.modes {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+header,
+main {
+  max-width: 1310px;
+  margin: auto;
+  padding: 19px 28px;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 24px;
+  letter-spacing: -1px;
+  font-weight: 720;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--mint);
+}
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+button:hover:not(:disabled) {
+  background: #ffffff0c;
+  color: var(--mint);
+}
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.52;
+}
+.mint {
+  background: var(--mint);
+  color: #10322f;
+}
+.mint:hover:not(:disabled) {
+  background: #a1ffea;
+  color: #10322f;
+}
+nav {
+  gap: 3px;
+}
+#csv,
+#json {
+  background: #172733;
+  margin-left: 6px;
+}
+.intro {
+  margin: 8px 0 22px;
+  align-items: end;
+}
+small,
+#status,
+#tick,
+output,
+#when,
+.pair b,
+.tiny {
+  font:
+    13px/1.5 Consolas,
+    "SFMono-Regular",
+    monospace;
+}
+small {
+  font-size: 11px;
+  color: var(--mint);
+  letter-spacing: 2px;
+}
+h1 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.4;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.3px;
+}
+#status {
+  color: var(--muted);
+}
+#status:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  margin-right: 8px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.08fr) minmax(340px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+article,
+section,
+dialog {
+  background: var(--panel);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  padding: 20px 22px;
+}
+article {
+  padding: 16px 18px 18px;
+}
+.seg,
+.presets,
+.modes {
+  border-radius: 12px;
+  background: #0a161f;
+  padding: 4px;
+  gap: 4px;
+}
+.seg button,
+.presets button,
+.modes button,
+.switch button {
+  font-size: 13px;
+  padding: 8px 17px;
+  color: var(--muted);
+  border-radius: 8px;
+}
+.seg button[aria-pressed="true"],
+.presets button[aria-pressed="true"],
+.modes button[aria-pressed="true"] {
+  background: #26444c;
+  color: var(--mint);
+}
+.switch {
+  gap: 2px;
+}
+.switch button {
+  padding: 8px 13px;
+  border: 1px solid transparent;
+}
+.switch button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: #38505b;
+  background: #203340;
+}
+.tank {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  margin: 14px 0 12px;
+  border: 1px solid #26414c;
+}
+canvas {
+  width: 100%;
+  display: block;
+}
+#field,
+#mesh {
+  touch-action: none;
+  cursor: crosshair;
+}
+#mesh {
+  cursor: grab;
+}
+#mesh:active {
+  cursor: grabbing;
+}
+#loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #0b1a23a1;
+}
+.legend,
+.tiny,
+footer,
+#comparison,
+#when {
+  font-size: 13px;
+  color: var(--muted);
+}
+.legend i {
+  display: inline-block;
+  width: 95px;
+  height: 8px;
+  background: linear-gradient(90deg, #5984ff, #082536, #62f3d5);
+  margin: 0 6px;
+  border-radius: 10px;
+}
+.time {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  margin-top: 15px;
+  gap: 17px;
+}
+.slider {
+  position: relative;
+  flex: 1;
+  min-width: 50px;
+  display: flex;
+}
+input[type="range"] {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  cursor: pointer;
+}
+#flag {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--sand);
+  pointer-events: none;
+}
+#tick {
+  min-width: 68px;
+  text-align: right;
+}
+#jump {
+  background: #1e3340;
+  font-size: 13px;
+}
+#play {
+  width: 90px;
+}
+aside {
+  display: grid;
+  gap: 16px;
+}
+#gain {
+  font-size: 55px;
+  letter-spacing: -2px;
+  font-weight: 680;
+  line-height: 1.15;
+  color: var(--mint);
+  margin: 12px 0 2px;
+}
+#comparison {
+  margin-bottom: 15px;
+}
+.pair {
+  font-size: 14px;
+  margin: 7px 0;
+  justify-content: start;
+  gap: 8px;
+}
+.pair b {
+  margin-left: auto;
+  font-weight: 600;
+  font-size: 15px;
+}
+.pair:before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--mint);
+}
+.pair.warm:before {
+  background: var(--sand);
+}
+#plot {
+  background: #0b1821;
+  border-radius: 10px;
+  margin: 12px 0 7px;
+  cursor: crosshair;
+}
+.tiny {
+  font-size: 12px;
+}
+#reset {
+  font-size: 13px;
+  padding: 4px 7px;
+  color: var(--mint);
+}
+.presets {
+  margin: 14px 0 10px;
+}
+.presets button,
+.modes button {
+  flex: 1;
+  padding: 7px 0;
+}
+.controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 14px;
+  align-items: center;
+  margin: 16px 0 0;
+  row-gap: 8px;
+}
+.controls input {
+  grid-column: span 2;
+}
+output {
+  color: var(--mint);
+}
+.controls .tiny {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  margin-top: 17px;
+}
+footer {
+  margin: 21px auto;
+  text-align: center;
+}
+dialog {
+  max-width: min(580px, 94vw);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #040a10ab;
+}
+dialog h3 {
+  font-size: 16px;
+  color: var(--mint);
+  margin: 15px 0 6px;
+}
+dialog p {
+  font-size: 14px;
+  color: #c5d7de;
+  line-height: 1.75;
+  margin: 6px 0;
+}
+@media (max-width: 1100px) {
+  .layout {
+    gap: 13px;
+    grid-template-columns: minmax(0, 1.85fr) minmax(305px, 1fr);
+  }
+  header,
+  main {
+    padding: 17px 19px;
+  }
+  article,
+  section {
+    padding: 14px;
+  }
+  article {
+    position: sticky;
+    top: 10px;
+  }
+  .time {
+    gap: 9px;
+  }
+  .seg button,
+  .switch button {
+    padding: 7px 11px;
+  }
+  #gain {
+    font-size: 45px;
+  }
+}
+@media (max-width: 860px) {
+  .layout {
+    display: block;
+  }
+  article {
+    position: static;
+    margin-bottom: 15px;
+  }
+  aside {
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+  }
+}
+@media (max-width: 670px) {
+  aside {
+    display: flex;
+    flex-direction: column;
+  }
+  header,
+  main {
+    padding: 14px;
+  }
+  .intro {
+    margin: 2px 0 13px;
+  }
+  h1 {
+    font-size: 27px;
+  }
+  small {
+    font-size: 10px;
+  }
+  .right {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+  }
+  header {
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 8px;
+  }
+  .brand svg {
+    width: 35px;
+    height: 35px;
+  }
+  button {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .layout article {
+    padding: 11px;
+  }
+  .seg button,
+  .switch button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .seg,
+  .switch {
+    gap: 1px;
+  }
+  .toolbar {
+    gap: 5px;
+  }
+  .legend {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .legend i {
+    width: 55px;
+  }
+  #jump {
+    font-size: 12px;
+    padding: 7px;
+  }
+  #play {
+    width: 65px;
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  #tick {
+    font-size: 12px;
+    min-width: 57px;
+  }
+  .time {
+    gap: 8px;
+  }
+  .tank {
+    margin: 10px 0;
+  }
+  .controls {
+    order: -1;
+  }
+}
+@media (max-width: 500px) {
+  nav {
+    width: 100%;
+  }
+  #status {
+    font-size: 11px;
+  }
+  .intro {
+    align-items: center;
+  }
+  .right button {
+    padding: 7px 11px;
+  }
+  .layout article {
+    padding: 10px;
+  }
+  .legend i {
+    width: 43px;
+    margin: 0 1px;
+  }
+  header,
+  main {
+    padding: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .seg button,
+  .switch button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .legend {
+    font-size: 11px;
+  }
+  .time {
+    gap: 5px;
+  }
+  #play {
+    width: 55px;
+  }
+  #jump {
+    font-size: 11px;
+  }
+  small {
+    font-size: 9px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+          <rect width="44" height="44" rx="13" fill="#7ae7cf" />
+          <g fill="none" stroke="#112732" stroke-width="2.7" stroke-linecap="round">
+            <path d="M7 15Q14 9 22 15T37 15M7 22Q14 16 22 22T37 22M7 29Q14 23 22 29T37 29" />
+          </g></svg
+        >TideMirror
+      </div>
+      <nav>
+        <button id="why">实验原理</button><button id="csv">信号 CSV ↓</button
+        ><button id="json">实验 JSON ↓</button>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <small>WAVE LAB　 /　 144 × 96</small>
+          <h1>水波时间反演</h1>
+        </div>
+        <div class="right">
+          <span id="status" role="status"></span><button id="save" class="mint">保存画面 ↓</button>
+        </div>
+      </div>
+      <div class="layout">
+        <article>
+          <div class="line toolbar">
+            <div class="seg">
+              <button data-view="forward">原始波</button
+              ><button data-view="reverse" aria-pressed="true">时间反演</button
+              ><button data-view="shared">共用波形</button>
+            </div>
+            <div class="switch">
+              <button data-look="flat" aria-pressed="true">俯视</button
+              ><button data-look="mesh">立体</button>
+            </div>
+          </div>
+          <div class="tank">
+            <canvas
+              id="field"
+              width="1152"
+              height="768"
+              aria-label="单击水面指定波源，选择画笔后可绘制挡板"
+            ></canvas>
+            <canvas id="mesh" width="1152" height="768" hidden></canvas>
+            <div id="loading" hidden>波场计算中…</div>
+          </div>
+          <div class="line legend">
+            <span>负振幅 <i></i> 正振幅</span><span id="hint"></span>
+          </div>
+          <div class="line time">
+            <button id="play" class="mint">▶ 播放</button>
+            <div class="slider">
+              <input id="time" type="range" min="0" max="418" value="376" aria-label="时间步" />
+              <div id="flag"></div>
+            </div>
+            <span id="tick"></span><button id="jump">回到焦点</button>
+          </div>
+        </article>
+        <aside>
+          <section class="metrics">
+            <div class="line">
+              <h2>目标点振幅</h2>
+              <span id="when"></span>
+            </div>
+            <div id="gain"></div>
+            <p id="comparison"></p>
+            <div class="pair"><span>时间反演</span><b id="peak"></b></div>
+            <div class="pair warm"><span>共用波形</span><b id="uniform"></b></div>
+            <canvas
+              id="plot"
+              width="690"
+              height="180"
+              aria-label="两种回放方式在目标的振幅时间序列"
+            ></canvas>
+            <div class="line tiny"><span>全程轨迹</span><span id="error"></span></div>
+          </section>
+          <section class="controls">
+            <div class="line">
+              <h2>水槽设置</h2>
+              <button id="reset">重置</button>
+            </div>
+            <div class="presets">
+              <button data-layout="reef" aria-pressed="true">礁石</button
+              ><button data-layout="narrows">双闸</button><button data-layout="bay">峡湾</button
+              ><button data-layout="empty">空池</button>
+            </div>
+            <div class="modes">
+              <button data-tool="aim" aria-pressed="true">◎ 选点</button
+              ><button data-tool="pen">＋ 挡板</button><button data-tool="erase">－ 擦除</button>
+            </div>
+            <label
+              >阵元数量<output id="sensorOut"></output
+              ><input type="range" id="sensors" min="1" max="16" value="12"
+            /></label>
+            <label
+              >反演时刻<output id="durationOut"></output
+              ><input type="range" id="duration" min="140" max="540" value="376" step="4"
+            /></label>
+            <label
+              >显示增益<output id="lightOut"></output
+              ><input type="range" id="light" min="25" max="250" value="100"
+            /></label>
+            <div class="line tiny"><span id="connected"></span><span id="coord"></span></div>
+          </section>
+        </aside>
+      </div>
+      <footer>
+        二维离散波动模型 · 所有时间以步计。两种回放使用相同的驱动系数平方和。画面增益只影响显示。
+      </footer>
+    </main>
+    <dialog id="guide">
+      <div class="line">
+        <h2>让水波返回起点</h2>
+        <button id="close">关闭</button>
+      </div>
+      <h3>01　观察</h3>
+      <p>
+        切到原始波，按播放。目标点发出一段短脉冲，左侧的阵元各自记录水面起伏。挡板和池壁会反射水波。再切到时间反演，从第
+        0 步重新播放，波纹会向目标汇合。
+      </p>
+      <h3>02　实验</h3>
+      <p>
+        俯视图中点选新的目标，或按住拖动画出挡板。最左侧保留给阵元。切换立体视图可以观察起伏，拖动改变角度。点击轨迹图定位时刻。两种回放共享显示增益。亮处可能饱和，请用数值比较。
+      </p>
+      <h3>03　比较</h3>
+      <p>
+        时间反演让各阵元倒放自己的记录，共用波形让它们一起倒放所有记录的平均值。两组驱动都按系数平方和归一化，再经过同一个短脉冲滤波。若记录全为零，对应驱动也为零。
+      </p>
+      <p>
+        理想线性模型中，某时刻的目标振幅是驱动与反向脉冲响应的内积。固定驱动范数时，沿着反向响应能达到上界。右侧误差是独立时域回放与这个上界的绝对差。屏幕显示目标值的比率，不保证目标一定是全池的最高点。
+      </p>
+      <h3>04　复核</h3>
+      <p>
+        CSV 包含各通道原始记录、两种驱动和目标轨迹。JSON 保存挡板、参数和对照结果，源码提供独立的 Python
+        复核。空间和时间均为无量纲单位。它是线性教学模型，未模拟真实水深、流速、非线性或能耗。
+      </p>
+    </dialog>
+    <script id="engine">
+      "use strict";
+const Tide = (() => {
+  const width = 144,
+    height = 96,
+    count = width * height,
+    c2 = 0.41,
+    beta = 0.994,
+    tail = 42;
+  const pulse = Float64Array.from([1, 3, 5, 6, 5, 3, 1, -1, -3, -5, -6, -5, -3, -1], (x) => x / 24);
+  const index = (x, y) => x + width * y;
+  function layout(name) {
+    const wall = new Uint8Array(count);
+    function line(x, y, X, Y, r = 1) {
+      const steps = Math.max(Math.abs(X - x), Math.abs(Y - y), 1);
+      for (let t = 0; t <= steps; t++)
+        dab(wall, Math.round(x + ((X - x) * t) / steps), Math.round(y + ((Y - y) * t) / steps), r, 1);
+    }
+    if (name === "narrows") {
+      line(51, 0, 51, 32);
+      line(51, 48, 51, 95);
+      line(82, 0, 82, 55);
+      line(82, 69, 82, 95);
+      line(102, 23, 121, 15);
+      line(103, 75, 127, 81);
+    } else if (name === "reef") {
+      for (const [x, y, r] of [
+        [38, 20, 6],
+        [32, 59, 4],
+        [53, 41, 7],
+        [48, 80, 6],
+        [65, 10, 4],
+        [78, 34, 6],
+        [77, 68, 8],
+        [100, 15, 5],
+        [99, 82, 4],
+        [123, 27, 5],
+        [130, 62, 4],
+      ])
+        dab(wall, x, y, r, 1);
+    } else if (name === "bay") {
+      line(26, 0, 73, 35);
+      line(26, 95, 73, 61);
+      line(58, 0, 92, 20);
+      line(58, 95, 92, 75);
+      line(96, 36, 96, 59);
+    } else if (name !== "empty") throw Error("未知布局。");
+    return wall;
+  }
+  function dab(wall, x, y, r, value) {
+    for (let j = Math.max(0, y - r); j <= Math.min(height - 1, y + r); j++)
+      for (let i = Math.max(0, x - r); i <= Math.min(width - 1, x + r); i++) {
+        if ((j - y) ** 2 + (i - x) ** 2 <= r * r) wall[index(i, j)] = value;
+      }
+  }
+  function receivers(n) {
+    if (!Number.isInteger(n) || n < 1 || n > 16) throw Error("阵元数无效。");
+    return Array.from({ length: n }, (_, i) => index(8, Math.round(7 + (81 * (i + 0.5)) / n)));
+  }
+  function graph(wall) {
+    const a = new Uint16Array(count),
+      b = a.slice(),
+      c = a.slice(),
+      d = a.slice();
+    for (let i = 0; i < count; i++) {
+      const x = i % width;
+      a[i] = !x || wall[i] || wall[i - 1] ? i : i - 1;
+      b[i] = x === width - 1 || wall[i] || wall[i + 1] ? i : i + 1;
+      c[i] = i < width || wall[i] || wall[i - width] ? i : i - width;
+      d[i] = i >= count - width || wall[i] || wall[i + width] ? i : i + width;
+    }
+    return { a, b, c, d };
+  }
+  function advance(old, u, g) {
+    const { a, b, c, d } = g,
+      q = 1 + beta - 4 * c2;
+    for (let i = 0; i < count; i++) {
+      old[i] = q * u[i] + c2 * (u[a[i]] + u[b[i]] + u[c[i]] + u[d[i]]) - beta * old[i];
+    }
+  }
+  function reach(wall, point, sensors) {
+    const q = [point],
+      seen = new Uint8Array(count);
+    seen[point] = 1;
+    for (let k = 0; k < q.length; k++) {
+      const i = q[k];
+      for (const j of [i - 1, i + 1, i - width, i + width]) {
+        if (j < 0 || j >= count || Math.abs((i % width) - (j % width)) > 1 || wall[j] || seen[j]) continue;
+        seen[j] = 1;
+        q.push(j);
+      }
+    }
+    return sensors.filter((i) => seen[i]).length;
+  }
+  function convolve(signal, steps) {
+    const f = new Float64Array(steps);
+    for (let k = 0; k < signal.length; k++)
+      for (let t = 0; t < pulse.length && t + k < steps; t++) f[k + t] += signal[k] * pulse[t];
+    return f;
+  }
+  function drive(h, shared) {
+    const n = h.length,
+      steps = h[0].length;
+    const signals = Array.from({ length: n }, () => new Float64Array(steps));
+    let sum = 0;
+    for (let k = 0; k < steps; k++) {
+      const mean = shared ? h.reduce((x, a) => x + a[k], 0) / n : 0;
+      for (let i = 0; i < n; i++) {
+        const value = shared ? mean : h[i][k];
+        signals[i][steps - 1 - k] = value;
+        sum += value * value;
+      }
+    }
+    const bound = Math.sqrt(sum);
+    if (bound > 0) for (const a of signals) for (let i = 0; i < steps; i++) a[i] /= bound;
+    return { signals, bound };
+  }
+  function solve({ wall, point, n, T }, record = true) {
+    if (!(wall instanceof Uint8Array) || wall.length !== count || wall.some((x) => x > 1))
+      throw Error("挡板数据错误。");
+    const sensors = receivers(n);
+    if (
+      !Number.isInteger(point) ||
+      point < 0 ||
+      point >= count ||
+      wall[point] ||
+      sensors.includes(point) ||
+      sensors.some((i) => wall[i])
+    )
+      throw Error("挡板、目标和阵元不能重叠。");
+    if (!Number.isInteger(T) || T < 1 || T > 550) throw Error("记录长度无效。");
+    const steps = T + 1 + tail,
+      g = graph(wall);
+    const h = sensors.map(() => new Float64Array(T + 1));
+    function run(src, forces, observe = false) {
+      let last = new Float64Array(count),
+        u = last.slice();
+      const values = new Float64Array(steps);
+      const frames = record ? new Int8Array(count * steps) : null,
+        scales = new Float32Array(steps);
+      for (let t = 0; t < steps; t++) {
+        if (t) advance(last, u, g);
+        for (let j = 0; j < src.length; j++) last[src[j]] += forces[j][t] || 0;
+        const swap = last;
+        last = u;
+        u = swap;
+        values[t] = u[point];
+        if (observe && t <= T) for (let i = 0; i < n; i++) h[i][t] = u[sensors[i]];
+        if (record) {
+          let peak = 0;
+          for (let i = 0; i < count; i++) peak = Math.max(peak, Math.abs(u[i]));
+          scales[t] = peak / 127;
+          const scale = peak ? 127 / peak : 0;
+          for (let i = 0; i < count; i++) frames[t * count + i] = Math.round(u[i] * scale);
+        }
+      }
+      return { values, frames, scales };
+    }
+    const forward = run([point], [pulse], true);
+    const connected = reach(wall, point, sensors);
+    function rewind(shared) {
+      const { signals, bound } = drive(h, shared);
+      const field = run(
+        sensors,
+        signals.map((s) => convolve(s, steps)),
+      );
+      return { ...field, signals, bound, error: Math.abs(bound - field.values[T]) };
+    }
+    return { h, sensors, T, steps, connected, forward, reverse: rewind(false), shared: rewind(true) };
+  }
+  return {
+    width,
+    height,
+    count,
+    c2,
+    beta,
+    tail,
+    pulse,
+    index,
+    layout,
+    dab,
+    receivers,
+    graph,
+    advance,
+    drive,
+    convolve,
+    solve,
+  };
+})();
+if (typeof module !== "undefined") module.exports = Tide;
+
+    </script>
+    <script>
+      "use strict";
+// A perspective-free, rotatable height field. All vertices use the solver grid.
+function makeSurface(canvas) {
+  const gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true, alpha: false });
+  if (!gl) throw Error("立体显示需要 WebGL 2。已保留俯视图。");
+  function shader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  const vert = `#version 300 es
+ precision highp float;
+ uniform highp sampler2D grid;
+ uniform float angle;
+ out vec3 world;
+ out vec2 signal;
+ void main(){
+   ivec2 at=ivec2(gl_VertexID%144,gl_VertexID/144);
+   vec2 s=texelFetch(grid,at,0).rg;
+   float h=s.y==1.?6.:9.*s.x/sqrt(1.+s.x*s.x);
+   vec2 xz=vec2(at)-vec2(71.5,47.5);
+   vec2 pos=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*xz;
+   world=vec3(pos.x,h,pos.y);
+   signal=s;
+   gl_Position=vec4(pos.x/90.,(-pos.y*.69+h*.724)/60.,-(pos.y*.724+h*.69)/120.,1.);
+ }`;
+  const frag = `#version 300 es
+ precision highp float;
+ in vec3 world;
+ in vec2 signal;
+ out vec4 color;
+ void main(){
+   vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
+   if(normal.y<0.)normal=-normal;
+   vec3 light=normalize(vec3(-.45,1.,-.35));
+   vec3 eye=normalize(vec3(0.,.69,.724));
+   float diffuse=.42+.66*max(dot(normal,light),0.);
+   float shine=pow(max(0.,dot(normal,normalize(light+eye))),14.);
+   vec3 water=mix(vec3(.035,.195,.27),signal.x>0.?vec3(.29,.99,.87):vec3(.29,.44,1.),min(abs(signal.x),1.));
+   vec3 base=mix(water,vec3(.96,.70,.38),smoothstep(.25,1.,signal.y));
+   if(signal.y>1.5)base=vec3(1.,.96,.62);
+   color=vec4(base*diffuse+.38*shine,1.);
+ }`;
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, vert));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, frag));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const loc = gl.getUniformLocation(program, "angle");
+  const { width: w, height: h, count } = Tide;
+  const elements = [];
+  for (let y = 0; y < h - 1; y++)
+    for (let x = 0; x < w - 1; x++) {
+      const i = y * w + x;
+      elements.push(i, i + w, i + 1, i + 1, i + w, i + w + 1);
+    }
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(elements), gl.STATIC_DRAW);
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RG32F, w, h);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0.035, 0.086, 0.132, 1);
+  const data = new Float32Array(2 * count);
+  return (v, wall, point, sensors, angle) => {
+    for (let i = 0; i < count; i++) {
+      data[i * 2] = v[i];
+      data[2 * i + 1] = wall[i];
+    }
+    data[point * 2 + 1] = 3;
+    for (const i of sensors) data[i * 2 + 1] = 2;
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(loc, angle);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RG, gl.FLOAT, data);
+    gl.drawElements(gl.TRIANGLES, elements.length, gl.UNSIGNED_SHORT, 0);
+  };
+}
+function isolines(c, v, wall, w, h) {
+  // Segment interpolation on cell edges, omitting solid cells.
+  c.lineWidth = 1.25;
+  for (const level of [-0.65, -0.32, 0.32, 0.65]) {
+    c.strokeStyle = level < 0 ? "#b7caff72" : "#a2ffe872";
+    c.beginPath();
+    for (let y = 0; y < h - 1; y++)
+      for (let x = 0; x < w - 1; x++) {
+        const i = y * w + x;
+        if (wall[i] || wall[i + 1] || wall[i + w] || wall[i + w + 1]) continue;
+        const a = v[i],
+          b = v[i + 1],
+          d = v[i + w],
+          e = v[i + w + 1];
+        let x0, y0;
+        function segment(u, t) {
+          const X = 4 + 8 * (x + u),
+            Y = 4 + 8 * (y + t);
+          if (x0 === undefined) {
+            x0 = X;
+            y0 = Y;
+          } else {
+            c.moveTo(x0, y0);
+            c.lineTo(X, Y);
+            x0 = undefined;
+          }
+        }
+        if (a >= level !== b >= level) segment((level - a) / (b - a), 0);
+        if (b >= level !== e >= level) segment(1, (level - b) / (e - b));
+        if (d >= level !== e >= level) segment((level - d) / (e - d), 1);
+        if (a >= level !== d >= level) segment(0, (level - a) / (d - a));
+      }
+    c.stroke();
+  }
+}
+function makeMap(canvas) {
+  const { width: w, height: h, count } = Tide,
+    c = canvas.getContext("2d");
+  const layer = document.createElement("canvas");
+  layer.width = w;
+  layer.height = h;
+  const pen = layer.getContext("2d"),
+    im = pen.createImageData(w, h);
+  function disc(x, y, r, fill, stroke, line = 2) {
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = line;
+      c.stroke();
+    }
+  }
+  return (v, wall, point, sensors) => {
+    for (let i = 0; i < count; i++) {
+      const s = v[i],
+        p = i * 4;
+      const slope = (v[i - 1] || 0) - (v[i + 1] || 0) + (v[i - w] || 0) - (v[i + w] || 0);
+      const spec = Math.min(65, 60 * Math.max(0, slope) ** 2);
+      const u = Math.min(1, Math.abs(s)),
+        hot = Math.max(0, Math.abs(s) - 1);
+      im.data[p] = 10 + (s > 0 ? 51 : 49) * u + spec + 180 * hot;
+      im.data[p + 1] = 37 + (s > 0 ? 201 : 78) * u + spec + 100 * hot;
+      im.data[p + 2] = 54 + (s > 0 ? 154 : 195) * u + spec + 30 * hot;
+      im.data[p + 3] = 255;
+    }
+    pen.putImageData(im, 0, 0);
+    c.imageSmoothingEnabled = true;
+    c.drawImage(layer, 0, 0, canvas.width, canvas.height);
+    isolines(c, v, wall, w, h);
+    c.lineWidth = 1;
+    c.strokeStyle = "#9bcbd514";
+    c.beginPath();
+    for (let i = 0; i < 144; i += 12) {
+      c.moveTo(i * 8, 0);
+      c.lineTo(i * 8, 768);
+      c.moveTo(0, i * 8);
+      c.lineTo(1152, i * 8);
+    }
+    c.stroke();
+    for (let i = 0; i < count; i++)
+      if (wall[i]) {
+        c.fillStyle =
+          !wall[i - w] || !wall[i - 1] ? "#ffe1a8" : !wall[i + w] || !wall[i + 1] ? "#b57242" : "#ecae69";
+        c.fillRect((i % w) * 8, Math.floor(i / w) * 8, 8, 8);
+      }
+    const x = (point % w) * 8 + 4,
+      y = Math.floor(point / w) * 8 + 4;
+    disc(x, y, 24, null, "#0e2b44ab", 6);
+    disc(x, y, 24, null, "#fff1a4", 3);
+    for (const j of [-1, 1]) {
+      c.fillStyle = "#fff1a4";
+      c.fillRect(x + j * 32 - 5, y - 1, 10, 2);
+      c.fillRect(x - 1, y + j * 32 - 5, 2, 10);
+    }
+    for (const p of sensors) {
+      const sx = (p % w) * 8 + 4,
+        sy = Math.floor(p / w) * 8 + 4;
+      c.fillStyle = "#b2fff965";
+      c.fillRect(0, sy - 1, sx - 8, 2);
+      disc(sx, sy, 10, "#0e2939", "#dfffee", 2);
+      disc(sx, sy, 5, "#81efc4");
+    }
+  };
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const { width: W, height: H, count: N, index } = Tide;
+const val = (id) => Number($(id).value);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const modeState = (attr, name) =>
+  document
+    .querySelectorAll("[data-" + attr + "]")
+    .forEach((el) => el.setAttribute("aria-pressed", String(el.dataset[attr] === name)));
+let wall,
+  point,
+  view,
+  look,
+  tool,
+  layout,
+  sim,
+  activeJob,
+  playing = false,
+  raf,
+  mesh,
+  drag,
+  angle = -0.18;
+const map = makeMap($("field")),
+  surface = new Float32Array(N);
+const tick = () => val("time"),
+  target = () => val("duration"),
+  size = () => val("sensors");
+const controls = ["csv", "json", "save", "play", "jump", "time"];
+const workerSource =
+  $("engine").textContent +
+  "\nself.onmessage=e=>{try{const s=Tide.solve(e.data);postMessage(s,[s.reverse.frames.buffer,s.forward.frames.buffer,s.shared.frames.buffer])}catch(err){postMessage({error:err.message})}}";
+function stop() {
+  playing = false;
+  cancelAnimationFrame(raf);
+  $("play").textContent = "▶ 播放";
+}
+function play() {
+  if (playing) {
+    stop();
+    return;
+  }
+  if (!sim) return;
+  const origin = tick() >= sim.T ? 0 : tick(),
+    start = performance.now();
+  playing = true;
+  $("play").textContent = "Ⅱ 暂停";
+  function run(t) {
+    const k = Math.min(sim.steps - 1, origin + Math.floor(Math.max(0, t - start) / 18));
+    if (k !== tick()) {
+      $("time").value = k;
+      draw();
+    }
+    if (k === sim.steps - 1) {
+      stop();
+      return;
+    }
+    raf = requestAnimationFrame(run);
+  }
+  raf = requestAnimationFrame(run);
+}
+function chart() {
+  const c = $("plot").getContext("2d"),
+    w = 690,
+    h = 180;
+  c.clearRect(0, 0, w, h);
+  if (!sim) return;
+  const a = sim.reverse.values,
+    b = sim.shared.values;
+  const m = Math.max(1e-10, ...a.map(Math.abs), ...b.map(Math.abs));
+  const x = (i) => (i * (w - 2)) / (sim.steps - 1) + 1,
+    y = (z) => h / 2 - (z / m) * (h / 2 - 9);
+  c.strokeStyle = "#889faa55";
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(0, h / 2);
+  c.lineTo(w, h / 2);
+  c.stroke();
+  for (const [values, color] of [
+    [b, "#ffb77d"],
+    [a, "#70e7cd"],
+  ]) {
+    c.strokeStyle = color;
+    c.lineWidth = 3;
+    c.beginPath();
+    for (let i = 0; i < values.length; i++) c.lineTo(x(i), y(values[i]));
+    c.stroke();
+  }
+  c.strokeStyle = "#fff8c8";
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(x(tick()), 0);
+  c.lineTo(x(tick()), h);
+  c.stroke();
+}
+function draw() {
+  const t = tick();
+  if (sim) {
+    const { frames, scales } = sim[view];
+    const mul = (scales[t] * val("light")) / (view === "forward" ? 9 : 3.7);
+    for (let j = 0; j < N; j++) surface[j] = frames[t * N + j] * mul;
+  } else surface.fill(0);
+  const sensors = Tide.receivers(size());
+  if (look === "flat") map(surface, wall, point, sensors);
+  else mesh(surface, wall, point, sensors, angle);
+  $("tick").textContent = t + " / " + $("time").max;
+  $("tick").title = sim ? "目标振幅 " + sim[view].values[t].toPrecision(5) : "";
+  $("coord").textContent = `X ${point % W}　Y ${Math.floor(point / W)}`;
+  $("hint").textContent =
+    look === "mesh" ? "拖动旋转水槽" : tool === "aim" ? "点水面移动目标" : "拖动修改挡板，松手更新";
+  chart();
+}
+function outputs() {
+  $("sensorOut").textContent = size() + " 个";
+  $("durationOut").textContent = target() + " 步";
+  $("lightOut").textContent = (val("light") / 100).toFixed(2) + "×";
+}
+function done(data) {
+  activeJob?.terminate();
+  activeJob = null;
+  $("loading").hidden = true;
+  if (data.error) {
+    $("status").textContent = data.error;
+    return;
+  }
+  sim = data;
+  for (const id of controls) $(id).disabled = false;
+  const { reverse: r, shared: s, T, steps, connected } = data;
+  const gain = s.bound > 1e-9 ? r.values[T] / s.values[T] : null;
+  $("time").max = steps - 1;
+  $("time").value = T;
+  $("flag").style.left = (T / (steps - 1)) * 100 + "%";
+  $("status").textContent = connected ? "波场就绪" : "目标与阵列隔绝";
+  $("connected").textContent = `连通阵元 ${connected} / ${size()}`;
+  $("when").textContent = `t = ${T}`;
+  $("gain").textContent = gain ? gain.toFixed(2) + "×" : "—";
+  $("comparison").textContent = gain
+    ? "相对共用波形的振幅比"
+    : connected
+      ? "信号太弱，可延长记录时间"
+      : "没有连通路径，请擦除部分挡板";
+  $("peak").textContent = r.values[T].toFixed(6);
+  $("uniform").textContent = s.values[T].toFixed(6);
+  $("error").textContent = "上界误差 " + r.error.toExponential(1);
+  $("gain").dataset.ready = "1";
+  draw();
+}
+function compute() {
+  stop();
+  activeJob?.terminate();
+  activeJob = null;
+  sim = null;
+  delete $("gain").dataset.ready;
+  outputs();
+  $("status").textContent = "正在求解";
+  $("loading").hidden = false;
+  for (const id of ["gain", "peak", "uniform", "error", "when", "connected"]) $(id).textContent = "—";
+  for (const id of controls) $(id).disabled = true;
+  const config = { wall, point, n: size(), T: target() };
+  let url;
+  const fallback = () => {
+    try {
+      done(Tide.solve(config));
+    } catch (e) {
+      done({ error: e.message });
+    }
+  };
+  try {
+    url = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
+    const job = (activeJob = new Worker(url));
+    job.onmessage = (e) => {
+      if (job === activeJob) done(e.data);
+    };
+    job.onerror = (e) => {
+      e.preventDefault();
+      if (job === activeJob) fallback();
+    };
+    job.postMessage(config);
+  } catch {
+    fallback();
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+  }
+}
+function changeLook(next) {
+  if (next === "mesh" && !mesh) {
+    try {
+      mesh = makeSurface($("mesh"));
+    } catch (e) {
+      $("status").textContent = e.message;
+      next = "flat";
+    }
+  }
+  look = next;
+  $("mesh").hidden = next !== "mesh";
+  $("field").hidden = next !== "flat";
+  modeState("look", next);
+  draw();
+}
+function setLayout(name) {
+  layout = name;
+  modeState("layout", name);
+  wall = Tide.layout(name);
+  point = index(110, 47);
+  compute();
+}
+function reset() {
+  view = "reverse";
+  look = "flat";
+  tool = "aim";
+  angle = -0.18;
+  drag = null;
+  $("sensors").value = 12;
+  $("duration").value = 376;
+  $("light").value = 100;
+  modeState("tool", tool);
+  modeState("view", view);
+  setLayout("reef");
+  changeLook("flat");
+}
+function pointer(e) {
+  const box = $("field").getBoundingClientRect();
+  const x = clamp(Math.floor(((e.clientX - box.left) / box.width) * W), 13, W - 2),
+    y = clamp(Math.floor(((e.clientY - box.top) / box.height) * H), 0, H - 1);
+  if (tool === "aim") {
+    if (e.clientX - box.left < (box.width * 13) / W) {
+      $("status").textContent = "左侧为阵元保留区";
+      return;
+    }
+    if (wall[index(x, y)]) {
+      $("status").textContent = "请点选空白水面";
+      return;
+    }
+    point = index(x, y);
+  } else {
+    const [a, b] = drag.prev || [x, y];
+    const steps = Math.max(Math.abs(x - a), Math.abs(y - b), 1);
+    for (let t = 0; t <= steps; t++) {
+      Tide.dab(
+        wall,
+        Math.round(a + ((x - a) * t) / steps),
+        Math.round(b + ((y - b) * t) / steps),
+        tool === "pen" ? 1 : 3,
+        tool === "pen" ? 1 : 0,
+      );
+    }
+    wall[point] = 0;
+    drag.prev = [x, y];
+    layout = "custom";
+    modeState("layout", layout);
+  }
+  drag.changed = true;
+  draw();
+}
+$("field").onpointerdown = (e) => {
+  if (!sim || drag) return;
+  stop();
+  drag = { id: e.pointerId, changed: false };
+  e.target.setPointerCapture(e.pointerId);
+  pointer(e);
+};
+$("field").onpointermove = (e) => {
+  if (drag && drag.id === e.pointerId) pointer(e);
+};
+$("field").onlostpointercapture = (e) => {
+  if (drag && drag.id === e.pointerId) {
+    const changed = drag.changed;
+    drag = null;
+    if (changed) compute();
+  }
+};
+$("mesh").onpointerdown = (e) => {
+  e.target.setPointerCapture(e.pointerId);
+};
+$("mesh").onpointermove = (e) => {
+  if (e.target.hasPointerCapture(e.pointerId)) {
+    angle = clamp(angle + e.movementX * 0.005, -0.42, 0.42);
+    draw();
+  }
+};
+$("time").oninput = () => {
+  stop();
+  draw();
+};
+$("plot").onclick = (e) => {
+  if (!sim) return;
+  stop();
+  $("time").value = Math.round((e.offsetX / $("plot").clientWidth) * (sim.steps - 1));
+  draw();
+};
+$("jump").onclick = () => {
+  stop();
+  $("time").value = sim.T;
+  draw();
+};
+$("play").onclick = play;
+$("reset").onclick = reset;
+for (const id of ["duration", "sensors"]) {
+  $(id).oninput = () => {
+    $("status").textContent = "松手重新计算";
+    outputs();
+  };
+  $(id).onchange = compute;
+}
+$("light").oninput = () => {
+  outputs();
+  draw();
+};
+for (const b of document.querySelectorAll("[data-layout]")) b.onclick = () => setLayout(b.dataset.layout);
+for (const b of document.querySelectorAll("[data-view]"))
+  b.onclick = () => {
+    stop();
+    view = b.dataset.view;
+    modeState("view", view);
+    draw();
+  };
+for (const b of document.querySelectorAll("[data-look]")) b.onclick = () => changeLook(b.dataset.look);
+for (const b of document.querySelectorAll("[data-tool]"))
+  b.onclick = () => {
+    tool = b.dataset.tool;
+    modeState("tool", tool);
+    changeLook("flat");
+  };
+$("why").onclick = () => {
+  stop();
+  $("guide").showModal();
+};
+$("close").onclick = () => $("guide").close();
+function save(file, blob) {
+  const a = document.createElement("a");
+  a.download = file;
+  a.href = URL.createObjectURL(blob);
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("save").onclick = () => {
+  stop();
+  draw();
+  const file = `TideMirror-${view}-${tick()}.png`;
+  $(look === "mesh" ? "mesh" : "field").toBlob((blob) => {
+    if (blob) save(file, blob);
+  }, "image/png");
+};
+$("json").onclick = () => {
+  const snapshot = {
+    schema: "tidemirror/1",
+    width: W,
+    height: H,
+    c2: Tide.c2,
+    beta: Tide.beta,
+    pulse: Array.from(Tide.pulse),
+    T: sim.T,
+    point,
+    wall: Array.from(wall).join(""),
+    sensors: sim.sensors,
+    forward: Array.from(sim.forward.values),
+  };
+  for (const name of ["reverse", "shared"])
+    snapshot[name] = { bound: sim[name].bound, values: Array.from(sim[name].values) };
+  save("TideMirror.json", new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" }));
+};
+$("csv").onclick = () => {
+  const records = [...sim.h, ...sim.reverse.signals, ...sim.shared.signals];
+  const columns = [
+    "t",
+    "forward_target",
+    "reverse_target",
+    "shared_target",
+    ...["response", "drive", "common"].flatMap((label) => sim.sensors.map((_, i) => label + "_" + (i + 1))),
+  ];
+  const lines = [columns.join(",")];
+  for (let t = 0; t < sim.steps; t++)
+    lines.push(
+      [
+        t,
+        sim.forward.values[t],
+        sim.reverse.values[t],
+        sim.shared.values[t],
+        ...records.map((x) => x[t] ?? 0),
+      ].join(","),
+    );
+  save("TideMirror.csv", new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv" }));
+};
+window.addEventListener("pagehide", stop);
+reset();
+
+    </script>
+  </body>
+</html>

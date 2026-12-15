@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "CuePollen",
+    "#292638",
+    "#ffd667",
+    [
+      "音效定位台",
+      "AUDIO",
+      "用一个目标音和一个相似反例定位重复提示音，导出剪辑标签，附 Intel NPU 实测。",
+      "关掉「排除相似音」，试听多出的四段，再开启筛选并下载六条标签。",
+    ],
+    [
+      "Cue finder",
+      "AUDIO",
+      "Pair a sound with a near miss, locate recurring cues, audition the matches and export edit labels.",
+      "Turn off negative filtering to hear the four near misses, then restore it and export the six labels.",
+    ],
+  ],
+  [
+    "TrapToucan",
+    "#133d48",
+    "#ff753c",
+    [
+      "双色套印预检",
+      "PRINT",
+      "拖动两块色版模拟套印偏差，以有限扩边面积降低接缝露白，导出 1 位 PNG 并用 CUDA 复核。",
+      "拖动圆点观察两张接缝图。把暖版预算拉满，再看剩余的白缝。",
+    ],
+    [
+      "Two-ink registration",
+      "PRINT",
+      "Simulate plate drift, spend an overprint budget on high-risk seams and export 1-bit print plates.",
+      "Drag the registration dot and compare the two lenses. Raise the budget to cover all modeled seams.",
+    ],
+  ],
+  [
+    "ShardSatchel",
+    "#3049cb",
+    "#ffe39a",
+    [
+      "分卷行囊",
+      "STORAGE",
+      "按不同容量分卷，模拟丢失任意两卷后还原，网页与命令行能互读并逐字节核对。",
+      "点 V02 和 V05 模拟丢卷，再点「试还原」，逐字节检查明信片。",
+    ],
+    [
+      "Unequal volume packing",
+      "STORAGE",
+      "Pack a file onto different-sized volumes and recover from two erasures in a browser or the portable CLI.",
+      "Toggle V02 and V05, then run the recovery trial to check every byte of the postcard.",
+    ],
+  ],
+  [
+    "TideMirror",
+    "#11232c",
+    "#7ae7cf",
+    [
+      "水波时间反演",
+      "PHYSICS",
+      "绘制反射挡板，倒放阵元记录，比较两种驱动的聚焦效果并旋转查看立体波场。",
+      "在空池里画一道上下贯通的墙，再擦开一个小口，观察目标点振幅。",
+    ],
+    [
+      "Time reversal tank",
+      "PHYSICS",
+      "Draw reflecting obstacles and compare the focus of independent and shared waveforms on a rotatable 3D mesh.",
+      "Draw a wall from top to bottom in the empty tank. Erase a gap and watch the target response return.",
+    ],
+  ],
+  [
     "WingRelay",
     "#1c1e24",
     "#ff926b",
