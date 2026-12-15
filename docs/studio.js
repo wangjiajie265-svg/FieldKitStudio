@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "HaloDrift",
+    "#182121",
+    "#c6fa81",
+    [
+      "横纹校正台",
+      "VIDEO",
+      "从短视频中估算横纹相位，用独立采样列复核校正结果，导出无声短片。",
+      "点击播放，拖动分隔线比较磁带两侧。调低校正强度，观察留出列的残差。",
+    ],
+    [
+      "Rolling band correction",
+      "VIDEO",
+      "Fit a moving band from partial cycles, check separate image columns and export a silent preview.",
+      "Play the tape and drag the split line. Reduce correction strength and check the held-out residual.",
+    ],
+  ],
+  [
+    "MossCensus",
+    "#1a4939",
+    "#efefd3",
+    [
+      "两访名录",
+      "FIELD",
+      "为辨认不清的观察记录保留多个候选，计算两次调查的所有重合结果并追溯每种归类。",
+      "比较最低与最高重合度。点物种名追溯观察记录，再锁定一个候选。",
+    ],
+    [
+      "Two-visit census",
+      "FIELD",
+      "Enumerate possible overlaps for ambiguous species lists and inspect a record assignment for each outcome.",
+      "Compare maximum and minimum overlap. Trace a species to its observations and lock an identification.",
+    ],
+  ],
+  [
+    "FoldUlp",
+    "#192440",
+    "#a6eff1",
+    [
+      "求和分岔台",
+      "GPU",
+      "保持输入顺序，找出会让浮点求和判定翻转的两棵树，逐步复核舍入误差。",
+      "把层数降到 3，再点「首次翻转」。检查两棵树中产生舍入误差的加法。",
+    ],
+    [
+      "Reduction tree explorer",
+      "GPU",
+      "Find two ordered floating-point reductions that flip a decision and replay each rounding error.",
+      "Lower the height cap to 3 and jump to the first flip. Inspect the highlighted additions in both trees.",
+    ],
+  ],
+  [
+    "DappleDial",
+    "#241b41",
+    "#ddfa81",
+    [
+      "九格动卡",
+      "PAPER",
+      "移动透明方孔片切换九幅画面，分别补偿纸张与孔片上的打印比例，导出 A4 图纸。",
+      "用方向键换九种表情。打开「看孔位」，在放大图里观察方孔移动。",
+    ],
+    [
+      "Two-axis paper card",
+      "PAPER",
+      "Slide an aperture mask over nine interlaced poses. Compensate for unequal media scales and export two A4 sheets.",
+      "Use arrow keys to switch poses. Open the magnifier and move the mask between adjacent cells.",
+    ],
+  ],
+  [
     "QuarterKey",
     "#284ebf",
     "#e3ecff",

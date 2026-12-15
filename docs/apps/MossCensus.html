@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MossCensus · 两访名录</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --green: #173f34;
+  --fern: #36725e;
+  --ink: #21372d;
+  --gray: #677567;
+  --line: #e1e3d9;
+  --milk: #fffef9;
+  --paper: #f3f2eb;
+  --honey: #bf5424;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    15px/1.62 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+button,
+select,
+textarea,
+input {
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 24px;
+  padding: 9px 15px;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:hover:not(:disabled) {
+  background: #e2e8de;
+}
+button.forest {
+  background: var(--green);
+  color: #fffbea;
+  padding: 11px 19px;
+}
+button.forest:hover:not(:disabled) {
+  background: #346353;
+}
+:is(button, input, select, textarea):focus-visible {
+  outline: 3px solid #db8651;
+  outline-offset: 2px;
+}
+header,
+main,
+footer {
+  width: min(1200px, 94%);
+  margin: auto;
+}
+header,
+.brand,
+nav,
+.heading,
+.score,
+.controls,
+.legend,
+.legend span,
+.actions,
+.names {
+  display: flex;
+  align-items: center;
+}
+header,
+.heading,
+.score {
+  justify-content: space-between;
+}
+header {
+  padding: 20px 2px 22px;
+}
+.brand {
+  font:
+    700 30px Georgia,
+    serif;
+  letter-spacing: -1.55px;
+  gap: 10px;
+}
+nav {
+  gap: 6px;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
+  gap: 20px;
+}
+section {
+  min-width: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+.summary,
+.result,
+#records {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--milk);
+  overflow: hidden;
+}
+.banner {
+  position: relative;
+  min-height: 279px;
+  isolation: isolate;
+  overflow: hidden;
+}
+#marsh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.intro {
+  padding: 32px 5.5%;
+  position: relative;
+  width: 65%;
+  overflow-wrap: anywhere;
+}
+.caption {
+  font-size: 12px;
+  color: var(--fern);
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+h1 {
+  font-size: clamp(29px, 3vw, 42px);
+  color: var(--green);
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+  margin: 3px 0 20px;
+}
+.intro p,
+#scope,
+.plot p,
+#records p {
+  font-size: 14px;
+  color: #536555;
+}
+#range,
+.score strong {
+  display: block;
+  font:
+    normal 44px/1.35 Georgia,
+    serif;
+  letter-spacing: -1.8px;
+  color: var(--green);
+}
+#scope {
+  font-size: 13px;
+  margin-top: 9px;
+}
+.plot,
+.result,
+#records {
+  padding: 25px 30px;
+}
+.heading {
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.heading span {
+  font-size: 13px;
+  color: var(--gray);
+  overflow-wrap: anywhere;
+}
+.plot p,
+#records p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+#matrix {
+  margin: 17px auto 12px;
+  max-width: 675px;
+}
+#matrix svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+#matrix text {
+  font:
+    14px "Segoe UI",
+    sans-serif;
+  fill: #546957;
+  stroke: none;
+}
+.legend {
+  font-size: 12px;
+  gap: 18px;
+  color: var(--gray);
+}
+.legend span {
+  gap: 6px;
+}
+.legend small {
+  margin-left: auto;
+  font: inherit;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  background: #418270;
+  border-radius: 50%;
+}
+.legend span:nth-child(2) i {
+  background: #e6763c;
+}
+.result {
+  display: flex;
+  flex-direction: column;
+}
+.score {
+  align-items: baseline;
+  gap: 13px;
+  margin: 3px 0 10px;
+}
+.score strong {
+  font-size: 56px;
+  letter-spacing: -2.5px;
+}
+.score span {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  color: var(--gray);
+  text-align: right;
+}
+.controls {
+  padding: 6px;
+  gap: 4px;
+  border-radius: 14px;
+  background: #f1f2ea;
+}
+.controls button {
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: var(--fern);
+}
+.controls select {
+  flex: 1;
+  text-align: center;
+  padding: 7px 5px;
+  background: var(--milk);
+  border-radius: 9px;
+  font-weight: 700;
+  border: 1px solid #d9ded1;
+  font-size: 14px;
+}
+#lists {
+  margin-top: 9px;
+  flex: 1;
+}
+.bucket {
+  padding: 14px 0 17px;
+  border-bottom: 1px solid var(--line);
+}
+.bucket > strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 9px;
+  overflow-wrap: anywhere;
+}
+.bucket em {
+  font-style: normal;
+  color: var(--gray);
+  font-weight: 400;
+  margin-left: 4px;
+}
+.bucket > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.bucket button {
+  font-size: 14px;
+  background: #e4f1e6;
+  color: #1c5d42;
+  padding: 6px 14px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font-weight: 500;
+}
+.bucket:nth-child(2) button {
+  background: #fce8cf;
+  color: #90461b;
+}
+.bucket:nth-child(3) button {
+  background: #e4efef;
+  color: #2d5e60;
+}
+.bucket button:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.hint {
+  color: var(--gray);
+  font-size: 13px;
+  margin: 20px 0;
+}
+.actions {
+  gap: 14px;
+}
+.actions button {
+  flex: 1;
+  padding: 11px 6px;
+  border: 1px solid #cccfbf;
+  white-space: nowrap;
+}
+.actions .forest {
+  border-color: var(--green);
+  flex: 1.2;
+}
+#records {
+  grid-column: 1/-1;
+  scroll-margin-top: 10px;
+}
+#filtered {
+  color: var(--honey);
+  margin-left: 7px;
+  font-size: 16px;
+}
+#records .heading button {
+  padding: 6px 10px;
+  background: #f1f2e8;
+}
+#columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 17px;
+}
+.visit {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.visit h3 {
+  padding: 10px 15px;
+  border-radius: 9px;
+  background: #faf0db;
+  color: #804e2b;
+  font-size: 15px;
+}
+.visit:nth-child(2) h3 {
+  background: #e4efeb;
+  color: var(--green);
+}
+.row {
+  display: grid;
+  grid-template-columns: 13% 1fr 22% 28%;
+  gap: 8px;
+  align-items: center;
+  min-height: 51px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.row b,
+.row > span {
+  font-size: 13px;
+  color: #5f685d;
+  font-weight: 400;
+  min-width: 0;
+}
+.row > span:last-child {
+  text-align: right;
+}
+.row select {
+  width: 100%;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  padding: 6px;
+  background: #f4f4ee;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.row small {
+  font-size: 13px;
+}
+.row.labels {
+  min-height: 37px;
+}
+footer {
+  color: var(--gray);
+  font-size: 13px;
+  padding: 20px 0 30px;
+  text-align: center;
+}
+dialog {
+  width: min(95vw, 575px);
+  color: var(--ink);
+  background: var(--milk);
+  border: none;
+  border-radius: 18px;
+  padding: 25px 28px;
+  max-height: 89vh;
+}
+dialog::backdrop {
+  background: #0f261c80;
+  backdrop-filter: blur(6px);
+}
+dialog p {
+  font-size: 14px;
+  color: var(--gray);
+  margin: 13px 0;
+}
+dialog form:first-child {
+  float: right;
+}
+dialog label {
+  display: grid;
+  font-size: 14px;
+  margin-top: 12px;
+  gap: 4px;
+  width: 100%;
+}
+.names {
+  gap: 12px;
+}
+input,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: #f6f6ee;
+}
+textarea {
+  resize: vertical;
+  font:
+    14px/1.5 Consolas,
+    monospace;
+  tab-size: 7;
+}
+#error {
+  color: #ae431c;
+  margin: 10px 0;
+}
+#message {
+  position: fixed;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 23px;
+  border-radius: 12px;
+  background: var(--green);
+  color: white;
+  width: max-content;
+  max-width: 94%;
+  box-shadow: 0 5px 26px #10221229;
+  overflow-wrap: anywhere;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1100px) {
+  main {
+    gap: 15px;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  .plot,
+  .result,
+  #records {
+    padding: 20px;
+  }
+  .intro {
+    padding: 26px 5%;
+  }
+  .banner {
+    min-height: 240px;
+  }
+  #range {
+    font-size: 34px;
+  }
+  .controls button {
+    padding: 6px 9px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  #columns {
+    gap: 17px;
+  }
+  .legend {
+    gap: 12px;
+  }
+}
+@media (max-width: 900px) {
+  header,
+  main,
+  footer {
+    max-width: 675px;
+  }
+  main {
+    grid-template-columns: 100%;
+  }
+  #columns {
+    grid-template-columns: 100%;
+  }
+  nav {
+    gap: 0;
+  }
+  header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 27px;
+  }
+  nav button,
+  nav button.forest {
+    padding: 9px 13px;
+  }
+  .banner {
+    min-height: 255px;
+  }
+}
+@media (max-width: 540px) {
+  header {
+    padding: 14px 0 12px;
+    justify-content: center;
+    gap: 8px;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .brand svg {
+    width: 33px;
+    height: 33px;
+  }
+  nav button,
+  nav button.forest {
+    font-size: 13px;
+    padding: 7px 13px;
+  }
+  .banner {
+    min-height: 186px;
+  }
+  #marsh {
+    width: 119%;
+    left: auto;
+  }
+  h1 {
+    font-size: 25px;
+    margin-bottom: 11px;
+  }
+  .intro {
+    padding: 18px 4%;
+    width: 69%;
+  }
+  .caption {
+    font-size: 11px;
+  }
+  #range {
+    font-size: clamp(21px, 6.1vw, 30px);
+    letter-spacing: -0.8px;
+  }
+  #scope,
+  .intro p {
+    font-size: 11px;
+  }
+  #scope {
+    margin-top: 6px;
+  }
+  .plot,
+  .result,
+  #records {
+    padding: 16px;
+  }
+  h2 {
+    font-size: 18px;
+  }
+  .legend,
+  .heading span {
+    font-size: 11px;
+    gap: 8px;
+  }
+  .legend i {
+    width: 8px;
+    height: 8px;
+  }
+  .legend small {
+    display: none;
+  }
+  #matrix text {
+    font-size: 17px;
+  }
+  .controls button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .controls select {
+    font-size: 12px;
+  }
+  .score strong {
+    font-size: 43px;
+  }
+  .actions button {
+    font-size: 13px;
+  }
+  .bucket button {
+    padding: 6px 12px;
+  }
+  .row {
+    gap: 5px;
+    padding: 7px 0;
+    font-size: 12px;
+  }
+  .row b,
+  .row small,
+  .row select,
+  .row > span {
+    font-size: 12px;
+  }
+  footer {
+    font-size: 11px;
+  }
+  dialog {
+    padding: 16px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="21" fill="#214c40" />
+          <path d="M4 30Q12 14 26 24Q27 11 40 8Q33 15 32 29Q21 20 4 30" fill="#fff5d5" />
+          <circle cx="15" cy="14" r="5.5" fill="#fa955b" /></svg
+        >MossCensus
+      </div>
+      <nav>
+        <button id="help">读图说明</button><button id="open">打开文件</button
+        ><input id="file" hidden type="file" accept=".json,.tsv,.txt" /><button id="edit" class="forest">
+          编辑调查　↗
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="summary">
+        <div class="banner">
+          <svg id="marsh" viewBox="0 0 690 288" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="haze" x1="0" x2="0" y1="0" y2="1">
+                <stop stop-color="#e0e9d8" />
+                <stop offset="1" stop-color="#fff1c3" />
+              </linearGradient>
+              <linearGradient id="fade">
+                <stop stop-color="#f8f1d9" />
+                <stop offset=".43" stop-color="#f8f1d9" stop-opacity=".97" />
+                <stop offset=".76" stop-color="#f8f1d9" stop-opacity="0" />
+              </linearGradient>
+              <filter id="grain">
+                <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch" />
+              </filter>
+            </defs>
+            <path d="M0 0H690V288H0Z" fill="url(#haze)" />
+            <circle cx="544" cy="104" r="84" fill="#f49861" />
+            <path
+              d="M200 110L268 105Q297 64 318 88Q338 110 365 112H400Q418 103 443 121L294 128Z M475 89L530 86Q542 73 560 77Q564 63 593 76L617 79Q620 73 633 79L694 82V90Z"
+              fill="#ffedcc"
+              opacity=".68"
+            />
+            <path
+              d="M226 196Q318 99 429 158Q486 180 546 154Q557 143 589 143Q664 104 690 104V220H226Z"
+              fill="#b7c7ac"
+            />
+            <path d="M240 175Q348 149 431 182L498 188Q576 167 640 162L690 143V219H240Z" fill="#89a999" />
+            <path d="M230 206Q267 177 342 195L367 194L399 199L512 194L690 196V288H180Z" fill="#609486" />
+            <path
+              d="M376 210H541M558 221H695M495 233H608M383 249H537M585 252H670M410 275H480"
+              stroke="#eddaac"
+              opacity=".68"
+              stroke-width="3"
+            />
+            <g stroke="#335849" fill="none" stroke-width="2.5" stroke-linecap="round">
+              <path
+                d="M360 65q12 -4 21 6q7 -10 20 -9M402 47q8 0 13 6q5 -8 12 -6M345 41q6 -1 11 5q3 -6 10 -5"
+              />
+            </g>
+            <g id="reeds"></g>
+            <g stroke-linejoin="round" stroke-linecap="round">
+              <path
+                d="M597 151L559 185L552 214L566 225M552 214L538 222M615 155L590 186L598 228L585 236M598 228L610 236"
+                fill="none"
+                stroke="#233f39"
+                stroke-width="4"
+              />
+              <path
+                d="M581 156Q536 165 510 144C472 115 532 92 501 69C490 61 501 44 519 48Q549 54 538 89Q519 130 552 115Q615 93 650 153L669 163L635 162Q615 183 581 156"
+                fill="#fffbec"
+                stroke="#576d57"
+                stroke-width="1.4"
+              />
+              <path d="M506 64L435 73L501 54L513 58Z" fill="#e38830" stroke="#985b21" stroke-width="1.2" />
+              <path d="M443 71L503 60" stroke="#995325" />
+              <path d="M520 52Q543 38 574 56Q551 52 525 58" fill="#fef9de" />
+              <path d="M519 55Q545 49 568 69Q545 57 522 61" fill="#5d7b65" />
+              <circle cx="511" cy="57" r="5" fill="#e2a73c" />
+              <circle cx="511" cy="57" r="2.5" fill="#233b31" />
+              <path
+                d="M523 72C537 94 480 119 524 142Q535 147 548 141C491 127 550 101 523 72"
+                fill="#d0dbc7"
+              />
+              <path d="M534 135Q556 97 600 119Q628 132 654 163Q584 162 534 135" fill="#e4e6d1" />
+              <path
+                d="M553 129Q570 126 587 141L616 155Q575 154 553 129M576 125Q600 127 637 156Q604 150 576 125"
+                fill="#fcfaeb"
+              />
+              <path d="M538 139Q554 157 592 162L583 166Q553 166 538 139" fill="#c0cdb8" />
+            </g>
+            <path
+              d="M503 228Q539 224 563 231M558 239H624M520 244H598"
+              stroke="#e6d6a5"
+              stroke-width="2"
+              fill="none"
+            />
+            <path
+              d="M336 288Q341 258 349 248Q351 269 364 275Q362 235 343 218Q367 226 378 269L394 236L391 278Q403 248 436 237Q411 265 410 288M610 288Q602 265 572 250Q607 252 621 274L611 225L643 268L673 195L670 266L690 230V288"
+              fill="#244e40"
+            />
+            <path d="M0 0H690V288H0Z" fill="url(#fade)" />
+            <rect
+              width="690"
+              height="288"
+              filter="url(#grain)"
+              opacity=".10"
+              style="mix-blend-mode: multiply"
+            />
+          </svg>
+          <div class="intro">
+            <span class="caption" id="visits"></span>
+            <h1 id="title"></h1>
+            <p>两次记录的可能重合度</p>
+            <strong id="range"></strong>
+            <div id="scope"></div>
+          </div>
+        </div>
+        <div class="plot">
+          <div class="heading">
+            <h2>可行组合</h2>
+            <span id="possibilities"></span>
+          </div>
+          <p>横轴为合计物种数，纵轴为共同物种数。</p>
+          <div id="matrix" role="group" aria-label="可行组合图"></div>
+          <div class="legend">
+            <span><i></i> 可行组合</span><span><i></i> 当前选择</span><small>点选圆点查看归类</small>
+          </div>
+        </div>
+      </section>
+      <section class="result">
+        <div class="heading">
+          <h2>一种可能的归类</h2>
+          <span id="ratio"></span>
+        </div>
+        <div class="score"><strong id="pct"></strong><span id="pairs"></span></div>
+        <div class="controls">
+          <button id="min">最低</button><button id="prev" aria-label="上一种">←</button
+          ><select id="options" aria-label="选择组合"></select
+          ><button id="next" aria-label="下一种">→</button><button id="max">最高</button>
+        </div>
+        <div id="lists"></div>
+        <div class="hint">
+          点物种名，查看它对应的观察记录。名单对数按去重后的两份名单计算，不代表发生概率。
+        </div>
+        <div class="actions">
+          <button id="csv">导出归类 CSV</button><button id="save" class="forest">保存分析 JSON ↓</button>
+        </div>
+      </section>
+      <section id="records">
+        <div class="heading">
+          <h2>观察记录 <span id="filtered"></span></h2>
+          <div><button id="all" hidden>查看全部</button><button id="unlock">取消全部锁定</button></div>
+        </div>
+        <p>表内展示所选组合的一种归类。确认身份后可锁定该条记录，所有结果会同步重算。</p>
+        <div id="columns"></div>
+      </section>
+    </main>
+    <footer>内置示例为虚构数据　·　以记录的候选范围为准　·　浏览器本地计算</footer>
+    <dialog id="info">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>如何阅读结果</h2>
+      <p>
+        每一行代表一次观察，必须从候选里选定一个物种。不同记录可以是同种，选择之间相互独立。每次调查先去重，再计算两份名单的
+        Jaccard 重合度，即共同种数除以合计种数。
+      </p>
+      <p>
+        圆点是确实能由记录组成的结果，两个点之间可能没有其他可行比例。每个点能展示一套逐条归类。两个不同归类可以产生同一对物种名单，这时名单对只算一次。
+      </p>
+      <p>
+        锁定会将一行限制为一个候选。点击取消锁定可恢复原选项。范围只描述已记录的候选，未考虑漏记、误报、采样强度或物种出现概率。
+      </p>
+      <p>
+        导出 CSV 可逐条检查选项。保存 JSON 保留输入、锁定、计数和当前归类。支持 500 条记录、96
+        个物种，每组由候选关系相连的物种最多 18 个。
+      </p>
+    </dialog>
+    <dialog id="editor">
+      <form method="dialog"><button>取消 ×</button></form>
+      <h2>编辑调查</h2>
+      <form id="update">
+        <label>调查标题<input maxlength="48" id="survey" required /></label>
+        <div class="names">
+          <label>调查 A<input maxlength="48" id="a" required /></label
+          ><label>调查 B<input maxlength="48" id="b" required /></label>
+        </div>
+        <label
+          >每行填写调查、编号、候选物种<textarea id="data" rows="11" spellcheck="false"></textarea>
+        </label>
+        <p>
+          三列用制表符或空格分开，候选用 |
+          分开。可直接从电子表格粘贴。应用后将清除现有锁定，原方案可先保存为 JSON。
+        </p>
+        <div id="error" role="alert"></div>
+        <div class="actions">
+          <button type="button" id="example">填入示例</button><button class="forest">应用新调查</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="message" hidden role="status"></div>
+    <script>
+      "use strict";
+const Moss = (() => {
+  const example = {
+    title: "苇岸晨访",
+    visits: ["初夏", "秋初"],
+    rows: [
+      ["A", "01", ["白鹭"]],
+      ["A", "02", ["夜鹭", "池鹭"]],
+      ["A", "03", ["斑嘴鸭", "绿头鸭"]],
+      ["A", "04", ["翠鸟"]],
+      ["A", "05", ["白鹡鸰", "灰鹡鸰"]],
+      ["A", "06", ["白鹭", "池鹭"]],
+      ["A", "07", ["麻雀", "金翅雀"]],
+      ["A", "08", ["喜鹊"]],
+      ["B", "01", ["白鹭"]],
+      ["B", "02", ["夜鹭", "池鹭"]],
+      ["B", "03", ["斑嘴鸭"]],
+      ["B", "04", ["普通鸬鹚"]],
+      ["B", "05", ["白鹡鸰", "黄鹡鸰"]],
+      ["B", "06", ["白鹭", "夜鹭"]],
+      ["B", "07", ["金翅雀", "麻雀"]],
+      ["B", "08", ["喜鹊"]],
+    ],
+  };
+  function parse(v) {
+    const valid = (s) =>
+      typeof s === "string" &&
+      s.length >= 1 &&
+      s.length <= 48 &&
+      s.trim() === s &&
+      !/[\u0000-\u001f\u007f|]/.test(s);
+    if (!valid(v?.title) || !Array.isArray(v.visits) || v.visits.length !== 2 || !v.visits.every(valid))
+      throw Error("标题和两次调查名称需为 1–48 个字符。");
+    if (!Array.isArray(v.rows) || v.rows.length > 500 || v.rows.length < 2)
+      throw Error("请输入两次调查的记录，总计 2–500 条。");
+    const ids = new Set(),
+      sides = new Set(),
+      all = new Set();
+    const rows = v.rows.map((r, i) => {
+      if (
+        !Array.isArray(r) ||
+        r.length !== 3 ||
+        !["A", "B"].includes(r[0]) ||
+        !valid(r[1]) ||
+        !Array.isArray(r[2]) ||
+        r[2].length < 1 ||
+        !r[2].every(valid)
+      )
+        throw Error("第 " + (i + 1) + " 行格式有误。需要 A 或 B、记录编号和候选物种。");
+      const [visit, id, taxa] = r;
+      const key = visit + "|" + id;
+      if (ids.has(key)) throw Error("同次调查编号重复，见 " + key);
+      ids.add(key);
+      sides.add(visit);
+      if (new Set(taxa).size !== taxa.length) throw Error("同一行候选重复，见 " + key);
+      taxa.forEach((name) => all.add(name));
+      return [visit, id, [...taxa]];
+    });
+    if (sides.size !== 2) throw Error("A 和 B 各需至少一条记录。");
+    if (all.size > 96) throw Error("最多支持 96 个物种名称。");
+    return { title: v.title, visits: [...v.visits], rows };
+  }
+  function components(input) {
+    const names = [...new Set(input.rows.flatMap((r) => r[2]))],
+      parent = new Map(names.map((n) => [n, n]));
+    const root = (n) => {
+      while (n !== parent.get(n)) n = parent.get(n);
+      return n;
+    };
+    for (const [, , set] of input.rows) for (const a of set) parent.set(root(a), root(set[0]));
+    const groups = new Map();
+    for (const n of names) {
+      const k = root(n);
+      if (!groups.has(k)) groups.set(k, { names: [], rows: [[], []] });
+      groups.get(k).names.push(n);
+    }
+    for (const [i, [v, , c]] of input.rows.entries()) {
+      const g = groups.get(root(c[0]));
+      if (g.names.length > 18) throw Error("一组互相关联的候选超过 18 种，请先复核几条记录。");
+      const mask = c.reduce((s, a) => s | (1 << g.names.indexOf(a)), 0);
+      g.rows[+(v === "B")].push({ i, mask });
+    }
+    return [...groups.values()];
+  }
+  function sizes(n) {
+    const size = new Uint8Array(1 << n);
+    for (let s = 1; s < size.length; s++) size[s] = size[s >> 1] + (s & 1);
+    return size;
+  }
+  // If S is present, every row must touch S. Every subset T of S also needs
+  // at least |T| incident rows so a different row can witness each species.
+  function feasible(rows, n, size) {
+    const N = 1 << n;
+    const sub = new Uint16Array(N);
+    for (const { mask } of rows) sub[mask]++;
+    for (let b = 1; b < N; b <<= 1)
+      for (let base = 0; base < N; base += 2 * b)
+        for (let s = base; s < base + b; s++) sub[s + b] += sub[s];
+    const invalid = new Uint8Array(N),
+      masks = [];
+    for (let s = 0; s < N; s++) {
+      const missing = sub[N - 1 - s];
+      invalid[s] = +(rows.length - missing < size[s]);
+      for (let a = s; a && !invalid[s]; a &= a - 1) invalid[s] |= invalid[s ^ (a & -a)];
+      if (!invalid[s] && !missing) masks.push(s);
+    }
+    return masks;
+  }
+  function ranks(masks, n, size) {
+    const N = 1 << n,
+      levels = [];
+    for (const k of new Set(masks.map((m) => size[m]))) {
+      const a = new Uint32Array(N);
+      for (const m of masks) if (size[m] === k) a[m] = 1;
+      for (let b = 1; b < N; b <<= 1)
+        for (let base = 0; base < N; base += 2 * b) for (let s = base; s < base + b; s++) a[s] += a[s + b];
+      levels.push({ k, a });
+    }
+    return levels;
+  }
+  function choose(n) {
+    const c = [[1]];
+    for (let i = 1; i <= n; i++) {
+      const row = [1];
+      for (let j = 1; j < i; j++) row.push(c[i - 1][j - 1] + c[i - 1][j]);
+      row.push(1);
+      c.push(row);
+    }
+    return c;
+  }
+  // For total list lengths d, moment k counts a pair once per k-subset of its intersection.
+  function fastCounts(left, right, n, size) {
+    const m = Array.from({ length: 2 * n + 1 }, () => new Float64Array(n + 1));
+    const a = ranks(left, n, size),
+      b = ranks(right, n, size),
+      c = choose(n);
+    for (const l of a)
+      for (const r of b) {
+        const row = m[l.k + r.k];
+        for (let s = 0; s < size.length; s++) row[size[s]] += l.a[s] * r.a[s];
+      }
+    const result = [];
+    for (let d = 0; d <= 2 * n; d++)
+      for (let i = n; i >= 0; i--) {
+        const count = m[d][i];
+        if (count) {
+          if (!Number.isSafeInteger(count) || count < 0 || d - i > n || d < 2 * i)
+            throw Error("计数校验未通过。");
+          result.push({ shared: i, union: d - i, count });
+          for (let j = 0; j < i; j++) m[d][j] -= count * c[i][j];
+        }
+      }
+    return result;
+  }
+  function directCounts(left, right, n, size) {
+    const cells = new Float64Array((n + 1) ** 2),
+      out = [];
+    for (const a of left) for (const b of right) cells[size[a & b] * (n + 1) + size[a | b]]++;
+    for (let at = 0; at < cells.length; at++)
+      if (cells[at]) out.push({ shared: Math.floor(at / (n + 1)), union: at % (n + 1), count: cells[at] });
+    return out;
+  }
+  function local(group) {
+    const n = group.names.length,
+      size = sizes(n);
+    const [left, right] = group.rows.map((side) => feasible(side, n, size));
+    const fast = left.length * right.length > 2000000;
+    const cells = (fast ? fastCounts : directCounts)(left, right, n, size);
+    if (cells.reduce((v, c) => v + c.count, 0) !== left.length * right.length)
+      throw Error("名单对总数不一致。");
+    return { ...group, n, size, left, right, cells, fast, cache: new Map() };
+  }
+  // Recover a pair without expanding the Cartesian product. For each rank b
+  // count compatible right masks with exact intersection i for all left masks.
+  function find(g, cell) {
+    const { shared: i, union: u } = cell;
+    const key = i * 100 + u;
+    if (g.cache.has(key)) return g.cache.get(key);
+    function remember(a, b) {
+      const pair = [a, b];
+      g.cache.set(key, pair);
+      return pair;
+    }
+    const { left, right, size, n } = g;
+    if (!g.fast) {
+      for (const a of left)
+        for (const b of right) if (size[a & b] === i && size[a | b] === u) return remember(a, b);
+    } else {
+      const total = i + u,
+        N = 1 << n,
+        C = choose(n);
+      for (const rank of new Set(left.map((m) => size[m]))) {
+        if (rank < i || rank > u) continue;
+        const choices = right.filter((m) => size[m] === total - rank);
+        if (!choices.length) continue;
+        const v = new Float64Array(N);
+        for (const b of choices) v[b] = 1;
+        for (let p = 1; p < N; p <<= 1)
+          for (let j = 0; j < N; j += 2 * p) for (let s = j; s < j + p; s++) v[s] += v[s + p];
+        for (let s = 0; s < N; s++) {
+          const k = size[s];
+          v[s] = k < i ? 0 : v[s] * C[k][i] * ((k - i) % 2 ? -1 : 1);
+        }
+        for (let p = 1; p < N; p <<= 1)
+          for (let j = 0; j < N; j += 2 * p) for (let s = j; s < j + p; s++) v[s + p] += v[s];
+        const a = left.find((m) => size[m] === rank && v[m] > 0);
+        if (a !== undefined) for (const b of choices) if (size[a & b] === i) return remember(a, b);
+      }
+    }
+    throw Error("无法还原对应名单。");
+  }
+  function assign(rows, mask, names, output) {
+    const used = new Array(rows.length).fill(-1);
+    function take(index, seen) {
+      for (let k = 0; k < rows.length; k++) {
+        if (seen[k] || !(rows[k].mask & (1 << index))) continue;
+        seen[k] = 1;
+        if (used[k] < 0 || take(used[k], seen)) {
+          used[k] = index;
+          return true;
+        }
+      }
+      return false;
+    }
+    for (let i = 0; i < names.length; i++)
+      if (mask & (1 << i)) if (!take(i, [])) throw Error("匹配校验失败。");
+    for (const [k, row] of rows.entries()) {
+      const allowed = mask & row.mask;
+      const pos = used[k] >= 0 ? used[k] : 31 - Math.clz32(allowed & -allowed);
+      output[row.i] = names[pos];
+    }
+  }
+  function solve(raw) {
+    const input = parse(raw),
+      groups = components(input).map(local);
+    let states = [{ shared: 0, union: 0, count: 1n }];
+    let total = 1n;
+    for (const g of groups) {
+      total *= BigInt(g.left.length * g.right.length);
+      const next = new Map();
+      for (const prev of states)
+        for (const cell of g.cells) {
+          const shared = prev.shared + cell.shared,
+            union = prev.union + cell.union;
+          const key = shared * 100 + union;
+          let row = next.get(key);
+          if (!row) {
+            row = { shared, union, count: 0n, prev, cell };
+            next.set(key, row);
+          }
+          row.count += prev.count * BigInt(cell.count);
+        }
+      states = [...next.values()];
+    }
+    if (states.reduce((s, p) => s + p.count, 0n) !== total) throw Error("合并校验失败。");
+    states.sort((a, b) => a.shared * b.union - b.shared * a.union || a.union - b.union);
+    const names = groups.flatMap((g) => g.names);
+    return { input, groups, states, total, names };
+  }
+  function witness(r, id) {
+    let s = r.states[id];
+    if (!s) throw Error("请选择可达的重合记录。");
+    const selected = [];
+    for (let k = r.groups.length - 1; k >= 0; k--) {
+      const g = r.groups[k],
+        pair = find(g, s.cell);
+      for (let j = 0; j < 2; j++) assign(g.rows[j], pair[j], g.names, selected);
+      s = s.prev;
+    }
+    const sets = [new Set(), new Set()];
+    for (const [k, [side, , options]] of r.input.rows.entries()) {
+      if (!options.includes(selected[k])) throw Error("候选校验失败。");
+      sets[+(side === "B")].add(selected[k]);
+    }
+    const both = [...sets[0]].filter((a) => sets[1].has(a));
+    const aOnly = [...sets[0]].filter((a) => !sets[1].has(a)),
+      bOnly = [...sets[1]].filter((a) => !sets[0].has(a));
+    if (
+      both.length !== r.states[id].shared ||
+      both.length + aOnly.length + bOnly.length !== r.states[id].union
+    )
+      throw Error("重合数量不匹配。");
+    return { selected, aOnly, both, bOnly };
+  }
+  function report(r, id) {
+    return {
+      format: "mosscensus/1",
+      input: r.input,
+      total: String(r.total),
+      outcomes: r.states.map(({ shared, union, count }) => ({ shared, union, count: String(count) })),
+      chosen: id,
+      witness: witness(r, id),
+    };
+  }
+  return { example, parse, solve, components, witness, report, feasible, sizes, fastCounts, directCounts };
+})();
+if (typeof module !== "undefined") module.exports = Moss;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+function esc(s) {
+  return String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+let plants = "";
+for (let i = 0; i < 58; i++) {
+  const x = i < 26 ? 305 + ((i * 81) % 142) : 640 + ((i * 19) % 56),
+    y = 284 - ((i * 37) % 91);
+  const bend = (i % 11) * 6 - 31;
+  const shade = ["#2e6553", "#3b816e", "#71885a", "#204f41"][i % 4];
+  plants += `<path d="M${x} 295Q${x + bend} ${y + 12} ${x + bend * 1.8} ${y - 40}Q${x + bend + 13} ${y + 2} ${x + 5} 295" fill="${shade}"/>`;
+  if (i % 7 === 0)
+    plants += `<path d="M${x} 290L${x + bend} ${y - 81}" stroke="#364c2d" stroke-width="2"/><ellipse cx="${x + bend}" cy="${y - 81}" ry="18" rx="4" fill="#874226"/>`;
+}
+$("reeds").innerHTML = plants;
+const fmt = (n) => n.toLocaleString("en-US");
+const percent = (s) => ((100 * s.shared) / s.union).toFixed(1) + "%";
+let raw,
+  locks,
+  r,
+  id,
+  view,
+  filter = -1,
+  timer,
+  positions = [],
+  dirty = false;
+function flash(msg) {
+  $("message").textContent = msg;
+  $("message").hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("message").hidden = true), 4300);
+}
+function dataText(input) {
+  return input.rows.map(([side, key, opts]) => [side, key, opts.join("|")].join("\t")).join("\n");
+}
+function fromLines(text) {
+  return text
+    .replace(/^\ufeff/, "")
+    .split(/\r?\n/)
+    .filter((l) => l.trim())
+    .map((line, i) => {
+      const fields = line.includes("\t") ? line.split("\t") : line.trim().split(/\s+/);
+      if (fields.length !== 3) throw Error(`第 ${i + 1} 行需包含三列。名称带空格时请用制表符分列。`);
+      const [s, key, names] = fields;
+      return [s.trim().toUpperCase(), key.trim(), names.split("|").map((n) => n.trim())];
+    });
+}
+function apply(input, pins, at) {
+  const source = Moss.parse(input);
+  const fixed = pins === undefined ? source.rows.map(() => -1) : pins;
+  if (
+    !Array.isArray(fixed) ||
+    fixed.length !== source.rows.length ||
+    fixed.some((j, i) => !Number.isInteger(j) || j < -1 || j >= source.rows[i][2].length)
+  )
+    throw Error("锁定选项无效。");
+  const next = Moss.solve({
+    ...source,
+    rows: source.rows.map(([s, key, names], i) => [s, key, fixed[i] < 0 ? names : [names[fixed[i]]]]),
+  });
+  const index =
+    Number.isInteger(at) && at >= 0 && at < next.states.length ? at : Math.floor(next.states.length / 2);
+  const w = Moss.witness(next, index);
+  raw = source;
+  locks = fixed.slice();
+  r = next;
+  id = index;
+  filter = -1;
+  view = w;
+  $("visits").textContent = "A　" + raw.visits[0] + "　 /　 B　" + raw.visits[1];
+  $("title").textContent = raw.title;
+  let first = percent(r.states[0]),
+    last = percent(r.states.at(-1));
+  if (
+    first === last &&
+    r.states[0].shared * r.states.at(-1).union !== r.states.at(-1).shared * r.states[0].union
+  ) {
+    first = r.states[0].shared + "/" + r.states[0].union;
+    last = r.states.at(-1).shared + "/" + r.states.at(-1).union;
+  }
+  $("range").textContent = first === last ? first : first + " – " + last;
+  $("scope").textContent = raw.rows.length + " 条记录　·　" + r.names.length + " 个候选物种";
+  $("possibilities").textContent = r.states.length + " 组 · " + fmt(r.total) + " 对名单";
+  $("options").innerHTML = r.states
+    .map((s, i) => `<option value="${i}">${s.shared}/${s.union}　${percent(s)}</option>`)
+    .join("");
+  $("unlock").disabled = locks.every((i) => i < 0);
+  render();
+}
+function chart() {
+  const w = 596,
+    h = 212,
+    pad = 33,
+    high = 15;
+  const xs = r.states.map((v) => v.union),
+    ys = r.states.map((v) => v.shared);
+  const left = Math.min(...xs),
+    right = Math.max(...xs),
+    low = Math.min(...ys),
+    top = Math.max(...ys);
+  const dx = (w - pad * 2) / (right - left || 1),
+    dy = (h - high - 30) / (top - low || 1);
+  const x = (v) => (left === right ? w / 2 : pad + dx * (v - left));
+  const y = (v) => (low === top ? h / 2 : h - 30 - dy * (v - low));
+  const size = Math.max(1.2, Math.min(8, dx * 0.27, dy * 0.27));
+  const ticks = (a, b, n) => {
+    const step = Math.max(1, Math.ceil((b - a) / n)),
+      arr = [];
+    for (let j = a; j <= b; j += step) arr.push(j);
+    return arr;
+  };
+  let head = "";
+  for (const v of ticks(left, right, 11))
+    head += `<path d="M${x(v)} ${high}V${h - 30}" stroke-dasharray="3 5"/><text x="${x(v)}" y="${h - 5}" text-anchor="middle">${v}</text>`;
+  for (const v of ticks(low, top, 6))
+    head += `<path d="M${pad} ${y(v)}H${w - pad}"/><text x="16" y="${y(v) + 5}" text-anchor="end">${v}</text>`;
+  positions = r.states.map((s) => [x(s.union), y(s.shared)]);
+  const [a, b] = positions[id];
+  const marks = positions
+    .map(([cx, cy], i) =>
+      i === id
+        ? ""
+        : `<circle cx="${cx}" cy="${cy}" r="${size}" fill="#418270"><title>${r.states[i].shared} / ${r.states[i].union} · ${percent(r.states[i])}</title></circle>`,
+    )
+    .join("");
+  $("matrix").innerHTML =
+    `<svg viewBox="0 0 ${w} ${h}" aria-label="横轴为合计种数，纵轴为共同种数"><g stroke="#dadfce" stroke-width="1">${head}</g>
+ <path d="M${pad} ${b}H${a}V${h - 30}" stroke="#bf642f" stroke-dasharray="3 4" fill="none"/>
+ ${marks}<circle cx="${a}" cy="${b}" r="${size + 5}" fill="none" stroke="#d97339" stroke-width="1.5"/>
+ <circle cx="${a}" cy="${b}" r="${size + 1}" fill="#e6763c" stroke="white" stroke-width="1.5"/></svg>`;
+}
+function choose(i) {
+  if (!Number.isInteger(i) || i < 0 || i >= r.states.length) return;
+  view = Moss.witness(r, i);
+  id = i;
+  filter = -1;
+  render();
+}
+function render() {
+  const state = r.states[id];
+  $("ratio").textContent = state.shared + " 种共有 / 合计 " + state.union + " 种";
+  $("pct").textContent = percent(state);
+  $("pairs").textContent = "此组合有 " + fmt(state.count) + " 对名单";
+  $("options").value = id;
+  $("prev").disabled = $("min").disabled = id === 0;
+  $("next").disabled = $("max").disabled = id === r.states.length - 1;
+  $("lists").innerHTML = [
+    ["两次都有", view.both],
+    ["仅 " + raw.visits[0], view.aOnly],
+    ["仅 " + raw.visits[1], view.bOnly],
+  ]
+    .map(
+      ([name, names]) =>
+        `<div class="bucket"><strong>${esc(name)} <em>${names.length}</em></strong><div>${names.map((n) => `<button data-name="${r.names.indexOf(n)}">${esc(n)}</button>`).join("") || "<small>无</small>"}</div></div>`,
+    )
+    .join("");
+  chart();
+  records();
+}
+function records() {
+  $("filtered").textContent = filter < 0 ? "" : r.names[filter];
+  $("all").hidden = filter < 0;
+  const html = raw.visits
+    .map((title, side) => {
+      let rows = "";
+      for (const [i, [s, key, options]] of raw.rows.entries()) {
+        if (s !== "AB"[side] || (filter >= 0 && r.names[filter] !== view.selected[i])) continue;
+        const select =
+          options.length === 1
+            ? "<small>已确定</small>"
+            : `<select data-lock="${i}" aria-label="记录 ${s} ${esc(key)} 的身份">
+       <option value="-1">待确认</option>${options.map((v, j) => `<option value="${j}" ${locks[i] === j ? "selected" : ""}>锁定 · ${esc(v)}</option>`).join("")}</select>`;
+        rows += `<div class="row"><b>${s}${esc(key)}</b><span>${options.map(esc).join(" / ")}</span><strong>${esc(view.selected[i])}</strong><span>${select}</span></div>`;
+      }
+      return `<div class="visit"><h3>${"AB"[side]}　${esc(title)}</h3><div class="row labels"><span>编号</span><span>候选物种</span><span>本次归类</span><span>复核</span></div>${rows || "<p>当前归类无此物种。</p>"}</div>`;
+    })
+    .join("");
+  $("columns").innerHTML = html;
+}
+$("matrix").onclick = (e) => {
+  const rect = $("matrix").querySelector("svg").getBoundingClientRect();
+  const x = ((e.clientX - rect.left) * 596) / rect.width,
+    y = ((e.clientY - rect.top) * 212) / rect.height;
+  let near = Infinity,
+    selected;
+  for (const [i, [cx, cy]] of positions.entries()) {
+    const d = Math.hypot(cx - x, cy - y);
+    if (d < near) {
+      near = d;
+      selected = i;
+    }
+  }
+  if (near < 34) choose(selected);
+};
+$("options").onchange = (e) => choose(+e.target.value);
+$("prev").onclick = () => choose(id - 1);
+$("next").onclick = () => choose(id + 1);
+$("min").onclick = () => choose(0);
+$("max").onclick = () => choose(r.states.length - 1);
+$("all").onclick = () => {
+  filter = -1;
+  records();
+};
+$("lists").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    filter = +b.dataset.name;
+    records();
+    $("records").scrollIntoView({ block: "start" });
+  }
+};
+$("columns").onchange = (e) => {
+  const i = +e.target.dataset.lock;
+  const next = locks.slice();
+  next[i] = +e.target.value;
+  try {
+    apply(raw, next);
+    dirty = true;
+    flash("身份已更新，重合度 " + $("range").textContent);
+  } catch (err) {
+    flash(err.message);
+    records();
+  }
+};
+$("unlock").onclick = () => {
+  try {
+    apply(raw);
+    dirty = true;
+  } catch (e) {
+    flash(e.message);
+  }
+};
+$("help").onclick = () => $("info").showModal();
+function fill(p) {
+  $("survey").value = p.title;
+  $("a").value = p.visits[0];
+  $("b").value = p.visits[1];
+  $("data").value = dataText(p);
+  $("error").textContent = "";
+}
+$("edit").onclick = () => {
+  fill(raw);
+  $("editor").showModal();
+};
+$("example").onclick = () => fill(Moss.example);
+$("update").onsubmit = (e) => {
+  e.preventDefault();
+  try {
+    apply({
+      title: $("survey").value.trim(),
+      visits: [$("a").value.trim(), $("b").value.trim()],
+      rows: fromLines($("data").value),
+    });
+    dirty = true;
+    $("editor").close();
+  } catch (err) {
+    $("error").textContent = err.message;
+  }
+};
+function send(ext, data, type) {
+  const a = document.createElement("a"),
+    url = URL.createObjectURL(new Blob([data], { type }));
+  a.href = url;
+  a.download = "MossCensus." + ext;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+$("save").onclick = () =>
+  send("json", JSON.stringify({ ...Moss.report(r, id), source: raw, locks }, null, 2), "application/json");
+$("csv").onclick = () => {
+  const quote = (v) => '"' + (/^\s*[=+\-@＝＋－＠]/.test(v) ? "'" : "") + v.replaceAll('"', '""') + '"';
+  const rows = [
+    ["visit", "record", "candidates", "selected", "locked"],
+    ...raw.rows.map(([s, key, opts], i) => [
+      s,
+      key,
+      opts.join("|"),
+      view.selected[i],
+      locks[i] < 0 ? "" : opts[locks[i]],
+    ]),
+  ];
+  send(
+    "csv",
+    "\ufeff" + rows.map((row) => row.map(quote).join(",")).join("\r\n") + "\r\n",
+    "text/csv;charset=utf-8",
+  );
+};
+$("open").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 6000000) throw Error("文件超过 6 MB。");
+    const text = await file.text();
+    if (dirty && !confirm("打开文件会替换正在编辑的调查，是否继续？")) return;
+    if (file.name.toLowerCase().endsWith(".json")) {
+      const saved = JSON.parse(text);
+      if (saved?.format !== "mosscensus/1") throw Error("请选择本工具保存的 JSON。");
+      apply(saved.source || saved.input, saved.locks, saved.chosen);
+    } else apply({ title: "导入调查", visits: ["调查 A", "调查 B"], rows: fromLines(text) });
+    dirty = false;
+    flash("已重新计算全部组合");
+  } catch (err) {
+    flash(err instanceof SyntaxError ? "JSON 解析失败。" : err.message);
+  }
+};
+apply(Moss.example);
+
+    </script>
+  </body>
+</html>

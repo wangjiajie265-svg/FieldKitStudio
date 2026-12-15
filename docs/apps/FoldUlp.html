@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FoldUlp · 求和分岔台</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #1c2743;
+  --blue: #4053eb;
+  --muted: #717991;
+  --rule: #e1e5ef;
+  --mono: Consolas, "Courier New", monospace;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #f1f4fa;
+  font:
+    15px/1.55 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+button,
+select,
+input[type="range"] {
+  cursor: pointer;
+}
+button {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) {
+  background: #e1e5f2;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.46;
+}
+button.blue {
+  color: white;
+  background: var(--blue);
+}
+button.blue:hover {
+  background: #293cb9;
+}
+:focus-visible {
+  outline: 2px solid #7696ff;
+  outline-offset: 2px;
+}
+header,
+main,
+footer {
+  width: min(1250px, 94%);
+  margin: auto;
+}
+header,
+.brand,
+nav,
+.headline,
+.heading,
+.ends,
+.readout,
+.precision,
+.config label,
+.stat,
+.legend,
+.tabs {
+  display: flex;
+  align-items: center;
+}
+header,
+.headline,
+.heading,
+.ends,
+.readout,
+.config label,
+.stat {
+  justify-content: space-between;
+}
+header {
+  padding: 18px 0;
+  border-bottom: 1px solid #d7dfed;
+}
+.brand {
+  font-size: 29px;
+  letter-spacing: -1px;
+  font-weight: 750;
+  gap: 9px;
+}
+nav {
+  gap: 5px;
+}
+.headline {
+  margin: 23px 0;
+  gap: 8px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 30px;
+  letter-spacing: -0.8px;
+}
+.headline p {
+  color: #62708a;
+  font-size: 14px;
+}
+h2 {
+  font-size: 17px;
+}
+#verdict {
+  color: #087559;
+  background: #dff2ea;
+  padding: 8px 15px;
+  font-weight: 650;
+  font-size: 14px;
+  border-radius: 50px;
+  white-space: nowrap;
+}
+#verdict.flip {
+  color: #aa3a16;
+  background: #ffdfce;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.22fr) minmax(320px, 1fr);
+  gap: 20px;
+}
+section {
+  border-radius: 18px;
+  overflow: hidden;
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--rule);
+  box-shadow: 0 5px 16px #21345204;
+}
+.machine {
+  background: #121b30;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 0;
+}
+.ends {
+  padding: 19px 28px 15px;
+  border-bottom: 1px solid #303a50;
+  gap: 5px;
+}
+.ends > div {
+  display: grid;
+  max-width: 33%;
+  overflow-wrap: anywhere;
+  gap: 1px;
+}
+.ends small {
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: 1.3px;
+}
+.ends b {
+  font: 600 30px/1.35 var(--mono);
+}
+.ends span {
+  font: 13px var(--mono);
+}
+.mid {
+  text-align: center;
+  color: #d2d8e8;
+}
+.mid b {
+  font-size: 26px;
+}
+.cyan {
+  color: #65e6e3;
+}
+.orange {
+  text-align: right;
+  color: #ffae78;
+}
+#stage {
+  max-height: 638px;
+  overflow: auto;
+  scrollbar-color: #60718e #141c2c;
+}
+#stage svg,
+#band svg {
+  display: block;
+}
+#stage g[data-id]:hover rect,
+#stage g.chosen rect {
+  stroke: white;
+  stroke-width: 3;
+}
+#stage g:focus {
+  outline: 0;
+}
+#stage g:focus-visible rect {
+  stroke: #f8f3bd;
+  stroke-width: 4;
+}
+.readout {
+  padding: 13px 23px;
+  border-top: 1px solid #303a50;
+  gap: 9px;
+  font: 13px/1.5 var(--mono);
+  color: #bac8de;
+}
+#inspect {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+#zoom,
+#svg {
+  border: 1px solid #455069;
+  color: #edf0ff;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+#zoom:hover,
+#svg:hover {
+  background: #303955;
+}
+aside {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.config,
+.curve,
+.tracebox {
+  padding: 21px 24px;
+}
+.config select {
+  font-size: 13px;
+  color: var(--blue);
+  font-weight: 600;
+}
+textarea,
+.config input {
+  width: 100%;
+  border-radius: 10px;
+  background: #f1f4fa;
+  font: 15px/1.65 var(--mono);
+  padding: 9px 13px;
+  border: 1px solid #e6eaf2;
+}
+textarea {
+  resize: vertical;
+  margin: 15px 0 9px;
+  height: 87px;
+  display: block;
+}
+.precision,
+.tabs {
+  gap: 4px;
+  padding: 4px;
+  background: #f0f2f7;
+  border-radius: 10px;
+}
+.precision button,
+.tabs button {
+  flex: 1;
+  padding: 7px 8px;
+  font: 600 14px/1.45 var(--mono);
+  color: var(--muted);
+}
+button[aria-pressed="true"] {
+  color: var(--blue);
+  background: #fff;
+  box-shadow: 0 1px 5px #1a274314;
+  border-radius: 7px;
+}
+.config label {
+  font-size: 14px;
+  gap: 11px;
+  margin-top: 17px;
+}
+.config label span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.config input {
+  width: 34%;
+  padding: 5px 10px;
+}
+#error {
+  color: #9f3616;
+  font-size: 14px;
+  margin-top: 12px;
+}
+#levels {
+  font: 600 18px var(--mono);
+  color: var(--blue);
+}
+#depth {
+  accent-color: var(--blue);
+  width: 100%;
+  margin: 17px auto 12px;
+}
+#band {
+  margin: 0 auto;
+  max-width: 319px;
+}
+.legend {
+  justify-content: center;
+  gap: 23px;
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 0 14px;
+  margin-bottom: 11px;
+}
+.legend span:before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 13px;
+  border-top: 3px solid #008585;
+  margin-right: 7px;
+}
+.legend span:nth-child(2):before {
+  border-color: #dc5c20;
+}
+.legend span:last-child:before {
+  border-top: 2px dashed #787990;
+}
+.stat {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 8px;
+  padding: 4px 0;
+}
+.stat b {
+  font: 700 14px var(--mono);
+  color: var(--ink);
+  max-width: 64%;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+#first {
+  color: var(--blue);
+  padding: 2px 0;
+}
+.tracebox {
+  margin: 19px auto;
+}
+.tabs button {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 5px 12px;
+}
+.scroll {
+  overflow: auto;
+  margin-top: 14px;
+  max-height: 317px;
+  position: relative;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: #f6f7fb;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+td,
+th {
+  padding: 10px 15px;
+  border-bottom: 1px solid var(--rule);
+}
+td {
+  font: 14px/1.45 var(--mono);
+}
+td span {
+  color: #637092;
+}
+.flag td:last-child {
+  color: #c14315;
+  font-weight: 700;
+}
+.marked {
+  background: #e6ebff;
+}
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 1px 0 28px;
+}
+dialog {
+  width: min(94vw, 540px);
+  max-height: 86vh;
+  background: white;
+  color: var(--ink);
+  border-radius: 20px;
+  border: none;
+  padding: 27px;
+}
+dialog::backdrop {
+  background: #0e183aac;
+  backdrop-filter: blur(5px);
+}
+dialog p {
+  font-size: 14px;
+  color: #54607a;
+  line-height: 1.8;
+  margin-bottom: 10px;
+}
+dialog h3 {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+dialog form {
+  float: right;
+}
+#toast {
+  position: fixed;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 12px;
+  width: max-content;
+  max-width: 94%;
+  box-shadow: 0 5px 14px #11224436;
+}
+.bad .machine,
+.bad .tracebox,
+.bad .curve {
+  opacity: 0.2;
+  pointer-events: none;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1100px) {
+  .grid {
+    gap: 12px;
+  }
+  #stage {
+    max-height: 510px;
+  }
+  .config,
+  .curve,
+  .tracebox {
+    padding: 17px;
+  }
+  .ends {
+    padding: 18px;
+  }
+  #band {
+    max-width: 275px;
+  }
+}
+@media (max-width: 920px) {
+  header,
+  main,
+  footer {
+    max-width: 780px;
+  }
+  .grid {
+    grid-template-columns: 100%;
+  }
+  aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #stage {
+    max-height: 485px;
+  }
+}
+@media (max-width: 640px) {
+  header {
+    padding: 13px 0;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  .brand {
+    font-size: 26px;
+  }
+  nav button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .headline {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin: 17px 0;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .headline p {
+    font-size: 13px;
+  }
+  #verdict {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  aside {
+    grid-template-columns: 100%;
+  }
+  .ends {
+    padding: 14px 11px;
+  }
+  .ends small {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .ends b {
+    font-size: 20px;
+  }
+  .ends span {
+    font-size: 10px;
+  }
+  .readout {
+    padding: 11px 12px;
+    font-size: 11px;
+  }
+  #svg,
+  #zoom {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  #stage {
+    max-height: 425px;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  footer {
+    font-size: 11px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="10" fill="#4156f1" />
+          <path d="M9 10H15L26 30H32M9 30H15L26 10H32" fill="none" stroke="#effaff" stroke-width="3.5" />
+          <circle cx="20" cy="20" r="4.2" fill="#ffad77" /></svg
+        >FoldUlp
+      </div>
+      <nav>
+        <button id="help">计算说明</button><button id="open">导入 JSON</button
+        ><button class="blue" id="save">导出证据 ↓</button>
+      </nav>
+      <input id="file" type="file" hidden accept=".json,application/json" />
+    </header>
+    <main>
+      <div class="headline">
+        <div>
+          <h1>求和分岔台</h1>
+          <p>输入顺序不变，重新组合括号，判定会改变吗？</p>
+        </div>
+        <span id="verdict" role="status"></span>
+      </div>
+      <div class="grid">
+        <section class="machine">
+          <div class="ends">
+            <div class="cyan"><small>最小和　 MIN</small><b id="lo"></b><span id="loTest"></span></div>
+            <div class="mid"><small>精确和</small><b id="ideal"></b><span>按量化后输入</span></div>
+            <div class="orange"><small>最大和　 MAX</small><b id="hi"></b><span id="hiTest"></span></div>
+          </div>
+          <div id="stage" tabindex="0" aria-label="相同输入的上下两棵加法树。滚动查看更多节点。"></div>
+          <div class="readout">
+            <span id="inspect">点选加法节点，检查舍入误差。</span><button id="zoom">放大</button
+            ><button id="svg">树图 SVG ↓</button>
+          </div>
+        </section>
+        <aside>
+          <section class="config">
+            <div class="heading">
+              <h2>输入向量</h2>
+              <select id="fixture" aria-label="示例向量">
+                <option>大数相消</option>
+                <option>半精度尾数</option>
+                <option>临界求和</option>
+              </select>
+            </div>
+            <textarea id="array" spellcheck="false" rows="3" aria-label="输入数值"></textarea>
+            <div class="precision">
+              <button data-kind="f32">FP32</button><button data-kind="f16">FP16</button
+              ><button data-kind="bf16">BF16</button>
+            </div>
+            <label for="threshold"
+              >判断规则 <span>求和结果 ≥</span
+              ><input id="threshold" type="number" step="any" value="7" required
+            /></label>
+            <div id="error" role="alert" hidden></div>
+          </section>
+          <section class="curve">
+            <div class="heading">
+              <h2>最多加法层数</h2>
+              <output id="levels" for="depth"></output>
+            </div>
+            <input type="range" id="depth" aria-label="最多加法层数" min="3" max="7" value="4" />
+            <div id="band"></div>
+            <div class="legend"><span>下界</span><span>上界</span><span>阈值</span></div>
+            <div class="stat">可行树数 <b id="trees"></b></div>
+            <div class="stat">首次翻转 <button id="first"></button></div>
+          </section>
+        </aside>
+      </div>
+      <section class="tracebox">
+        <div class="heading">
+          <h2>逐步复算</h2>
+          <div class="tabs">
+            <button data-key="low">最小和</button><button data-key="high">最大和</button>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>节点</th>
+                <th>左输入</th>
+                <th>右输入</th>
+                <th>舍入结果</th>
+                <th>局部误差</th>
+              </tr>
+            </thead>
+            <tbody id="trace"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer>仅考虑保持叶序的二叉树　·　每次加法独立舍入　·　结果范围内可能存在不可达值</footer>
+    <dialog id="info">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>同一行数，怎样得到不同结果？</h2>
+      <h3>01　模型范围</h3>
+      <p>
+        粘贴 2–64 个十进制数，以空格或逗号分隔。先按 JavaScript 数值读入并转换为
+        FP32，再按所选格式量化。每次相加按最近值舍入，中点取偶，保留次正规数，正负零合并。若任意子问题溢出，停止分析。
+      </p>
+      <h3>02　树高与阈值</h3>
+      <p>
+        每个输入在第 0
+        层。两个输入相加的层数是它们较高层再加一。滑动上限即可改变允许的分组。两棵树共用中间的输入，上方取最小和，下方取最大和。实心彩色节点的加法产生了舍入误差。
+      </p>
+      <p>
+        当最小和小于阈值，最大和大于或等于阈值，同一组数就能得到相反的判定。阈值按输入的 JavaScript
+        数值比较。上下界均可达到，中间值不保证可达。未模拟重排、乘加融合、刷新次正规数或硬件私有累加方式。
+      </p>
+      <h3>03　核对结果</h3>
+      <p>
+        图中长数值会缩写，点击节点可看对应步骤。导出的 JSON
+        含两套加法指令、每步精确舍入差和各层上下界。可导入批处理生成的
+        JSON，再用浏览器复核。全部计算留在本地。
+      </p>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      "use strict";
+const Fold = (() => {
+  const formats = {
+    f32: { name: "FP32", mantissa: 23, emin: -126, max: (2 - 2 ** -23) * 2 ** 127 },
+    f16: { name: "FP16", mantissa: 10, emin: -14, max: 65504 },
+    bf16: { name: "BF16", mantissa: 7, emin: -126, max: (2 - 2 ** -7) * 2 ** 127 },
+  };
+  function rounded(x, format) {
+    if (!Number.isFinite(x)) throw Error("输入或中间和不是有限数。");
+    if (format === "f32") {
+      const v = Math.fround(x);
+      if (!Number.isFinite(v)) throw Error("FP32 发生溢出，无法比较完整树集。");
+      return v === 0 ? 0 : v;
+    }
+    if (!Object.hasOwn(formats, format)) throw Error("未知精度。");
+    const { name, emin, mantissa, max } = formats[format];
+    if (!x) return 0;
+    const mag = Math.abs(x);
+    let exponent = Math.floor(Math.log2(mag));
+    if (2 ** exponent > mag) exponent--;
+    const step = 2 ** (Math.max(emin, exponent) - mantissa);
+    const q = mag / step,
+      whole = Math.floor(q),
+      frac = q - whole;
+    const y = (whole + Number(frac > 0.5 || (frac === 0.5 && whole % 2 === 1))) * step;
+    if (y > max) throw Error(name + " 发生溢出，请缩小输入或切换精度。");
+    return y === 0 ? 0 : Math.sign(x) * y;
+  }
+  function bits(x) {
+    const b = new DataView(new ArrayBuffer(4));
+    b.setFloat32(0, x);
+    return b.getUint32(0);
+  }
+  // Exact signed integer in units of 2^(-149). All supported leaves are representable in FP32.
+  function ticks(x) {
+    const word = bits(x),
+      exponent = (word >>> 23) & 255;
+    const mantissa = (word & 8388607) + (exponent ? 8388608 : 0);
+    return (word >>> 31 ? -1n : 1n) * BigInt(mantissa) * (1n << BigInt(Math.max(0, exponent - 1)));
+  }
+  function decimal(t) {
+    if (t === 0n) return "0";
+    const digits = ((t < 0n ? -t : t) * 5n ** 149n).toString().padStart(150, "0");
+    const tail = digits.slice(-149).replace(/0+$/, "");
+    return (t < 0n ? "-" : "") + digits.slice(0, -149) + (tail ? "." + tail : "");
+  }
+  function exact(values) {
+    return decimal(values.reduce((v, x) => v + ticks(x), 0n));
+  }
+  function parse(values) {
+    if (
+      !Array.isArray(values) ||
+      values.length < 2 ||
+      values.length > 64 ||
+      values.some((n) => !Number.isFinite(n))
+    )
+      throw Error("请输入 2–64 个有限数值。");
+    return values;
+  }
+  function sequence(text) {
+    const names = text.trim().split(/[,，;\s]+/);
+    if (names.some((n) => !/^[-+]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(n)))
+      throw Error("请用空格、换行或逗号分隔十进制数。");
+    return parse(names.map(Number));
+  }
+  function solve(values, format = "f32") {
+    const input = parse(values).slice(),
+      n = input.length;
+    const x = input.map((v) => rounded(rounded(v, "f32"), format));
+    const minDepth = Math.ceil(Math.log2(n));
+    // A table at height h includes trees of all heights <= h.
+    let old = Array(n * n),
+      counts = Array(n + 1).fill(0n);
+    counts[1] = 1n;
+    for (let i = 0; i < n; i++) old[i * n + i] = { low: x[i], high: x[i], i, end: i + 1 };
+    const tables = [old],
+      curve = [];
+    const add =
+      format === "f32"
+        ? (a, b) => {
+            const y = Math.fround(a + b);
+            if (!Number.isFinite(y)) throw Error("FP32 发生溢出，请缩小输入。");
+            return y || 0;
+          }
+        : (a, b) => rounded(a + b, format);
+    for (let h = 1; h < n; h++) {
+      const next = old.slice(),
+        num = counts.slice();
+      const cap = 2 ** (h - 1);
+      for (let len = h + 1; len <= Math.min(n, 2 * cap); len++) {
+        const start = Math.max(1, len - cap),
+          stop = Math.min(len - 1, cap);
+        num[len] = 0n;
+        for (let j = start; j <= stop; j++) num[len] += counts[j] * counts[len - j];
+        for (let i = 0; i + len <= n; i++) {
+          let low = Infinity,
+            high = -Infinity,
+            loSplit = -1,
+            hiSplit = -1;
+          const end = i + len;
+          for (let j = i + start; j <= i + stop; j++) {
+            const l = old[i * n + j - 1],
+              r = old[j * n + end - 1];
+            const a = add(l.low, r.low),
+              b = add(l.high, r.high);
+            if (a < low) {
+              low = a;
+              loSplit = j;
+            }
+            if (b > high) {
+              high = b;
+              hiSplit = j;
+            }
+          }
+          next[i * n + end - 1] = { i, end, low, high, loSplit, hiSplit };
+        }
+      }
+      old = next;
+      counts = num;
+      tables.push(next);
+      if (h >= minDepth)
+        curve.push({ depth: h, count: num[n].toString(), low: old[n - 1].low, high: old[n - 1].high });
+    }
+    return { input, format, x, n, minDepth, tables, curve, exact: exact(x) };
+  }
+  function flips(point, threshold) {
+    if (!Number.isFinite(threshold)) throw Error("请输入有限的判定阈值。");
+    return point.low < threshold && point.high >= threshold;
+  }
+  function tree(model, depth, key) {
+    if (
+      !Number.isInteger(depth) ||
+      depth < model.minDepth ||
+      depth >= model.n ||
+      !["low", "high"].includes(key)
+    )
+      throw Error("无效的树高或边界。");
+    function build(i, end, h) {
+      const q = model.tables[h][i * model.n + end - 1];
+      if (i + 1 === end) return { i, end, value: model.x[i], height: 0 };
+      const cut = key === "low" ? q.loSplit : q.hiSplit;
+      const left = build(i, cut, h - 1),
+        right = build(cut, end, h - 1);
+      const value = rounded(left.value + right.value, model.format);
+      if (value !== q[key]) throw Error("重算与边界不符。");
+      const error = ticks(value) - ticks(left.value) - ticks(right.value);
+      return {
+        i,
+        end,
+        value,
+        left,
+        right,
+        height: 1 + Math.max(left.height, right.height),
+        rounding: decimal(error),
+      };
+    }
+    return build(0, model.n, depth);
+  }
+  function trace(root) {
+    const nodes = [];
+    function visit(t) {
+      if (!t.left) return "x" + t.i;
+      const a = visit(t.left),
+        b = visit(t.right);
+      const id = "s" + nodes.length;
+      nodes.push({ id, a, b, value: t.value, rounding: t.rounding });
+      return id;
+    }
+    visit(root);
+    return nodes;
+  }
+  function report(r, depth, threshold) {
+    const point = r.curve[depth - r.minDepth];
+    if (!point) throw Error("树高超出范围。");
+    return {
+      format: "foldulp/1",
+      values: r.input,
+      precision: r.format,
+      depth,
+      threshold,
+      leaves: r.x,
+      exact: r.exact,
+      flips: flips(point, threshold),
+      curve: r.curve,
+      low: trace(tree(r, depth, "low")),
+      high: trace(tree(r, depth, "high")),
+    };
+  }
+  return { formats, rounded, exact, ticks, decimal, sequence, solve, flips, tree, trace, report };
+})();
+if (typeof module !== "undefined") module.exports = Fold;
+
+    </script>
+    <script>
+      "use strict";
+const samples = [
+  [[1e8, 1, -1e8, 2, 5, 2, -3, 1], "f32", 7, 4],
+  [[2048, 1, -2048, 0.75, 0.75, 0.375, 0.25, 0.25], "f16", 3, 4],
+  [[8388608, 0.5, 0.75, -8388608, 2, -1, 0.5, -2, 1, 0.25, -0.125, 0.5], "f32", 2.75, 6],
+];
+const $ = (id) => document.getElementById(id);
+let precision = "f32",
+  result = null,
+  depth,
+  point,
+  threshold,
+  key = "low",
+  trace,
+  diagram,
+  lookup,
+  active,
+  timer;
+let zoom = false;
+function short(x, n = 8) {
+  const s = String(x);
+  if (s.length <= n) return s;
+  const e = Number(x)
+    .toExponential(Math.max(0, n - 7))
+    .replace("e+", "e");
+  return "≈" + e;
+}
+function info(msg) {
+  $("toast").hidden = false;
+  $("toast").textContent = msg;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("toast").hidden = true), 4400);
+}
+function graph() {
+  const curve = result.curve;
+  const a = curve.at(-1).low,
+    b = curve.at(-1).high;
+  const min = Math.min(a, threshold),
+    max = Math.max(b, threshold);
+  const x = (h) => (curve.length === 1 ? 150 : 16 + (268 * (h - result.minDepth)) / (curve.length - 1));
+  const y = (v) => (min === max ? 52 : 91 - (79 * (v - min)) / (max - min));
+  const line = (k) => curve.map((q) => [x(q.depth), y(q[k])]);
+  const ticks = curve.filter(
+    (q, i) =>
+      i === 0 || i === curve.length - 1 || curve.length <= 11 || (i % 8 === 0 && curve.length - i >= 4),
+  );
+  const lines = ticks
+    .map(
+      (q) =>
+        `<path d="M${x(q.depth)} 5V98" stroke="#e5e7ee"/><text x="${x(q.depth)}" y="116" text-anchor="middle" font-size="12" fill="#707991">${q.depth}</text>`,
+    )
+    .join("");
+  $("band").innerHTML =
+    `<svg viewBox="0 0 300 122" role="img" aria-label="每个深度上限下的上下界与判断阈值">
+ ${lines}<polygon points="${line("low").concat(line("high").reverse()).join(" ")}" fill="#eff0fe"/>
+ <path d="M7 ${y(threshold)}H293" stroke="#787990" stroke-dasharray="4 4"/>
+ <path d="M${x(depth)} 4V98" stroke="#4459f3" stroke-width="1.5"/>
+ ${["low", "high"]
+   .map((k, i) => {
+     const color = i ? "#dc5c20" : "#008585";
+     return `<polyline points="${line(k).join(" ")}" fill="none" stroke="${color}" stroke-linejoin="round" stroke-width="2.3"/>
+     ${curve.map((q) => `<circle cx="${x(q.depth)}" cy="${y(q[k])}" r="${q.depth === depth ? 5 : curve.length < 20 ? 3 : 1.6}" fill="${color}" stroke="white"/>`).join("")}`;
+   })
+   .join("")}</svg>`;
+}
+function renderTrees() {
+  const { n } = result;
+  const width = Math.max(760, n * 84 + 32),
+    pitch = (width - 32) / n;
+  const root = [Fold.tree(result, depth, "low"), Fold.tree(result, depth, "high")];
+  const mid = 62 + 54 * root[0].height,
+    H = mid + 54 * root[1].height + 62;
+  let links = "",
+    nodes = "",
+    leaves = "";
+  lookup = [];
+  function add(t, sign, side) {
+    const x = 16 + ((t.i + t.end) / 2) * pitch,
+      y = mid + sign * t.height * 54;
+    const color = sign === -1 ? "#65e6e3" : "#ffae78";
+    if (!t.left) {
+      if (sign < 0)
+        leaves += `<g><rect x="${x - 36}" y="${mid - 17}" width="72" height="34" rx="7" fill="#e9edff"/>
+      <text x="${x}" y="${mid + 1}" font-size="${String(t.value).length <= 6 ? 15 : 10}" fill="#1e2944">${short(t.value, 10)}</text>
+      <title>x${t.i} = ${t.value}</title></g>`;
+      return { x, y, label: "x" + t.i };
+    }
+    const l = add(t.left, sign, side),
+      r = add(t.right, sign, side);
+    const hot = t.rounding !== "0";
+    for (const child of [l, r]) {
+      const turn = y - sign * 27;
+      links += `<path d="M${child.x} ${child.y}V${turn - sign * 6}Q${child.x} ${turn} ${child.x + Math.sign(x - child.x) * 6} ${turn}H${x - Math.sign(x - child.x) * 6}Q${x} ${turn} ${x} ${turn + sign * 6}V${y}" fill="none" stroke="${color}" stroke-opacity=".69" stroke-width="1.7"/>`;
+    }
+    const i =
+      lookup.push({ side, t, l, r, order: side === "low" ? lookup.length : lookup.length - (n - 1) }) - 1;
+    const label = "s" + lookup[i].order;
+    const caption = `${label} = ${l.label} + ${r.label} = ${t.value}`;
+    nodes += `<g data-id="${i}" tabindex="0" role="button" aria-label="${caption}" style="cursor:pointer">
+      <rect x="${x - 34}" y="${y - 15}" rx="8" width="68" height="30" fill="${hot ? color : "#1e2944"}" stroke="${color}" stroke-width="${hot ? 2 : 1.4}"/>
+      <text x="${x}" y="${y + 1}" fill="${hot ? "#122239" : color}" font-weight="700" font-size="${String(t.value).length <= 6 ? 15 : 10}">${short(t.value, 10)}</text>
+      <title>${caption} · 误差 ${t.rounding}</title></g>`;
+    return { x, y, label };
+  }
+  const lo = add(root[0], -1, "low"),
+    hi = add(root[1], 1, "high");
+  diagram = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${H}" viewBox="0 0 ${width} ${H}">
+ <defs><pattern width="16" height="16" id="dots" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".86" fill="#37415a"/></pattern></defs>
+ <rect width="${width}" height="${H}" fill="#121b30"/><rect width="${width}" height="${H}" fill="url(#dots)"/>
+ <g font-family="Consolas,monospace" text-anchor="middle" dominant-baseline="middle">
+ <text x="${lo.x}" y="21" font-size="12" letter-spacing="2" fill="#65e6e3">MIN · ${Fold.formats[precision].name}</text>
+ <text x="${hi.x}" y="${H - 20}" font-size="12" letter-spacing="2" fill="#ffae78">MAX · ${Fold.formats[precision].name}</text>
+ ${links}${nodes}${leaves}</g></svg>`;
+  $("stage").innerHTML = diagram;
+  scaleView();
+  $("inspect").textContent = "两棵树共用中间输入。点实心彩色节点检查舍入。";
+}
+function scaleView() {
+  const svg = $("stage").firstElementChild;
+  const { width } = svg.viewBox.baseVal;
+  const mid = +svg.querySelector("rect[rx='7']").getAttribute("y") + 17;
+  const n = result.n;
+  svg.style.minWidth = (zoom ? Math.max(780, n * 96) : Math.max(0, n > 10 ? n * 59 : 0)) + "px";
+  svg.style.width = "100%";
+  svg.style.height = "auto";
+  $("stage").scrollTop = (mid * svg.clientWidth) / width - $("stage").clientHeight / 2;
+  $("zoom").textContent = zoom ? "缩小" : "放大";
+}
+function steps() {
+  trace = Fold.trace(Fold.tree(result, depth, key));
+  document
+    .querySelectorAll("[data-key]")
+    .forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.key === key)));
+  const values = new Map(result.x.map((v, i) => ["x" + i, v]));
+  $("trace").innerHTML = trace
+    .map((t) => {
+      values.set(t.id, t.value);
+      return `<tr class="${t.rounding === "0" ? "" : "flag"}"><td>${t.id}</td><td><span>${t.a}</span> ${values.get(t.a)}</td><td><span>${t.b}</span> ${values.get(t.b)}</td><td>${t.value}</td><td title="${t.rounding}">${short(t.rounding, 21)}</td></tr>`;
+    })
+    .join("");
+}
+function inspect(el) {
+  if (!el || !result) return;
+  const i = +el.dataset.id,
+    { side, t, order } = lookup[i];
+  key = side;
+  steps();
+  const line = trace[order];
+  $("inspect").textContent =
+    `${side === "low" ? "最小" : "最大"} · ${line.id} = ${line.a} + ${line.b} = ${line.value}　局部误差 ${short(t.rounding, 16)}`;
+  const row = $("trace").children[order];
+  row.classList.add("marked");
+  $("trace").closest(".scroll").scrollTop = row.offsetTop - 45;
+  active?.classList.remove("chosen");
+  active = el;
+  el.classList.add("chosen");
+}
+function show() {
+  depth = +$("depth").value;
+  threshold = $("threshold").valueAsNumber;
+  const m = result;
+  point = m.curve[depth - m.minDepth];
+  const changes = Fold.flips(point, threshold);
+  $("verdict").textContent = changes
+    ? "●　判定可翻转"
+    : point.high < threshold
+      ? "●　全部小于阈值"
+      : "●　全部达到阈值";
+  $("verdict").className = changes ? "flip" : "";
+  const first = m.curve.find((q) => Fold.flips(q, threshold));
+  $("first").disabled = !first;
+  $("first").textContent = first ? first.depth + " 层　↗" : "没有翻转";
+  $("first").onclick = () => {
+    if (first) {
+      $("depth").value = first.depth;
+      show();
+    }
+  };
+  $("trees").textContent = BigInt(point.count).toLocaleString("en-US");
+  $("levels").textContent = depth + " / " + (m.n - 1);
+  for (const [k, v] of [
+    ["lo", point.low],
+    ["hi", point.high],
+    ["ideal", m.exact],
+  ]) {
+    $(k).textContent = short(v, 11);
+    $(k).title = String(v);
+    if (k !== "ideal")
+      $(k + "Test").textContent =
+        (v >= threshold ? "≥ " : "< ") + short(threshold, 8) + "　" + (v >= threshold ? "TRUE" : "FALSE");
+  }
+  $("error").hidden = true;
+  for (const k of ["save", "svg", "depth"]) $(k).disabled = false;
+  document.body.classList.remove("bad");
+  graph();
+  renderTrees();
+  steps();
+}
+function refresh(recompute = true) {
+  document
+    .querySelectorAll("[data-kind]")
+    .forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.kind === precision)));
+  try {
+    if (recompute || !result) {
+      result = Fold.solve(Fold.sequence($("array").value), precision);
+      const current = +$("depth").value;
+      $("depth").min = result.minDepth;
+      $("depth").max = result.n - 1;
+      $("depth").value = Math.max(result.minDepth, Math.min(result.n - 1, current));
+    }
+    show();
+  } catch (err) {
+    result = null;
+    $("error").hidden = false;
+    $("error").textContent = err.message;
+    $("verdict").textContent = "请检查输入";
+    for (const k of ["save", "svg", "depth", "first"]) $(k).disabled = true;
+    document.body.classList.add("bad");
+  }
+}
+function preset(values, fmt, t, d) {
+  precision = fmt;
+  $("array").value = values.join(", ");
+  $("threshold").value = t;
+  $("depth").min = 1;
+  $("depth").max = 63;
+  $("depth").value = d;
+  key = "low";
+  refresh();
+}
+$("zoom").onclick = () => {
+  if (result) {
+    zoom = !zoom;
+    scaleView();
+  }
+};
+$("stage").onclick = (e) => inspect(e.target.closest("[data-id]"));
+$("stage").onkeydown = (e) => {
+  if (["Enter", " "].includes(e.key)) {
+    e.preventDefault();
+    inspect(e.target.closest("[data-id]"));
+  }
+};
+$("depth").oninput = show;
+$("array").oninput = () => refresh();
+$("threshold").oninput = () => refresh(false);
+$("fixture").onchange = (e) => preset(...samples[e.target.selectedIndex]);
+for (const b of document.querySelectorAll("[data-kind]"))
+  b.onclick = () => {
+    precision = b.dataset.kind;
+    refresh();
+  };
+for (const b of document.querySelectorAll("[data-key]"))
+  b.onclick = () => {
+    if (result) {
+      key = b.dataset.key;
+      steps();
+    }
+  };
+$("help").onclick = () => $("info").showModal();
+function send(type, data, ext) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "FoldUlp." + ext;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+$("svg").onclick = () => send("image/svg+xml", diagram, "svg");
+$("save").onclick = () =>
+  send("application/json", JSON.stringify(Fold.report(result, depth, threshold), null, 2), "json");
+$("open").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 300000) throw Error("文件超过 300 KB。");
+    const d = JSON.parse(await f.text());
+    if (
+      d?.format !== "foldulp/1" ||
+      !Number.isFinite(d.threshold) ||
+      !Object.hasOwn(Fold.formats, d.precision)
+    )
+      throw Error("此文件不符合 FoldUlp 格式。");
+    const m = Fold.solve(d.values, d.precision);
+    const payload = Fold.report(m, d.depth, d.threshold);
+    if (d.extrema && JSON.stringify(d.extrema) !== JSON.stringify(m.curve.map((q) => [q.low, q.high])))
+      throw Error("批处理边界与重算不符。");
+    if (d.curve && JSON.stringify(payload.curve) !== JSON.stringify(d.curve))
+      throw Error("曲线与重算不符。");
+    preset(d.values, d.precision, d.threshold, d.depth);
+    info(d.extrema ? "批处理全部层数的边界复核通过" : "已按输入重新生成两棵树");
+  } catch (err) {
+    info(err instanceof SyntaxError ? "文件不是有效 JSON。" : err.message);
+  }
+};
+preset(...samples[0]);
+
+    </script>
+  </body>
+</html>

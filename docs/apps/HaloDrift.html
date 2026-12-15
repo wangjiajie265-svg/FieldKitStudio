@@ -1,0 +1,1724 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>HaloDrift · 横纹校正台</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --ink: #e9eeeb;
+  --muted: #9caaa7;
+  --lime: #c6fa81;
+  --panel: #1d2224;
+  --border: #343d3e;
+  --teal: #81e7b5;
+  --mono: Consolas, "Courier New", monospace;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 55% -80%, #283333, transparent 78%), #111516;
+  color: var(--ink);
+  font:
+    15px/1.6 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  min-height: 100vh;
+}
+button,
+input {
+  background: transparent;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  min-width: 0;
+  margin: 0;
+}
+button {
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) {
+  background: #384445;
+}
+button:disabled,
+input:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+button.solid {
+  background: var(--lime);
+  color: #1a2521;
+  padding: 10px 18px;
+  font-weight: 700;
+}
+button.solid:hover:not(:disabled) {
+  background: #d9ffab;
+}
+header,
+main {
+  width: min(1232px, 94%);
+  margin: auto;
+}
+header,
+.brand,
+nav,
+.top,
+.meta,
+.modes,
+.controls,
+.sectionTitle,
+.trajectory,
+.verification,
+.key,
+footer,
+.actions,
+.bars div {
+  display: flex;
+  align-items: center;
+}
+header,
+.top,
+.meta,
+.modes,
+.sectionTitle,
+.verification,
+footer {
+  justify-content: space-between;
+}
+header {
+  padding: 18px 1px;
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -1.4px;
+  gap: 10px;
+  line-height: 1;
+}
+.brand svg {
+  color: var(--lime);
+}
+nav {
+  gap: 8px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+.top {
+  padding: 22px 2px 20px;
+  gap: 14px;
+  align-items: flex-end;
+}
+.eyebrow {
+  font: 600 11px var(--mono);
+  color: var(--teal);
+  letter-spacing: 0.18em;
+}
+h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-top: 4px;
+  letter-spacing: -0.03em;
+}
+#status {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: right;
+  max-width: 52%;
+  overflow-wrap: anywhere;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2.43fr) minmax(310px, 1fr);
+  gap: 19px;
+}
+.viewer,
+aside,
+footer {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 18px;
+  min-width: 0;
+}
+.viewer {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.meta {
+  gap: 9px;
+  padding: 14px 19px;
+  font-size: 13px;
+}
+#name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#format,
+#ticker {
+  font: 13px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+#preview {
+  aspect-ratio: 16/9;
+  background: #0b0e0e;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  flex-grow: 1;
+}
+#image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.label {
+  position: absolute;
+  top: 17px;
+  background: #10171cbd;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  padding: 4px 11px;
+  border-radius: 7px;
+}
+.orig {
+  left: 18px;
+}
+.fix {
+  right: 18px;
+  color: var(--lime);
+}
+#divider,
+#marker {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 2px;
+  background: #f9fff6;
+  transform: translateX(-50%);
+  box-shadow: 0 1px 4px #15261566;
+}
+#divider i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #f8fff4;
+  color: #0c1713;
+  border-radius: 100px;
+  font: 700 16px/35px sans-serif;
+  width: 45px;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 1px 5px #2225;
+}
+#split,
+#time {
+  padding: 0;
+  appearance: none;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#split::-webkit-slider-thumb,
+#time::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 30px;
+}
+#preview:has(#split:focus-visible),
+.timeline:has(#time:focus-visible) {
+  outline: 2px solid var(--lime);
+  outline-offset: -3px;
+}
+.controls {
+  padding: 16px 19px;
+  gap: 15px;
+}
+#play {
+  border-radius: 50%;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  background: var(--lime);
+  color: #172324;
+  padding: 0;
+  font: 700 15px/1 sans-serif;
+}
+#reset {
+  font-size: 24px;
+  padding: 0 3px;
+}
+#frame {
+  font-size: 17px;
+  color: var(--ink);
+}
+#count {
+  font-size: 13px;
+}
+.timeline {
+  position: relative;
+  flex: 1;
+  height: 34px;
+}
+#line {
+  border-radius: 4px;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#marker {
+  background: var(--lime);
+  height: calc(100% + 8px);
+  top: -4px;
+  width: 3px;
+}
+.modes {
+  padding: 0 19px 17px;
+}
+.modes > div {
+  background: #111718;
+  padding: 4px;
+  border-radius: 10px;
+}
+.modes button {
+  font-size: 13px;
+  padding: 6px 18px;
+  color: var(--muted);
+  border-radius: 7px;
+}
+.modes [aria-pressed="true"] {
+  background: #394443;
+  color: var(--ink);
+}
+.modes span,
+.key,
+small,
+footer span,
+#detail {
+  font-size: 13px;
+  color: var(--muted);
+}
+aside {
+  display: flex;
+  flex-direction: column;
+}
+.analysis,
+.adjust {
+  padding: 24px 25px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+}
+.analysis {
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(140deg, #25302e, transparent 82%);
+  border-radius: 18px 18px 0 0;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 650;
+}
+#fit {
+  color: var(--teal);
+  font-size: 12px;
+  padding: 3px 9px;
+  background: #85e0ac14;
+  border: 1px solid #85e0ac24;
+  border-radius: 8px;
+}
+.trajectory {
+  gap: 23px;
+  margin: 17px 0;
+}
+#orbit {
+  flex: 1;
+  min-width: 0;
+  max-width: 185px;
+}
+.values {
+  display: grid;
+  min-width: 80px;
+}
+.values strong {
+  font: 25px var(--mono);
+  letter-spacing: -0.6px;
+  font-weight: 600;
+}
+.values strong:first-of-type {
+  margin: 3px 0 18px;
+}
+.key {
+  gap: 8px;
+  font-size: 12px;
+}
+.key i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.key i + i {
+  margin-left: 16px;
+  background: transparent;
+  border: 1px dashed var(--muted);
+  width: 11px;
+  height: 11px;
+}
+#value,
+#drop {
+  font: 600 21px var(--mono);
+  color: var(--lime);
+}
+#amount {
+  width: 100%;
+  appearance: none;
+  height: 6px;
+  margin: 24px 0 30px;
+  border-radius: 20px;
+  background: linear-gradient(to right, var(--lime) var(--level), #475051 var(--level));
+}
+#amount::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--lime);
+  height: 17px;
+  width: 17px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #c8fb8633;
+}
+#why {
+  color: var(--muted);
+  border: 1px solid #566161;
+  border-radius: 50%;
+  padding: 0;
+  width: 17px;
+  font: 12px/15px var(--mono);
+}
+.verification {
+  font-size: 14px;
+}
+#drop {
+  color: var(--teal);
+}
+.bars {
+  margin: 12px 0;
+}
+.bars div {
+  margin: 7px 0;
+  gap: 11px;
+  font-size: 12px;
+  color: var(--muted);
+  display: grid;
+  grid-template-columns: 14px 1fr 55px;
+}
+.bars i {
+  height: 7px;
+  background: #f29567;
+  border-radius: 5px;
+}
+.bars code {
+  text-align: right;
+  font-size: 13px;
+}
+#bar {
+  background: var(--teal);
+}
+footer {
+  gap: 16px;
+  margin: 18px 0 28px;
+  padding: 18px 23px;
+}
+footer span {
+  display: block;
+  margin-top: 2px;
+}
+.actions {
+  gap: 8px;
+}
+.actions button:not(.solid) {
+  border: 1px solid #46504e;
+}
+dialog {
+  width: min(530px, 94vw);
+  border-radius: 18px;
+  background: #242e2c;
+  color: var(--ink);
+  border: 1px solid #444d49;
+  padding: 26px;
+  max-height: 86vh;
+}
+dialog::backdrop {
+  background: #040709b8;
+  backdrop-filter: blur(6px);
+}
+dialog form {
+  float: right;
+}
+dialog h3 {
+  color: var(--lime);
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+dialog p {
+  color: #bdc9c6;
+  line-height: 1.8;
+  font-size: 14px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1100px) {
+  .analysis,
+  .adjust {
+    padding: 19px;
+  }
+  .workspace {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 291px;
+  }
+  .trajectory {
+    gap: 15px;
+  }
+  .modes button {
+    padding: 5px 13px;
+  }
+}
+@media (max-width: 900px) {
+  header,
+  main {
+    width: min(94%, 720px);
+  }
+  .workspace {
+    grid-template-columns: 100%;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .analysis {
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+  }
+  footer {
+    display: grid;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  .top {
+    padding: 16px 1px;
+  }
+  h1 {
+    font-size: 27px;
+  }
+}
+@media (max-width: 580px) {
+  header {
+    padding: 13px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .brand svg {
+    width: 30px;
+  }
+  nav button,
+  nav .solid {
+    font-size: 13px;
+    padding: 7px 11px;
+  }
+  .eyebrow {
+    font-size: 9px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  #status {
+    font-size: 11px;
+    max-width: 46%;
+  }
+  aside {
+    display: flex;
+  }
+  .analysis {
+    border-bottom: 1px solid var(--border);
+    border-right: none;
+  }
+  .trajectory {
+    justify-content: center;
+    gap: 30px;
+    margin: 9px 0;
+  }
+  #orbit {
+    max-width: 145px;
+  }
+  .controls {
+    padding: 13px;
+    gap: 9px;
+  }
+  .modes {
+    padding: 0 12px 14px;
+  }
+  .modes span {
+    display: none;
+  }
+  .modes > div {
+    display: flex;
+    width: 100%;
+  }
+  .modes button {
+    flex: 1;
+    font-size: 12px;
+    padding: 6px;
+  }
+  .label {
+    top: 9px;
+    font-size: 10px;
+    padding: 3px 7px;
+  }
+  .orig {
+    left: 8px;
+  }
+  .fix {
+    right: 8px;
+  }
+  #divider i {
+    font-size: 12px;
+    width: 34px;
+    line-height: 27px;
+  }
+  .meta {
+    padding: 12px;
+    font-size: 12px;
+  }
+  #format {
+    font-size: 10px;
+  }
+  footer {
+    padding: 16px;
+  }
+  .actions button,
+  .actions .solid {
+    padding: 8px;
+    font-size: 12px;
+  }
+  #play {
+    height: 34px;
+    width: 34px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 42" width="40" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="3">
+            <circle cx="21" cy="21" r="18" stroke-dasharray="52 5" transform="rotate(-25 21 21)" />
+            <path d="M8 21H34M12 14H30M12 28H30" />
+          </g></svg
+        >HaloDrift
+      </div>
+      <nav>
+        <button id="help">使用说明</button><button id="demo">载入示例</button
+        ><button id="open" class="solid">＋ 打开视频</button>
+      </nav>
+      <input id="file" type="file" accept="video/*" hidden />
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <span class="eyebrow">BANDING LAB　/　01</span>
+          <h1>横纹校正台</h1>
+        </div>
+        <div id="status" role="status">正在准备示例</div>
+      </div>
+      <div class="workspace">
+        <section class="viewer">
+          <div class="meta"><span id="name"></span><span id="format"></span></div>
+          <div id="preview">
+            <canvas id="image" width="960" height="540" aria-label="视频画面分屏比较"></canvas>
+            <div class="label orig" id="left">原片</div>
+            <div class="label fix" id="right">校正</div>
+            <div id="divider"><i>‹　›</i></div>
+            <input id="split" value="46" type="range" min="0" max="100" aria-label="调整分屏位置" />
+          </div>
+          <div class="controls">
+            <button id="play" aria-label="播放或暂停">▶</button>
+            <div id="ticker"><span id="frame"></span><small id="count"></small></div>
+            <div class="timeline">
+              <canvas id="line" width="1200" height="84"></canvas>
+              <div id="marker"></div>
+              <input id="time" type="range" value="0" min="0" max="31" step="1" aria-label="切换预览帧" />
+            </div>
+            <button id="reset" title="回到首帧" aria-label="回到首帧">↺</button>
+          </div>
+          <div class="modes">
+            <div>
+              <button data-mode="raw">原片</button><button data-mode="split">分屏</button
+              ><button data-mode="fix">校正</button><button data-mode="map">增益图</button>
+            </div>
+            <span>← →　逐帧</span>
+          </div>
+        </section>
+        <aside>
+          <div class="analysis">
+            <div class="sectionTitle">
+              <h2>条纹轨迹</h2>
+              <span id="fit"></span>
+            </div>
+            <div class="trajectory">
+              <svg viewBox="0 0 160 160" id="orbit" role="img" aria-label="每帧拟合的条纹幅度和相位"></svg>
+              <div class="values">
+                <small>每幅周期</small><strong id="freq"></strong><small>相位跨度</small
+                ><strong id="arc"></strong>
+              </div>
+            </div>
+            <div class="key"><i></i> 实测相位 <i></i> 拟合圆</div>
+          </div>
+          <div class="adjust">
+            <div class="sectionTitle">
+              <h2>校正强度</h2>
+              <output id="value" for="amount"></output>
+            </div>
+            <input type="range" id="amount" value="100" min="0" max="100" aria-label="校正强度" />
+            <div class="verification">
+              <div>保留列残差降幅 <button id="why" title="了解检验方式">?</button></div>
+              <b id="drop"></b>
+            </div>
+            <div class="bars">
+              <div><span>前</span><i></i><code id="before"></code></div>
+              <div><span>后</span><i id="bar"></i><code id="after"></code></div>
+            </div>
+            <p id="detail"></p>
+          </div>
+        </aside>
+      </div>
+      <footer>
+        <div>
+          <b>导出预览</b><span>前 4 秒内等间隔取样，短片无声。完整帧率请用项目中的命令行工具。</span>
+        </div>
+        <div class="actions">
+          <button id="json">分析 JSON</button><button id="png">当前帧 PNG</button
+          ><button class="solid" id="export">短片 WebM ↓</button>
+        </div>
+      </footer>
+    </main>
+    <dialog id="guide">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>怎样获得可信的结果</h2>
+      <h3>01　找一个固定镜头</h3>
+      <p>
+        导入浏览器能解码的普通 SDR 视频。选择机位不动、照明均匀、明暗横纹上下移动的片段。前 4
+        秒会均匀抽取最多 40 帧，画面缩至 960 × 540 以内。画面仅在本地处理，网页不上传文件。
+      </p>
+      <h3>02　看圆弧和独立检验</h3>
+      <p>
+        算法假设横纹由单个强度稳定的正弦波引起。每帧得到一个点。圆心用于估算首帧中原有的条纹。若相位变化太小、画面太暗、镜头移动或存在复杂照明，可能无法可靠分离。
+      </p>
+      <p>
+        每三列采样中留出一列用于检验。条形图显示这些列相对首帧的逐行对数亮度差去除整体偏移后的均方根。它反映随时间变化的残差，无法检测始终静止的条纹。仍需逐帧检查高光和纹理。
+      </p>
+      <h3>03　比较并导出</h3>
+      <p>
+        拖动中线对比同一帧。增益图中暖色表示压暗，绿色表示提亮。强度可以逐步调低。PNG 和 WebM
+        导出完整校正画面，保留分屏仅用于预览。JSON
+        包含分析系数，不含视频和文件名。检测不足时只保留原图和分析报告。
+      </p>
+    </dialog>
+    <script>
+      "use strict";
+const Halo = (() => {
+  const tau = 2 * Math.PI;
+  const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
+  function median(a) {
+    if (!a.length) return null;
+    a.sort((x, y) => x - y);
+    return (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2;
+  }
+  function sample(frame, ref, width, height) {
+    const fit = [],
+      hold = [];
+    for (let y = 0; y < height; y++) {
+      const groups = [[], []],
+        counts = [0, 0];
+      const count = Math.min(168, width);
+      for (let j = 0; j < count; j++) {
+        const i = 4 * (y * width + Math.floor(((j + 0.5) * width) / count));
+        const lane = +(j % 3 === 1);
+        counts[lane]++;
+        const a = frame[i] * 0.2126 + frame[i + 1] * 0.7152 + frame[i + 2] * 0.0722;
+        const b = ref[i] * 0.2126 + ref[i + 1] * 0.7152 + ref[i + 2] * 0.0722;
+        if (
+          Math.min(a, b) < 12 ||
+          Math.max(frame[i], frame[i + 1], frame[i + 2], ref[i], ref[i + 1], ref[i + 2]) >= 250
+        )
+          continue;
+        groups[lane].push(Math.log(a / b));
+      }
+      for (let lane = 0; lane < 2; lane++)
+        (lane ? hold : fit).push(groups[lane].length >= counts[lane] * 0.22 ? median(groups[lane]) : null);
+    }
+    return { fit, hold };
+  }
+  function atoms(h, f) {
+    const c = new Float64Array(h),
+      s = new Float64Array(h);
+    for (let i = 0; i < h; i++) {
+      const angle = tau * f * ((i + 0.5) / h - 0.5);
+      c[i] = Math.cos(angle);
+      s[i] = Math.sin(angle);
+    }
+    return { c, s };
+  }
+  // Solve the two normal equations after projecting out the per-frame offset.
+  function least(rows, basis, weight) {
+    const { c, s } = basis;
+    let n = 0,
+      x = 0,
+      y = 0,
+      z = 0,
+      xx = 0,
+      xy = 0,
+      yy = 0,
+      xz = 0,
+      yz = 0,
+      zz = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const v = rows[i];
+      if (v === null) continue;
+      const a = c[i],
+        b = s[i],
+        q = weight ? weight[i] : 1;
+      n += q;
+      x += q * a;
+      y += q * b;
+      z += q * v;
+      xx += q * a * a;
+      xy += q * a * b;
+      yy += q * b * b;
+      xz += q * a * v;
+      yz += q * b * v;
+      zz += q * v * v;
+    }
+    if (n < 3) return null;
+    xx -= (x * x) / n;
+    yy -= (y * y) / n;
+    xy -= (x * y) / n;
+    xz -= (x * z) / n;
+    yz -= (y * z) / n;
+    const det = xx * yy - xy * xy;
+    if (det < 1e-7 * n * n) return null;
+    const a = (xz * yy - yz * xy) / det,
+      b = (yz * xx - xz * xy) / det;
+    const power = a * xz + b * yz;
+    return {
+      a,
+      b,
+      dc: (z - a * x - b * y) / n,
+      power,
+      residue: Math.sqrt(Math.max(0, zz - (z * z) / n - power) / n),
+    };
+  }
+  function robust(rows, basis) {
+    let fit = least(rows, basis);
+    if (!fit) return null;
+    for (let pass = 0; pass < 3; pass++) {
+      const r = rows.map((v, i) =>
+        v === null ? null : Math.abs(v - fit.dc - fit.a * basis.c[i] - fit.b * basis.s[i]),
+      );
+      const cut = Math.max(0.008, 2.6 * median(r.filter((v) => v !== null)));
+      const w = r.map((v) => (v === null ? 0 : Math.min(1, cut / (v + 1e-12))));
+      fit = least(rows, basis, w);
+      if (!fit) return null;
+    }
+    return fit;
+  }
+  function frequency(profiles, h) {
+    const max = Math.min(18, Math.floor(h / 6));
+    const score = (f) => {
+      const basis = atoms(h, f);
+      let power = 0;
+      for (const rows of profiles) power += least(rows, basis)?.power || 0;
+      return power;
+    };
+    let best = 1,
+      value = -1;
+    for (let f = 1; f <= max; f += 0.125) {
+      const p = score(f);
+      if (p > value) {
+        best = f;
+        value = p;
+      }
+    }
+    let a = Math.max(1, best - 0.125),
+      b = Math.min(max, best + 0.125);
+    for (let step = 0; step < 22; step++) {
+      const f = a + (b - a) / 3,
+        g = b - (b - a) / 3;
+      if (score(f) > score(g)) b = g;
+      else a = f;
+    }
+    return (a + b) / 2;
+  }
+  // Center of the observed coefficient circle recovers the unknown reference stripe.
+  function circle(points) {
+    let weights = points.map(() => 1),
+      result;
+    for (let pass = 0; pass < 4; pass++) {
+      const w = weights.reduce((a, b) => a + b, 0);
+      let x = 0,
+        y = 0;
+      for (const [i, p] of points.entries()) {
+        x += (p.a * weights[i]) / w;
+        y += (p.b * weights[i]) / w;
+      }
+      let xx = 0,
+        yy = 0,
+        xy = 0,
+        xz = 0,
+        yz = 0;
+      for (const [i, p] of points.entries()) {
+        const dx = p.a - x,
+          dy = p.b - y,
+          v = (dx * dx + dy * dy) / 2,
+          q = weights[i];
+        xx += q * dx * dx;
+        yy += q * dy * dy;
+        xy += q * dx * dy;
+        xz += q * dx * v;
+        yz += q * dy * v;
+      }
+      const det = xx * yy - xy * xy;
+      if (det < 1e-15 || det / (xx + yy) ** 2 < 0.008) return null;
+      const a = x + (xz * yy - yz * xy) / det,
+        b = y + (yz * xx - xz * xy) / det;
+      const radii = points.map((p) => Math.hypot(p.a - a, p.b - b));
+      const radius = median([...radii]);
+      const delta = radii.map((v) => Math.abs(v - radius));
+      const cut = Math.max(0.002, median([...delta]) * 2.8);
+      weights = delta.map((v) => Math.min(1, cut / (v + 1e-12)));
+      const angles = points.map((p) => Math.atan2(p.b - b, p.a - a)).sort((a, b) => a - b);
+      let gap = angles[0] + tau - angles.at(-1);
+      for (let i = 1; i < angles.length; i++) gap = Math.max(gap, angles[i] - angles[i - 1]);
+      const scatter = Math.sqrt(delta.reduce((s, d) => s + d * d, 0) / points.length);
+      result = { a, b, radius, arc: tau - gap, scatter };
+    }
+    return result;
+  }
+  function validate(profiles, basis, coeff, strength) {
+    let before = 0,
+      after = 0,
+      count = 0;
+    for (const [i, { hold }] of profiles.entries()) {
+      const { a, b } = coeff[i];
+      let n = 0,
+        x = 0,
+        y = 0,
+        xx = 0,
+        yy = 0;
+      for (let j = 0; j < hold.length; j++) {
+        const v = hold[j];
+        if (v === null) continue;
+        const r = v - strength * (a * basis.c[j] + b * basis.s[j]);
+        x += v;
+        y += r;
+        xx += v * v;
+        yy += r * r;
+        n++;
+      }
+      if (n > 1) {
+        before += Math.max(0, xx - (x * x) / n);
+        after += Math.max(0, yy - (y * y) / n);
+        count += n;
+      }
+    }
+    before = Math.sqrt(before / Math.max(1, count));
+    after = Math.sqrt(after / Math.max(1, count));
+    return { before, after, drop: before > 1e-10 ? 1 - after / before : 0 };
+  }
+  function analyze(profiles) {
+    const n = profiles?.length,
+      h = profiles?.[0]?.fit?.length;
+    if (!Array.isArray(profiles) || n < 8 || n > 600 || !Number.isInteger(h) || h < 48 || h > 4320)
+      throw Error("需要 8–600 帧，高度 48–4320。");
+    let coverage = 1;
+    for (const p of profiles) {
+      for (const row of [p?.fit, p?.hold]) {
+        if (
+          !Array.isArray(row) ||
+          row.length !== h ||
+          row.some((v) => v !== null && (!Number.isFinite(v) || Math.abs(v) > 4))
+        )
+          throw Error("行数据无效。");
+        coverage = Math.min(coverage, row.filter((v) => v !== null).length / h);
+      }
+    }
+    const reject = (reason, extras = {}) => ({ ok: false, reason, coverage, ...extras });
+    if (coverage < 0.65) return reject("可用行太少，请避开大面积过暗或过曝。");
+    const samples = Array.from(
+      { length: Math.min(26, n) },
+      (_, i) => profiles[Math.round(((n - 1) * i) / (Math.min(26, n) - 1))].fit,
+    );
+    const f = frequency(samples, h),
+      basis = atoms(h, f);
+    const coeff = profiles.map((p) => robust(p.fit, basis));
+    if (coeff.some((p) => !p)) return reject("无法稳定拟合，请更换镜头。");
+    const center = circle(coeff);
+    if (!center || center.arc < 1.65) return reject("相位变化不足，请选取横条移动更明显的片段。");
+    if (center.radius < 0.014 || center.radius > 0.62 || center.scatter > center.radius * 0.08)
+      return reject("条纹幅度不稳定或过弱，请尝试其他片段。");
+    const check = validate(profiles, basis, coeff, 1);
+    if (check.drop < 0.45 || check.before < 0.012)
+      return reject("独立采样列的改善不足，保留原片。", { check });
+    const gains = coeff.map((p) => ({ a: p.a - center.a, b: p.b - center.b }));
+    if (
+      gains.some(
+        ({ a, b }) =>
+          Math.hypot(a, b) > 0.7 || Math.abs(Math.hypot(a, b) - center.radius) > 0.2 * center.radius,
+      )
+    )
+      return reject("个别帧增益异常，保留原片。");
+    return { ok: true, cycles: f, center, coverage, check, gains };
+  }
+  function rowGain(model, i, height, strength) {
+    if (!model.ok) return new Float64Array(height).fill(1);
+    const { a, b } = model.gains[i];
+    const { c, s } = atoms(height, model.cycles);
+    return c.map((x, j) => Math.exp(-strength * (a * x + b * s[j])));
+  }
+  function apply(frame, w, h, model, id, strength = 1) {
+    const gain = rowGain(model, id, h, strength);
+    const data = new Uint8ClampedArray(frame.length);
+    for (let y = 0; y < h; y++)
+      for (let k = y * w * 4; k < (y + 1) * w * 4; k += 4) {
+        data[k] = frame[k] * gain[y];
+        data[k + 1] = frame[k + 1] * gain[y];
+        data[k + 2] = frame[k + 2] * gain[y];
+        data[k + 3] = frame[k + 3];
+      }
+    return data;
+  }
+  return { sample, analyze, atoms, apply, rowGain, circle, validate };
+})();
+if (typeof module !== "undefined") module.exports = Halo;
+
+    </script>
+    <script>
+      "use strict";
+function studioScene() {
+  const canvas = document.createElement("canvas");
+  const w = (canvas.width = 960),
+    h = (canvas.height = 540);
+  const c = canvas.getContext("2d", { willReadFrequently: true }),
+    tau = 2 * Math.PI;
+  function box(x, y, width, height, r, color, edge = "", lw = 1) {
+    c.beginPath();
+    c.roundRect(x, y, width, height, r);
+    if (color) {
+      c.fillStyle = color;
+      c.fill();
+    }
+    if (edge) {
+      c.strokeStyle = edge;
+      c.lineWidth = lw;
+      c.stroke();
+    }
+  }
+  function dot(x, y, r, color, edge = "", lw = 1) {
+    c.beginPath();
+    c.arc(x, y, r, 0, tau);
+    c.fillStyle = color;
+    c.fill();
+    if (edge) {
+      c.strokeStyle = edge;
+      c.lineWidth = lw;
+      c.stroke();
+    }
+  }
+  function path(d, color, edge = "", lw = 1) {
+    const p = new Path2D(d);
+    if (color) {
+      c.fillStyle = color;
+      c.fill(p);
+    }
+    if (edge) {
+      c.strokeStyle = edge;
+      c.lineWidth = lw;
+      c.stroke(p);
+    }
+  }
+  function label(str, x, y, font, color) {
+    c.font = font;
+    c.fillStyle = color;
+    c.fillText(str, x, y);
+  }
+  function grad(x, y, x1, y1, colors) {
+    const g = c.createLinearGradient(x, y, x1, y1);
+    colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
+    return g;
+  }
+  const bg = c.createRadialGradient(305, -70, 60, 460, 260, 695);
+  bg.addColorStop(0, "#8eab8c");
+  bg.addColorStop(0.54, "#477a70");
+  bg.addColorStop(1, "#163c3b");
+  box(0, 0, w, h, 0, bg);
+  c.save();
+  c.translate(480, 270);
+  c.rotate(-0.21);
+  for (let i = -20; i < 21; i++) {
+    box(i * 36, -650, 1, 1300, 0, i % 5 ? "#ccdfbd2e" : "#c9dfb751");
+    box(-820, i * 36, 1640, 1, 0, i % 5 ? "#ccdfbd2e" : "#c9dfb751");
+  }
+  for (let x = -12; x <= 12; x += 4) {
+    for (let y = -8; y <= 8; y += 4) {
+      c.fillStyle = "#d1dec17d";
+      c.fillRect(x * 36 - 5, y * 36, 11, 1.5);
+      c.fillRect(x * 36, y * 36 - 5, 1.5, 11);
+    }
+  }
+  c.restore();
+  // A pencil beside the tape.
+  c.save();
+  c.translate(55, 372);
+  c.rotate(0.33);
+  c.shadowColor = "#0b271fca";
+  c.shadowOffsetX = 7;
+  c.shadowOffsetY = 9;
+  c.shadowBlur = 9;
+  box(-12, -93, 24, 310, 1, "#be6123");
+  c.shadowColor = "transparent";
+  box(-12, -94, 24, 311, 1, grad(-12, 0, 12, 0, ["#9e4517", "#dda741", "#d99632", "#773917"]));
+  path("M-12 -93L0 -149L12 -93Q7 -100 3 -92Q-3 -103 -7 -92Q-9 -98 -12 -93", "#e5c687");
+  path("M-3.6 -132L0 -149L3.6 -132Z", "#263532");
+  c.rotate(Math.PI / 2);
+  label("HB     /     2", 11, 4, "bold 12px monospace", "#563c23");
+  c.restore();
+  c.save();
+  c.translate(488, 259);
+  c.rotate(0.105);
+  c.shadowColor = "#071c18da";
+  c.shadowBlur = 36;
+  c.shadowOffsetX = 12;
+  c.shadowOffsetY = 31;
+  box(-330, -201, 660, 414, 22, "#251d18");
+  c.shadowColor = "transparent";
+  box(
+    -330,
+    -201,
+    660,
+    414,
+    22,
+    grad(-340, 0, 330, 0, ["#9e8259", "#d7c9a9", "#92836a", "#605446"]),
+    "#382e22",
+    2,
+  );
+  box(
+    -330,
+    -205,
+    660,
+    409,
+    22,
+    grad(-240, -245, 184, 198, ["#e5dfc3", "#d8ca9f", "#baab82"]),
+    "#f3e9c99c",
+    3,
+  );
+  box(-322, -197, 644, 394, 16, null, "#695c4561", 2);
+  for (let j = 0; j < 12; j++)
+    for (const sign of [-1, 1]) {
+      box(sign * 303 - 6, -95 + j * 15, 12, 6, 2, "#93896c", "#f0e1b2", 1);
+    }
+  box(-283, -168, 566, 262, 17, "#8c7652", "#ecdfbf", 3);
+  box(-280, -164, 560, 254, 15, "#f2e5bf", "#423b28", 1.4);
+  box(-276, -71, 552, 132, 1, "#db5225");
+  box(-276, 48, 552, 31, 2, "#c7411e");
+  box(-276, 68, 552, 7, 0, "#f4ab3e");
+  box(-276, 78, 552, 6, 1, "#243d38");
+  box(-260, -146, 54, 53, 6, "#27322e");
+  label("A", -250, -105, "900 39px Arial", "#f4e5bd");
+  label("SUN DIAL", -185, -105, "italic 900 44px Arial", "#273634");
+  label("90", 178, -101, "italic 900 59px Arial", "#d9421c");
+  path("M-187 -96H162M-187 -89H162", null, "#283734", 2);
+  label("NORMAL  /  I", -255, 15, "bold 11px monospace", "#ffe1a6");
+  label("STEREO", 201, 15, "bold 12px monospace", "#ffe1a6");
+  box(-180, -63, 360, 124, 60, "#d3c3a0", "#f8e6bb", 4);
+  box(-177, -61, 354, 120, 59, grad(0, -59, 8, 60, ["#161d1b", "#4e4d41", "#101815"]), "#594728", 3);
+  box(-67, -34, 134, 66, 5, "#121918", "#bbb490", 1.6);
+  box(-64, -30, 128, 58, 4, "#768370");
+  c.save();
+  c.beginPath();
+  c.rect(-63, -29, 126, 56);
+  c.clip();
+  dot(-118, 0, 89, "#412820", "#211611", 6);
+  dot(118, 0, 73, "#3a241c", "#201611", 6);
+  for (let i = 0; i < 8; i++) {
+    c.strokeStyle = "#98644480";
+    c.lineWidth = 0.8;
+    c.beginPath();
+    c.arc(-118, 0, 67 + i * 2.4, 0, tau);
+    c.stroke();
+  }
+  path("M-65 -30L-35 -30L-5 28H-36Z", "#fff9ce31");
+  c.restore();
+  for (let i = -5; i <= 5; i++) box(i * 10, -26, 1, i % 5 ? 5 : 10, 0, "#eae6c8");
+  label("0   50   100", -38, 46, "11px monospace", "#f5ebc7");
+  for (const x of [-118, 118]) {
+    dot(x, 0, 48, "#171810", "#71644a", 2);
+    dot(x, 0, 35, "#bbb69b", "#e2d3ae", 4);
+    dot(x, 0, 26, "#171c1b");
+  }
+  path("M-229 200L-196 111Q-194 106 -184 106H184Q194 106 196 111L229 200Z", "#af9c75", "#827451", 2);
+  for (let j = 0; j < 18; j++) {
+    const a = 189 + j * 1.75;
+    box(-a, 112 + j * 4.8, a * 2, 1.8, 0, "#ead9ae91");
+  }
+  for (const x of [-145, -91, 91, 145]) {
+    dot(x, 163, 18, "#d8c192", "#9d8d64", 2);
+    dot(x, 163, 12, "#132923", "#77684a", 2);
+  }
+  for (const [x, y] of [
+    [-301, -176],
+    [301, -176],
+    [-301, 175],
+    [301, 175],
+    [0, 135],
+  ]) {
+    dot(x, y, 12, "#998458", "#e6dbba", 2);
+    dot(x, y, 8, "#504d40");
+    path(`M${x - 5} ${y + 2}l10 -4M${x - 2} ${y - 5}l4 10`, null, "#161c19", 2.5);
+  }
+  c.restore();
+  const still = c.getImageData(0, 0, w, h);
+  let seed = 472;
+  for (let n = 0; n < still.data.length; n += 4) {
+    seed = (seed * 16807) % 2147483647;
+    const noise = (seed / 2147483647 - 0.5) * 12;
+    for (let ch = 0; ch < 3; ch++) still.data[n + ch] = still.data[n + ch] * 0.86 + noise;
+  }
+  const frames = [];
+  for (let i = 0; i < 32; i++) {
+    c.putImageData(still, 0, 0);
+    c.save();
+    c.translate(488, 259);
+    c.rotate(0.105);
+    for (const x of [-118, 118]) {
+      c.save();
+      c.translate(x, 0);
+      c.rotate(i * (x > 0 ? 0.066 : 0.051));
+      for (let k = 0; k < 6; k++) {
+        c.rotate(tau / 6);
+        box(-4, -31, 8, 14, 1, "#b1ac91");
+        dot(0, -41, 2.4, "#a1946a");
+      }
+      c.restore();
+    }
+    c.restore();
+    const pixels = c.getImageData(0, 0, w, h).data;
+    for (let y = 0; y < h; y++) {
+      const g = Math.exp(0.321 * Math.cos(5.37 * tau * ((y + 0.5) / h - 0.5) + 0.62 + i * 0.102));
+      for (let j = y * w * 4; j < (y + 1) * w * 4; j += 4) {
+        for (let k = 0; k < 3; k++) pixels[j + k] *= g;
+      }
+    }
+    frames.push(pixels);
+  }
+  return { w, h, frames, duration: 3.2, name: "磁带工作台 · 模拟片段" };
+}
+
+    </script>
+    <script>
+      "use strict";
+const ClipIO = (() => {
+  const makeCanvas = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  };
+  function wait(video, event) {
+    return new Promise((resolve, reject) => {
+      const end = (e) => {
+        clearTimeout(timer);
+        video.removeEventListener(event, end);
+        video.removeEventListener("error", end);
+        if (e?.type === event) resolve();
+        else reject(Error("视频读取失败，请用浏览器支持的短视频。"));
+      };
+      const timer = setTimeout(end, 9000);
+      video.addEventListener(event, end);
+      video.addEventListener("error", end);
+    });
+  }
+  async function read(file, update) {
+    const video = document.createElement("video"),
+      src = URL.createObjectURL(file);
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    try {
+      const ready = wait(video, "loadeddata");
+      video.src = src;
+      await ready;
+      const duration = Math.min(video.duration, 4);
+      if (!Number.isFinite(duration) || duration < 0.5) throw Error("需要至少 0.5 秒的可定位视频。");
+      const ratio = Math.min(1, 960 / video.videoWidth, 540 / video.videoHeight);
+      const w = 2 * Math.floor((video.videoWidth * ratio) / 2),
+        h = 2 * Math.floor((video.videoHeight * ratio) / 2);
+      if (h < 48 || w < 64) throw Error("视频尺寸太小或画幅太窄。");
+      const c = makeCanvas(w, h).getContext("2d", { willReadFrequently: true });
+      const frames = [],
+        n = Math.min(40, Math.max(8, Math.round(duration * 10)));
+      for (let i = 0; i < n; i++) {
+        update(`取样 ${i + 1} / ${n}`);
+        if (i) {
+          const seeked = wait(video, "seeked");
+          video.currentTime = (i * duration) / n;
+          await seeked;
+        }
+        c.drawImage(video, 0, 0, w, h);
+        frames.push(c.getImageData(0, 0, w, h).data);
+      }
+      return { frames, w, h, duration, name: file.name };
+    } finally {
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(src);
+    }
+  }
+  function drawFrame(data, w, h) {
+    const c = makeCanvas(w, h);
+    c.getContext("2d").putImageData(new ImageData(data, w, h), 0, 0);
+    return c;
+  }
+  function concat(parts) {
+    const total = parts.reduce((n, b) => n + b.byteLength, 0);
+    const bytes = new Uint8Array(total);
+    let pos = 0;
+    for (const a of parts) {
+      bytes.set(a, pos);
+      pos += a.length;
+    }
+    return bytes;
+  }
+  function integer(n, width = 1) {
+    while (n >= 256 ** width) width++;
+    const bytes = new Uint8Array(width);
+    for (let i = width - 1; i >= 0; i--) {
+      bytes[i] = n % 256;
+      n = Math.floor(n / 256);
+    }
+    return bytes;
+  }
+  function el(id, ...parts) {
+    const body = concat(parts);
+    let k = 1;
+    while (body.length >= 128 ** k - 1) k++;
+    return concat([integer(id), integer(body.length + 128 ** k, k), body]);
+  }
+  // Single VP8 track, one cluster, timestamps in milliseconds.
+  function webm(frames, w, h, seconds) {
+    const u = (id, n) => el(id, integer(n));
+    const txt = (id, s) => el(id, new TextEncoder().encode(s));
+    const head = el(
+      0x1a45dfa3,
+      u(0x4286, 1),
+      u(0x42f7, 1),
+      u(0x42f2, 4),
+      u(0x42f3, 8),
+      txt(0x4282, "webm"),
+      u(0x4287, 2),
+      u(0x4285, 2),
+    );
+    const duration = new Uint8Array(8);
+    new DataView(duration.buffer).setFloat64(0, seconds * 1000);
+    const info = el(
+      0x1549a966,
+      u(0x2ad7b1, 1000000),
+      txt(0x4d80, "HaloDrift"),
+      txt(0x5741, "HaloDrift"),
+      el(0x4489, duration),
+    );
+    const tracks = el(
+      0x1654ae6b,
+      el(
+        0xae,
+        u(0xd7, 1),
+        u(0x73c5, 1),
+        u(0x83, 1),
+        txt(0x86, "V_VP8"),
+        u(0x23e383, Math.round((seconds * 1e9) / frames.length)),
+        el(0xe0, u(0xb0, w), u(0xba, h)),
+      ),
+    );
+    const cluster = el(
+      0x1f43b675,
+      u(0xe7, 0),
+      ...frames.map(({ time, key, data }) =>
+        el(0xa3, integer(0x81), integer(time, 2), integer(key ? 128 : 0), data),
+      ),
+    );
+    return new Blob([head, el(0x18538067, info, tracks, cluster)], { type: "video/webm" });
+  }
+  async function encode(clip, corrected, progress) {
+    const { w, h, duration, frames } = clip;
+    if (typeof VideoEncoder === "undefined") throw Error("浏览器不支持编码，请用新版桌面 Chrome 或 Edge。");
+    const config = {
+      width: w,
+      height: h,
+      codec: "vp8",
+      bitrate: 4000000,
+      framerate: frames.length / duration,
+      latencyMode: "quality",
+    };
+    if (!(await VideoEncoder.isConfigSupported(config)).supported)
+      throw Error("当前浏览器不支持 VP8 输出。");
+    const result = [];
+    let issue;
+    const encoder = new VideoEncoder({
+      output(chunk) {
+        const data = new Uint8Array(chunk.byteLength);
+        chunk.copyTo(data);
+        result.push({ data, key: chunk.type === "key", time: Math.round(chunk.timestamp / 1000) });
+      },
+      error(e) {
+        issue = e;
+      },
+    });
+    try {
+      encoder.configure(config);
+      for (let i = 0; i < frames.length; i++) {
+        progress(`编码 ${i + 1} / ${frames.length}`);
+        const frame = new VideoFrame(drawFrame(corrected(i), w, h), {
+          timestamp: Math.round((i * duration * 1e6) / frames.length),
+        });
+        try {
+          encoder.encode(frame, { keyFrame: i === 0 });
+        } finally {
+          frame.close();
+        }
+        if (encoder.encodeQueueSize > 5) await new Promise((resolve) => setTimeout(resolve, 10));
+        if (issue) throw issue;
+      }
+      await encoder.flush();
+      if (issue || result.length !== frames.length) throw Error("编码帧数不完整，请重新导出。");
+      return webm(result, w, h, duration);
+    } finally {
+      if (encoder.state !== "closed") encoder.close();
+    }
+  }
+  return { read, encode, drawFrame };
+})();
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+let clip,
+  model,
+  profiles,
+  mode = "split",
+  strength = 1,
+  index = 0,
+  busy = true,
+  playing = false,
+  epoch = 0;
+const canvas = $("image");
+const ctx = canvas.getContext("2d");
+const stat = (msg) => ($("status").textContent = msg);
+function corrected(i) {
+  return Halo.apply(clip.frames[i], clip.w, clip.h, model, i, strength);
+}
+function playback(go) {
+  playing = go;
+  $("play").textContent = go ? "Ⅱ" : "▶";
+  if (go) {
+    epoch = performance.now() - (index * clip.duration * 1000) / clip.frames.length;
+    requestAnimationFrame(tick);
+  }
+}
+function tick(now) {
+  if (!playing) return;
+  const next =
+    Math.floor(((Math.max(0, now - epoch) / 1000) * clip.frames.length) / clip.duration) %
+    clip.frames.length;
+  if (index !== next) {
+    index = next;
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+function timeline() {
+  const c = $("line").getContext("2d"),
+    n = clip.frames.length;
+  c.clearRect(0, 0, 1200, 84);
+  for (let i = 0; i < n; i++) {
+    const gain = Halo.rowGain(model, i, 42, strength);
+    const step = 1200 / n;
+    for (let y = 0; y < 42; y++) {
+      const g = gain[y];
+      c.fillStyle = g >= 1 ? "#abed98" : "#ff926a";
+      c.globalAlpha = 0.2 + 0.8 * Math.min(1, Math.abs(Math.log(g)) * 3);
+      c.fillRect(i * step, y * 2, step - 4, 2);
+    }
+  }
+  c.globalAlpha = 1;
+}
+function phase() {
+  let s = "";
+  for (let k = 0; k < 5; k++) {
+    const v = 16 + 32 * k;
+    s += `<path d="M8 ${v}H152M${v} 8V152" stroke="#374242" stroke-width=".7"/>`;
+  }
+  if (model.ok) {
+    const { gains, center } = model;
+    const scale = Math.min(62 / center.radius, 70 / Math.max(...gains.map((p) => Math.hypot(p.a, p.b))));
+    s += `<circle cx="80" cy="80" r="${scale * center.radius}" fill="none" stroke="#82968d" stroke-width="1.35" stroke-dasharray="4 4"/>`;
+    const dot = gains[index];
+    s += `<path d="M80 80L${80 + dot.a * scale} ${80 - dot.b * scale}" stroke="#b4ed87" stroke-width="1.25"/>`;
+    for (let i = 0; i < gains.length; i++) {
+      const { a, b } = gains[i];
+      s += `<circle cx="${80 + a * scale}" cy="${80 - b * scale}" r="2.45" fill="#81e7b5"/>`;
+    }
+    s += `<circle cx="${80 + dot.a * scale}" cy="${80 - dot.b * scale}" r="5.2" fill="#d4ff7b" stroke="#112726" stroke-width="1.7"/>`;
+  }
+  $("orbit").innerHTML = s;
+}
+function alignSplit() {
+  if (!clip) return;
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight;
+  const area = Math.min(w, (h * clip.w) / clip.h),
+    start = (w - area) / 2;
+  $("split").style.left = start + "px";
+  $("split").style.width = area + "px";
+  $("divider").style.left = start + (+$("split").value * area) / 100 + "px";
+}
+new ResizeObserver(alignSplit).observe(canvas);
+function draw() {
+  const { w, h, frames } = clip;
+  const split = +$("split").value;
+  const raw = mode === "raw" || mode === "split" || !model.ok;
+  if (raw) ctx.putImageData(new ImageData(frames[index], w, h), 0, 0);
+  if (model.ok && mode === "map") {
+    const gain = Halo.rowGain(model, index, h, strength);
+    for (let y = 0; y < h; y++) {
+      ctx.fillStyle = "#1b2225";
+      ctx.fillRect(0, y, w, 1);
+      ctx.fillStyle = gain[y] >= 1 ? "#a0efbc" : "#fc8962";
+      ctx.globalAlpha = Math.min(1, Math.abs(Math.log(gain[y])) * 2.8);
+      ctx.fillRect(0, y, w, 1);
+      ctx.globalAlpha = 1;
+    }
+  } else if (model.ok && mode !== "raw") {
+    const start = mode === "split" ? Math.round((w * split) / 100) : 0;
+    if (start < w) ctx.putImageData(new ImageData(corrected(index), w, h), 0, 0, start, 0, w - start, h);
+  }
+  $("split").hidden = $("divider").hidden = mode !== "split";
+  $("left").hidden = mode === "fix" || (mode === "split" && split < 21);
+  $("left").textContent = mode === "map" ? "增益图" : "原片";
+  $("right").hidden = mode === "map" || mode === "raw" || (mode === "split" && split > 79);
+  alignSplit();
+  $("time").value = index;
+  $("marker").style.left = ((index + 0.5) * 100) / frames.length + "%";
+  $("frame").textContent = String(index + 1).padStart(2, "0");
+  $("count").textContent = " / " + frames.length;
+  phase();
+}
+function summary() {
+  $("freq").textContent = model.ok ? model.cycles.toFixed(3) : "—";
+  $("arc").textContent = model.ok ? ((model.center.arc * 180) / Math.PI).toFixed(1) + "°" : "—";
+  $("fit").textContent = model.ok ? "通过检验" : "未校正";
+  $("value").textContent = Math.round(strength * 100) + "%";
+  $("amount").value = Math.round(strength * 100);
+  $("amount").style.setProperty("--level", $("amount").value + "%");
+  const metrics = model.ok
+    ? Halo.validate(
+        profiles,
+        Halo.atoms(clip.h, model.cycles),
+        model.gains.map((g) => ({ a: g.a - model.gains[0].a, b: g.b - model.gains[0].b })),
+        strength,
+      )
+    : null;
+  $("drop").textContent = metrics ? (metrics.drop * 100).toFixed(1) + "%" : "—";
+  $("before").textContent = metrics ? metrics.before.toFixed(4) : "—";
+  $("after").textContent = metrics ? metrics.after.toFixed(4) : "—";
+  $("bar").style.width = metrics ? Math.min(100, 100 * (1 - metrics.drop)) + "%" : "0%";
+  $("detail").textContent = model.ok ? "独立采样列检验帧间变化。静止条纹需目视检查。" : model.reason;
+  timeline();
+  draw();
+  return metrics;
+}
+function select(name) {
+  mode = name;
+  document
+    .querySelectorAll("[data-mode]")
+    .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === name)));
+  draw();
+}
+function lock(value) {
+  busy = value;
+  if (value) playback(false);
+  for (const el of document.querySelectorAll("body > header button,main button,main input")) {
+    const needsModel =
+      ["export", "amount", "png"].includes(el.id) || (el.dataset.mode && el.dataset.mode !== "raw");
+    el.disabled = busy || (!model?.ok && needsModel) || (!clip && el.closest("main"));
+  }
+}
+async function task(work) {
+  lock(true);
+  try {
+    await work();
+  } catch (e) {
+    stat(e.message || "处理失败，请检查视频。");
+  } finally {
+    lock(false);
+  }
+}
+async function analyze(data) {
+  stat("正在分离横纹…");
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const { frames, w, h, name } = data;
+  const rows = frames.map((v) => Halo.sample(v, frames[0], w, h)),
+    result = Halo.analyze(rows);
+  clip = data;
+  model = result;
+  profiles = rows;
+  index = 0;
+  strength = model.ok ? 1 : 0;
+  $("name").textContent = name;
+  $("format").textContent = w + " × " + h + "　" + data.duration.toFixed(2) + " s";
+  $("time").max = frames.length - 1;
+  canvas.width = w;
+  canvas.height = h;
+  stat(model.ok ? "●　分析完成　/　仅在本地处理" : "●　已保留原片");
+  $("split").value = "46";
+  select(model.ok ? "split" : "raw");
+  summary();
+}
+function save(blob, ext) {
+  if (!blob) throw Error("输出失败。");
+  const url = URL.createObjectURL(blob),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = "HaloDrift." + ext;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  stat("已生成 " + a.download);
+}
+$("play").onclick = () => playback(!playing);
+$("reset").onclick = () => {
+  playback(false);
+  index = 0;
+  draw();
+};
+$("time").oninput = (e) => {
+  playback(false);
+  index = +e.target.value;
+  draw();
+};
+$("split").oninput = draw;
+$("amount").oninput = (e) => {
+  strength = +e.target.value / 100;
+  summary();
+};
+for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => select(b.dataset.mode);
+$("open").onclick = () => $("file").click();
+$("file").onchange = (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (file && !busy) task(async () => analyze(await ClipIO.read(file, stat)));
+};
+$("demo").onclick = () => task(() => analyze(studioScene()));
+$("json").onclick = () => {
+  playback(false);
+  const { w, h, duration, frames } = clip;
+  save(
+    new Blob(
+      [
+        JSON.stringify(
+          {
+            format: "halodrift/preview/1",
+            width: w,
+            height: h,
+            duration,
+            frames: frames.length,
+            strength,
+            metrics: summary(),
+            model,
+          },
+          null,
+          2,
+        ),
+      ],
+      { type: "application/json" },
+    ),
+    "json",
+  );
+};
+$("png").onclick = () => {
+  playback(false);
+  const c = ClipIO.drawFrame(corrected(index), clip.w, clip.h);
+  c.toBlob((blob) => save(blob, "png"));
+};
+$("export").onclick = () => task(async () => save(await ClipIO.encode(clip, corrected, stat), "webm"));
+$("why").onclick = $("help").onclick = () => {
+  playback(false);
+  $("guide").showModal();
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) playback(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (
+    busy ||
+    !clip ||
+    $("guide").open ||
+    e.target.tagName === "INPUT" ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey
+  )
+    return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault();
+    playback(false);
+    index = (index + (e.key === "ArrowRight" ? 1 : -1) + clip.frames.length) % clip.frames.length;
+    draw();
+  }
+});
+task(() => analyze(studioScene()));
+
+    </script>
+  </body>
+</html>

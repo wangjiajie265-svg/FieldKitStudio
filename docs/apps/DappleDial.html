@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DappleDial · 九格动卡</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #241c40;
+  --lime: #dcfc76;
+  --paper: #fffdf7;
+  --rule: #dfdbd2;
+  --lav: #b8aff5;
+  --muted: #6b6477;
+}
+body {
+  margin: 0;
+  background: #f7f5ee;
+  color: var(--ink);
+  font:
+    15px/1.55 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+header,
+main,
+footer {
+  max-width: 1170px;
+  width: 94%;
+  margin: auto;
+}
+header,
+.brand,
+nav,
+.head,
+.heading,
+.modes,
+.move,
+.editor,
+.dist,
+.plans,
+footer,
+.actions,
+.group {
+  display: flex;
+  align-items: center;
+}
+header,
+.head,
+.heading,
+.move,
+.editor,
+.dist,
+.plans,
+footer,
+.actions {
+  justify-content: space-between;
+}
+header {
+  padding: 20px 1px;
+  border-bottom: 1px solid #d9d5cc;
+}
+.brand {
+  gap: 10px;
+  font-weight: 850;
+  font-size: 29px;
+  letter-spacing: -1.25px;
+}
+nav {
+  gap: 5px;
+}
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  font-weight: 650;
+  font-size: 14px;
+  border-radius: 50px;
+  padding: 10px 17px;
+  white-space: nowrap;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.43;
+}
+button:hover:not(:disabled) {
+  background: #dfdbea;
+}
+button.dark {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 11px 20px;
+}
+button.dark:hover:not(:disabled) {
+  background: #443257;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #8562ed;
+  outline-offset: 2px;
+}
+.head {
+  margin: 22px 2px 18px;
+  gap: 13px;
+}
+.head small {
+  font:
+    700 12px Consolas,
+    monospace;
+  letter-spacing: 0.17em;
+  color: #7950c6;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 38px;
+  letter-spacing: -2px;
+  line-height: 1.25;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+.modes {
+  padding: 5px;
+  background: #e8e5df;
+  border-radius: 60px;
+}
+.modes button {
+  padding: 9px 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.modes [aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: 0 2px 8px #2516471a;
+  color: var(--ink);
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+  gap: 21px;
+}
+.art,
+.panel,
+.plans {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 25px;
+  overflow: hidden;
+  min-width: 0;
+}
+.art {
+  padding: 13px;
+  background: var(--ink);
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.paper {
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+}
+canvas {
+  display: block;
+  max-width: 100%;
+}
+#picture {
+  image-rendering: pixelated;
+  width: 100%;
+  cursor: grab;
+  aspect-ratio: 4/3;
+  touch-action: none;
+}
+#picture:active {
+  cursor: grabbing;
+}
+#tag,
+#loupe {
+  position: absolute;
+  top: 16px;
+  letter-spacing: 0.02em;
+  font-size: 13px;
+}
+#tag {
+  left: 19px;
+  font:
+    700 13px Consolas,
+    monospace;
+  padding: 6px 0;
+  pointer-events: none;
+}
+#loupe {
+  right: 16px;
+  background: #fff9e6db;
+  padding: 7px 13px;
+  backdrop-filter: blur(6px);
+}
+.move {
+  gap: 10px;
+  padding: 16px 8px 4px;
+  color: white;
+}
+.move span {
+  font-size: 13px;
+  color: #dbd2f1;
+}
+#play {
+  background: var(--lime);
+  color: var(--ink);
+  padding: 11px 22px;
+}
+#center {
+  border: 1px solid #665e84;
+  padding: 8px 20px;
+}
+#center:hover {
+  background: #443762;
+}
+.panel {
+  padding: 24px 29px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.heading span {
+  font:
+    700 15px Consolas,
+    monospace;
+  color: #8064cc;
+}
+.panel p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 5px 0;
+}
+#pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px auto;
+  width: min(100%, 389px);
+}
+#pad button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #d8c8fb;
+  aspect-ratio: 4/3;
+  padding: 0;
+  transition: transform 0.12s;
+}
+#pad canvas {
+  width: 100%;
+}
+#pad button:hover {
+  transform: translateY(-2px);
+}
+#pad [aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 5px var(--ink);
+}
+#pad [aria-pressed="true"]:after {
+  content: "✓";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  color: var(--ink);
+  background: var(--lime);
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+  line-height: 21px;
+  font-weight: 800;
+}
+.editor {
+  gap: 4px;
+}
+.editor button {
+  font-size: 13px;
+}
+#replace {
+  border: 1px solid var(--rule);
+  flex: 1;
+}
+.dist {
+  border-top: 1px solid var(--rule);
+  padding-top: 17px;
+  margin-top: 18px;
+}
+.dist small,
+.plan span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dist b {
+  display: block;
+  font:
+    600 17px/1.7 Consolas,
+    monospace;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+.meter {
+  height: 6px;
+  background: #eeece6;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+#level {
+  display: block;
+  height: 100%;
+  background: #e56b32;
+}
+#note {
+  font-size: 12px;
+  margin: 3px 0 0;
+}
+.plans {
+  margin: 19px 0;
+  padding: 21px 29px;
+  gap: 10px;
+}
+.plan b {
+  font-size: 20px;
+  letter-spacing: -0.6px;
+}
+.plan span {
+  margin-top: 3px;
+}
+#calibrate {
+  background: #e8e2fa;
+  color: #57379a;
+}
+footer {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 4px 25px;
+  gap: 14px;
+}
+dialog {
+  padding: 29px;
+  border: 0;
+  border-radius: 23px;
+  background: var(--paper);
+  color: var(--ink);
+  width: min(94vw, 540px);
+  max-height: 87vh;
+}
+dialog::backdrop {
+  background: #160f2e9e;
+  backdrop-filter: blur(6px);
+}
+dialog form:first-child {
+  float: right;
+}
+dialog form:first-child button {
+  padding: 4px;
+}
+dialog p {
+  font-size: 14px;
+  color: #5a536c;
+  line-height: 1.8;
+  margin: 10px 0 16px;
+}
+dialog h3 {
+  font-size: 16px;
+  margin: 18px 0 6px;
+}
+.group {
+  gap: 12px;
+}
+label {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  margin: 6px 0;
+  font-size: 14px;
+}
+input,
+select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: #f2f0eb;
+  font-weight: 600;
+  accent-color: #7347cc;
+}
+#err {
+  color: #af3118;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.wide {
+  width: 100%;
+  margin-top: 9px;
+}
+#closeup {
+  margin: 15px auto;
+  border-radius: 12px;
+}
+#toast {
+  position: fixed;
+  background: var(--ink);
+  color: white;
+  border-radius: 14px;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  width: max-content;
+  max-width: 94%;
+  box-shadow: 0 5px 22px #11072e45;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1060px) {
+  .work {
+    gap: 15px;
+    grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+  }
+  .panel {
+    padding: 19px;
+  }
+  #pad {
+    max-width: 325px;
+  }
+  .move span {
+    font-size: 12px;
+  }
+  .dist b {
+    font-size: 15px;
+  }
+}
+@media (max-width: 830px) {
+  header,
+  main,
+  footer {
+    max-width: 630px;
+  }
+  .work {
+    grid-template-columns: 100%;
+  }
+  header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand {
+    font-size: 25px;
+  }
+  nav button,
+  nav button.dark {
+    padding: 9px 13px;
+  }
+  .head {
+    margin: 17px 0;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  .modes button {
+    padding: 8px 12px;
+  }
+  .plans {
+    padding: 19px;
+    flex-wrap: wrap;
+  }
+  .plan b {
+    font-size: 17px;
+  }
+  footer {
+    display: block;
+  }
+  footer span {
+    display: block;
+  }
+}
+@media (max-width: 580px) {
+  header {
+    padding: 14px 0;
+    justify-content: center;
+  }
+  .brand svg {
+    width: 33px;
+    height: 33px;
+  }
+  nav button,
+  nav button.dark {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .head {
+    gap: 5px;
+  }
+  .head small {
+    display: none;
+  }
+  h1 {
+    font-size: 23px;
+    letter-spacing: -1px;
+  }
+  .modes button {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .art {
+    padding: 8px;
+    border-radius: 19px;
+  }
+  #tag,
+  #loupe {
+    top: 8px;
+    font-size: 10px;
+  }
+  #tag {
+    left: 9px;
+  }
+  #loupe {
+    right: 10px;
+    padding: 5px 7px;
+  }
+  .move {
+    gap: 4px;
+    padding: 11px 2px 3px;
+  }
+  .move span {
+    font-size: 10px;
+  }
+  #play,
+  #center {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  .panel,
+  .plans {
+    padding: 15px;
+    border-radius: 19px;
+  }
+  h2 {
+    font-size: 18px;
+  }
+  #pad {
+    max-width: 310px;
+  }
+  .panel p {
+    font-size: 12px;
+  }
+  .dist b {
+    font-size: 13px;
+  }
+  .dist small {
+    font-size: 11px;
+  }
+  .plan {
+    width: 45%;
+  }
+  #calibrate {
+    width: 100%;
+  }
+  dialog {
+    padding: 17px;
+  }
+  .actions button,
+  .actions button.dark {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+          <rect x="1" y="1" width="42" height="42" rx="12" fill="#2c214f" />
+          <path d="M12 12H32V32H12Z" fill="none" stroke="#e6fe86" stroke-width="5" stroke-dasharray="5 5" />
+          <circle cx="22" cy="22" r="5" fill="#ffa365" /></svg
+        >DappleDial
+      </div>
+      <nav>
+        <button id="guide">制作指南</button><button id="setup">打印校准</button
+        ><button id="print" class="dark">导出纸卡　↗</button>
+      </nav>
+    </header>
+    <main>
+      <section class="main">
+        <div class="head">
+          <div>
+            <small>SLIDE CARD　 /　 3 × 3</small>
+            <h1>九格动卡</h1>
+          </div>
+          <div class="modes">
+            <button data-mode="ideal">已补偿</button><button data-mode="raw">补偿前</button
+            ><button data-mode="stress">误差测试</button>
+          </div>
+        </div>
+        <div class="work">
+          <section class="art">
+            <div class="paper">
+              <canvas
+                id="picture"
+                width="92"
+                height="69"
+                aria-label="移动透明孔片模拟，拖动查看表情变化"
+              ></canvas
+              ><span id="tag"></span> <button id="loupe" title="放大孔位">⊕　看孔位</button>
+            </div>
+            <div class="move">
+              <button id="play" class="lime">▶　自动滑动</button><span>拖动画面或按方向键</span
+              ><button id="center">回正</button>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="heading">
+              <h2>选择画面</h2>
+              <span id="active"></span>
+            </div>
+            <p>左右换眼神，上下换表情。点选后可替换单格。</p>
+            <div id="pad" aria-label="九个画面位置"></div>
+            <div class="editor">
+              <button id="replace">＋ 替换所选图片</button
+              ><input id="upload" type="file" accept="image/png,image/jpeg,image/webp" hidden /><button
+                id="undo"
+              >
+                恢复示例
+              </button>
+            </div>
+            <div class="dist">
+              <div><small>横向位移</small><b id="dx"></b></div>
+              <div><small>纵向位移</small><b id="dy"></b></div>
+              <div><small>偏离目标格</small><b id="spill"></b></div>
+            </div>
+            <div class="meter"><i id="level"></i></div>
+            <p id="note"></p>
+          </section>
+        </div>
+      </section>
+      <section class="plans">
+        <div class="plan"><b id="resolution"></b><span>单幅采样点</span></div>
+        <div class="plan"><b id="cell"></b><span>底卡格距</span></div>
+        <div class="plan"><b id="aperture"></b><span>方孔宽度</span></div>
+        <div class="plan"><b id="light"></b><span>开口面积占比</span></div>
+        <button id="calibrate">调整网格　↗</button>
+      </section>
+    </main>
+    <footer>
+      <span>预览按孔内可见区域提升亮度，实际纸卡会暗很多。建议用明亮背光试样。</span
+      ><span>照片留在本地 · 无需联网</span>
+    </footer>
+    <dialog id="how">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>一张底卡，九个画面</h2>
+      <h3>01　把九幅图交织在一起</h3>
+      <p>
+        底卡由许多 3 × 3
+        色格组成。透明片上每块只有一个小方孔。对准中心时，所有方孔同时露出每块正中间的颜色。把透明片横向或纵向移动一格，就换到相邻画面。可上传自己的
+        4∶3 图片，其他比例会居中裁切。
+      </p>
+      <h3>02　先测打印比例</h3>
+      <p>
+        用相同打印机设置，在纸张和合适的透明材料上分别打印两张 A4
+        页面。关闭缩放、边距适配和页眉页脚。量出两张页面底部横线和右边竖线的实际长度，再把四个数填进打印校准。重新导出两张图并打印。透明片的网格会按两个方向分别补偿。
+      </p>
+      <h3>03　轻推透明片</h3>
+      <p>
+        沿外虚线剪下。把透明片平贴底卡，先对齐四个十字，再按每张图下方标注的距离平行移动。精度要求较高，先小样试印。开口面积很小，推荐用背光片和明亮背景，避免转动孔片。
+      </p>
+      <h3>04　怎样理解误差</h3>
+      <p>
+        偏离目标格表示方孔露出目标色格以外区域的面积占比。计算假设横纵方向独立缩放，滑片严格平行。误差测试使用两个方向的正向比例偏差与正向定位偏差。算法未模拟墨水扩散、孔片倾斜、纸面翘曲、透光或打印机重新采样。
+      </p>
+    </dialog>
+    <dialog id="settings">
+      <form method="dialog"><button>取消 ×</button></form>
+      <h2>打印校准</h2>
+      <form id="config">
+        <div class="group">
+          <label
+            >打印精度<select id="dpi">
+              <option>300</option>
+              <option selected>600</option>
+              <option>1200</option>
+            </select></label
+          ><label
+            >最低开口率 %<input id="minlight" type="number" min="1" max="10" step="any" required
+          /></label>
+        </div>
+        <div class="group">
+          <label
+            >定位误差 ± mm<input type="number" id="shift" min="0" max=".15" step="any" required /></label
+          ><label
+            >残余比例误差 ± %<input id="scale" type="number" min="0" max=".2" step="any" required
+          /></label>
+        </div>
+        <h3>80 mm 参考线的实测长度</h3>
+        <div class="group">
+          <label>底卡横线<input id="px" type="number" required min="76" max="84" step="any" /></label
+          ><label>底卡竖线<input id="py" type="number" required min="76" max="84" step="any" /></label>
+        </div>
+        <div class="group">
+          <label>孔片横线<input id="mx" type="number" required min="76" max="84" step="any" /></label
+          ><label>孔片竖线<input id="my" type="number" required min="76" max="84" step="any" /></label>
+        </div>
+        <p>首次打印可全部保留 80。试用模拟偏差后，切换「补偿前」观察边缘串格。</p>
+        <div id="err" role="alert"></div>
+        <div class="actions">
+          <button type="button" id="defaults">默认值</button
+          ><button type="button" id="distort">模拟偏差</button><button class="dark">应用网格</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="exporter">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>下载打印文件</h2>
+      <p id="dimensions"></p>
+      <p>
+        请分别下载两张 A4
+        SVG。底卡包含当前九幅画面的数据，孔片留白处透明。按原尺寸输出，先用直尺检查参考线。
+      </p>
+      <button class="dark wide" id="base">01　彩色底卡 SVG　↓</button>
+      <button class="dark wide" id="mask">02　透明孔片 SVG　↓</button>
+      <button class="wide" id="contact">九格参考图 PNG　↓</button>
+      <p>导出始终使用补偿后的尺寸。三种预览模式不会更改打印文件。</p>
+    </dialog>
+    <dialog id="detail">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>方孔放大镜</h2>
+      <canvas width="480" height="360" id="closeup"></canvas>
+      <p>中心区域的 8 × 6 组色格。黑色为遮光网格，白框指向第一个完整色块。拖动滑杆观察方孔如何跨格。</p>
+      <label>左右移动<input type="range" id="u" min="-100" max="100" step="1" /></label>
+      <label>上下移动<input type="range" id="v" min="-100" max="100" step="1" /></label>
+    </dialog>
+    <div hidden id="toast" role="status"></div>
+    <script>
+      "use strict";
+const Dial = (() => {
+  const defaults = { dpi: 600, shift: 0.04, scale: 0.025, light: 4, paper: [80, 80], film: [80, 80] };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  function plan(v) {
+    const good = (x, a, b) => Number.isFinite(x) && x >= a && x <= b;
+    if (
+      ![300, 600, 1200].includes(v?.dpi) ||
+      !good(v.shift, 0, 0.15) ||
+      !good(v.scale, 0, 0.2) ||
+      !good(v.light, 1, 10)
+    )
+      throw Error("请核对分辨率、定位误差、比例误差和透光面积。");
+    for (const pair of [v.paper, v.film])
+      if (!Array.isArray(pair) || pair.length !== 2 || pair.some((x) => !good(x, 76, 84)))
+        throw Error("两种介质的参考线实长应在 76–84 mm 内。");
+    const dot = 25.4 / v.dpi,
+      scale = v.scale / 100;
+    const ratio = v.film.map((x, i) => x / v.paper[i]);
+    const limits = [];
+    // Each channel is one d-dot cell. A 3 by 3 block carries all nine channels.
+    for (let d = 3; d * dot <= 0.85; d++) {
+      const cell = d * dot,
+        unit = Math.min(50, Math.floor(10 / cell));
+      if (unit < 12) continue;
+      const cols = 4 * unit,
+        rows = 3 * unit;
+      const width = cols * 3 * cell,
+        height = rows * 3 * cell;
+      // Physical placement budget converted to base-artwork units.
+      const drift = [width, height].map(
+        (z, i) => (v.shift * 80) / v.paper[i] + (z / 2 - 1.5 * cell) * scale,
+      );
+      const safeA = (cell - 2 * Math.max(...drift)) / (1 + scale);
+      // Center the opening at integral dot boundaries in the nominal design.
+      let a = Math.min(d, Math.floor(safeA / dot + 1e-10));
+      if ((d - a) % 2) a--;
+      if (a < 2) continue;
+      const aperture = a * dot,
+        light = 100 * (a / (3 * d)) ** 2;
+      if (light + 1e-10 < v.light) continue;
+      limits.push({ d, a, cell, aperture, ratio, cols, rows, width, height, light, drift, config: v });
+    }
+    if (!limits.length) throw Error("找不到满足这组条件的网格。请减小误差预算，或降低最低开口率。");
+    limits.sort((a, b) => b.cols - a.cols || b.light - a.light || b.width - a.width);
+    return limits[0];
+  }
+  function basis(count, slot, ratio, hole, shift) {
+    const target = clamp(Math.round(slot), -1, 1);
+    let good = 0;
+    const weights = [];
+    for (let i = 0; i < count; i++) {
+      const c = (i + 0.5 - count / 2) * 3;
+      const mid = c * ratio + slot + shift;
+      const lo = mid - (hole * ratio) / 2,
+        hi = mid + (hole * ratio) / 2;
+      const start = lo + count * 1.5,
+        end = hi + count * 1.5;
+      const row = [];
+      for (let j = Math.floor(start); j < Math.ceil(end); j++) {
+        const w = (Math.min(j + 1, end) - Math.max(j, start)) / (hi - lo);
+        if (w <= 1e-12) continue;
+        if (j === 3 * i + 1 + target) good += w;
+        const pos = clamp(j, 0, count * 3 - 1);
+        row.push({ block: Math.floor(pos / 3), lane: pos % 3, weight: w, outside: pos !== j });
+      }
+      weights.push(row);
+    }
+    return { weights, good: clamp(good / count, 0, 1) };
+  }
+  function preview(p, frames, x, y, mode = "ideal") {
+    const { cols, rows, cell, aperture, config } = p;
+    const X = [],
+      Y = [];
+    for (const [i, list] of [
+      [0, X],
+      [1, Y],
+    ]) {
+      const stress = mode === "stress";
+      const ratio = mode === "raw" ? p.ratio[i] : stress ? 1 + config.scale / 100 : 1;
+      const shift = stress ? (config.shift * 80) / config.paper[i] / cell : 0;
+      list.push(basis(i ? rows : cols, i ? y : x, ratio, aperture / cell, shift));
+    }
+    const data = new Uint8ClampedArray(cols * rows * 4);
+    for (let j = 0; j < rows; j++)
+      for (let i = 0; i < cols; i++) {
+        const n = 4 * (j * cols + i);
+        let r = 0,
+          g = 0,
+          b = 0;
+        for (const u of X[0].weights[i])
+          for (const v of Y[0].weights[j]) {
+            const w = u.weight * v.weight;
+            if (u.outside || v.outside) {
+              r += 255 * w;
+              g += 255 * w;
+              b += 255 * w;
+              continue;
+            }
+            const k = 4 * (v.block * cols + u.block);
+            const frame = frames[3 * v.lane + u.lane];
+            r += frame[k] * w;
+            g += frame[k + 1] * w;
+            b += frame[k + 2] * w;
+          }
+        data[n] = r;
+        data[n + 1] = g;
+        data[n + 2] = b;
+        data[n + 3] = 255;
+      }
+    return { data, spill: 100 * (1 - X[0].good * Y[0].good) };
+  }
+  function interlace(p, frames) {
+    const { cols, rows } = p,
+      w = cols * 3,
+      h = rows * 3;
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) {
+        const src = frames[3 * (j % 3) + (i % 3)],
+          k = 4 * (Math.floor(j / 3) * cols + Math.floor(i / 3)),
+          n = 4 * (j * w + i);
+        for (let c = 0; c < 4; c++) data[n + c] = src[k + c];
+      }
+    return data;
+  }
+  function bars(count, step, aperture, pad) {
+    const start = (-count * step) / 2 - pad,
+      bands = [];
+    let prev = start;
+    for (let i = 0; i < count; i++) {
+      const c = (i + 0.5 - count / 2) * step;
+      bands.push([prev, c - aperture / 2 - prev]);
+      prev = c + aperture / 2;
+    }
+    bands.push([prev, -start - prev]);
+    return bands;
+  }
+  function sheet(p, type, url = "") {
+    const { cell, aperture, width, height, cols, rows, ratio } = p;
+    const f = (x) => +x.toFixed(7);
+    const pad = 6;
+    let art = "";
+    if (type === "base") {
+      if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(url)) throw Error("底片编码失败。");
+      art = `<image id="base" x="${f(-width / 2)}" y="${f(-height / 2)}" width="${f(width)}" height="${f(height)}" preserveAspectRatio="none" style="image-rendering:pixelated" href="${url}"/>`;
+    } else if (type === "mask") {
+      let paths = "";
+      for (const [i, n, size, span] of [
+        [0, cols, cell * 3, height],
+        [1, rows, cell * 3, width],
+      ]) {
+        for (const [o, w] of bars(n, size, aperture, pad)) {
+          const rect = i
+            ? [-span / 2 - pad, o, span + 2 * pad, w]
+            : [o, -span / 2 - pad, w, span + 2 * pad];
+          const [x, y, a, b] = rect.map(f);
+          paths += `<rect data-axis="${i}" x="${x}" y="${y}" width="${a}" height="${b}"/>`;
+        }
+      }
+      art = `<g id="mask" transform="scale(${f(1 / ratio[0])} ${f(1 / ratio[1])})" fill="#000">${paths}</g>`;
+    } else throw Error("未知输出。");
+    const mask = type === "mask";
+    const fmt = (n) => +n.toFixed(4);
+    // Marks move with each medium's compensating scale.
+    const sx = mask ? 1 / ratio[0] : 1,
+      sy = mask ? 1 / ratio[1] : 1;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+ <g fill="#171722" font-family="Arial, Microsoft YaHei, sans-serif">
+ <text x="25" y="26" font-size="9" font-weight="bold">DappleDial</text><text x="185" y="26" text-anchor="end" font-size="5">${mask ? "02　透明孔片" : "01　彩色底卡"}</text>
+ <text x="25" y="38" font-size="3.6">${cols} × ${rows}　/　${p.config.dpi} dpi　/　${p.d} dot cell　/　${p.a} dot window　/　${fmt(p.light)} % open</text>
+ <g transform="translate(105 120)">${art}
+ <g fill="none" stroke="#222" stroke-width=".2" transform="scale(${f(sx)} ${f(sy)})">
+ <path d="M-78 -60H78V60H-78Z" stroke-dasharray="2 1.5"/>
+ <path d="M-74 0H-67M67 0H74M0 -59V-52M0 52V59"/>
+ <path d="M-72 -3V3M72 -3V3M-3 -57H3M-3 57H3"/>
+ </g></g>
+ <g font-size="3.85">
+ <text x="25" y="203">A4 原尺寸打印，关闭缩放。虚线裁切，在明亮背景上对齐四个十字。</text>
+ <text x="25" y="212">保持两片平行，从中心向左或右移动 ${fmt((cell * p.config.paper[0]) / 80)} mm，向上或下移动 ${fmt((cell * p.config.paper[1]) / 80)} mm。</text>
+ <text x="25" y="221">${mask ? "使用适合打印的透明片，黑色网格应遮光，方孔保持透明。" : "使用彩色纸面或背光介质。精细网格请先小样试印。"} </text>
+ <text x="25" y="243">参考线 80 mm　·　请测量实际长度</text>
+ <path d="M25 254H105M25 251V257M105 251V257M183 196V276M180 196H186M180 276H186" fill="none" stroke="#222" stroke-width=".25"/>
+ <text x="25" y="273">${mask ? "MASK" : "CARD"}　/　X ${f(sx)}　Y ${f(sy)}　/　DappleDial 1.0</text>
+ </g></g></svg>`;
+  }
+  return { clamp, plan, defaults, basis, preview, interlace, sheet, bars };
+})();
+if (typeof module !== "undefined") module.exports = Dial;
+
+    </script>
+    <script>
+      "use strict";
+function robot(index) {
+  const col = (index % 3) - 1,
+    row = Math.floor(index / 3) - 1;
+  const canvas = document.createElement("canvas");
+  canvas.width = 920;
+  canvas.height = 690;
+  const c = canvas.getContext("2d");
+  c.scale(1.15, 1.15);
+  c.lineJoin = c.lineCap = "round";
+  const dark = "#201747",
+    orange = "#ff6532",
+    milk = "#fff4cc";
+  function draw(fill, line = 0, ink = dark) {
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (line) {
+      c.strokeStyle = ink;
+      c.lineWidth = line;
+      c.stroke();
+    }
+  }
+  function box(x, y, w, h, r, f, line = 0) {
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+    draw(f, line);
+  }
+  function oval(x, y, w, h, f, line = 0) {
+    c.beginPath();
+    c.ellipse(x, y, w, h, 0, 0, 2 * Math.PI);
+    draw(f, line);
+  }
+  function path(d, f, line = 0, ink = dark) {
+    const p = new Path2D(d);
+    if (f) {
+      c.fillStyle = f;
+      c.fill(p);
+    }
+    if (line) {
+      c.strokeStyle = ink;
+      c.lineWidth = line;
+      c.stroke(p);
+    }
+  }
+  function star(x, y, k, color) {
+    c.save();
+    c.translate(x, y);
+    c.scale(k, k);
+    path("M0 -58 Q6 -6 46 0Q6 6 0 58Q-6 6 -46 0Q-6 -6 0 -58", color);
+    c.restore();
+  }
+  box(0, 0, 800, 600, 0, "#aaa0f7");
+  for (let x = 0; x <= 800; x += 48) for (let y = 12; y < 600; y += 48) oval(x, y, 3, 3, "#8274e1");
+  oval(389, 294, 291, 277, "#c3bafa");
+  for (const [x, y, k] of [
+    [109, 127, 0.79],
+    [655, 68, 0.47],
+    [725, 181, 0.9],
+    [676, 519, 0.85],
+    [79, 445, 0.57],
+  ])
+    star(x, y, k, milk);
+  for (const [x, y] of [
+    [173, 85],
+    [51, 257],
+    [702, 424],
+    [128, 546],
+    [592, 66],
+  ])
+    oval(x, y, 9, 9, milk);
+  oval(411, 520, 214, 27, "#7461c9");
+  // Telescopic shoulders and speaker enclosure.
+  box(268, 435, 264, 78, 25, "#6748cb", 12);
+  box(295, 469, 210, 45, 16, "#faf1c4", 10);
+  for (let x = 315; x < 500; x += 28) box(x, 483, 14, 17, 5, dark);
+  const lift = row * 8;
+  c.translate(0, lift);
+  path(`M338 170L${277 + col * 32} ${99 + row * 13}M462 171L${523 + col * 32} ${91 + row * 13}`, null, 17);
+  oval(277 + col * 32, 99 + row * 13, 26, 26, orange, 10);
+  oval(523 + col * 32, 91 + row * 13, 26, 26, "#fff799", 10);
+  for (let side = 0; side < 2; side++) {
+    const x = side ? 589 : 122;
+    box(x, 237, 89, 161, 30, "#e84532", 13);
+    box(x + 4, 237, 82, 123, 25, "#ff973d");
+    box(x + 16, 260, 54, 72, 22, "#ffe58c");
+  }
+  box(161, 150, 478, 323, 87, "#572bab", 14);
+  box(161, 140, 478, 306, 88, "#7953e8", 13);
+  box(181, 154, 438, 267, 71, "#a594ff");
+  box(203, 181, 394, 241, 61, dark, 11);
+  box(213, 196, 374, 211, 53, "#f7f091");
+  box(223, 207, 354, 176, 48, "#fff49e");
+  for (let x of [269, 530]) oval(x, 333, 31, 19, "#ff9160");
+  for (let x of [327, 474]) {
+    x += col * 27;
+    if (row === -1) {
+      path(`M${x - 31} 294Q${x} 233 ${x + 31} 294`, null, 18);
+    } else {
+      oval(x, 277, row === 1 ? 36 : 32, row === 1 ? 44 : 41, dark);
+      oval(x + col * 11 - 6, 264, 11, 14, "#fffbda");
+    }
+  }
+  if (row === -1) {
+    path("M345 322Q396 334 455 322Q449 385 398 383Q343 381 345 322", dark, 8);
+    path("M366 363Q396 340 434 362Q402 390 366 363", "#fc7342");
+  } else if (row === 1) {
+    oval(400 + col * 9, 354, 26, 28, dark);
+    oval(400 + col * 9, 364, 14, 10, "#ff8756");
+  } else {
+    path("M361 338Q399 382 439 338", null, 15);
+  }
+  for (let x of [197, 603]) oval(x, 413, 7, 7, dark);
+  // Jointed arms. Vertical changes pose, horizontal changes antenna and gaze.
+  c.translate(0, -lift);
+  for (const side of [-1, 1]) {
+    const x = 400 + side * 187,
+      tip = x + side * (74 + row * 8),
+      y = 444 + row * 81 + (side === col ? -28 : 10);
+    path(`M${x} 447Q${x + side * 27} 520 ${tip} ${y}`, null, 38);
+    path(`M${x} 447Q${x + side * 27} 520 ${tip} ${y}`, null, 17, "#9f87f7");
+    oval(tip, y, 44, 44, "#7041d9", 11);
+    oval(tip - side * 4, y - 8, 35, 32, "#ac95ff");
+    oval(tip + side * 3, y, 16, 16, "#fce780", 8);
+  }
+  return canvas;
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  D = Dial;
+let p = D.plan(D.defaults),
+  x = 0,
+  y = 0,
+  mode = "ideal",
+  frames = [],
+  bitmap,
+  at = 4,
+  anim = 0,
+  drag,
+  timer,
+  loading = false;
+const original = Array.from({ length: 9 }, (_, i) => robot(i));
+const sources = original.slice();
+const mm = (n) => (Math.round(n * 1000) / 1000).toFixed(3) + " mm";
+function notify(msg) {
+  clearTimeout(timer);
+  $("toast").hidden = false;
+  $("toast").textContent = msg;
+  timer = setTimeout(() => ($("toast").hidden = true), 4000);
+}
+function canvas(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+}
+function raster(source, c) {
+  const ctx = c.getContext("2d"),
+    w = c.width,
+    h = c.height;
+  const scale = Math.max(w / source.width, h / source.height);
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, w, h);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(
+    source,
+    (w - source.width * scale) / 2,
+    (h - source.height * scale) / 2,
+    source.width * scale,
+    source.height * scale,
+  );
+}
+function build() {
+  const { cols, rows } = p;
+  $("pad").replaceChildren();
+  $("picture").width = cols;
+  $("picture").height = rows;
+  frames = sources.map((s, i) => {
+    const c = canvas(cols, rows);
+    raster(s, c);
+    const b = document.createElement("button");
+    b.dataset.i = i;
+    b.setAttribute("aria-label", "选择位置 " + (i + 1));
+    b.append(c);
+    $("pad").append(b);
+    return c.getContext("2d").getImageData(0, 0, cols, rows).data;
+  });
+  bitmap = D.interlace(p, frames);
+  $("resolution").textContent = cols + " × " + rows;
+  $("cell").textContent = mm(p.cell);
+  $("aperture").textContent = mm(p.aperture);
+  $("light").textContent = p.light.toFixed(2) + "%";
+  draw();
+}
+function draw() {
+  at = 3 * (Math.round(y) + 1) + Math.round(x) + 1;
+  const v = D.preview(p, frames, x, y, mode);
+  $("picture")
+    .getContext("2d")
+    .putImageData(new ImageData(v.data, p.cols, p.rows), 0, 0);
+  $("active").textContent = "0" + (at + 1) + " / 09";
+  $("tag").textContent = "FRAME　0" + (at + 1);
+  $("dx").textContent = mm((x * p.cell * p.config.paper[0]) / 80);
+  $("dy").textContent = mm((y * p.cell * p.config.paper[1]) / 80);
+  $("spill").textContent = v.spill.toFixed(1) + "%";
+  $("level").style.width = v.spill + "%";
+  for (const [i, b] of [...$("pad").children].entries()) b.setAttribute("aria-pressed", String(at === i));
+  for (const b of document.querySelectorAll("[data-mode]"))
+    b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+  $("note").textContent =
+    mode === "ideal"
+      ? "模拟按实测尺寸补偿后的网格，停到整数格看完整画面。"
+      : mode === "raw"
+        ? "使用实测的原始比例，未预先缩放透明孔片。"
+        : "同时加入设定的正向定位误差和残余比例误差。";
+  $("undo").disabled = sources[at] === original[at];
+  if ($("detail").open) loupe();
+}
+function stop() {
+  cancelAnimationFrame(anim);
+  anim = 0;
+  $("play").textContent = "▶　自动滑动";
+}
+function snap(i) {
+  stop();
+  x = (i % 3) - 1;
+  y = Math.floor(i / 3) - 1;
+  draw();
+}
+$("pad").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) snap(+b.dataset.i);
+};
+$("center").onclick = () => snap(4);
+for (const b of document.querySelectorAll("[data-mode]"))
+  b.onclick = () => {
+    mode = b.dataset.mode;
+    draw();
+  };
+$("play").onclick = () => {
+  if (anim) return stop();
+  $("play").textContent = "Ⅱ　暂停";
+  const seq = [4, 3, 0, 1, 2, 5, 8, 7, 6, 3];
+  const start = performance.now();
+  function tick(now) {
+    const t = (now - start) / 780,
+      i = Math.floor(t) % seq.length;
+    const k = D.clamp(((t % 1) - 0.48) / 0.48, 0, 1),
+      mix = k * k * (3 - 2 * k);
+    const a = seq[i],
+      b = seq[(i + 1) % seq.length];
+    x = (a % 3) * (1 - mix) + (b % 3) * mix - 1;
+    y = Math.floor(a / 3) * (1 - mix) + Math.floor(b / 3) * mix - 1;
+    draw();
+    anim = requestAnimationFrame(tick);
+  }
+  anim = requestAnimationFrame(tick);
+};
+const picture = $("picture");
+picture.onpointerdown = (e) => {
+  stop();
+  picture.setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, a: x, b: y };
+};
+picture.onpointermove = (e) => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const step = picture.clientWidth * 0.27;
+  x = D.clamp(drag.a + (e.clientX - drag.x) / step, -1, 1);
+  y = D.clamp(drag.b + (e.clientY - drag.y) / step, -1, 1);
+  draw();
+};
+picture.onlostpointercapture = () => {
+  drag = null;
+};
+window.onkeydown = (e) => {
+  if (document.querySelector("dialog[open]") || e.altKey || e.metaKey || e.ctrlKey) return;
+  const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  snap(3 * D.clamp(Math.floor(at / 3) + dir[1], 0, 2) + D.clamp((at % 3) + dir[0], 0, 2));
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stop();
+});
+function loupe() {
+  const c = $("closeup").getContext("2d");
+  const w = 480,
+    h = 360,
+    d = 20,
+    hole = (d * p.a) / p.d;
+  const col = Math.floor((p.cols - 8) / 2),
+    row = Math.floor((p.rows - 6) / 2);
+  for (let v = 0; v < 18; v++)
+    for (let u = 0; u < 24; u++) {
+      const pos = 4 * ((row * 3 + v) * p.cols * 3 + col * 3 + u);
+      c.fillStyle = `rgb(${bitmap[pos]},${bitmap[pos + 1]},${bitmap[pos + 2]})`;
+      c.fillRect(d * u, d * v, d, d);
+    }
+  const maskPath = new Path2D();
+  maskPath.rect(0, 0, w, h);
+  const ratio =
+    mode === "raw"
+      ? p.ratio
+      : mode === "stress"
+        ? [1 + p.config.scale / 100, 1 + p.config.scale / 100]
+        : [1, 1];
+  function center(i, count, offset, shift, k) {
+    const e = mode === "stress" ? (p.config.shift * 80) / p.config.paper[k] / p.cell : 0;
+    return d * ((i + offset + 0.5 - count / 2) * 3 * ratio[k] + count * 1.5 - offset * 3 + shift + e);
+  }
+  for (let j = -1; j < 7; j++)
+    for (let i = -1; i < 9; i++) {
+      const a = hole * ratio[0],
+        b = hole * ratio[1];
+      maskPath.rect(center(i, p.cols, col, x, 0) - a / 2, center(j, p.rows, row, y, 1) - b / 2, a, b);
+    }
+  c.fillStyle = "#080617df";
+  c.fill(maskPath, "evenodd");
+  c.strokeStyle = "#fff";
+  c.lineWidth = 2;
+  c.strokeRect(1, 1, 58, 58);
+}
+$("loupe").onclick = () => {
+  stop();
+  $("u").value = Math.round(x * 100);
+  $("v").value = Math.round(y * 100);
+  $("detail").showModal();
+  loupe();
+};
+$("u").oninput = $("v").oninput = () => {
+  x = +$("u").value / 100;
+  y = +$("v").value / 100;
+  draw();
+};
+$("replace").onclick = () => {
+  snap(at);
+  $("upload").click();
+};
+$("upload").onchange = async (e) => {
+  const f = e.target.files[0],
+    pos = at;
+  e.target.value = "";
+  if (!f || loading) return;
+  let img;
+  try {
+    loading = true;
+    if (f.size > 24000000 || !["image/png", "image/jpeg", "image/webp"].includes(f.type))
+      throw Error("请选择不超过 24 MB 的 PNG、JPEG 或 WebP。");
+    img = await createImageBitmap(f);
+    const c = canvas(800, 600);
+    raster(img, c);
+    sources[pos] = c;
+    stop();
+    x = (pos % 3) - 1;
+    y = Math.floor(pos / 3) - 1;
+    build();
+  } catch (err) {
+    notify(err.message);
+  } finally {
+    img?.close();
+    loading = false;
+  }
+};
+$("undo").onclick = () => {
+  snap(at);
+  sources[at] = original[at];
+  build();
+};
+function populate(config) {
+  const values = {
+    dpi: config.dpi,
+    minlight: config.light,
+    shift: config.shift,
+    scale: config.scale,
+    px: config.paper[0],
+    py: config.paper[1],
+    mx: config.film[0],
+    my: config.film[1],
+  };
+  for (const k in values) $(k).value = values[k];
+  $("err").textContent = "";
+}
+$("setup").onclick = $("calibrate").onclick = () => {
+  stop();
+  populate(p.config);
+  $("settings").showModal();
+};
+$("defaults").onclick = () => populate(D.defaults);
+$("distort").onclick = () => populate({ ...D.defaults, film: [80.42, 79.65] });
+$("config").onsubmit = (e) => {
+  e.preventDefault();
+  try {
+    const n = (k) => Number($(k).value);
+    p = D.plan({
+      dpi: n("dpi"),
+      shift: n("shift"),
+      scale: n("scale"),
+      light: n("minlight"),
+      paper: [n("px"), n("py")],
+      film: [n("mx"), n("my")],
+    });
+    x = y = 0;
+    mode = "ideal";
+    build();
+    $("settings").close();
+    notify("网格已更新");
+  } catch (err) {
+    $("err").textContent = err.message;
+  }
+};
+$("guide").onclick = () => {
+  stop();
+  $("how").showModal();
+};
+$("print").onclick = () => {
+  stop();
+  $("dimensions").textContent =
+    `画面 ${p.width.toFixed(2)} × ${p.height.toFixed(2)} mm，底卡每格 ${p.d} 点，孔片每孔 ${p.a} 点。`;
+  $("exporter").showModal();
+};
+function save(blob, file) {
+  const a = document.createElement("a"),
+    url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = "DappleDial-" + file;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+$("contact").onclick = () => {
+  const c = canvas(p.cols * 3, p.rows * 3),
+    ctx = c.getContext("2d");
+  frames.forEach((v, i) =>
+    ctx.putImageData(new ImageData(v, p.cols, p.rows), (i % 3) * p.cols, Math.floor(i / 3) * p.rows),
+  );
+  c.toBlob((blob) => save(blob, "contact.png"));
+};
+function sheet(type) {
+  let src = "";
+  if (type === "base") {
+    const tiny = canvas(p.cols * 3, p.rows * 3);
+    tiny.getContext("2d").putImageData(new ImageData(bitmap, tiny.width, tiny.height), 0, 0);
+    const large = canvas(tiny.width * p.d, tiny.height * p.d),
+      ctx = large.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(tiny, 0, 0, large.width, large.height);
+    src = large.toDataURL();
+  }
+  const svg = D.sheet(p, type, src);
+  save(new Blob([svg], { type: "image/svg+xml" }), type + ".svg");
+}
+$("mask").onclick = () => sheet("mask");
+$("base").onclick = () => sheet("base");
+build();
+
+    </script>
+  </body>
+</html>

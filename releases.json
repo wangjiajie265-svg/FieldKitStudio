@@ -1,5 +1,33 @@
 [
   {
+    "name": "HaloDrift",
+    "version": "0.1.0",
+    "revision": "6853f5cb44b0ac3f52f1eb461beda61a7464b4c9",
+    "sha256": "b41778cd8bcf1e4483449bd1ae9c262af15ab043431e634109105394e964c596",
+    "preview": "9c0ea549b53db1285c57ab4ac362d57a5a6804c8bccdf326072a37adf6262156"
+  },
+  {
+    "name": "MossCensus",
+    "version": "0.1.0",
+    "revision": "8d205264f8cf2ca31a8084aadc45f94dc36a6a1a",
+    "sha256": "facb26222418ccea6f0afc6e0c47d3d0563aa0deb41a97e3bcd62c7655982a6e",
+    "preview": "87ed13a94c867b2e3b6e6cfaedc803480bf5fcc3e2af49fadc12bf706034ba94"
+  },
+  {
+    "name": "FoldUlp",
+    "version": "0.1.0",
+    "revision": "c6cf40c3ae2e4332002ec06e128da19fabe6d3cf",
+    "sha256": "9e510f1ce1543922182736c0c3848026e69732853ce6c7c6b0ebfa3be133c79f",
+    "preview": "aa8351ba614c50502b7ffcd984ae6a599953c8caff0faae9ebf9420c94747682"
+  },
+  {
+    "name": "DappleDial",
+    "version": "0.1.0",
+    "revision": "ef45e3f805da2213eec219d5062529bca0e6628c",
+    "sha256": "3e342d7dbabce39fb8f514f6c0242ade49c05bb364725153f92b89d4478b0f88",
+    "preview": "07f6da7e0bbea38cd0e962e24af245a2bed0a650b187e65dde74374b4d440e9e"
+  },
+  {
     "name": "QuarterKey",
     "version": "0.1.0",
     "revision": "11454b7da084e258e3cd63d142b796d70e101b0a",
