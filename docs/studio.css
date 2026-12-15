@@ -510,3 +510,12 @@ footer a {
     padding-inline: 7px;
   }
 }
+
+#bundle {
+  margin-left: 18px;
+}
+#bundle:hover,
+#repo:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

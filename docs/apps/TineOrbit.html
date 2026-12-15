@@ -1,0 +1,1429 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TineOrbit · 环形纸带作曲台</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #fff1ca;
+  --ink: #3d2432;
+  --red: #bb4431;
+  --wine: #351d2d;
+  --gold: #ffd489;
+  --line: #704556;
+  --mute: #dabec3;
+  --mono: Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 48% 0, #693142, transparent 60%), #301c2a;
+  color: #fff4e1;
+  font:
+    14px/1.6 system-ui,
+    "Microsoft YaHei",
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+input[type="number"],
+select {
+  background: #492939;
+  border: 1px solid #89606a;
+  border-radius: 7px;
+  min-height: 38px;
+  padding: 0 15px;
+}
+button,
+input[type="range"],
+select {
+  cursor: pointer;
+}
+button {
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:enabled:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #68dcd5;
+  outline-offset: 2px;
+}
+button.gold,
+#sound,
+.tabs button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+button.gold:enabled:hover,
+#sound:enabled:hover,
+.tabs button[aria-pressed="true"]:hover {
+  background: #ffe4b4;
+  color: var(--wine);
+}
+header,
+main {
+  width: min(1280px, 94%);
+  margin: auto;
+}
+header,
+.brand,
+.intro,
+.actions,
+.transport,
+.tabs,
+.bpm,
+.legend,
+.sliders label,
+.options,
+.stats,
+footer,
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font:
+    700 32px/1 Georgia,
+    serif;
+  letter-spacing: -1.3px;
+  gap: 8px;
+  color: #ffedcb;
+}
+header span {
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+  color: var(--mute);
+}
+#demo {
+  margin-left: auto;
+  background: none;
+  border-color: transparent;
+}
+.intro,
+.sliders label,
+.options,
+footer {
+  justify-content: space-between;
+}
+.intro {
+  margin: 26px 0 24px;
+  flex-wrap: wrap;
+}
+.tag,
+footer {
+  font: 600 12px var(--mono);
+  color: var(--gold);
+  letter-spacing: 1.6px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: Georgia, SimSun, serif;
+}
+h1 {
+  font-size: clamp(35px, 3.1vw, 45px);
+  letter-spacing: -1px;
+  margin: 6px 0;
+  line-height: 1.3;
+}
+h2 {
+  font-size: 22px;
+  margin: 6px 0 15px;
+}
+p,
+small {
+  color: var(--mute);
+}
+.actions button {
+  min-height: 43px;
+}
+.play {
+  border: 1px solid #a56b5a;
+  background: linear-gradient(115deg, #6c3945, #462732);
+  padding: 17px 20px;
+  border-radius: 17px;
+  box-shadow:
+    0 4px 0 #2e1022,
+    0 12px 32px #0002,
+    inset 0 0 0 5px #3d17293b;
+}
+.transport {
+  padding: 1px 2px 16px;
+}
+#sound {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.transport strong {
+  display: block;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+.transport small {
+  display: block;
+  font: 13px var(--mono);
+}
+.bpm {
+  margin-left: auto;
+  font: 600 13px var(--mono);
+  gap: 8px;
+}
+#bpm {
+  width: 75px;
+  padding: 0 6px;
+  text-align: center;
+  font-size: 16px;
+}
+.tabs {
+  border-radius: 9px;
+  padding: 4px;
+  background: #341b28;
+  gap: 3px;
+}
+.tabs button {
+  border: 0;
+  min-height: 32px;
+  background: none;
+}
+#roll {
+  display: flex;
+  max-width: 100%;
+  overflow-x: auto;
+  background: #2c1c21;
+  border-radius: 7px;
+  border: 2px solid #2d1a23;
+  box-shadow: 0 2px 0 #f8ce9370;
+}
+#keyboard {
+  width: 46px;
+  flex-shrink: 0;
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: #2c1c21;
+  box-shadow: 5px 0 8px #2f18252b;
+}
+#keyboard b {
+  font: 700 12px/23px var(--mono);
+  display: block;
+  text-align: center;
+  height: 23px;
+  color: #3c2522;
+  background: linear-gradient(90deg, #ac8a5f, #f1d6a6 15%, #fcf3d0);
+  border: 1px solid #53361d;
+  border-width: 0 1px 1px 0;
+  border-radius: 0 3px 3px 0;
+}
+#keyboard b:nth-child(7n + 1) {
+  background: linear-gradient(90deg, #ab5b35, #ffbc68);
+}
+#strip {
+  min-width: 960px;
+  flex: 1;
+  position: relative;
+  background: linear-gradient(90deg, #a4753933, transparent 2%, transparent 98%, #a4753933), #fff0c9;
+  overflow: hidden;
+}
+#board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  position: relative;
+}
+#board button,
+#ticks button {
+  border: 0;
+  min-height: 0;
+  border-radius: 0;
+  padding: 0;
+  position: relative;
+}
+#board button {
+  height: 23px;
+  background: none;
+  border-right: 1px solid #86622d26;
+  border-bottom: 1px solid #86622d21;
+}
+#board button.bar {
+  border-left: 1px solid #8e4e286b;
+}
+#board button.c {
+  background: #e5bb652e;
+}
+#board button:hover {
+  background: #925b2630;
+}
+#board button:hover:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border: 1px dashed #be6948;
+  border-radius: 100%;
+}
+#board button:focus-visible {
+  outline: 2px solid #7559aa;
+  outline-offset: -2px;
+}
+.dot {
+  position: absolute;
+  pointer-events: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #452836;
+  box-shadow:
+    inset 0 2px 3px #240c17a8,
+    0 1px 0 white;
+  z-index: 1;
+}
+.dot.changed {
+  background: #087f72;
+}
+.dot.bad {
+  background: #d44831;
+}
+.dot.ghost {
+  background: none;
+  box-shadow: none;
+  border: 1px dashed #188173;
+  width: 12px;
+  height: 12px;
+  z-index: 0;
+}
+#seam {
+  position: absolute;
+  top: 0;
+  bottom: 32px;
+  border-left: 2px dashed #bc6c19;
+  pointer-events: none;
+  z-index: 2;
+}
+#seam:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -7px;
+  border: 6px solid transparent;
+  border-top: 9px solid #bc6c19;
+}
+#head {
+  position: absolute;
+  top: 0;
+  bottom: 31px;
+  border-left: 3px solid #3b70f2;
+  pointer-events: none;
+  box-shadow: 0 0 9px #598dfa;
+  z-index: 3;
+}
+#ticks {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  background: #35232d;
+}
+#ticks button {
+  height: 32px;
+  font: 12px var(--mono);
+  background: none;
+  color: #d7b49a;
+}
+#ticks button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--wine);
+}
+.legend {
+  margin-top: 15px;
+  gap: 20px;
+  color: #fbe8da;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid #e3bd9a;
+  background: #452836;
+}
+.legend span:nth-child(2) i {
+  background: #16b196;
+}
+.legend span:nth-child(3) i {
+  background: #e95a39;
+}
+.legend span:nth-child(4) i {
+  border: 0;
+  border-left: 2px dashed var(--gold);
+  border-radius: 0;
+  width: 3px;
+}
+.legend small {
+  margin-left: auto;
+  font-size: 13px;
+}
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+  margin-top: 20px;
+}
+.panels section {
+  min-width: 0;
+  background: #422734;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px 25px;
+}
+.sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 25px;
+}
+output,
+.stats b {
+  font: 600 15px var(--mono);
+  color: var(--gold);
+}
+input[type="range"] {
+  width: 100%;
+  margin: 10px 0 0;
+  accent-color: var(--gold);
+}
+input[type="checkbox"] {
+  accent-color: var(--gold);
+}
+.options {
+  border-top: 1px solid var(--line);
+  margin-top: 15px;
+  padding-top: 14px;
+  flex-wrap: wrap;
+}
+.options label {
+  gap: 6px;
+}
+select {
+  min-height: 32px;
+  padding: 0 7px;
+}
+.stats {
+  margin-bottom: 14px;
+}
+.stats div {
+  flex: 1;
+  color: var(--mute);
+  font-size: 13px;
+}
+.stats div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+}
+.stats b {
+  display: block;
+  font-size: 26px;
+}
+#deltas {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  max-height: 86px;
+  overflow: auto;
+  margin-top: 13px;
+}
+#deltas span {
+  background: #603c41;
+  border-radius: 5px;
+  font: 13px var(--mono);
+  padding: 5px 8px;
+}
+#notice:not(:empty) {
+  background: #ffe2bd;
+  color: #832f19;
+  border-radius: 7px;
+  padding: 12px 16px;
+  margin-top: 17px;
+}
+details {
+  padding: 19px 0;
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  color: var(--mute);
+  cursor: pointer;
+}
+details p {
+  max-width: 82ch;
+  margin: 13px 0;
+}
+footer {
+  padding: 20px 0;
+  color: var(--mute);
+}
+@media (max-width: 940px) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
+  .intro {
+    gap: 14px;
+  }
+  .legend {
+    gap: 13px;
+  }
+  header span {
+    display: none;
+  }
+  .legend small {
+    font-size: 12px;
+  }
+  .transport {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 600px) {
+  header {
+    gap: 5px;
+    padding: 12px 0;
+  }
+  .brand {
+    font-size: 23px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 30px;
+    height: 30px;
+  }
+  header button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .intro {
+    margin: 18px 0;
+  }
+  h1 {
+    font-size: 29px;
+  }
+  .actions {
+    width: 100%;
+    gap: 6px;
+  }
+  .actions button {
+    flex: 1;
+    padding: 0 5px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .play {
+    padding: 12px 10px;
+  }
+  .legend small {
+    width: 100%;
+    margin: 0;
+  }
+  .transport {
+    gap: 8px;
+  }
+  .transport small {
+    font-size: 11px;
+  }
+  .transport strong {
+    font-size: 16px;
+  }
+  .bpm {
+    gap: 4px;
+    font-size: 11px;
+  }
+  #bpm {
+    width: 57px;
+    font-size: 14px;
+  }
+  .tabs {
+    width: 100%;
+  }
+  .tabs button {
+    flex: 1;
+  }
+  .panels section {
+    padding: 16px;
+  }
+  .stats b {
+    font-size: 22px;
+  }
+  .stats div + div {
+    padding-left: 10px;
+  }
+  .sliders {
+    gap: 12px;
+  }
+  .sliders label {
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 13px;
+  }
+  footer {
+    font-size: 10px;
+  }
+  .legend {
+    gap: 9px;
+    font-size: 12px;
+  }
+  .legend span {
+    gap: 4px;
+  }
+}
+
+.dot:not(.ghost) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.dot:not(.ghost):hover {
+  outline: 2px solid #0e6a7d;
+}
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  background: var(--wine);
+  color: var(--paper);
+  width: min(420px, 92%);
+}
+dialog::backdrop {
+  background: #140b12bb;
+}
+@media (max-width: 400px) {
+  header button {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .brand svg {
+    width: 24px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true">
+          <circle cx="21" cy="21" r="18" stroke="#ffd489" stroke-width="3" fill="none" />
+          <path d="M12 29V16L30 12V25" fill="none" stroke="#ffd489" stroke-width="3" />
+          <g fill="#ffd489">
+            <circle cx="10" cy="29" r="4" />
+            <circle cx="28" cy="25" r="4" />
+          </g></svg
+        >TineOrbit
+      </div>
+      <span>环形纸带作曲台</span> <button id="demo">还原示例</button><button id="blank">新建</button
+      ><button id="open">打开乐谱</button>
+      <input type="file" id="file" accept=".json" hidden />
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <div class="tag">MUSIC BOX　 /　 15 TINES</div>
+          <h1>把旋律接成一个环。</h1>
+          <p>检查首尾重复音的孔距，调整整组和弦的位置，为拼接留出空白。</p>
+        </div>
+        <div class="actions">
+          <button id="json">保存乐谱</button><button id="wav">音频 WAV</button
+          ><button id="svg" class="gold">纸带 SVG ↓</button>
+        </div>
+      </div>
+      <section class="play">
+        <div class="transport">
+          <button id="sound" aria-label="循环试听" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M6 3L21 12 6 21Z" fill="currentColor" />
+            </svg>
+          </button>
+          <div><strong id="title">晚风列车</strong><small id="meta"></small></div>
+          <div class="bpm">
+            <label for="bpm">BPM</label><input type="number" id="bpm" min="50" max="180" value="112" />
+          </div>
+          <div class="tabs"><button id="raw">原谱</button><button id="fixed">调整后</button></div>
+        </div>
+        <div id="roll">
+          <div id="keyboard"></div>
+          <div id="strip">
+            <div id="board" aria-label="纸带音符"></div>
+            <div id="head" hidden></div>
+            <div id="seam"></div>
+            <div id="ticks"></div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i></i>原位</span><span><i></i>移动</span><span><i></i>孔距不足</span
+          ><span><i></i>接缝</span><small>点格子增删音符 · 点下方节拍号锁定整列</small>
+        </div>
+      </section>
+      <div id="notice" role="status"></div>
+      <div class="panels">
+        <section class="controls">
+          <div class="tag">01　 /　 MECHANISM</div>
+          <h2>纸带参数</h2>
+          <div class="sliders">
+            <div>
+              <label for="tick">每格长度 <output id="outTick"></output></label
+              ><input id="tick" type="range" min="6" max="20" value="10" />
+            </div>
+            <div>
+              <label for="gap">同音最小孔距 <output id="outGap"></output></label
+              ><input id="gap" type="range" min="6" max="32" value="16" />
+            </div>
+            <div>
+              <label for="margin">接缝单侧留白 <output id="outMargin"></output></label
+              ><input id="margin" type="range" min="2" max="20" value="6" />
+            </div>
+            <div>
+              <label for="maxMove">允许微调 <output id="outMove"></output></label
+              ><input id="maxMove" type="range" min="0" max="12" value="8" />
+            </div>
+          </div>
+          <div class="options">
+            <label><input type="checkbox" id="lock" />接缝固定在第一格</label>
+            <label for="spacing"
+              >音轨间距
+              <select id="spacing">
+                <option>2</option>
+                <option>2.5</option>
+                <option>3</option>
+              </select>
+              mm</label
+            >
+          </div>
+        </section>
+        <section class="plan">
+          <div class="tag">02　 /　 LOOP CHECK</div>
+          <h2>成环检查</h2>
+          <div class="stats">
+            <div>原谱冲突<b id="collisions"></b></div>
+            <div>移动和弦组<b id="moves"></b></div>
+            <div>最大微调<b id="amount"></b></div>
+          </div>
+          <p id="summary"></p>
+          <div id="deltas"></div>
+        </section>
+      </div>
+      <details>
+        <summary>纸带规格、接缝与试听说明</summary>
+        <p>
+          使用 C4 至 C6 的 15
+          条自然音轨，每格为一个八分音符。点格子编曲，点击节拍编号锁定已有和弦组，按原始节拍保留它们。冲突按包含首尾的相邻同音中心距离计算。所有参数按
+          0.5 毫米量化。
+        </p>
+        <p>
+          系统先最小化最大移动距离，再最小化所有孔位的移动距离总和，最后减少需要移动的和弦组数。一个和弦组含同一格的全部音符。拼接时需要留白，自动选缝会旋转导出的起始点，试听仍从谱面第一格开始。
+        </p>
+        <p>
+          SVG 以毫米为单位，高音在上，孔径 1.5 毫米，最外侧音轨中心到边缘 5
+          毫米。沿纸带两端对接，不含搭接舌。示例值仅供演示。请对照实际机芯的纸带宽度、音轨顺序、孔距和打孔器尺寸核验。未模拟纸张强度、啮合或实际走带速度。
+        </p>
+        <p>
+          试听和 WAV
+          用合成音色演奏当前视图的理想音符，不模拟实际漏音。导出为一个完整周期，包含跨越首尾的余音。音符密集时建议先打印短样测试。保存
+          JSON 可再次打开编辑。
+        </p>
+      </details>
+      <footer>TINEORBIT　/　STUDIO 01<span>原创示例 · 本机合成 · 离线使用</span></footer>
+    </main>
+    <dialog id="newScore">
+      <h2>新建空白乐谱</h2>
+      <p>当前编辑会被替换，如需保留请先保存乐谱。</p>
+      <div class="options">
+        <select id="size" aria-label="乐谱长度">
+          <option value="16">16 格</option>
+          <option value="24">24 格</option>
+          <option value="32" selected>32 格</option>
+          <option value="48">48 格</option></select
+        ><button id="cancel">取消</button><button id="create" class="gold">新建</button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+const Orbit = (() => {
+  const names = "C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6".split(" ");
+  const pitches = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84];
+  const mod = (z, p) => ((z % p) + p) % p;
+  const distance = (x, p) => Math.min(mod(x, p), mod(-x, p));
+  function model(score, tick, gap) {
+    if (
+      !Array.isArray(score) ||
+      !score.length ||
+      score.length > 64 ||
+      ![tick, gap].every((q) => Number.isInteger(q) && q >= 1 && q <= 40)
+    )
+      throw Error("纸带参数超出范围。");
+    const period = tick * score.length,
+      events = [];
+    score.forEach((notes, t) => {
+      if (
+        !Array.isArray(notes) ||
+        notes.some((v) => !Number.isInteger(v) || v < 0 || v >= 15) ||
+        new Set(notes).size !== notes.length
+      )
+        throw Error("无效音轨。");
+      if (notes.length) events.push({ t, notes: notes.slice(), target: t * tick });
+    });
+    if (!events.length) throw Error("请先在纸带上点几个音。");
+    const edges = [];
+    function ring(indexes, key, min) {
+      for (let a = 0; a < indexes.length; a++) {
+        const from = indexes[a],
+          to = indexes[(a + 1) % indexes.length];
+        const wrap = a === indexes.length - 1;
+        edges.push({ from, to, key, wrap, delta: min - (wrap ? period : 0) });
+      }
+    }
+    const ids = events.map((_, i) => i);
+    ring(ids, -1, 1);
+    for (let k = 0; k < 15; k++)
+      ring(
+        ids.filter((i) => events[i].notes.includes(k)),
+        k,
+        gap,
+      );
+    return { period, events, edges, gap, tick };
+  }
+  function issues(m, x) {
+    return m.edges.filter((e) => x[e.to] < x[e.from] + e.delta);
+  }
+  function domains(m, seam, margin, d, pins) {
+    const out = [];
+    for (const e of m.events) {
+      const move = pins.has(e.t) ? 0 : d;
+      const values = [];
+      for (let i = e.target - move; i <= e.target + move; i++)
+        if (distance(i - seam, m.period) >= margin) values.push(i);
+      if (!values.length) return null;
+      out.push(values);
+    }
+    return out;
+  }
+  // Monotone least solution of the difference constraints over finite,
+  // possibly disconnected integer domains.
+  function feasible(m, ds) {
+    if (!ds) return false;
+    const ids = m.events.map(() => 0);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const { from, to, delta } of m.edges) {
+        const limit = ds[from][ids[from]] + delta;
+        while (ds[to][ids[to]] < limit) {
+          if (++ids[to] >= ds[to].length) return false;
+          changed = true;
+        }
+      }
+    }
+    return true;
+  }
+  function cut(n, build) {
+    const graph = Array.from({ length: n + 2 }, () => []),
+      S = n,
+      T = n + 1;
+    function arc(a, b, cap) {
+      if (a === b || cap <= 0) return;
+      const f = { to: b, cap, rev: graph[b].length },
+        r = { to: a, cap: 0, rev: graph[a].length };
+      graph[a].push(f);
+      graph[b].push(r);
+    }
+    build(arc, S, T);
+    const level = new Int32Array(n + 2),
+      ptr = new Int32Array(n + 2);
+    function bfs() {
+      const q = [S];
+      level.fill(-1);
+      level[S] = 0;
+      for (let i = 0; i < q.length; i++)
+        for (const e of graph[q[i]])
+          if (e.cap > 0 && level[e.to] < 0) {
+            level[e.to] = level[q[i]] + 1;
+            q.push(e.to);
+          }
+      return level[T] >= 0;
+    }
+    function dfs(v, flow) {
+      if (v === T) return flow;
+      for (; ptr[v] < graph[v].length; ptr[v]++) {
+        const e = graph[v][ptr[v]];
+        if (e.cap <= 0 || level[e.to] !== level[v] + 1) continue;
+        const f = dfs(e.to, Math.min(flow, e.cap));
+        if (f) {
+          e.cap -= f;
+          graph[e.to][e.rev].cap += f;
+          return f;
+        }
+      }
+      return 0;
+    }
+    while (bfs()) {
+      ptr.fill(0);
+      while (dfs(S, 1e9)) {}
+    }
+    return (i) => level[i] !== -1;
+  }
+  // Variable i is represented by the thresholds x_i >= domain_i[k].
+  // Source-side vertices are true. Arc capacity is infinite for implications.
+  function optimize(m, ds) {
+    const inf = 1e9;
+    let n = 0;
+    const ids = ds.map((d) => d.map((_, k) => (k ? n++ : -1)));
+    const trueNode = cut(n, (arc, S, T) => {
+      for (const [i, d] of ds.entries()) {
+        const e = m.events[i];
+        const cost = (x) =>
+          Math.abs(x - e.target) * e.notes.length * (ds.length + 1) + (x !== e.target ? 1 : 0);
+        for (let k = 1; k < d.length; k++) {
+          const v = ids[i][k],
+            price = cost(d[k]) - cost(d[k - 1]);
+          if (k > 1) arc(v, ids[i][k - 1], inf);
+          if (price > 0) arc(v, T, price);
+          else arc(S, v, -price);
+        }
+      }
+      for (const { from, to, delta } of m.edges) {
+        let j = 0;
+        for (let k = 0; k < ds[from].length; k++) {
+          while (j < ds[to].length && ds[to][j] < ds[from][k] + delta) j++;
+          if (j > 0) arc(k ? ids[from][k] : S, j === ds[to].length ? T : ids[to][j], inf);
+        }
+      }
+    });
+    const x = ds.map((d, i) => {
+      let k = 0;
+      while (k + 1 < d.length && trueNode(ids[i][k + 1])) k++;
+      return d[k];
+    });
+    return x;
+  }
+  function solve(m, margin, maxMove, pinned = [], lock = null) {
+    if (
+      !Number.isInteger(margin) ||
+      margin < 0 ||
+      margin > 32 ||
+      !Number.isInteger(maxMove) ||
+      maxMove < 0 ||
+      maxMove > 16 ||
+      (lock !== null && (!Number.isInteger(lock) || lock < 0 || lock >= m.period))
+    )
+      throw Error("接缝或微调范围无效。");
+    const pins = new Set(pinned);
+    const seams = lock === null ? Array.from({ length: m.period }, (_, i) => i) : [lock];
+    function find(d, first) {
+      let best = null;
+      const seen = new Set();
+      for (const seam of seams) {
+        const ds = domains(m, seam, margin, d, pins);
+        if (!feasible(m, ds)) continue;
+        if (first) return true;
+        const code = ds.map((d) => d.join(",")).join("|");
+        if (seen.has(code)) continue;
+        seen.add(code);
+        const x = optimize(m, ds);
+        if (issues(m, x).length) throw Error("孔距核验失败。");
+        const delta = x.map((v, i) => v - m.events[i].target);
+        const total = delta.reduce((v, a, i) => v + Math.abs(a) * m.events[i].notes.length, 0);
+        const count = delta.filter(Boolean).length;
+        if (!best || total < best.total || (total === best.total && count < best.count))
+          best = { d, seam, x, delta, total, count };
+      }
+      return best;
+    }
+    if (!find(maxMove, true)) return null;
+    let lo = -1,
+      hi = maxMove;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (find(mid, true)) hi = mid;
+      else lo = mid;
+    }
+    return find(hi, false);
+  }
+  // All longitudinal distances in the solver are half-millimeter units.
+  function svg(m, result, spacing = 2, edge = 5, hole = 1.5) {
+    if (
+      ![spacing, edge, hole].every(Number.isFinite) ||
+      hole <= 0 ||
+      spacing <= hole ||
+      edge <= hole / 2 ||
+      result.x.length !== m.events.length
+    )
+      throw Error("孔径或音轨间距不合适。");
+    const W = m.period / 2,
+      H = edge * 2 + spacing * 14;
+    const holes = [];
+    m.events.forEach((e, i) => {
+      const x = mod(result.x[i] - result.seam, m.period) / 2;
+      if (Math.min(x, W - x) < hole / 2) throw Error("接缝离孔太近。");
+      for (const k of e.notes)
+        holes.push(`<circle cx="${x}" cy="${edge + (14 - k) * spacing}" r="${hole / 2}"/>`);
+    });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">
+ <path fill="none" stroke="#947e70" stroke-width=".12" d="M0 0H${W}V${H}H0Z"/>
+ <g fill="#151515">${holes.join("")}</g>
+</svg>`;
+  }
+  return { names, pitches, mod, distance, model, issues, domains, feasible, optimize, solve, svg };
+})();
+if (typeof module !== "undefined") module.exports = Orbit;
+
+    </script>
+    <script>
+      "use strict";
+const Tines = (() => {
+  // Wrap the release tails so the period boundary has no artificial fade.
+  function synth(m, positions, bpm, rate = 44100) {
+    const length = Math.round((((rate * m.period) / m.tick) * 30) / bpm);
+    const wave = new Float32Array(length);
+    const sounds = new Map();
+    function tine(key) {
+      if (sounds.has(key)) return sounds.get(key);
+      const f = 440 * 2 ** ((Orbit.pitches[key] - 69) / 12);
+      const samples = new Float32Array(Math.round(2.4 * rate));
+      for (let i = 0; i < samples.length; i++) {
+        const t = i / rate,
+          phase = 2 * Math.PI * t * f;
+        const env = (1 - Math.exp(-t * 1450)) * Math.min(1, (samples.length - i) / (0.03 * rate));
+        const low = Math.sin(phase) * Math.exp(-t * (3.6 + key * 0.16));
+        const high =
+          0.24 * Math.sin(phase * 2.015) * Math.exp(-t * 11) +
+          0.13 * Math.sin(phase * 5.44) * Math.exp(-t * 18);
+        samples[i] = env * (low + high);
+      }
+      sounds.set(key, samples);
+      return samples;
+    }
+    for (let i = 0; i < m.events.length; i++) {
+      const start = Math.round((Orbit.mod(positions[i], m.period) * length) / m.period);
+      for (const key of m.events[i].notes) {
+        const piece = tine(key);
+        for (let j = 0; j < piece.length; j++) wave[(j + start) % wave.length] += piece[j];
+      }
+    }
+    let a = 0.01;
+    for (const v of wave) a = Math.max(a, Math.abs(v));
+    for (let i = 0; i < length; i++) wave[i] *= 0.82 / a;
+    return { wave, rate };
+  }
+  function wav({ wave, rate }) {
+    const block = new ArrayBuffer(44 + wave.length * 2),
+      v = new DataView(block);
+    const tag = (offset, s) => [...s].forEach((c, j) => v.setUint8(offset + j, c.charCodeAt(0)));
+    const int = (i, n) => v.setUint32(i, n, true),
+      short = (i, n) => v.setUint16(i, n, true);
+    tag(0, "RIFF");
+    int(4, block.byteLength - 8);
+    tag(8, "WAVEfmt ");
+    int(16, 16);
+    short(20, 1);
+    short(22, 1);
+    int(24, rate);
+    int(28, rate * 2);
+    short(32, 2);
+    short(34, 16);
+    tag(36, "data");
+    int(40, wave.length * 2);
+    for (let i = 0; i < wave.length; i++) v.setInt16(44 + i * 2, Math.round(32767 * wave[i]), true);
+    return block;
+  }
+  return { synth, wav };
+})();
+if (typeof module !== "undefined") module.exports = Tines;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (k) => document.getElementById(k),
+  set = (k, v) => ($(k).textContent = v);
+const mm = (n) => n / 2 + " mm";
+const keys = ["tick", "gap", "margin", "maxMove", "spacing", "bpm"];
+const defaults = [10, 16, 6, 8, 2, 112];
+let score,
+  pins,
+  m,
+  result,
+  adjusted = true,
+  ctx,
+  playing = null,
+  raf,
+  sequence = 0,
+  custom = false;
+function initialize() {
+  const keyboard = $("keyboard");
+  for (let i = 14; i >= 0; i--) {
+    const key = document.createElement("b");
+    key.textContent = Orbit.names[i];
+    keyboard.append(key);
+  }
+}
+function board() {
+  const body = $("board"),
+    n = score.length;
+  body.replaceChildren();
+  $("strip").style.setProperty("--n", n);
+  $("strip").style.minWidth = n * 30 + "px";
+  for (let k = 14; k >= 0; k--)
+    for (let t = 0; t < n; t++) {
+      const b = document.createElement("button");
+      b.className = (k % 7 === 0 ? "c " : "") + (t % 4 === 0 ? "bar" : "");
+      b.setAttribute("aria-label", `第 ${t + 1} 格 · ${Orbit.names[k]}`);
+      b.onclick = () => {
+        if (score[t].includes(k)) score[t] = score[t].filter((v) => v !== k);
+        else score[t].push(k);
+        if (!score[t].length) pins.delete(t);
+        custom = true;
+        solve();
+      };
+      body.append(b);
+    }
+  $("ticks").replaceChildren(
+    ...score.map((_, t) => {
+      const b = document.createElement("button");
+      b.textContent = t + 1;
+      b.title = "锁定第 " + (t + 1) + " 格";
+      b.onclick = () => {
+        if (pins.has(t)) pins.delete(t);
+        else pins.add(t);
+        solve();
+      };
+      return b;
+    }),
+  );
+}
+function positions() {
+  return adjusted && result ? result.x : m.events.map((e) => e.target);
+}
+function percent(x) {
+  return (100 * Orbit.mod(x + m.tick / 2, m.period)) / m.period + "%";
+}
+function draw() {
+  const body = $("board");
+  body.querySelectorAll(".dot").forEach((b) => b.remove());
+  for (const [i, b] of body.querySelectorAll("button").entries()) {
+    b.setAttribute("aria-pressed", score[i % score.length].includes(14 - Math.floor(i / score.length)));
+  }
+  for (const [i, b] of Array.from($("ticks").children).entries()) {
+    b.setAttribute("aria-pressed", pins.has(i));
+    b.disabled = !score[i].length;
+  }
+  const pos = m ? positions() : [],
+    corrected = adjusted && !!result;
+  $("raw").setAttribute("aria-pressed", !corrected);
+  $("fixed").setAttribute("aria-pressed", corrected);
+  $("fixed").disabled = $("svg").disabled = !result;
+  $("wav").disabled = $("sound").disabled = !m;
+  $("seam").hidden = !corrected;
+  if (!m) return;
+  if (result) $("seam").style.left = percent(result.seam);
+  const wrong = new Set();
+  for (const e of Orbit.issues(m, pos)) {
+    wrong.add(e.from + "-" + e.key);
+    wrong.add(e.to + "-" + e.key);
+  }
+  function dot(x, k, flag, t) {
+    const el = document.createElement("i");
+    el.className = "dot " + flag;
+    if (flag !== "ghost") {
+      el.title = "第 " + (t + 1) + " 格 · " + Orbit.names[k];
+      el.onclick = () => body.querySelectorAll("button")[(14 - k) * score.length + t].click();
+    }
+    el.style.left = percent(x);
+    el.style.top = (14.5 - k) * 23 + "px";
+    body.append(el);
+  }
+  m.events.forEach((e, i) => {
+    const moved = pos[i] !== e.target;
+    for (const k of e.notes) {
+      if (moved) dot(e.target, k, "ghost");
+      dot(pos[i], k, wrong.has(i + "-" + k) ? "bad" : moved ? "changed" : "", e.t);
+    }
+  });
+}
+function solve() {
+  stop();
+  set("notice", "");
+  const [tick, gap, margin, maxMove] = keys.map((k) => +$(k).value);
+  for (const [k, v] of Object.entries({ outTick: tick, outGap: gap, outMargin: margin, outMove: maxMove }))
+    set(k, mm(v));
+  set("title", custom ? "我的纸带" : "晚风列车");
+  set("meta", `${score.length} steps · ${score.flat().length} notes · ${mm(score.length * tick)}`);
+  $("deltas").replaceChildren();
+  m = null;
+  result = null;
+  try {
+    m = Orbit.model(score, tick, gap);
+    const violations = Orbit.issues(
+      m,
+      m.events.map((e) => e.target),
+    );
+    set("collisions", violations.length);
+    result = Orbit.solve(m, margin, maxMove, pins, $("lock").checked ? 0 : null);
+    if (!result) throw Error("当前条件没有可行方案。可放宽微调、解除锁定或加长每格。");
+    set("amount", mm(result.d));
+    set("moves", result.count);
+    const boundary = violations.filter((e) => e.wrap).length;
+    set(
+      "summary",
+      `首尾同音冲突 ${boundary} 处。调整后全部通过。接缝在第一格中心之后 ${mm(result.seam)}，每侧至少留 ${mm(margin)}。`,
+    );
+    result.delta.forEach((d, i) => {
+      if (!d) return;
+      const badge = document.createElement("span");
+      badge.textContent = `#${m.events[i].t + 1}　${d > 0 ? "+" : ""}${mm(d)}`;
+      $("deltas").append(badge);
+    });
+  } catch (e) {
+    if (!m) set("collisions", "—");
+    set("moves", "—");
+    set("amount", "—");
+    set("summary", "仅显示原谱，纸带导出暂停。");
+    set("notice", e.message);
+  }
+  draw();
+}
+function stop() {
+  sequence++;
+  if (playing) {
+    playing.stop();
+    playing.disconnect();
+    playing = null;
+  }
+  cancelAnimationFrame(raf);
+  $("head").hidden = true;
+  $("sound").setAttribute("aria-pressed", false);
+  $("sound").setAttribute("aria-label", "循环试听");
+  $("sound").querySelector("path").setAttribute("d", "M6 3L21 12 6 21Z");
+}
+function tempo() {
+  return Math.max(50, Math.min(180, Math.round(+$("bpm").value || 112)));
+}
+async function play() {
+  if (playing) {
+    stop();
+    return;
+  }
+  const current = ++sequence;
+  try {
+    ctx ??= new AudioContext();
+    await ctx.resume();
+    if (current !== sequence) return;
+    const { wave, rate } = Tines.synth(m, positions(), tempo());
+    const audio = ctx.createBuffer(1, wave.length, rate);
+    audio.copyToChannel(wave, 0);
+    playing = ctx.createBufferSource();
+    playing.buffer = audio;
+    playing.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.27;
+    playing.connect(gain).connect(ctx.destination);
+    const start = ctx.currentTime + 0.04;
+    playing.start(start);
+    $("head").hidden = false;
+    $("sound").setAttribute("aria-pressed", true);
+    $("sound").setAttribute("aria-label", "停止试听");
+    $("sound").querySelector("path").setAttribute("d", "M5 4H19V20H5Z");
+    function frame() {
+      if (!playing) return;
+      $("head").style.left = percent((Math.max(0, ctx.currentTime - start) * m.period) / audio.duration);
+      raf = requestAnimationFrame(frame);
+    }
+    frame();
+  } catch {
+    stop();
+    set("notice", "浏览器未能启动音频，可下载 WAV 试听。");
+  }
+}
+function save(data, name, type) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("sound").onclick = play;
+$("raw").onclick = () => {
+  stop();
+  adjusted = false;
+  draw();
+};
+$("fixed").onclick = () => {
+  stop();
+  adjusted = true;
+  draw();
+};
+$("svg").onclick = () => save(Orbit.svg(m, result, +$("spacing").value), "TineOrbit.svg", "image/svg+xml");
+$("wav").onclick = () =>
+  save(
+    Tines.wav(Tines.synth(m, positions(), tempo())),
+    adjusted && result ? "TineOrbit-fitted.wav" : "TineOrbit-input.wav",
+    "audio/wav",
+  );
+$("json").onclick = () =>
+  save(
+    JSON.stringify(
+      {
+        version: 1,
+        score,
+        pinned: [...pins],
+        values: keys.map((k) => +$(k).value),
+        lock: $("lock").checked,
+        result,
+      },
+      null,
+      2,
+    ),
+    "TineOrbit.json",
+    "application/json",
+  );
+for (const id of ["gap", "tick", "margin", "maxMove", "spacing", "lock"]) $(id).oninput = solve;
+$("bpm").onchange = () => {
+  stop();
+  $("bpm").value = tempo();
+};
+function mount(grid, held, values, lock) {
+  score = grid;
+  pins = new Set(held);
+  adjusted = true;
+  keys.forEach((id, i) => ($(id).value = values[i]));
+  $("lock").checked = lock;
+  board();
+  solve();
+}
+$("open").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 200000) throw Error();
+    const d = JSON.parse(await f.text());
+    if (
+      d.version !== 1 ||
+      !Array.isArray(d.score) ||
+      d.score.length < 4 ||
+      d.score.length > 48 ||
+      !Array.isArray(d.values) ||
+      d.values.length !== keys.length ||
+      !Array.isArray(d.pinned) ||
+      d.pinned.some((i) => !Number.isInteger(i) || !d.score[i]?.length) ||
+      typeof d.lock !== "boolean"
+    )
+      throw Error();
+    keys.forEach((id, i) => {
+      const k = d.values[i];
+      if (id === "spacing") {
+        if (![2, 2.5, 3].includes(k)) throw Error();
+      } else if (!Number.isInteger(k) || k < +$(id).min || k > +$(id).max) throw Error();
+    });
+    if (d.score.some((q) => !Array.isArray(q))) throw Error();
+    if (d.score.flat().length) Orbit.model(d.score, d.values[0], d.values[1]);
+    custom = true;
+    mount(d.score, d.pinned, d.values, d.lock);
+  } catch {
+    set("notice", "无法识别该乐谱，请选用本工具保存的 JSON。");
+  }
+};
+$("demo").onclick = () => {
+  custom = false;
+  mount(
+    [
+      [0, 7],
+      [9],
+      [11],
+      [9],
+      [2, 8],
+      [8],
+      [6],
+      [],
+      [4, 7],
+      [9],
+      [10],
+      [12],
+      [3, 10],
+      [9],
+      [8],
+      [6],
+      [1, 7],
+      [7],
+      [5],
+      [3],
+      [5, 9],
+      [11],
+      [12],
+      [9],
+      [4, 8],
+      [10],
+      [11],
+      [8],
+      [0, 7],
+      [4],
+      [6],
+      [7],
+    ],
+    [],
+    defaults,
+    false,
+  );
+};
+$("blank").onclick = () => {
+  stop();
+  $("newScore").showModal();
+};
+$("cancel").onclick = () => $("newScore").close();
+$("create").onclick = () => {
+  $("newScore").close();
+  custom = true;
+  mount(
+    Array.from({ length: +$("size").value }, () => []),
+    [],
+    defaults,
+    false,
+  );
+};
+initialize();
+$("demo").click();
+
+    </script>
+  </body>
+</html>

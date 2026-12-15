@@ -1,5 +1,33 @@
 [
   {
+    "name": "SeekShelter",
+    "version": "0.1.0",
+    "revision": "ede9b1a8c7fd6898bf90579e663a92c57248e1ee",
+    "sha256": "ccb6fabfcf5d76024cc87d49de0b00e1fa3b10a71ebc9fbf01f0c3f3c4bd1ce3",
+    "preview": "37dca413e657c653a6582c55d213740cf42553ad1e05d4014801d7ac03c0ab52"
+  },
+  {
+    "name": "FolioRoom",
+    "version": "0.1.0",
+    "revision": "47be816353cedbf477a7500d06c655be6df093ad",
+    "sha256": "2155ab73231c45b03aa358d7a034861ac339a51f0cba0d4c255bdb608dd4e782",
+    "preview": "7aadab5dff68bf33cb68c42d62ee82b6297365705a33dab922ee05d3026982c8"
+  },
+  {
+    "name": "TineOrbit",
+    "version": "0.1.0",
+    "revision": "120dd7f0fb1ece18f83daa4308a5a5ae57742000",
+    "sha256": "19dedf988462b224380a26db4a1ccb9361757b31b1a27700e3302c4aeafb8a4c",
+    "preview": "b158c2dbde4290a4c4e08a3d6f5abbeba410c8d33cdb87f802fc4acae7fc89e1"
+  },
+  {
+    "name": "SillSky",
+    "version": "0.1.0",
+    "revision": "1711b7a1b40573e1abd687c80746b75b5df43758",
+    "sha256": "bb695e228612de09da741dbef9a394673b5fe6f68b59bf729e1f3f9cdbddabda",
+    "preview": "57b1ee99c7ebd85dffe6cd788e7f1afe33e8a71f08c6fb445ee533772f27160a"
+  },
+  {
     "name": "MipHarbor",
     "version": "0.1.0",
     "revision": "ebd5f9897d55421d9bb8977664744ea903064927",

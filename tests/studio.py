@@ -31,17 +31,24 @@ with sync_playwright() as pw:
         for lang in range(2):
             page.locator("#lang").click()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    count=page.locator("#editions a").count()
+    for i in range(count):
+        edition=count+2-i
+        page.locator("#editions a").nth(i).click()
+        expected=f"https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.{edition-2}.0/FieldKit-{edition:02d}.zip"
+        page.wait_for_function("url=>document.querySelector('#bundle').href===url",arg=expected)
     search=page.locator("#search")
     search.fill("没有这样的项目 867")
     page.locator("#matches p").wait_for()
     search.press("Escape")
     assert page.locator("#matches").is_hidden()
-    for keyword,project in [("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
+    for keyword,project in [("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
         search.fill(keyword)
         page.locator("#matches a[href='#"+project+"']").wait_for()
         search.press("Enter")
         page.locator('#download[download="'+project+'.html"]').wait_for()
-    for name,ready in [("MipHarbor","#lod"),("TraceFork","#budget"),("InkRejoin","#matrix"),("StepQuilt","#range"),
+    for name,ready in [("SeekShelter","#band"),("FolioRoom","#arrivals"),("TineOrbit","#board"),("SillSky","#sky"),
+                       ("MipHarbor","#lod"),("TraceFork","#budget"),("InkRejoin","#matrix"),("StepQuilt","#range"),
                        ("CellTuck","#solution"),("TwinTreat","#moved"),("PhaseParcel","#regions .row.on"),("RiseLedger","#lower"),
                        ("MoireRail","#aInfo"),("WrapTreaty","#matrix button.active"),
                        ("PlaidSpare","#length"),("ArcWitness","#diameter"),("TapLoom","#sure"),("HemAgain","#headline"),

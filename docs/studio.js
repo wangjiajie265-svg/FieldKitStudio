@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "SeekShelter",
+    "#5233b6",
+    "#e6e0ff",
+    [
+      "片段预缓存",
+      "VIDEO",
+      "从视频样本表计算多个播放起点共用的最小预缓存，导出文件区间与本地缓存包。",
+      "把带宽改为 2.5 Mbps，比较共享缓存与分别准备的大小，再点波形添加起点。",
+    ],
+    [
+      "Shared video cache",
+      "VIDEO",
+      "Plan the smallest shared video cache for alternative playback cues and extract the selected ranges from an MP4.",
+      "Set the bandwidth to 2.5 Mbps, compare shared and separate storage and add a cue on the graph.",
+    ],
+  ],
+  [
+    "FolioRoom",
+    "#973414",
+    "#f6e8cc",
+    [
+      "藏书留位",
+      "BOOKS",
+      "为未知到货顺序预留空间，计算最少换层册数，逐步演练并打印搬书单。",
+      "点现状，查看放不下的组合，再切回新排法。点演练，按箭头逐组搬运。",
+    ],
+    [
+      "Growing bookcase",
+      "BOOKS",
+      "Keep series together, reserve space for any k incoming volumes and rehearse a minimum-move shelf plan.",
+      "Try the overflow example on the original shelves, switch to the plan and rehearse the transfers.",
+    ],
+  ],
+  [
+    "TineOrbit",
+    "#78394b",
+    "#f9dfba",
+    [
+      "环形纸带作曲",
+      "MUSIC",
+      "检查八音盒纸带首尾重复音间距，整体微调和弦并留出接缝，导出 SVG 和循环音频。",
+      "在原谱和调整后之间切换，看看第 32 格和第 1 格的重复音，再试听一个完整循环。",
+    ],
+    [
+      "Looped paper music",
+      "MUSIC",
+      "Repair repeat spacing across a music box splice while keeping chords together. Export a paper strip and a periodic WAV.",
+      "Check the repeated pitch between steps 32 and 1. Compare the original and adjusted timing by ear.",
+    ],
+  ],
+  [
+    "SillSky",
+    "#116b61",
+    "#deeee8",
+    [
+      "窗前观星计划",
+      "SKY",
+      "画出楼顶轮廓，考虑指南针误差，筛出能连续观测的时段并导出日历。",
+      "拖动白点改变楼顶轮廓，然后增加方位误差，看看还有哪些时段能持续观测 45 分钟。",
+    ],
+    [
+      "Skyline visibility",
+      "SKY",
+      "Plan a continuous observing window above an editable skyline with a bound on compass error. Export a calendar event.",
+      "Drag a white skyline point, widen the heading uncertainty and check which 45-minute windows remain.",
+    ],
+  ],
+  [
     "MipHarbor",
     "#223fcc",
     "#e3e8ff",
@@ -442,6 +510,15 @@ function render() {
   const volume = works.length / 4 + 2;
   $("volume").textContent =
     "OPEN SOURCE COLLECTION　 /　 " + String(volume - Math.floor(selected / 4)).padStart(2, "0");
+  const edition = volume - Math.floor(selected / 4);
+  const serial = String(edition).padStart(2, "0");
+  $("bundle").textContent = label("下载第 " + serial + " 辑 ZIP ↓", "Vol. " + serial + " ZIP ↓");
+  $("bundle").href =
+    "https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0." +
+    (edition - 2) +
+    ".0/FieldKit-" +
+    serial +
+    ".zip";
   $("editions").replaceChildren();
   for (let i = 0; i < works.length; i += 4) {
     const a = document.createElement("a");

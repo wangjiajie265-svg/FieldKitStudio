@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SillSky · 窗前观星计划</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #182f4b;
+  --grey: #587076;
+  --accent: #116b61;
+  --line: #d7e1e1;
+  --mono: Consolas, monospace;
+  --serif: Georgia, "Noto Serif SC", SimSun, serif;
+}
+body {
+  margin: 0 auto;
+  width: min(1310px, 94%);
+  font:
+    14px/1.6 system-ui,
+    "Microsoft YaHei",
+    sans-serif;
+  background: #f2f5f3;
+  color: var(--ink);
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+input:not([type="range"]) {
+  background: white;
+  min-height: 39px;
+  border: 1px solid #ccd9db;
+  border-radius: 8px;
+  padding: 0 15px;
+}
+button,
+select,
+input[type="range"] {
+  cursor: pointer;
+}
+button {
+  font-weight: 600;
+}
+button.dark {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+button:enabled:hover,
+select:hover {
+  border-color: var(--accent);
+  box-shadow: 0 1px 5px #18303823;
+}
+button.dark:enabled:hover {
+  background: var(--accent);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #c37d26;
+  outline-offset: 2px;
+}
+header,
+.logo,
+.bar,
+.heading,
+.key,
+.key span,
+#ticks,
+aside label,
+.fields,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  font:
+    700 32px/1.1 Georgia,
+    serif;
+  letter-spacing: -1.4px;
+  gap: 7px;
+}
+header > span {
+  border-left: 1px solid #b8c2cb;
+  padding-left: 14px;
+  color: var(--grey);
+}
+#demo {
+  margin-left: auto;
+  background: none;
+  border-color: transparent;
+}
+.bar,
+.heading,
+aside label,
+footer,
+#ticks {
+  justify-content: space-between;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.heading {
+  margin: 26px 0 23px;
+  flex-wrap: wrap;
+}
+.eyebrow,
+footer {
+  font: 600 12px var(--mono);
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+h1 {
+  font: 700 clamp(30px, 3vw, 43px) / 1.3 var(--serif);
+  margin-top: 7px;
+  letter-spacing: -1.5px;
+}
+p,
+small,
+footer {
+  color: var(--grey);
+  line-height: 1.7;
+}
+#site {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 20px;
+  text-align: left;
+  align-items: center;
+  padding: 9px 18px;
+}
+#site span {
+  grid-row: 1/3;
+  grid-column: 2;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--accent);
+}
+#site small {
+  font: 13px var(--mono);
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 26.2%);
+  gap: 19px;
+}
+section,
+aside,
+dialog {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 0;
+  box-shadow: 0 5px 14px #102c4204;
+}
+.window {
+  display: flex;
+  flex-direction: column;
+  background: #0d213d;
+  color: #e9f2ff;
+}
+.window .bar {
+  padding: 16px 22px;
+  flex-wrap: wrap;
+}
+.window > .bar:first-child {
+  background: #101d38;
+}
+#target {
+  font-weight: 600;
+  background: #192b4c;
+  color: white;
+  border-color: #384f73;
+  font-size: 16px;
+  max-width: 100%;
+}
+#ra {
+  font: 13px var(--mono);
+  color: #b6ccdf;
+}
+.scene {
+  position: relative;
+  flex: 1;
+  min-height: 330px;
+}
+canvas {
+  display: block;
+  width: 100%;
+}
+#sky {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.window .caption {
+  padding-block: 8px;
+  gap: 8px;
+  background: #0e2039;
+}
+.caption p {
+  margin-right: auto;
+  color: #bdd3e4;
+  font-size: 13px;
+}
+.caption button {
+  background: #18304d;
+  border-color: #354d67;
+  min-height: 31px;
+  font-size: 13px;
+  padding: 0 10px;
+}
+.track {
+  padding: 16px 22px 20px;
+  background: white;
+  color: var(--ink);
+}
+.track .bar {
+  padding: 0;
+}
+#at {
+  font: 700 21px var(--mono);
+}
+#location {
+  font-size: 13px;
+  color: var(--grey);
+}
+#timeline {
+  position: relative;
+  margin: 13px 0 5px;
+}
+#bands {
+  height: 18px;
+  border-radius: 4px;
+}
+#minute {
+  position: absolute;
+  inset: -6px 0 0 -7px;
+  width: calc(100% + 14px);
+  height: 30px;
+  appearance: none;
+  background: transparent;
+  margin: 0;
+}
+#minute::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 28px;
+  border-radius: 3px;
+  background: #163451;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px #0d224b44;
+}
+#minute::-moz-range-thumb {
+  width: 12px;
+  height: 26px;
+  background: #163451;
+  border: 2px solid white;
+}
+#ticks {
+  font: 12px var(--mono);
+  color: var(--grey);
+  gap: 2px;
+}
+.key {
+  margin-top: 13px;
+  flex-wrap: wrap;
+  gap: 19px;
+  font-size: 12px;
+  color: var(--grey);
+}
+.key span {
+  gap: 6px;
+}
+.key i {
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  background: #25867c;
+}
+.key span:nth-child(2) i {
+  background: #f6bc60;
+}
+.key span:last-child i {
+  background: #dfe6ea;
+}
+aside,
+.catalog,
+dialog {
+  padding: 23px;
+}
+aside h2 {
+  margin: 7px 0 16px;
+}
+h2 {
+  font-size: 20px;
+}
+h3 {
+  margin: 17px 0 8px;
+  font-size: 15px;
+}
+aside label {
+  margin: 14px 0 8px;
+  font-weight: 550;
+}
+output {
+  color: var(--accent);
+  font: 700 16px var(--mono);
+}
+aside input {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 0;
+}
+.pick {
+  margin: 18px 0 16px;
+  padding: 15px 16px;
+  background: #e3f1eb;
+  color: #125348;
+  border-radius: 10px;
+}
+.pick strong {
+  font-size: 13px;
+}
+.pick b {
+  font: 700 clamp(18px, 1.65vw, 24px) / 1.6 var(--mono);
+  display: block;
+  letter-spacing: -0.6px;
+}
+aside p {
+  font-size: 13px;
+}
+.pick button {
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 27px;
+  font-size: 13px;
+  margin-top: 8px;
+}
+#starts {
+  max-height: 98px;
+  overflow: auto;
+}
+#starts button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  font: 15px var(--mono);
+  margin: 0 0 6px;
+  background: #f5f8f9;
+}
+#longest {
+  margin-top: 8px;
+}
+.catalog {
+  margin-top: 18px;
+}
+.catalog .bar span {
+  font-size: 13px;
+  color: var(--grey);
+}
+#list {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+}
+#list button {
+  display: grid;
+  grid-template-columns: 47px 132px 1fr;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  padding-inline: 8px;
+  font-size: 13px;
+  border-color: transparent;
+  background: #f5f8f7;
+}
+#list b {
+  font: 700 14px var(--mono);
+}
+#list canvas {
+  height: 10px;
+  border-radius: 3px;
+}
+details {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  cursor: pointer;
+  color: var(--grey);
+}
+details p {
+  margin: 14px 0;
+  max-width: 85ch;
+}
+footer {
+  padding: 19px 0;
+}
+dialog {
+  width: min(540px, 94%);
+  max-height: 90vh;
+  color: var(--ink);
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #12203699;
+}
+dialog label {
+  font-size: 13px;
+  margin-top: 12px;
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+dialog input:not([type="range"]) {
+  width: 100%;
+  padding: 0 8px;
+  display: block;
+  font: 15px var(--mono);
+  margin: 4px 0;
+}
+dialog p {
+  font-size: 13px;
+  margin: 10px 0;
+}
+#heights {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+dialog button.dark {
+  margin-top: 17px;
+}
+#error:not(:empty),
+#bad:not(:empty),
+#badHeight:not(:empty) {
+  padding: 9px 12px;
+  background: #ffebd9;
+  color: #813822;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 1020px) {
+  .layout {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) 270px;
+  }
+  aside,
+  .catalog {
+    padding: 16px;
+  }
+  .window .bar {
+    padding-inline: 15px;
+  }
+  .track {
+    padding-inline: 15px;
+  }
+  .track .bar {
+    padding: 0;
+  }
+  #ra {
+    font-size: 12px;
+  }
+}
+@media (max-width: 820px) {
+  .layout,
+  #list {
+    grid-template-columns: 1fr;
+  }
+  .scene {
+    min-height: 320px;
+  }
+  header > span {
+    display: none;
+  }
+  .pick b {
+    font-size: 22px;
+  }
+  .key {
+    gap: 12px;
+  }
+}
+@media (max-width: 540px) {
+  header {
+    gap: 4px;
+    padding: 12px 0;
+  }
+  .logo {
+    font-size: 23px;
+    gap: 4px;
+  }
+  .logo svg {
+    width: 30px;
+    height: 30px;
+  }
+  header button {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  #save {
+    font-size: 11px;
+  }
+  .heading {
+    margin: 18px 0;
+  }
+  #site {
+    width: 100%;
+  }
+  .bar {
+    gap: 6px;
+  }
+  .scene {
+    min-height: 255px;
+  }
+  .window .bar {
+    padding-inline: 10px;
+  }
+  .caption p {
+    width: 100%;
+  }
+  .caption button {
+    flex: 1;
+  }
+  #target {
+    font-size: 14px;
+  }
+  #ticks span:nth-child(even) {
+    display: none;
+  }
+  .track {
+    padding: 14px 9px;
+  }
+  .track .bar {
+    padding: 0;
+  }
+  #location {
+    font-size: 12px;
+  }
+  #at {
+    font-size: 17px;
+  }
+  .key {
+    gap: 7px;
+    font-size: 11px;
+  }
+  .key span {
+    gap: 4px;
+  }
+  #heights {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #list button {
+    grid-template-columns: 40px 109px 1fr;
+    font-size: 12px;
+  }
+  .catalog .bar {
+    flex-wrap: wrap;
+  }
+  footer {
+    font-size: 10px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+          <path fill="#152f51" d="M4 40V19a17 17 0 0 1 34 0v21Z" />
+          <path d="M4 35 15 26 23 32 30 25 38 29V40H4Z" fill="#62a196" />
+          <path d="M22 6Q22 15 31 16Q22 16 22 26Q21 16 13 16Q21 15 22 6Z" fill="#ffe08b" /></svg
+        >SillSky
+      </div>
+      <span>窗前观星计划</span>
+      <button id="demo">恢复示例</button><button id="load">打开方案</button
+      ><button id="save" class="dark">保存方案 ↓</button>
+      <input type="file" id="file" accept=".json" hidden />
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <div class="eyebrow">HORIZON　 /　 EIGHT HOURS</div>
+          <h1>楼宇之间的观星时段</h1>
+        </div>
+        <button id="site">
+          <strong id="siteLabel"></strong><small id="coord"></small><span>编辑 ↗</span>
+        </button>
+      </div>
+      <div id="error" role="alert"></div>
+      <div class="layout">
+        <section class="window">
+          <div class="bar">
+            <select id="target" aria-label="观测目标"></select
+            ><span id="ra"></span>
+          </div>
+          <div class="scene">
+            <canvas id="sky" aria-label="八小时内的目标轨迹与可编辑地平线，正北在两端，正南在中间"></canvas>
+          </div>
+          <div class="bar caption">
+            <p>拖动白点调整楼顶轮廓</p>
+            <button id="roof">逐点编辑</button><button id="flat">平坦地平线</button>
+          </div>
+          <div class="track">
+            <div class="bar"><strong id="at"></strong><span id="location"></span></div>
+            <div id="timeline">
+              <canvas id="bands"></canvas
+              ><input id="minute" type="range" min="0" max="479" value="271" aria-label="查看时刻" />
+            </div>
+            <div id="ticks"></div>
+            <div class="key">
+              <span><i></i>计入误差仍无遮挡</span><span><i></i>仅理想方向无遮挡</span
+              ><span><i></i>有遮挡</span>
+            </div>
+          </div>
+        </section>
+        <aside>
+          <div class="eyebrow">OBSERVATION　 /　 01</div>
+          <h2>连续观测</h2>
+          <label for="length">所需时长 <output id="duration"></output></label>
+          <input id="length" type="range" min="5" max="180" step="5" value="45" />
+          <label for="heading">方位测量误差 <output id="angle"></output></label>
+          <input id="heading" type="range" min="0" max="35" step="1" value="7" />
+          <label for="buffer">额外高度余量 <output id="pad"></output></label>
+          <input id="buffer" type="range" min="0" max="10" step=".5" value="2" />
+          <div class="pick">
+            <strong>建议观测时段</strong><b id="best"></b>
+            <p id="reason"></p>
+            <div class="bar"><button id="jump">查看轨迹 →</button><button id="ics">导出日历 ↓</button></div>
+          </div>
+          <h3>可选开始时间</h3>
+          <div id="starts"></div>
+          <p id="longest"></p>
+        </aside>
+      </div>
+      <section class="catalog">
+        <div class="bar">
+          <h2>同一地点的其他目标</h2>
+          <span>横条表示无遮挡的分钟</span>
+        </div>
+        <div id="list"></div>
+      </section>
+      <details>
+        <summary>计算方法与使用限制</summary>
+        <p>
+          示例选取一个虚构的楼顶轮廓，地点、时间和轮廓均可修改。时间使用手填的固定 UTC
+          时差，跨午夜用“次日”标注。围绕真北起顺时针，每隔 15°
+          记录楼顶或树梢的高度角，点之间按直线插值。星空底纹仅作装饰。
+        </p>
+        <p>
+          只估算固定天体中心相对于地平线的几何位置。绿色时间条按每分钟中点计算，并在整分钟内保留 0.126°
+          的球面运动余量。程序会在方位误差范围内检查轮廓端点和全部折点，取最高遮挡，再加高度余量。推荐时段使连续观测中最差的一分钟仍尽量远离障碍。
+        </p>
+        <p>
+          计算使用近似岁差和格林尼治平恒星时。未计入大气折射、章动、目标视直径、光污染、天气、日月位置和建筑上方悬挑。无遮挡不等于肉眼可见。请使用自己确认的夜间时段，并预留足够测量余量。不要用于精密指向。
+        </p>
+        <p>
+          方案含手填经纬度和时间，请妥善保管。日历仅保存建议时段和目标名称，不含地点。所有计算在本地完成，无需位置权限。
+        </p>
+      </details>
+      <footer>SILLSKY　/　01<span>几何无遮挡估算 · 不含天气与天光</span></footer>
+    </main>
+    <dialog id="settings">
+      <div class="bar">
+        <h2>地点与起始时间</h2>
+        <button data-cancel>取消</button>
+      </div>
+      <label for="date">当地起始时间</label><input type="datetime-local" id="date" />
+      <div class="fields">
+        <label>纬度 °<input type="number" id="lat" step="any" /></label
+        ><label>东经 °<input type="number" id="lon" step="any" /></label
+        ><label>UTC 时差<input type="number" id="offset" step=".25" /></label>
+      </div>
+      <p>南纬和西经使用负数，UTC 时差以小时为单位。</p>
+      <h3>自定义目标 · 可选</h3>
+      <p>J2000 坐标。赤经用十进制小时，赤纬用十进制度。</p>
+      <div class="fields">
+        <label>赤经 h<input type="number" step="any" id="customRA" /></label
+        ><label>赤纬 °<input type="number" step="any" id="customDec" /></label>
+      </div>
+      <div id="bad" role="alert"></div>
+      <button class="dark" id="apply">更新观测计划</button>
+    </dialog>
+    <dialog id="mountains">
+      <div class="bar">
+        <h2>楼顶高度角</h2>
+        <button data-cancel>取消</button>
+      </div>
+      <p>方向从真北顺时针计，输入 0–90° 之间的数值。</p>
+      <div id="heights"></div>
+      <div id="badHeight" role="alert"></div>
+      <button class="dark" id="applyRoof">应用轮廓</button>
+    </dialog>
+    <script>
+      "use strict";
+const Sky = (() => {
+  const rad = Math.PI / 180;
+  const wrap = (x) => ((x % 360) + 360) % 360;
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  // Rounded J2000 catalog centers. RA in decimal hours, declination in degrees.
+  const catalog = [
+    ["M42", "猎户座大星云", 5 + 35.4 / 60, -5 - 27 / 60],
+    ["M45", "昴星团", 3 + 47 / 60, 24 + 7 / 60],
+    ["M31", "仙女座星系", 42.7 / 60, 41 + 16 / 60],
+    ["M1", "蟹状星云", 5 + 34.5 / 60, 22 + 1 / 60],
+    ["M35", "双子座疏散星团", 6 + 8.9 / 60, 24 + 20 / 60],
+    ["M44", "蜂巢星团", 8 + 40.1 / 60, 19 + 59 / 60],
+    ["M34", "英仙座疏散星团", 2 + 42 / 60, 42 + 47 / 60],
+    ["M37", "御夫座疏散星团", 5 + 52.4 / 60, 32 + 33 / 60],
+  ];
+  // Mean equator and equinox of date, three-angle precession from J2000.
+  function precess(ra, dec, ms) {
+    const T = (ms / 86400000 - 10957.5) / 36525;
+    const u = (rad * T) / 3600;
+    const zeta = u * (2306.2181 + T * (0.30188 + T * 0.017998));
+    const z = u * (2306.2181 + T * (1.09468 + T * 0.018203));
+    const theta = u * (2004.3109 - T * (0.42665 + T * 0.041833));
+    const r = ra * 15 * rad + zeta,
+      d = dec * rad;
+    const x = Math.cos(d) * Math.sin(r);
+    const y = Math.cos(theta) * Math.cos(d) * Math.cos(r) - Math.sin(theta) * Math.sin(d);
+    const h = Math.sin(theta) * Math.cos(d) * Math.cos(r) + Math.cos(theta) * Math.sin(d);
+    return { ra: wrap((Math.atan2(x, y) + z) / rad) / 15, dec: Math.asin(clamp(h)) / rad };
+  }
+  function sidereal(ms) {
+    const days = ms / 86400000,
+      mid = Math.floor(days),
+      T = (days - 10957.5) / 36525;
+    return wrap(
+      15 *
+        (6.697375 + 0.065709824279 * (mid - 10957.5) + 1.0027379 * 24 * (days - mid) + 0.0000258 * T * T),
+    );
+  }
+  function project(ha, dec, lat) {
+    const h = ha * rad,
+      d = dec * rad,
+      p = lat * rad;
+    const east = -Math.cos(d) * Math.sin(h);
+    const north = Math.sin(d) * Math.cos(p) - Math.cos(d) * Math.cos(h) * Math.sin(p);
+    const up = Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(h) * Math.cos(p);
+    return { az: wrap(Math.atan2(east, north) / rad), alt: Math.atan2(up, Math.hypot(east, north)) / rad };
+  }
+  function position(target, ms, lat, lon) {
+    const { ra, dec } = precess(target[2], target[3], ms);
+    return project(sidereal(ms) + lon - 15 * ra, dec, lat);
+  }
+  function height(roof, a) {
+    const u = (wrap(a) * roof.length) / 360,
+      j = Math.floor(u) % roof.length;
+    return roof[j] + (roof[(j + 1) % roof.length] - roof[j]) * (u - Math.floor(u));
+  }
+  // The periodic skyline is piecewise linear. Its maximum over an arc must
+  // occur at an endpoint or a knot. Allow the arc to cross north.
+  function ceiling(roof, az, radius) {
+    if (radius >= 180) return Math.max(...roof);
+    const step = 360 / roof.length;
+    let worst = Math.max(height(roof, az - radius), height(roof, az + radius));
+    for (let i = Math.ceil((az - radius) / step); i <= Math.floor((az + radius) / step); i++) {
+      worst = Math.max(worst, roof[((i % roof.length) + roof.length) % roof.length]);
+    }
+    return worst;
+  }
+  // In 30 seconds a fixed direction sweeps at most 0.126 degrees.
+  // A spherical cap also bounds the azimuth excursion away from zenith.
+  function safe(point, roof, heading, vertical, radius = 0.126) {
+    const excursion =
+      Math.abs(point.alt) + radius >= 90
+        ? 180
+        : Math.asin(clamp(Math.sin(radius * rad) / Math.cos(point.alt * rad))) / rad;
+    return point.alt - radius - vertical - ceiling(roof, point.az, heading + excursion);
+  }
+  function windows(values, length) {
+    if (!Number.isInteger(length) || length < 1 || length > values.length)
+      throw Error("观测时长超出范围。");
+    let left = 0,
+      right = 0,
+      run = 0,
+      longest = 0,
+      count = 0,
+      best = null;
+    const deque = new Int32Array(values.length),
+      intervals = [];
+    for (let j = 0; j < values.length; j++) {
+      run = values[j] > 0 ? run + 1 : 0;
+      longest = Math.max(run, longest);
+      while (left < right && values[deque[right - 1]] >= values[j]) right--;
+      deque[right++] = j;
+      const start = j - length + 1;
+      if (start < 0) continue;
+      while (deque[left] < start) left++;
+      const bottom = deque[left],
+        clearance = values[bottom];
+      if (!best || clearance > best.clearance) best = { start, bottom, clearance };
+      if (clearance > 0) {
+        count++;
+        const prev = intervals.at(-1);
+        if (prev && prev.last + 1 === start) prev.last = start;
+        else intervals.push({ first: start, last: start });
+      }
+    }
+    return { intervals, count, best, longest };
+  }
+  function paths(site, target) {
+    const { ms, lat, lon } = site;
+    if (
+      !Number.isFinite(ms) ||
+      ms < Date.UTC(2000, 0, 1) ||
+      ms >= Date.UTC(2051, 0, 1) ||
+      !Number.isFinite(lat) ||
+      lat < -89.9 ||
+      lat > 89.9 ||
+      !Number.isFinite(lon) ||
+      Math.abs(lon) > 180 ||
+      !Number.isFinite(target[2]) ||
+      target[2] < 0 ||
+      target[2] >= 24 ||
+      !Number.isFinite(target[3]) ||
+      Math.abs(target[3]) > 90
+    )
+      throw Error("请检查日期、经纬度和目标坐标，年份应在 2000–2050。");
+    return Array.from({ length: 480 }, (_, i) => position(target, ms + (i + 0.5) * 60000, lat, lon));
+  }
+  function audit(path, roof, heading, vertical, length) {
+    if (
+      roof.length !== 24 ||
+      roof.some((v) => !Number.isFinite(v) || v < 0 || v > 90) ||
+      !Number.isFinite(heading) ||
+      heading < 0 ||
+      heading > 180 ||
+      !Number.isFinite(vertical) ||
+      vertical < 0 ||
+      vertical > 30
+    )
+      throw Error("遮挡轮廓或误差参数无效。");
+    const nominal = path.map((p) => safe(p, roof, 0, 0));
+    const guarded = path.map((p) => safe(p, roof, heading, vertical));
+    return { nominal, guarded, ideal: windows(nominal, length), robust: windows(guarded, length) };
+  }
+  return {
+    catalog,
+    wrap,
+    project,
+    precess,
+    sidereal,
+    position,
+    height,
+    ceiling,
+    safe,
+    windows,
+    paths,
+    audit,
+  };
+})();
+if (typeof module !== "undefined") module.exports = Sky;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (k) => document.getElementById(k);
+const set = (k, v) => ($(k).textContent = v);
+const dateText = (ms) => new Date(ms).toISOString().slice(0, 16);
+let site,
+  roof,
+  items,
+  paths,
+  reports,
+  index = 0;
+const siteTime = () => site.ms + site.offset * 36e5;
+function clock(i, suffix = true) {
+  const d = dateText(siteTime() + i * 60000);
+  return (suffix && d.slice(0, 10) !== dateText(siteTime()).slice(0, 10) ? "次日 " : "") + d.slice(11);
+}
+function range(a, b, separator) {
+  const next = dateText(siteTime() + a * 60000).slice(0, 10) !== dateText(siteTime()).slice(0, 10);
+  return clock(a) + separator + clock(b, !next);
+}
+function refresh() {
+  items = Sky.catalog.slice();
+  if (site.custom) items.push(["USER", "自定义目标", ...site.custom]);
+  paths = items.map((t) => Sky.paths(site, t));
+  $("target").replaceChildren(...items.map(([id, name], i) => new Option(id + " · " + name, i)));
+  $("target").value = index;
+  set(
+    "coord",
+    `${site.lat.toFixed(3)}° , ${site.lon.toFixed(3)}°　UTC${site.offset >= 0 ? "+" : ""}${site.offset}`,
+  );
+  set("siteLabel", dateText(siteTime()).replace("T", " ") + " 起");
+  $("ticks").replaceChildren(
+    ...Array.from({ length: 9 }, (_, i) => {
+      const s = document.createElement("span");
+      s.textContent = clock(60 * i, false);
+      return s;
+    }),
+  );
+  solve(true);
+}
+function solve(jump = false) {
+  const heading = +$("heading").value,
+    pad = +$("buffer").value,
+    length = +$("length").value;
+  set("duration", length + " min");
+  set("angle", "±" + heading + "°");
+  set("pad", pad + "°");
+  reports = paths.map((p) => Sky.audit(p, roof, heading, pad, length));
+  display(jump);
+}
+function bands(c, r) {
+  c.width = 960;
+  c.height = 12;
+  const ctx = c.getContext("2d");
+  r.guarded.forEach((v, i) => {
+    ctx.fillStyle = v > 0 ? "#25867c" : r.nominal[i] > 0 ? "#f6bc60" : "#dfe6ea";
+    ctx.fillRect(i * 2, 0, 2, 12);
+  });
+}
+function display(jump) {
+  const t = items[index],
+    r = reports[index],
+    best = r.robust.best,
+    length = +$("length").value;
+  $("target").value = index;
+  set("ra", `RA ${t[2].toFixed(3)} h　DEC ${t[3].toFixed(2)}°`);
+  set("best", best.clearance > 0 ? range(best.start, best.start + length, " – ") : "无完整时段");
+  set(
+    "reason",
+    best.clearance > 0
+      ? `最小净空 ${best.clearance.toFixed(1)}°，出现在 ${clock(best.bottom)}。`
+      : "可尝试缩短时长，或换一个目标。",
+  );
+  set(
+    "longest",
+    `最长连续净空 ${r.robust.longest} 分钟，忽略测量误差及高度余量时为 ${r.ideal.longest} 分钟。`,
+  );
+  $("ics").hidden = $("jump").hidden = best.clearance <= 0;
+  $("starts").replaceChildren(
+    ...r.robust.intervals.map((q) => {
+      const b = document.createElement("button");
+      b.textContent = range(q.first, q.last, " 至 ");
+      b.onclick = () => {
+        $("minute").value = q.first;
+        draw();
+      };
+      return b;
+    }),
+  );
+  if (!r.robust.count) set("starts", "暂无");
+  $("list").replaceChildren(
+    ...items.flatMap(([id, name], i) => {
+      if (i === index) return [];
+      const b = document.createElement("button"),
+        tag = document.createElement("b"),
+        c = document.createElement("canvas");
+      tag.textContent = id;
+      b.append(tag, name, c);
+      bands(c, reports[i]);
+      b.onclick = () => {
+        index = i;
+        display(true);
+        $("target").scrollIntoView({ block: "nearest" });
+      };
+      b.title = "连续净空 " + reports[i].robust.longest + " 分钟";
+      return [b];
+    }),
+  );
+  bands($("bands"), r);
+  if (jump) $("minute").value = best.start;
+  draw();
+}
+function draw() {
+  if (!reports) return;
+  const i = +$("minute").value,
+    p = paths[index][i],
+    r = reports[index];
+  set("at", clock(i));
+  set(
+    "location",
+    `方位 ${p.az.toFixed(1)}°　高度 ${p.alt.toFixed(1)}°　${r.guarded[i] > 0 ? "无遮挡" : "需复核"}`,
+  );
+  const c = $("sky"),
+    W = c.clientWidth,
+    H = c.clientHeight,
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = W * dpr;
+  c.height = H * dpr;
+  const ctx = c.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const h = H - 30;
+  const x = (a) => (a * W) / 360,
+    y = (a) => h * (1 - a / 90);
+  const gradient = ctx.createLinearGradient(0, 0, 0, h);
+  ["#101d38", "#203861", "#42618a", "#bb8791", "#edb38b"].forEach((v, i) =>
+    gradient.addColorStop(i / 4, v),
+  );
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, W, H);
+  function dot(u, v, r, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(u, v, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  let seed = 109;
+  function random() {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  }
+  for (let k = 0; k < Math.round(W * 0.64); k++)
+    dot(
+      random() * W,
+      random() * h,
+      0.25 + 0.85 * random(),
+      "rgba(255,249,220," + (0.15 + 0.78 * random()) + ")",
+    );
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#ffffff22";
+  ctx.setLineDash([3, 5]);
+  ctx.font = "12px Consolas,monospace";
+  ctx.textAlign = "left";
+  for (let a = 15; a < 90; a += 15) {
+    ctx.beginPath();
+    ctx.moveTo(0, y(a));
+    ctx.lineTo(W, y(a));
+    ctx.stroke();
+    ctx.fillStyle = "#e5edffac";
+    ctx.fillText(a + "°", 9, y(a) - 4);
+  }
+  for (let a = 45; a < 360; a += 45) {
+    ctx.beginPath();
+    ctx.moveTo(x(a), 0);
+    ctx.lineTo(x(a), h);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // A continuous horizon and its widened angular envelope.
+  function ridge(f, step, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let a = 0; a <= 360; a += step) ctx.lineTo(x(a), y(f(a)));
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+  ridge((a) => Sky.ceiling(roof, a, +$("heading").value) + +$("buffer").value, 1, "#ffb77336", "#fac073ac");
+  ridge((a) => Sky.height(roof, a), 15, "#122a46", "#9bc6ce");
+  ctx.save();
+  ctx.clip();
+  // Background illustration clipped below the measured skyline.
+  for (let layer = 0; layer < 3; layer++) {
+    for (let u = -10; u < W; ) {
+      const w = 20 + Math.floor(random() * 45);
+      const top = h * (0.21 + 0.42 * random() + 0.2 * layer);
+      ctx.fillStyle = ["#193351", "#112640", "#0d2039"][layer];
+      ctx.fillRect(u, top, w, h);
+      ctx.fillRect(u + w * 0.4, top - 7, w * 0.32, 7);
+      ctx.fillRect(u + w * 0.6, top - 17, 1, 12);
+      for (let j = top + 7; j < h - 8; j += 10)
+        for (let t = u + 6; t < u + w - 6; t += 8) {
+          const col = random();
+          ctx.fillStyle = col < 0.08 ? "#fcb87e91" : col < 0.19 ? "#94abc849" : "#152b4559";
+          ctx.fillRect(t, j, 3.5, 4.5);
+        }
+      u += w + 1;
+    }
+  }
+  ctx.restore();
+  // Never draw a connecting line across the north seam.
+  function path(points, color, width, dashes, start = 1, last = points.length) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dashes);
+    ctx.beginPath();
+    for (let j = Math.max(1, start); j < Math.min(points.length, last); j++) {
+      const a = points[j - 1],
+        b = points[j];
+      if (Math.abs(a.az - b.az) > 180 || a.alt < 0 || b.alt < 0) continue;
+      ctx.moveTo(x(a.az), y(a.alt));
+      ctx.lineTo(x(b.az), y(b.alt));
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  const trajectory = paths[index];
+  path(trajectory, "#fce6ca8c", 1.6, []);
+  for (let j = 1; j < 480; j++) {
+    if (r.guarded[j] > 0) path(trajectory, "#7effd4", 2.8, [], j, j + 1);
+    else if (r.nominal[j] > 0) path(trajectory, "#ffcb75", 2.6, [], j, j + 1);
+  }
+  for (let j = 0; j < 480; j += 60) {
+    const q = trajectory[j];
+    if (q.alt < 0) continue;
+    dot(x(q.az), y(q.alt), 2.6, "#fff3d4");
+  }
+  for (let j = 0; j <= 24; j++) {
+    const a = x(j * 15),
+      b = y(roof[j % 24]);
+    dot(a, b, 5, "#10223a");
+    dot(a, b, 3.3, "#e0f4ff");
+  }
+  if (p.alt >= 0) {
+    const u = x(p.az),
+      v = y(p.alt);
+    const glow = ctx.createRadialGradient(u, v, 0, u, v, 24);
+    glow.addColorStop(0, "#fffbe9a8");
+    glow.addColorStop(1, "#fffac600");
+    dot(u, v, 24, glow);
+    dot(u, v, 6, "#112b44");
+    dot(u, v, 4.3, "#fff6c3");
+    const label = items[index][0] + "  " + clock(i);
+    ctx.font = "bold 12px Consolas,monospace";
+    const w = ctx.measureText(label).width + 20;
+    const left = Math.max(4, Math.min(W - w - 4, u - w / 2)),
+      top = v < 45 ? v + 13 : v - 38;
+    ctx.fillStyle = "#0b1e36e6";
+    ctx.beginPath();
+    ctx.roundRect(left, top, w, 24, 5);
+    ctx.fill();
+    ctx.fillStyle = "#fff3c5";
+    ctx.fillText(label, left + 10, top + 16);
+  }
+  ctx.fillStyle = "#0e2039";
+  ctx.fillRect(0, h, W, 30);
+  ctx.fillStyle = "#bad3e4";
+  ctx.font = "12px system-ui";
+  const dirs =
+    W < 520
+      ? ["北", "东", "南", "西", "北"]
+      : ["北", "东北", "东", "东南", "南", "西南", "西", "西北", "北"];
+  dirs.forEach((v, i) => {
+    ctx.textAlign = i === 0 ? "left" : i === dirs.length - 1 ? "right" : "center";
+    ctx.fillText(v, 6 + ((W - 12) * i) / (dirs.length - 1), H - 7);
+  });
+}
+let moving = null;
+function adjust(e) {
+  const b = $("sky").getBoundingClientRect();
+  if (moving === null) return;
+  roof[moving] = Math.round(Math.max(0, Math.min(90, 90 * (1 - (e.clientY - b.top) / (b.height - 30)))));
+  solve();
+}
+$("sky").onpointerdown = (e) => {
+  const b = e.target.getBoundingClientRect();
+  const j = Math.round((24 * (e.clientX - b.left)) / b.width) % 24;
+  if (Math.abs(e.clientY - b.top - (1 - roof[j] / 90) * (b.height - 30)) > 25) return;
+  e.target.setPointerCapture(e.pointerId);
+  moving = j;
+  adjust(e);
+};
+$("sky").onpointermove = adjust;
+$("sky").onpointerup = $("sky").onpointercancel = () => {
+  moving = null;
+};
+new ResizeObserver(draw).observe($("sky"));
+$("target").onchange = (e) => {
+  index = +e.target.value;
+  display(true);
+};
+$("minute").oninput = draw;
+$("jump").onclick = () => {
+  $("minute").value = reports[index].robust.best.start;
+  draw();
+};
+for (const key of ["heading", "length", "buffer"]) $(key).oninput = () => solve();
+$("flat").onclick = () => {
+  roof.fill(0);
+  solve();
+};
+$("roof").onclick = () => {
+  set("badHeight", "");
+  $("heights").replaceChildren(
+    ...roof.map((v, i) => {
+      const lab = document.createElement("label");
+      lab.textContent = i * 15 + "°";
+      const field = document.createElement("input");
+      field.type = "number";
+      field.min = 0;
+      field.max = 90;
+      field.value = v;
+      lab.append(field);
+      return lab;
+    }),
+  );
+  $("mountains").showModal();
+};
+$("applyRoof").onclick = () => {
+  const v = [...$("heights").querySelectorAll("input")].map((f) => f.valueAsNumber);
+  if (v.some((a) => !Number.isFinite(a) || a < 0 || a > 90)) {
+    set("badHeight", "请输入 0–90° 的高度。");
+    return;
+  }
+  roof = v;
+  $("mountains").close();
+  solve();
+};
+for (const b of document.querySelectorAll("[data-cancel]")) b.onclick = () => b.closest("dialog").close();
+$("site").onclick = () => {
+  set("bad", "");
+  $("date").value = dateText(siteTime());
+  for (const id of ["lat", "lon", "offset"]) $(id).value = site[id];
+  $("customRA").value = site.custom?.[0] ?? "";
+  $("customDec").value = site.custom?.[1] ?? "";
+  $("settings").showModal();
+};
+function validate(s) {
+  if (!Number.isInteger(s.offset * 4) || s.offset < -12 || s.offset > 14 || typeof s.offset !== "number")
+    throw Error("时差应为 −12 至 +14 的 0.25 小时倍数。");
+  if (s.custom && (!Array.isArray(s.custom) || s.custom.length !== 2)) throw Error("目标参数无效。");
+  Sky.paths(s, s.custom ? ["", "", ...s.custom] : Sky.catalog[0]);
+}
+$("apply").onclick = () => {
+  try {
+    const offset = $("offset").valueAsNumber;
+    const s = {
+      lat: $("lat").valueAsNumber,
+      lon: $("lon").valueAsNumber,
+      offset,
+      ms: Date.parse($("date").value + "Z") - offset * 3600000,
+    };
+    if ($("customRA").value || $("customDec").value)
+      s.custom = [$("customRA").valueAsNumber, $("customDec").valueAsNumber];
+    validate(s);
+    site = s;
+    index = s.custom ? Sky.catalog.length : Math.min(index, Sky.catalog.length - 1);
+    $("settings").close();
+    refresh();
+  } catch (e) {
+    set("bad", e.message);
+  }
+};
+function stamp(ms) {
+  return new Date(ms).toISOString().slice(0, 19).replace(/[-:]/g, "") + "Z";
+}
+$("ics").onclick = () => {
+  const best = reports[index].robust.best;
+  if (best.clearance <= 0) return;
+  const from = site.ms + 60000 * best.start,
+    to = from + 60000 * +$("length").value;
+  const target = items[index];
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//SillSky//Local Window//ZH",
+    "BEGIN:VEVENT",
+    "UID:" + stamp(from) + "-" + target[0] + "@sillsky.local",
+    "DTSTAMP:" + stamp(Date.now()),
+    "DTSTART:" + stamp(from),
+    "DTEND:" + stamp(to),
+    "SUMMARY:SillSky " + target[0] + " " + target[1],
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ];
+  const a = document.createElement("a");
+  a.download = "SillSky-" + target[0] + ".ics";
+  a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+};
+const sliders = ["heading", "buffer", "length"];
+$("save").onclick = () => {
+  const r = reports[index];
+  const data = {
+    version: 1,
+    site,
+    roof,
+    index,
+    controls: sliders.map((k) => +$(k).value),
+    target: items[index],
+    windows: r.robust,
+  };
+  const a = document.createElement("a");
+  a.download = "SillSky.json";
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+};
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 1024 ** 2) throw Error();
+    const d = JSON.parse(await f.text());
+    validate(d.site);
+    if (
+      d.version !== 1 ||
+      !Array.isArray(d.roof) ||
+      d.roof.length !== 24 ||
+      d.roof.some((v) => !Number.isFinite(v) || v < 0 || v > 90) ||
+      !Number.isInteger(d.index) ||
+      d.index < 0 ||
+      d.index >= Sky.catalog.length + (d.site.custom ? 1 : 0) ||
+      !Array.isArray(d.controls) ||
+      d.controls.length !== 3
+    )
+      throw Error();
+    sliders.forEach((k, i) => {
+      const n = d.controls[i],
+        el = $(k);
+      if (!Number.isFinite(n) || n < +el.min || n > +el.max || !Number.isInteger(n / +el.step))
+        throw Error();
+    });
+    site = d.site;
+    roof = d.roof;
+    index = d.index;
+    sliders.forEach((k, i) => ($(k).value = d.controls[i]));
+    set("error", "");
+    refresh();
+  } catch {
+    set("error", "无法载入该方案，请选择 SillSky 导出的 JSON。");
+  }
+};
+$("demo").onclick = () => {
+  site = { ms: Date.UTC(2026, 11, 15, 11, 30), offset: 8, lat: 31.2, lon: 121.5 };
+  $("length").value = 45;
+  $("buffer").value = 2;
+  $("heading").value = 7;
+  set("error", "");
+  roof = [63, 65, 62, 38, 35, 46, 48, 26, 23, 24, 39, 65, 29, 22, 39, 53, 20, 18, 39, 40, 50, 47, 58, 65];
+  index = 0;
+  refresh();
+};
+$("demo").click();
+
+    </script>
+  </body>
+</html>

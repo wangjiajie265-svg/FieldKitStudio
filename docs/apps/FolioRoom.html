@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FolioRoom · 给下一卷留个位置</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #273d31;
+  --mute: #736f60;
+  --terra: #b64124;
+  --line: #d9cfbd;
+  --paper: #f6f1e5;
+  --serif: Georgia, "Noto Serif SC", SimSun, serif;
+  --mono: Consolas, monospace;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    14px/1.65 "Segoe UI",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+  background: radial-gradient(ellipse at 30% 0, #fffaf0, transparent 70%), var(--paper);
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  font-weight: 600;
+  min-height: 38px;
+  border: 1px solid #c4bda8;
+  border-radius: 6px;
+  background: #fffcf4;
+  padding: 0 15px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button:not(:disabled):hover {
+  border-color: var(--terra);
+  color: var(--terra);
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #c95724;
+  outline-offset: 3px;
+}
+button.dark,
+button[aria-pressed="true"] {
+  color: #fffbf1;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+button.dark:hover:not(:disabled),
+button[aria-pressed="true"]:hover:not(:disabled) {
+  background: #385f4d;
+  color: white;
+}
+main,
+header {
+  margin: auto;
+  width: min(1260px, 94%);
+}
+header,
+.brand,
+.intro,
+.toolbar,
+.exports,
+.key,
+.limits,
+.metrics,
+.test,
+footer,
+.plank,
+.row,
+.series,
+.moveRow {
+  display: flex;
+  align-items: center;
+}
+header {
+  padding: 17px 0;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font: 700 31px/1 var(--serif);
+  letter-spacing: -1.3px;
+  gap: 8px;
+}
+header span {
+  padding-left: 15px;
+  border-left: 1px solid var(--line);
+  letter-spacing: 3px;
+}
+#reset {
+  margin-left: auto;
+  background: none;
+  border-color: transparent;
+}
+.intro,
+.toolbar,
+.limits,
+.test,
+footer,
+.plank,
+.moveRow {
+  justify-content: space-between;
+  gap: 12px;
+}
+.intro {
+  margin: 26px 0 25px;
+  flex-wrap: wrap;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.sign,
+.label,
+footer {
+  font: 700 12px/1.4 var(--mono);
+  letter-spacing: 1.4px;
+  color: var(--terra);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+}
+h1 {
+  font-size: clamp(33px, 3.5vw, 51px);
+  line-height: 1.25;
+  letter-spacing: -1.8px;
+  margin: 6px 0;
+}
+h1 span {
+  color: var(--terra);
+}
+p {
+  color: var(--mute);
+  line-height: 1.8;
+}
+.exports {
+  gap: 10px;
+}
+.exports button {
+  min-height: 43px;
+  padding: 0 20px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 328px;
+  gap: 24px;
+}
+.collection {
+  min-width: 0;
+}
+.toolbar {
+  margin-bottom: 14px;
+}
+#views {
+  display: flex;
+  gap: 4px;
+  background: #e7dfcf;
+  border-radius: 7px;
+  padding: 4px;
+}
+#views button {
+  min-height: 32px;
+  padding: 0 20px;
+}
+#views button[aria-pressed="false"] {
+  border: 0;
+  background: none;
+}
+.key {
+  font-size: 13px;
+  color: var(--mute);
+  gap: 18px;
+}
+.key i {
+  display: inline-block;
+  margin-right: 7px;
+  width: 12px;
+  height: 12px;
+  background: #f4b755;
+  vertical-align: -1px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+}
+.key span + span i {
+  background: #a3be84;
+  clip-path: none;
+  border: 1px dashed var(--ink);
+}
+#case {
+  padding: 15px 17px 11px;
+  border-radius: 9px 9px 4px 4px;
+  background:
+    repeating-linear-gradient(0deg, #3615010b 0 1px, transparent 2px 5px),
+    linear-gradient(95deg, #a5673e, #c68955 12%, #ab7046 54%, #c48656);
+  box-shadow:
+    inset 0 3px #f9c18a88,
+    0 6px #805235,
+    0 14px 20px #42200d26;
+}
+.bay {
+  background:
+    linear-gradient(#33190955, #42180411 45%, #260d0344),
+    repeating-linear-gradient(90deg, #b78155 0 3px, #b37f54 4px 7px);
+  box-shadow: inset 0 6px 20px #3717018c;
+}
+.row {
+  align-items: flex-end;
+  height: 131px;
+  position: relative;
+  padding-top: 10px;
+  overflow: hidden;
+}
+.plank {
+  position: relative;
+  z-index: 2;
+  min-height: 26px;
+  background: linear-gradient(180deg, #deae76 0, #c28752 14%, #b17344 90%, #8b502b 100%);
+  box-shadow:
+    0 6px 10px #230c0259,
+    inset 0 2px #fae2b366;
+  color: #34210f;
+  padding: 0 10px;
+  font: 600 12px var(--mono);
+}
+.plank span:first-child {
+  letter-spacing: 1px;
+}
+.plank .bad {
+  background: #892d18;
+  color: #fff7d4;
+  padding: 3px 7px;
+}
+.plank span:last-child {
+  font-family: system-ui;
+  font-size: 12px;
+}
+.series {
+  flex: none;
+  align-items: flex-end;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.series:hover:not(:disabled),
+.series[aria-pressed="true"],
+.series[aria-pressed="true"]:hover {
+  background: none;
+  filter: brightness(1.12);
+}
+.series[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  inset: -4px 1px 0;
+  border: 2px solid #ffedb6;
+  border-bottom: 0;
+}
+.series.moving:before {
+  content: "";
+  position: absolute;
+  width: min(13px, 33%);
+  height: 23px;
+  right: 12%;
+  top: -4px;
+  background: #ffc253;
+  box-shadow: 1px 2px 4px #0003;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  z-index: 1;
+}
+.spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    inset 0 2px #fff6,
+    inset 1px 0 #0005,
+    inset -2px 0 #21130955,
+    inset 0 -4px #160b002b,
+    2px -2px 4px #331d0c22;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, #0002, #fff2 24%, #fff0 60%, #0003), var(--bg);
+  color: var(--fg);
+}
+.spine:before {
+  position: absolute;
+  top: 8%;
+  height: 3%;
+  width: 100%;
+  content: "";
+  border-block: 1px solid currentColor;
+  opacity: 0.6;
+}
+.spine em {
+  position: absolute;
+  top: 17%;
+  writing-mode: vertical-rl;
+  font: 600 12px/1 var(--serif);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.spine b {
+  font: 500 10px/1 var(--mono);
+  padding: 3px 0 6px;
+  width: 100%;
+  border-top: 1px solid currentColor;
+}
+.spine .stamp {
+  display: block;
+  height: 7px;
+  width: 7px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
+}
+.arrived {
+  flex: none;
+  height: 84%;
+  border: 1px dashed #314c22;
+  background: repeating-linear-gradient(135deg, #c6dda8 0 5px, #adc793 6px 9px);
+}
+.block {
+  position: absolute;
+  right: 0;
+  inset-block: 0;
+  background: #30170652;
+  border-left: 3px solid #d59c62;
+}
+#inspect {
+  color: var(--mute);
+  margin: 22px 0 0;
+  padding: 3px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#inspect b {
+  font-family: var(--serif);
+  font-size: 18px;
+  margin-right: 14px;
+  color: var(--ink);
+}
+aside,
+.move,
+dialog {
+  background: #fffcf4;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 23px;
+}
+h2 {
+  margin: 8px 0 12px;
+  font-size: 25px;
+}
+h2 output {
+  font: 700 35px var(--serif);
+  color: var(--terra);
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--terra);
+  cursor: pointer;
+  margin: 7px 0 0;
+}
+.limits {
+  font: 13px var(--mono);
+  color: var(--mute);
+}
+.metrics {
+  margin: 20px 0 11px;
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+}
+.metrics div {
+  flex: 1;
+  font-size: 13px;
+  color: var(--mute);
+}
+.metrics div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+.metrics b {
+  display: block;
+  font: 700 24px/1.4 var(--serif);
+  color: var(--ink);
+}
+.division {
+  height: 1px;
+  background: var(--line);
+  margin: 20px 0;
+}
+h3 {
+  font-size: 21px;
+  margin: 6px 0;
+}
+aside p {
+  font-size: 13px;
+}
+#sim {
+  min-height: 48px;
+}
+#sim.bad,
+#summary.bad {
+  color: #a03620;
+}
+.test {
+  margin: 14px 0 11px;
+}
+.test button {
+  font-size: 13px;
+  padding: 0 10px;
+  min-height: 34px;
+}
+#example {
+  flex: 1;
+  background: #f0e2ca;
+  border-color: #e4d6bd;
+}
+#orders {
+  display: grid;
+  gap: 5px;
+  max-height: 228px;
+  overflow: auto;
+  padding-right: 4px;
+}
+#orders button {
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 9px;
+  font-size: 13px;
+  font-weight: 500;
+  border-color: var(--line);
+  min-height: 34px;
+  gap: 5px;
+}
+#orders button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#orders b {
+  font: 13px var(--mono);
+  white-space: nowrap;
+}
+.move {
+  margin: 22px 0;
+}
+.moveRow {
+  border-top: 1px solid var(--line);
+  padding: 13px 3px;
+  flex-wrap: wrap;
+}
+.moveRow strong {
+  flex: 1;
+  min-width: 110px;
+  overflow-wrap: anywhere;
+}
+.moveRow span {
+  font: 14px var(--mono);
+}
+.moveRow span:last-child {
+  min-width: 135px;
+  text-align: right;
+  color: var(--mute);
+}
+#inventory {
+  display: none;
+}
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 5px 0 18px;
+}
+summary {
+  color: var(--mute);
+  cursor: pointer;
+}
+details p {
+  margin: 14px 0;
+  max-width: 82ch;
+}
+footer {
+  color: var(--mute);
+  padding: 19px 0;
+}
+dialog {
+  width: min(590px, 96%);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #1e211f99;
+}
+dialog label {
+  display: block;
+  font-weight: 650;
+  margin: 12px 0 4px;
+}
+input[type="text"],
+textarea {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #c2bfae;
+  background: white;
+  font: 15px/1.7 var(--mono);
+}
+textarea {
+  resize: vertical;
+  min-height: min(42vh, 370px);
+  margin: 10px 0;
+}
+#error {
+  color: var(--terra);
+  margin-bottom: 8px;
+}
+@media (max-width: 1050px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 14px;
+  }
+  aside,
+  .move {
+    padding: 17px;
+  }
+  .spine em {
+    font-size: 10px;
+  }
+  .spine b {
+    font-size: 9px;
+  }
+  #case {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .row {
+    height: 123px;
+  }
+  .collection {
+    overflow: hidden;
+  }
+  .exports {
+    width: 100%;
+  }
+  .exports button {
+    flex: 1;
+  }
+  #orders {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metrics div {
+    text-align: center;
+  }
+  .metrics div + div {
+    padding-left: 0;
+  }
+  .intro {
+    margin: 16px 0;
+  }
+  .key {
+    gap: 8px;
+  }
+  .test button {
+    padding: 0 15px;
+  }
+}
+@media (max-width: 560px) {
+  header {
+    padding: 12px 0;
+    gap: 5px;
+  }
+  header span {
+    display: none;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  header button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  h1 {
+    font-size: 31px;
+  }
+  .exports button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .key {
+    font-size: 11px;
+  }
+  .key i {
+    margin-right: 3px;
+    width: 10px;
+    height: 10px;
+  }
+  #views button {
+    padding: 0 8px;
+    font-size: 12px;
+    min-height: 29px;
+  }
+  .toolbar {
+    gap: 5px;
+  }
+  #case {
+    padding: 8px 7px;
+  }
+  .row {
+    height: 93px;
+  }
+  .spine em {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .spine b {
+    font-size: 7px;
+    padding: 2px 0 5px;
+  }
+  .spine .stamp {
+    height: 4px;
+    width: 4px;
+  }
+  .series.moving:before {
+    height: 16px;
+  }
+  .plank,
+  .plank span:last-child {
+    font-size: 10px;
+    min-height: 20px;
+    line-height: 20px;
+  }
+  .plank {
+    padding: 0 5px;
+  }
+  .moveRow span:last-child {
+    min-width: 102px;
+  }
+  #orders {
+    grid-template-columns: 1fr;
+  }
+  footer {
+    font-size: 10px;
+  }
+}
+@media print {
+  body {
+    color: #111;
+    background: white;
+    width: 100%;
+  }
+  main {
+    width: 100%;
+  }
+  header,
+  .intro,
+  .grid,
+  details,
+  footer {
+    display: none;
+  }
+  .move {
+    padding: 0;
+    background: white;
+    border: 0;
+  }
+  #inventory {
+    display: block;
+  }
+  #inventory p,
+  .moveRow {
+    break-inside: avoid;
+  }
+  #inventory p {
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+  }
+  .moveRow span:last-child,
+  p {
+    color: #333;
+  }
+  @page {
+    margin: 16mm;
+  }
+}
+
+#walk .toolbar {
+  padding: 9px;
+  background: #ede2cd;
+  border-radius: 6px;
+  text-align: center;
+}
+#instruction {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  #views button {
+    padding: 0 6px;
+  }
+  .key {
+    flex-wrap: wrap;
+    gap: 3px;
+    justify-content: flex-end;
+  }
+  .key span {
+    white-space: nowrap;
+  }
+  .collection .toolbar {
+    gap: 5px;
+  }
+  #views {
+    flex-shrink: 0;
+  }
+  .row {
+    height: 104px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="37" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="2" y="4" width="8" height="32" rx="1" fill="#c84424" />
+          <rect x="13" y="9" width="8" height="27" rx="1" fill="#203e33" />
+          <path d="M22 6 30 4 38 34 30 36Z" fill="#c18b36" />
+          <path d="M3 10H9M3 14H9M14 30H20" stroke="#fff8db" /></svg
+        >FolioRoom
+      </div>
+      <span>藏书留位</span> <button id="reset">书房示例</button
+      ><button class="dark" id="edit">录入藏书</button>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <div class="sign">THE GROWING LIBRARY</div>
+          <h1>给下一卷<span>留个位置。</span></h1>
+          <p>保持系列顺序，预留新卷空间，尽量少搬已有的书。</p>
+        </div>
+        <div class="exports">
+          <button id="save">保存排架方案 ↓</button><button id="print" class="dark">打印搬书单</button>
+        </div>
+      </div>
+      <div class="grid">
+        <section class="collection">
+          <div class="toolbar">
+            <div id="views">
+              <button id="before">现状</button><button id="after">新排法</button
+              ><button id="play">演练</button>
+            </div>
+            <div class="key">
+              <span><i></i>换层系列</span><span><i></i>模拟新卷</span>
+            </div>
+          </div>
+          <div id="walk" hidden>
+            <div class="toolbar">
+              <button id="prev" aria-label="上一步">←</button><span id="instruction"></span
+              ><button id="next" aria-label="下一步">→</button>
+            </div>
+          </div>
+          <div id="case"></div>
+          <div id="inspect"></div>
+        </section>
+        <aside>
+          <div class="label">01　/　到书计划</div>
+          <h2>任意 <output id="k"></output> 册先到</h2>
+          <input type="range" min="0" max="10" id="arrivals" aria-label="要预留的新卷数量" />
+          <div class="limits"><span>0 册</span><span id="pending"></span></div>
+          <div class="metrics">
+            <div>最少换层<b id="moved"></b></div>
+            <div>最多可保证<b id="maximum"></b></div>
+          </div>
+          <p id="summary"></p>
+          <div class="division"></div>
+          <div class="label">02　/　试放新卷</div>
+          <h3>先到哪些书？</h3>
+          <p id="sim"></p>
+          <div class="test">
+            <button id="example">查看放不下的组合</button><button id="clear">清空</button>
+          </div>
+          <div id="orders"></div>
+        </aside>
+      </div>
+      <section class="move">
+        <div class="label">03　/　搬书单</div>
+        <h2 id="moveTitle"></h2>
+        <p id="printSummary"></p>
+        <div id="moves"></div>
+        <div id="inventory"></div>
+      </section>
+      <details>
+        <summary>计算依据与使用说明</summary>
+        <p>
+          先量每层实际可用的净宽，扣掉书立与取书所需余量。把书按当前排架顺序分成不可拆的系列，依次录入名称、当前层号、册数、整组总宽和待到新卷厚度。所有尺寸均为整数毫米。假设每册新卷可紧靠所属系列，同一层允许左右挪动。
+        </p>
+        <p>
+          “任意 k 册”指待到清单中任何不超过 k 册的组合。对每一层，只需检查归属该层的 k
+          册最厚新书能否同时放下。所有层都能通过才算有保证。试放新卷只改变预览，正式搬书单始终按完整待到清单计算。
+        </p>
+        <p>
+          程序先最小化需要换层的现有册数，再最小化搬动总宽，最后最小化各层扣除最坏预留量后剩余宽度的平方和。未计算书高、书架承重、横放与叠放，搬运顺序先处理向上换层的系列，再处理向下换层的系列。原架能容纳现有藏书时，按此顺序逐组搬运，无需临时周转层。每个系列最多绘制八个代表书脊，组宽按实测总宽等比显示。
+        </p>
+      </details>
+      <footer>FOLIOROOM　/　01<span>本地计算　·　书目不会上传</span></footer>
+    </main>
+    <dialog id="editor">
+      <div class="toolbar">
+        <h2>录入书架与藏书</h2>
+        <button id="cancel">取消</button>
+      </div>
+      <label for="widths">各层净宽，从上到下，单位毫米</label><input type="text" id="widths" />
+      <label for="csv">系列名，当前层，册数，已有总宽，新卷厚度</label>
+      <p>每行一个系列，待到多卷用 + 分隔，没有填 0。层号从 1 开始。</p>
+      <textarea id="csv" spellcheck="false"></textarea>
+      <div id="error" role="alert"></div>
+      <div class="toolbar">
+        <button id="load">载入方案 JSON</button><button class="dark" id="apply">更新书架</button>
+      </div>
+      <input type="file" id="file" accept=".json" hidden />
+    </dialog>
+    <script>
+      "use strict";
+const Folio = (() => {
+  function read(input, lengths) {
+    function number(s, max, zero = false) {
+      if (!/^\d+$/.test(s) || +s > max || +s < (zero ? 0 : 1)) throw Error("宽度和册数应为有效正整数。");
+      return +s;
+    }
+    const capacities = lengths.split(/[,，]/).map((t) => number(t.trim(), 4000));
+    if (capacities.length > 12) throw Error("最多 12 层书架。");
+    const lines = input
+      .trim()
+      .split(/\r?\n/)
+      .filter((t) => t.trim());
+    if (lines.length > 72 || !lines.length) throw Error("请输入 1–72 个系列。");
+    const titles = new Set(),
+      orders = [];
+    let last = 0;
+    const series = lines.map((s, i) => {
+      try {
+        const parts = s.split(/[,，]/).map((t) => t.trim());
+        const [name, shelf, n, mm, newcomers] = parts;
+        if (!name || name.length > 30 || titles.has(name) || parts.length !== 5)
+          throw Error("系列名重复或列数有误。");
+        const old = number(shelf, capacities.length) - 1;
+        if (old < last) throw Error("请按当前架层从上到下填写。");
+        titles.add(name);
+        last = old;
+        const count = number(n, 120),
+          size = number(mm, 4000);
+        const pending =
+          !newcomers || newcomers === "0" ? [] : newcomers.split("+").map((t) => number(t.trim(), 1000));
+        for (const width of pending) orders.push({ width, i, id: orders.length });
+        return { name, old, count, size, pending };
+      } catch (e) {
+        throw Error(`第 ${i + 1} 行：${e.message}`);
+      }
+    });
+    if (orders.length > 64) throw Error("最多支持 64 册待到新书。");
+    return { series, capacities, orders };
+  }
+  const sum = (a) => a.reduce((v, x) => v + x, 0);
+  function moveOrder(a, b) {
+    const x = a.to < a.from,
+      y = b.to < b.from;
+    return x === y ? (x ? a.i - b.i : b.i - a.i) : x ? -1 : 1;
+  }
+  function prepare(input) {
+    const { series, capacities, orders } = input;
+    const n = series.length;
+    // Cumulative sums of descending additions for every contiguous interval.
+    const blocks = Array.from({ length: n + 1 }, (_, lo) => {
+      let mm = 0,
+        added = [];
+      const out = [];
+      out[lo] = { mm, top: [0] };
+      for (let hi = lo + 1; hi <= n; hi++) {
+        const row = series[hi - 1];
+        mm += row.size;
+        added.push(...row.pending);
+        added.sort((a, b) => b - a);
+        const top = [0];
+        for (const a of added) top.push(top.at(-1) + a);
+        out[hi] = { mm, top };
+      }
+      return out;
+    });
+    const moved = capacities.map((_, j) => {
+      const book = [0],
+        mm = [0];
+      for (const q of series) {
+        book.push(book.at(-1) + (q.old === j ? 0 : q.count));
+        mm.push(mm.at(-1) + (q.old === j ? 0 : q.size));
+      }
+      return { book, mm };
+    });
+    function need(lo, hi, k) {
+      const b = blocks[lo][hi];
+      return b.mm + b.top[Math.min(k, b.top.length - 1)];
+    }
+    // Minimum uniform extension needed across all shelves for any partition.
+    function extra(k) {
+      let dp = new Float64Array(n + 1).fill(Infinity);
+      dp[0] = 0;
+      for (const cap of capacities) {
+        const next = new Float64Array(n + 1).fill(Infinity);
+        for (let lo = 0; lo <= n; lo++)
+          if (dp[lo] !== Infinity) {
+            for (let hi = lo; hi <= n; hi++)
+              next[hi] = Math.min(next[hi], Math.max(dp[lo], need(lo, hi, k) - cap));
+          }
+        dp = next;
+      }
+      return dp[n];
+    }
+    function describe(cuts) {
+      const assignments = [],
+        moves = [];
+      let lo = 0,
+        limit = orders.length,
+        witness = null;
+      const shelves = cuts.map((hi, j) => {
+        const pending = orders
+          .filter((q) => q.i >= lo && q.i < hi)
+          .sort((a, b) => b.width - a.width || a.id - b.id);
+        const used = blocks[lo][hi].mm,
+          free = capacities[j] - used;
+        let room = free,
+          valid = free < 0 ? -1 : 0;
+        for (const q of pending) {
+          room -= q.width;
+          if (room < 0) break;
+          valid++;
+        }
+        if (valid < pending.length && valid < limit) {
+          limit = valid;
+          const arrivals = pending.slice(0, valid + 1);
+          witness = { j, arrivals, over: sum(arrivals.map((q) => q.width)) - free };
+        }
+        const out = { lo, hi, used, free, pending, capacity: capacities[j] };
+        for (let i = lo; i < hi; i++) {
+          assignments.push(j);
+          if (series[i].old !== j)
+            moves.push({ i, from: series[i].old, to: j, count: series[i].count, mm: series[i].size });
+        }
+        lo = hi;
+        return out;
+      });
+      // A move to an earlier shelf processes titles left-to-right. A move
+      // to a later shelf processes them right-to-left. The destination then
+      // contains only titles that also belong there in the final layout.
+      moves.sort(moveOrder);
+      return {
+        shelves,
+        assignments,
+        moves,
+        limit,
+        witness,
+        books: sum(moves.map((q) => q.count)),
+        movedMM: sum(moves.map((q) => q.mm)),
+      };
+    }
+    const original = describe(capacities.map((_, j) => series.filter((q) => q.old <= j).length));
+    function plan(k) {
+      if (!Number.isInteger(k) || k < 0 || k > orders.length) throw Error("新卷数量超出范围。");
+      let dp = Array(n + 1).fill(null);
+      dp[0] = { books: 0, mm: 0, imbalance: 0, cuts: [] };
+      for (let j = 0; j < capacities.length; j++) {
+        const next = Array(n + 1).fill(null),
+          c = moved[j];
+        for (let lo = 0; lo <= n; lo++)
+          if (dp[lo]) {
+            for (let hi = lo; hi <= n; hi++) {
+              const spare = capacities[j] - need(lo, hi, k);
+              if (spare < 0) break;
+              const prev = dp[lo],
+                old = next[hi],
+                books = prev.books + c.book[hi] - c.book[lo],
+                mm = prev.mm + c.mm[hi] - c.mm[lo];
+              const imbalance = prev.imbalance + spare * spare;
+              if (
+                !old ||
+                books < old.books ||
+                (books === old.books && (mm < old.mm || (mm === old.mm && imbalance < old.imbalance)))
+              ) {
+                next[hi] = { books, mm, imbalance, cuts: [...prev.cuts, hi] };
+              }
+            }
+          }
+        dp = next;
+      }
+      if (!dp[n]) return { ok: false, k, extra: extra(k) };
+      const result = describe(dp[n].cuts);
+      return { ok: true, k, ...result, imbalance: dp[n].imbalance };
+    }
+    let lo = -1,
+      hi = orders.length + 1;
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (extra(mid) === 0) lo = mid;
+      else hi = mid;
+    }
+    function stage(result, step) {
+      if (!result.ok || !Number.isInteger(step) || step < 0 || step > result.moves.length)
+        throw Error("搬书步骤有误。");
+      const places = series.map((q) => q.old);
+      for (const m of result.moves.slice(0, step)) places[m.i] = m.to;
+      if (places.some((j, i) => i && places[i - 1] > j)) throw Error("搬运顺序有误。");
+      return describe(capacities.map((_, j) => places.filter((v) => v <= j).length));
+    }
+    return { original, max: lo, plan, extra, need, stage };
+  }
+  function simulate(layout, ids) {
+    const chosen = new Set(ids);
+    return layout.shelves.map((s) => {
+      const used = sum(s.pending.filter((q) => chosen.has(q.id)).map((q) => q.width));
+      return { used, remaining: s.free - used };
+    });
+  }
+  return { read, prepare, simulate, sum, moveOrder };
+})();
+if (typeof module !== "undefined") module.exports = Folio;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const set = (id, v) => ($(id).textContent = v);
+const make = (tag, text) => {
+  const d = document.createElement(tag);
+  d.textContent = text;
+  return d;
+};
+const sample = `北岸来信,1,3,82,21
+小城声景,1,4,106,32+26
+漫游手记,1,2,55,0
+风物志,1,3,84,23
+木版年鉴,1,3,91,39
+岛屿列车,2,2,54,18
+花市笔记,2,3,73,29
+日落图鉴,2,4,112,0
+看山集,2,3,88,25
+钟楼以西,2,3,73,19
+古物小史,3,2,51,25
+行星札记,3,4,105,28
+山雀日历,3,3,80,21
+造物录,3,3,73,27
+旧港地图,3,3,78,24
+雨中车站,4,3,86,0
+小径与诗,4,2,44,18
+蓝色剧场,4,3,81,21
+晴天画报,4,3,84,24`;
+const palette = [
+  "#a93c25",
+  "#36504a",
+  "#366084",
+  "#d7aa61",
+  "#544265",
+  "#a26334",
+  "#28605f",
+  "#a64339",
+  "#3f5360",
+  "#b99a61",
+  "#ce7842",
+  "#294231",
+  "#963c52",
+  "#475e7c",
+  "#c6502c",
+  "#295951",
+  "#ad8050",
+  "#444465",
+  "#855137",
+];
+let step = null;
+let bookcase,
+  engine,
+  best,
+  layout,
+  catalog,
+  widths,
+  showPlan = true,
+  chosen = 0,
+  simulated = new Set(),
+  loadedK = null;
+function load(text, limits, k) {
+  const source = Folio.read(text, limits),
+    solver = Folio.prepare(source);
+  bookcase = source;
+  engine = solver;
+  catalog = text;
+  widths = limits;
+  $("arrivals").max = bookcase.orders.length;
+  $("arrivals").value = Math.min(bookcase.orders.length, k);
+  $("arrivals").disabled = !bookcase.orders.length;
+  set("pending", "待到 " + bookcase.orders.length + " 册");
+  chosen = 0;
+  simulated.clear();
+  compute();
+}
+function compute() {
+  const k = +$("arrivals").value;
+  step = null;
+  best = engine.plan(k);
+  showPlan = best.ok;
+  set("k", k);
+  set("moved", best.ok ? best.books + " 册" : "无解");
+  set("maximum", engine.max < 0 ? "放不下" : engine.max + " 册");
+  $("summary").className = best.ok ? "" : "bad";
+  $("play").disabled = !best.ok || !best.moves.length || engine.original.limit < 0;
+  set(
+    "summary",
+    best.ok
+      ? `共 ${bookcase.series.length} 个系列，换层 ${best.moves.length} 组。现状${engine.original.limit < 0 ? "已有超宽" : engine.original.limit === 0 ? "无法保证任意一册都能放下" : "可保证任意 " + engine.original.limit + " 册到货"}。`
+      : `当前条件无解，正显示原架。每层同时加宽至少 ${best.extra} mm 才可行，或降低目标。`,
+  );
+  $("after").disabled = $("print").disabled = !best.ok;
+  moveList();
+  render();
+}
+function moveList() {
+  set("moveTitle", best.ok ? `跨层移动 ${best.books} 册 · 共 ${best.movedMM} mm` : "没有可执行的排架方案");
+  $("moves").replaceChildren();
+  $("inventory").replaceChildren();
+  set(
+    "printSummary",
+    !best.ok ? "可先降低待到册数。" : `本单按新排法，保证任意 ${best.k} 册到货。同层可左右移动。`,
+  );
+  if (!best.ok) return;
+  if (!best.moves.length) $("moves").append(make("p", "维持目前排架即可。"));
+  for (const [ix, m] of best.moves.entries()) {
+    const row = document.createElement("div");
+    row.className = "moveRow";
+    row.append(
+      make("strong", String(ix + 1).padStart(2, "0") + "　" + bookcase.series[m.i].name),
+      make("span", `第 ${m.from + 1} 层 → 第 ${m.to + 1} 层`),
+      make("span", `${m.count} 册 / ${m.mm} mm`),
+    );
+    $("moves").append(row);
+  }
+  $("inventory").append(make("h2", "各层最终顺序"));
+  for (const [j, s] of best.shelves.entries()) {
+    const names =
+      bookcase.series
+        .slice(s.lo, s.hi)
+        .map((q) => q.name)
+        .join("、") || "空层";
+    const reserve = engine.need(s.lo, s.hi, best.k) - s.used;
+    $("inventory").append(
+      make(
+        "p",
+        `第 ${j + 1} 层（净宽 ${s.capacity} mm，空余 ${s.free} mm，需预留 ${reserve} mm）　${names}`,
+      ),
+    );
+  }
+}
+function inspect() {
+  const q = bookcase.series[chosen];
+  if (!q) return;
+  for (const b of document.querySelectorAll(".series"))
+    b.setAttribute("aria-pressed", +b.dataset.i === chosen);
+  $("inspect").replaceChildren(
+    make("b", q.name),
+    `第 ${layout.assignments[chosen] + 1} 层　${q.count} 册 / ${q.size} mm　·　` +
+      (q.pending.length ? "待到 " + q.pending.join(" + ") + " mm" : "暂无新卷"),
+  );
+}
+function spine(i, maxWidth) {
+  const item = bookcase.series[i],
+    moving = item.old !== layout.assignments[i];
+  const b = document.createElement("button");
+  b.className = "series" + (moving ? " moving" : "");
+  b.setAttribute("aria-label", item.name + "，" + item.count + " 册");
+  b.title = item.name + " · " + item.size + " mm";
+  b.style.width = (100 * item.size) / maxWidth + "%";
+  b.style.height = 74 + ((i * 13 + 11) % 23) + "%";
+  b.style.setProperty("--bg", palette[i % palette.length]);
+  b.style.setProperty("--fg", [3, 9].includes(i % palette.length) ? "#362811" : "#fff0c8");
+  b.dataset.i = i;
+  const visible = Math.min(item.count, 8);
+  for (let n = 0; n < visible; n++) {
+    const cover = document.createElement("div");
+    cover.className = "spine";
+    if (!n) cover.append(make("em", item.name.slice(0, 5)));
+    else cover.append(make("i", ""));
+    if (n) cover.firstChild.className = "stamp";
+    cover.append(make("b", n === visible - 1 && item.count > visible ? "…" : String(n + 1)));
+    b.append(cover);
+  }
+  b.onclick = () => {
+    chosen = i;
+    inspect();
+  };
+  return b;
+}
+function draw() {
+  const max = Math.max(...bookcase.capacities),
+    fills = Folio.simulate(layout, simulated);
+  const firstOver = fills.findIndex((q) => q.remaining < 0);
+  const count = simulated.size;
+  const caption =
+    firstOver >= 0
+      ? `第 ${firstOver + 1} 层超出 ${-fills[firstOver].remaining} mm。`
+      : layout.limit === 0 && bookcase.orders.length
+        ? "存在首册就放不下的情况。"
+        : `当前排法可保证任意 ${layout.limit} 册到货。`;
+  set("sim", `已试放 ${count} 册。` + caption);
+  $("sim").className = firstOver >= 0 ? "bad" : "";
+  $("case").replaceChildren(
+    ...layout.shelves.map((s, j) => {
+      const shelf = document.createElement("div");
+      shelf.className = "bay";
+      const books = document.createElement("div");
+      books.className = "row";
+      const bar = document.createElement("div");
+      bar.className = "plank";
+      const free = fills[j].remaining;
+      bar.append(
+        make("span", `${String(j + 1).padStart(2, "0")}　/　${s.capacity} mm`),
+        make("span", free < 0 ? `超出 ${-free} mm` : `余 ${free} mm`),
+      );
+      if (free < 0) bar.lastChild.className = "bad";
+      for (let i = s.lo; i < s.hi; i++) {
+        books.append(spine(i, max));
+        for (const o of bookcase.orders)
+          if (o.i === i && simulated.has(o.id)) {
+            const added = document.createElement("div");
+            added.className = "arrived";
+            added.style.width = (100 * o.width) / max + "%";
+            added.title = bookcase.series[i].name + " · " + o.width + " mm 新卷";
+            books.append(added);
+          }
+      }
+      if (s.capacity < max) {
+        const block = document.createElement("div");
+        block.className = "block";
+        block.style.width = (100 * (max - s.capacity)) / max + "%";
+        books.append(block);
+      }
+      shelf.append(books, bar);
+      return shelf;
+    }),
+  );
+  for (const b of $("orders").children) b.setAttribute("aria-pressed", simulated.has(+b.dataset.id));
+  $("clear").disabled = !simulated.size;
+  inspect();
+}
+function render() {
+  layout = step === null ? (showPlan ? best : engine.original) : engine.stage(best, step);
+  $("walk").hidden = step === null;
+  $("play").setAttribute("aria-pressed", step !== null);
+  if (step !== null) {
+    $("prev").disabled = step === 0;
+    $("next").disabled = step === best.moves.length;
+    let note = "原始书架，点击右箭头开始。";
+    if (step) {
+      const m = best.moves[step - 1];
+      chosen = m.i;
+      note = bookcase.series[m.i].name + "　" + (m.from + 1) + " 层 → " + (m.to + 1) + " 层";
+    }
+    set("instruction", step + " / " + best.moves.length + "　" + note);
+  }
+  $("before").setAttribute("aria-pressed", step === null && !showPlan);
+  $("after").setAttribute("aria-pressed", step === null && showPlan);
+  set("example", layout.witness ? "查看放不下的组合" : "试放全部新卷");
+  $("example").disabled = !bookcase.orders.length || layout.limit < 0;
+  $("orders").replaceChildren(
+    ...bookcase.orders.map((o) => {
+      const q = bookcase.series[o.i],
+        b = document.createElement("button");
+      b.dataset.id = o.id;
+      const volume = q.count + 1 + o.id - bookcase.orders.find((x) => x.i === o.i).id;
+      b.append(make("span", q.name + " · " + volume), make("b", o.width + " mm"));
+      b.onclick = () => {
+        if (simulated.has(o.id)) simulated.delete(o.id);
+        else simulated.add(o.id);
+        chosen = o.i;
+        draw();
+      };
+      return b;
+    }),
+  );
+  draw();
+}
+$("arrivals").oninput = () => {
+  simulated.clear();
+  compute();
+};
+$("before").onclick = () => {
+  step = null;
+  showPlan = false;
+  render();
+};
+$("play").onclick = () => {
+  step = 0;
+  simulated.clear();
+  render();
+};
+$("next").onclick = () => {
+  step++;
+  simulated.clear();
+  render();
+};
+$("prev").onclick = () => {
+  step--;
+  simulated.clear();
+  render();
+};
+$("after").onclick = () => {
+  step = null;
+  showPlan = true;
+  render();
+};
+$("example").onclick = () => {
+  const orders = layout.witness?.arrivals ?? bookcase.orders;
+  simulated = new Set(orders.map((q) => q.id));
+  if (orders.length) chosen = orders[0].i;
+  draw();
+};
+$("clear").onclick = () => {
+  simulated.clear();
+  draw();
+};
+$("print").onclick = () => window.print();
+$("edit").onclick = () => {
+  $("csv").value = catalog;
+  $("widths").value = widths;
+  loadedK = null;
+  set("error", "");
+  $("editor").showModal();
+};
+$("cancel").onclick = () => $("editor").close();
+$("apply").onclick = () => {
+  try {
+    load($("csv").value, $("widths").value, loadedK ?? +$("arrivals").value);
+    $("editor").close();
+  } catch (e) {
+    set("error", e.message);
+  }
+};
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 1024 ** 2) throw Error();
+    const data = JSON.parse(await f.text());
+    if (
+      data.version !== 1 ||
+      typeof data.catalog !== "string" ||
+      typeof data.widths !== "string" ||
+      !Number.isInteger(data.k) ||
+      data.k < 0 ||
+      data.k > 64
+    )
+      throw Error();
+    Folio.read(data.catalog, data.widths);
+    $("csv").value = data.catalog;
+    $("widths").value = data.widths;
+    loadedK = data.k;
+    set("error", "已读取，点更新书架重新计算。");
+  } catch {
+    set("error", "无法识别该方案文件。");
+  }
+};
+$("save").onclick = () => {
+  const doc = { version: 1, catalog, widths, k: +$("arrivals").value, max: engine.max, plan: best };
+  const a = document.createElement("a");
+  a.download = "FolioRoom.json";
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+};
+function demo() {
+  load(sample, "445,515,510,500", 3);
+}
+$("reset").onclick = demo;
+demo();
+
+    </script>
+  </body>
+</html>
