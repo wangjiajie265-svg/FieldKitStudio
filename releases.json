@@ -1,5 +1,33 @@
 [
   {
+    "name": "ShoalCrank",
+    "version": "0.1.0",
+    "revision": "fc6a797e860138e8d2f190982fb4817b9fa79aa9",
+    "sha256": "05a08f74bfa161c238c11f8f3618beb5860b47aac54c2105e1e326bb27720b32",
+    "preview": "028e5ee90f452efd684328858d00b7b9a65d6ecf5faf3b8d80d9b039eabd0d62"
+  },
+  {
+    "name": "ReelWeft",
+    "version": "0.1.0",
+    "revision": "9ec7aec256c2cbfe53b263a8a332180160e1411a",
+    "sha256": "417a1868186c77779e06c4e4fe9bac4abd73d511d4c27a3d167542153a29e397",
+    "preview": "a46d8d9405b0a9865f390bc0438dbcd403040575c1e3f7694044298dbb0f3c30"
+  },
+  {
+    "name": "LampSieve",
+    "version": "0.1.0",
+    "revision": "ce3f6218151dbe49fb48c8e8704750b75f070c2f",
+    "sha256": "7bae5c576f2f051b4d43ba4602ac8c8a38f67722601b59a6cb1f4e50bd0dc2ab",
+    "preview": "76ddb9864e47c4e1a376b4b98825c232e3153016e00ebde14e37ad40ed5b919a"
+  },
+  {
+    "name": "OrbitPatch",
+    "version": "0.1.0",
+    "revision": "a82d635e6c61577b375887d808f1ee98aa3ad563",
+    "sha256": "ee5ca0c632ffb8b4406cf68e6ceb5c58d9a8ed6b679972b707af5a91d08f0252",
+    "preview": "50bdc31da562326082ef9026d552f1d3b6c284301b546998e007fb6794be1178"
+  },
+  {
     "name": "MattePrism",
     "version": "0.1.0",
     "revision": "a27f55435cf26566781d08a773c65c53a69c10a8",

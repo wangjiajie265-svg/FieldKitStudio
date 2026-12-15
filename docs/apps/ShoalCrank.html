@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ShoalCrank · 鲸游手摇剧场</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #15324c;
+  --paper: #f7f4e9;
+  --leaf: #067765;
+  --line: #d9d8c9;
+  --pop: #fa704f;
+}
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+main {
+  width: min(1200px, 94%);
+  margin: auto;
+}
+header,
+.brand,
+nav,
+button,
+.transport,
+.row,
+.over,
+.compare,
+.lead,
+.lane > div,
+.key,
+footer {
+  display: flex;
+  align-items: center;
+}
+header {
+  padding: 20px 0 23px;
+  gap: 19px;
+}
+.brand {
+  font:
+    bold 31px Georgia,
+    serif;
+  letter-spacing: -1.6px;
+  gap: 9px;
+}
+.mast {
+  font-size: 15px;
+  font-weight: 700;
+  border-left: 1px solid #a3a596;
+  padding-left: 19px;
+}
+nav {
+  margin-left: auto;
+  gap: 8px;
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  background: none;
+  padding: 10px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+button:hover,
+select:hover {
+  background: #1127370f;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.primary {
+  background: var(--ink);
+  color: white;
+  padding: 12px 18px;
+}
+.primary:hover {
+  background: var(--leaf);
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 20px;
+}
+aside,
+.cabinet,
+.score,
+dialog {
+  border-radius: 20px;
+  background: #fffef8;
+  border: 1px solid var(--line);
+}
+.cabinet {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  background: #0b273e;
+}
+#window svg {
+  display: block;
+  width: 100%;
+}
+.transport {
+  padding: 14px 22px;
+  color: white;
+  gap: 10px;
+  flex: 1;
+}
+.transport button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  padding: 11px;
+  flex: none;
+}
+.transport svg {
+  fill: currentColor;
+  width: 100%;
+}
+#play {
+  background: #ffd061;
+  color: var(--ink);
+}
+#play:hover {
+  background: #fff4c0;
+}
+#rewind:hover,
+.transport select:hover {
+  background: #27465c;
+}
+#angle {
+  flex: 1;
+  min-width: 44px;
+  --c: #ffd061;
+  --trail: #335570;
+}
+#deg {
+  font:
+    bold 16px Consolas,
+    monospace;
+  min-width: 50px;
+  text-align: right;
+}
+select {
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  background: #fffef8;
+}
+.transport select {
+  margin-left: 8px;
+  font-size: 13px;
+  background: #0b273e;
+  border-color: #3b5365;
+  color: white;
+}
+aside {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.over {
+  letter-spacing: 2px;
+  font:
+    700 12px Consolas,
+    monospace;
+  color: var(--leaf);
+  gap: 9px;
+}
+.over span {
+  margin-left: auto;
+  color: #63757a;
+  letter-spacing: 1px;
+}
+.over i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pop);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 29px;
+  letter-spacing: 1px;
+}
+.row {
+  gap: 10px;
+}
+.row strong {
+  font:
+    bold 58px/0.99 "Arial",
+    sans-serif;
+  letter-spacing: -4px;
+}
+.row span {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+small {
+  white-space: nowrap;
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #506276;
+}
+.row b {
+  background: #d6f0df;
+  border-radius: 20px;
+  color: #096452;
+  font:
+    700 13px Consolas,
+    monospace;
+  padding: 6px 8px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.compare {
+  gap: 12px;
+  font-size: 12px;
+  border-bottom: 1px dashed #cacfc5;
+  padding-bottom: 20px;
+}
+#meter {
+  flex: 1;
+  height: 9px;
+  background: #97d9c5;
+  border-radius: 5px;
+  overflow: hidden;
+}
+#meter i {
+  display: block;
+  width: var(--bar);
+  height: 100%;
+  background: var(--leaf);
+}
+.sliders {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  flex: 1;
+  gap: 12px;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+label output {
+  float: right;
+  font:
+    600 15px Consolas,
+    monospace;
+}
+.slider {
+  --c: var(--leaf);
+  --trail: #dedfd2;
+  display: block;
+  appearance: none;
+  cursor: pointer;
+  width: 100%;
+  margin: 0;
+  height: 26px;
+  background: linear-gradient(to right, var(--c) var(--pct), var(--trail) var(--pct)) no-repeat center/100%
+    5px;
+}
+label input.slider {
+  margin-top: 6px;
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--c);
+  border: 2px solid #fffef8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--c);
+}
+.note {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #435e52;
+  background: #edf4e8;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.score {
+  padding: 22px 26px;
+  margin-top: 20px;
+}
+h2 {
+  font-size: 22px;
+}
+.lead {
+  gap: 10px;
+  padding-bottom: 12px;
+}
+.lead p {
+  font-size: 13px;
+  margin-left: 9px;
+  color: #5b6871;
+}
+.lead select {
+  margin-left: auto;
+  min-width: 112px;
+}
+.lead button {
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+}
+.lane {
+  display: grid;
+  grid-template-columns: 32px repeat(6, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.lane > div {
+  justify-content: center;
+}
+.lane > b {
+  font:
+    bold 18px Georgia,
+    serif;
+  text-align: center;
+  color: var(--color);
+}
+#pins {
+  font-size: 12px;
+  color: #536878;
+}
+#pins button {
+  font:
+    600 14px Consolas,
+    monospace;
+  padding: 5px 8px;
+  color: var(--ink);
+}
+#pins .pin {
+  font-size: 12px;
+  color: var(--leaf);
+  border-radius: 6px;
+}
+#pins .current {
+  color: white;
+  background: var(--ink);
+}
+#pins [aria-pressed="true"] {
+  opacity: 1;
+  background: #e3eee6;
+}
+.tile {
+  position: relative;
+  isolation: isolate;
+  height: 48px;
+  background: #efeee5;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.tile span {
+  font:
+    bold 16px Consolas,
+    monospace;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #11283e;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color) 57%, white) var(--fill),
+    transparent var(--fill)
+  );
+  border-bottom: 3px solid var(--color);
+}
+.tile input {
+  position: absolute;
+  inset: 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  cursor: ns-resize;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  z-index: 1;
+}
+.tile:focus-within,
+.tile:hover {
+  outline: 2px solid var(--color);
+  outline-offset: 2px;
+}
+#ribbon {
+  display: flex;
+  margin: 18px 0 8px 40px;
+}
+#ribbon button {
+  border-radius: 0;
+  padding: 9px 0 5px;
+  font:
+    600 12px Consolas,
+    monospace;
+  border-top: 6px solid var(--color);
+  margin-right: 1px;
+}
+#ribbon .current {
+  background: color-mix(in srgb, var(--color) 14%, white);
+}
+.key,
+footer {
+  justify-content: space-between;
+  color: #526678;
+  font-size: 12px;
+  gap: 10px;
+}
+footer {
+  justify-content: start;
+  padding: 26px 0;
+  letter-spacing: 1px;
+}
+footer span {
+  margin-left: auto;
+  font:
+    12px Consolas,
+    monospace;
+}
+dialog {
+  color: inherit;
+  width: min(520px, 95%);
+  padding: 28px;
+}
+dialog::backdrop {
+  background: #09233988;
+}
+dialog button {
+  float: right;
+  background: var(--paper);
+}
+dialog p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+dialog h3 {
+  margin: 16px 0 7px;
+}
+#message:not(:empty) {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px;
+  background: var(--ink);
+  color: white;
+  border-radius: 12px;
+}
+@media (max-width: 1120px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 14px;
+  }
+  aside {
+    padding: 17px;
+    gap: 8px;
+  }
+  .row strong {
+    font-size: 46px;
+  }
+  .row {
+    gap: 7px;
+  }
+  .compare {
+    padding-bottom: 12px;
+  }
+  .sliders {
+    gap: 6px;
+  }
+  .note {
+    padding: 8px;
+    font-size: 12px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  .row b {
+    font-size: 12px;
+  }
+  .cabinet {
+    justify-content: center;
+  }
+  .transport {
+    flex: 0;
+  }
+  .mast {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 10px 22px;
+  }
+  .sliders {
+    grid-area: 1/2/6;
+  }
+  .row b {
+    margin-left: 4px;
+  }
+  .brand {
+    font-size: 26px;
+  }
+  nav {
+    gap: 2px;
+  }
+  nav button {
+    font-size: 13px;
+    padding: 9px;
+  }
+  header {
+    gap: 4px;
+  }
+  .score {
+    padding: 18px;
+    margin-top: 14px;
+  }
+  .lead p {
+    font-size: 12px;
+    margin-left: 0;
+  }
+  .lane {
+    gap: 5px;
+  }
+  #pins button {
+    padding: 5px;
+  }
+  .layout aside .over span {
+    display: none;
+  }
+}
+@media (max-width: 710px) {
+  header {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 0 12px;
+  }
+  .brand {
+    width: 100%;
+    justify-content: center;
+  }
+  .brand svg {
+    width: 38px;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .primary {
+    padding: 10px;
+  }
+  .lead {
+    flex-wrap: wrap;
+  }
+  .lead p {
+    order: 5;
+    width: 100%;
+  }
+  .score {
+    padding: 14px;
+  }
+  .lane {
+    grid-template-columns: 19px repeat(6, 1fr);
+  }
+  #pins > div {
+    flex-direction: column;
+  }
+  #pins > span {
+    writing-mode: vertical-lr;
+  }
+  .transport {
+    padding: 10px 12px;
+    gap: 5px;
+  }
+  .transport button {
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+  }
+  .transport select {
+    margin-left: 2px;
+    padding: 5px 1px;
+    font-size: 12px;
+  }
+  #deg {
+    font-size: 13px;
+    min-width: 35px;
+  }
+  #ribbon {
+    margin-left: 24px;
+  }
+  .key {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  footer span {
+    display: none;
+  }
+  .tile {
+    height: 62px;
+  }
+  .lead select {
+    min-width: 75px;
+  }
+  .lead button {
+    padding: 7px;
+  }
+  .lead {
+    gap: 5px;
+  }
+  aside {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px 15px;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+  .row b {
+    margin: 0;
+  }
+  .row strong {
+    font-size: 45px;
+  }
+  .row small {
+    display: none;
+  }
+  .note {
+    grid-column: 1/-1;
+  }
+  .sliders {
+    grid-area: 1/2/5;
+  }
+}
+@media (max-width: 480px) {
+  label,
+  label output {
+    font-size: 12px;
+  }
+  .over {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .row strong {
+    font-size: 38px;
+  }
+  .row b {
+    padding: 3px 5px;
+  }
+  .row span {
+    font-size: 13px;
+  }
+  .compare {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .compare span {
+    min-width: 100%;
+  }
+  aside {
+    padding: 14px;
+  }
+  #pins .pin {
+    font-size: 11px;
+    padding: 5px 0;
+  }
+  .score {
+    padding: 12px;
+  }
+  nav button {
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+  .primary svg {
+    display: none;
+  }
+  .lane {
+    gap: 4px;
+  }
+  #ribbon button {
+    font-size: 10px;
+  }
+  h2 {
+    font-size: 18px;
+  }
+  .tile span {
+    font-size: 14px;
+  }
+  .lead select,
+  .lead button {
+    font-size: 12px;
+  }
+  footer {
+    font-size: 10px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 54 46" width="49" aria-hidden="true">
+            <path
+              fill="#15324c"
+              d="M5 29Q7 10 23 12Q34 13 36 23Q47 23 44 15Q35 14 35 5Q43 5 46 11Q49 6 54 7Q54 17 49 17Q49 34 27 33L7 34Z"
+            />
+            <path d="M0 35Q7 30 14 35T28 35T42 35T56 35V40Q49 35 42 40T28 40T14 40T0 40Z" fill="#169887" />
+            <circle cx="14" cy="23" r="2.2" fill="#fff8e9" />
+            <path
+              d="M20 8Q19 3 14 4M24 8Q24 2 28 2"
+              stroke="#fc6b4c"
+              stroke-width="3"
+              fill="none"
+              stroke-linecap="round"
+            /></svg
+          >ShoalCrank
+        </div>
+        <div class="mast">鲸游手摇剧场</div>
+        <nav>
+          <button id="help">制作指南</button><button id="save" title="保存当前工程到 JSON">保存工程</button
+          ><button id="open" title="打开已保存的 JSON">打开</button
+          ><input type="file" id="file" accept=".json,application/json" hidden />
+          <button id="print" class="primary">
+            <svg width="18" viewBox="0 0 20 20">
+              <path
+                d="M10 2v11m-5-5 5 5 5-5M3 12v5h14v-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              /></svg
+            >导出 1:1 图纸
+          </button>
+        </nav>
+      </header>
+      <div class="layout">
+        <section class="cabinet">
+          <div id="window"></div>
+          <div class="transport">
+            <button id="play" aria-label="播放">
+              <svg viewBox="0 0 20 20"><path id="glyph" d="M5 2 18 10 5 18Z" /></svg>
+            </button>
+            <button id="rewind" aria-label="归零" title="回到第 1 拍">
+              <svg viewBox="0 0 24 24"><path d="M4 5H7V19H4ZM19 5 8 12 19 19Z" /></svg>
+            </button>
+            <input
+              id="angle"
+              class="slider"
+              type="range"
+              min="0"
+              max="360"
+              step=".1"
+              aria-label="手摇角度"
+            />
+            <output for="angle" id="deg"></output>
+            <select id="speed" aria-label="播放速度">
+              <option value="4">4 转/分</option>
+              <option value="8" selected>8 转/分</option>
+              <option value="12">12 转/分</option>
+            </select>
+          </div>
+        </section>
+        <aside>
+          <div class="over"><i></i>CAM STUDIO<span>3 轨 / 6 拍</span></div>
+          <h1>共轴编舞</h1>
+          <div class="row">
+            <strong id="lift"></strong><span>mm<small>满幅升程</small></span
+            ><b id="ratio"></b>
+          </div>
+          <div class="compare">
+            <div id="meter"><i></i></div>
+            <span>等拍 <b id="even"></b> mm</span>
+          </div>
+          <div class="sliders">
+            <label
+              >目标升程 <output id="strokeVal"></output
+              ><input class="slider" type="range" id="stroke" min="2" max="16"
+            /></label>
+            <label
+              >基圆半径 <output id="baseVal"></output
+              ><input class="slider" type="range" id="base" min="12" max="26"
+            /></label>
+            <label
+              >托板宽度 <output id="widthVal"></output
+              ><input class="slider" type="range" id="width" min="16" max="60"
+            /></label>
+          </div>
+          <div class="note" id="note"></div>
+        </aside>
+      </div>
+      <section class="score">
+        <div class="lead">
+          <h2>动作谱</h2>
+          <p>上下拖动色块调节高度，点角度锁定等拍位置。</p>
+          <select id="preset" aria-label="示例动作">
+            <option>逐浪</option>
+            <option>呼应</option>
+            <option>浪花</option>
+          </select>
+          <button id="reset">还原</button><button id="undo" disabled>撤销</button>
+        </div>
+        <div class="lane" id="pins"></div>
+        <div id="tracks"></div>
+        <div id="ribbon"></div>
+        <div class="key">
+          <span>每格为满幅的十分比 · 0 到 10</span><span>下方色带显示每段主导轨道和所占角度</span>
+        </div>
+      </section>
+      <footer>
+        <b>SC / 01</b> 平底直动从动件 · 顺时针 · 纸模几何预演<span>OFFLINE &nbsp; / &nbsp; SVG + JSON</span>
+      </footer>
+      <dialog id="guide">
+        <form method="dialog"><button>关闭 ×</button></form>
+        <h2>把动作谱变成纸模</h2>
+        <h3>1　编排六个姿势</h3>
+        <p>
+          每列是一拍，三行共用一根轴。满幅升程是刻度上限，实际行程取决于谱面高低差。10 代表全部升程，5
+          代表一半。拖动色块或选中后按方向键，点拍号可跳转预览。点角度会把该拍固定在原来的 60°
+          倍数，再点一次释放。起点始终固定。
+        </p>
+        <h3>2　留足转角</h3>
+        <p>
+          单段以五次曲线平滑过渡。工具在 1° 网格上分配时间，先争取最大满幅升程（步长 0.01
+          mm），再尽量少移动拍点。每段至少 6°，凸轮理论曲率半径至少 1.5 mm，接触点距托板边缘至少 1
+          mm。悬停底部色带可查看限制。放宽托板、加大基圆或缩小相邻高度差都可以试试。
+        </p>
+        <h3>3　打印和对位</h3>
+        <p>
+          按 A4 原尺寸打印 SVG，用尺复核 50 mm 标线。只剪红线，孔径 4 mm。三片按 A、B、C
+          套在同一轴的不同位置，蓝箭头朝上、字朝自己，固定相位后顺时针慢转。各片上方配一个居中的水平托板，给竖杆加上下导向。观察窗并排展示三幅正视图，鲸鱼为装饰。图纸仅含三片凸轮。
+        </p>
+        <p>
+          仅供桌面纸模试验。模型忽略摩擦、载荷、惯性、回程弹簧和装配公差。打印轮廓为折线近似。工程保存在你下载的
+          JSON 中，刷新页面会还原示例。
+        </p>
+      </dialog>
+      <div id="message" role="status"></div>
+    </main>
+    <script>
+      "use strict";
+const Shoal = (() => {
+  const rad = Math.PI / 180,
+    minTurn = 6,
+    rho = 1.5,
+    edge = 1;
+  const patterns = [
+    [
+      [0, 10, 10, 9, 1, 0],
+      [1, 7, 10, 10, 5, 2],
+      [2, 3, 8, 10, 10, 4],
+    ],
+    [
+      [0, 1, 10, 9, 1, 0],
+      [10, 9, 0, 1, 9, 10],
+      [0, 1, 10, 9, 1, 0],
+    ],
+    [
+      [0, 10, 3, 8, 1, 4],
+      [2, 4, 1, 10, 4, 6],
+      [10, 4, 0, 1, 2, 9],
+    ],
+  ];
+  function demo(id = 0) {
+    return {
+      score: patterns[id].map((a) => a.slice()),
+      base: 21,
+      width: 36,
+      stroke: 15,
+      pins: [true, false, false, false, false, false],
+    };
+  }
+  function validate(p) {
+    if (
+      !p ||
+      !["base", "width", "stroke"].every(
+        (k, i) => Number.isInteger(p[k]) && p[k] >= [12, 16, 2][i] && p[k] <= [26, 60, 16][i],
+      ) ||
+      !Array.isArray(p.pins) ||
+      p.pins.length !== 6 ||
+      p.pins[0] !== true ||
+      !p.pins.every((b) => typeof b === "boolean") ||
+      !Array.isArray(p.score) ||
+      p.score.length !== 3 ||
+      !p.score.every(
+        (a) =>
+          Array.isArray(a) && a.length === 6 && a.every((x) => Number.isInteger(x) && x >= 0 && x <= 10),
+      )
+    )
+      throw new Error("需要六拍、三轨的 ShoalCrank 工程");
+    return {
+      score: p.score.map((a) => a.slice()),
+      base: p.base,
+      width: p.width,
+      stroke: p.stroke,
+      pins: p.pins.slice(),
+    };
+  }
+  const f = (t) => t ** 3 * (10 - 15 * t + 6 * t * t),
+    v = (t) => 30 * t * t * (1 - t) ** 2,
+    accel = (t) => 60 * t * (1 - t) * (1 - 2 * t);
+  // On a rise, only the second half can reduce convexity. The return is its time reversal.
+  function limit(p, a, b, lift) {
+    const low = p.base + (lift * Math.min(a, b)) / 10,
+      delta = (lift * Math.abs(b - a)) / 10;
+    if (!delta) return { curve: 0, pad: 0 };
+    let l = 0.5,
+      r = 0.5 + Math.sqrt(3) / 6;
+    for (let i = 0; i < 40; i++) {
+      const t = (l + r) / 2;
+      const slope = (360 * t * (1 - t) - 60) * (low - rho + delta * f(t)) + accel(t) * delta * v(t);
+      if (slope > 0) l = t;
+      else r = t;
+    }
+    const t = (l + r) / 2;
+    return {
+      curve: Math.sqrt((-delta * accel(t)) / (low - rho + delta * f(t))) / rad,
+      pad: (1.875 * delta) / (p.width / 2 - edge) / rad,
+    };
+  }
+  function demands(p, lift) {
+    return p.pins.map((_, i) => {
+      let best = { deg: minTurn, why: "rest", track: -1 };
+      for (const [track, row] of p.score.entries()) {
+        const d = limit(p, row[i], row[(i + 1) % 6], lift);
+        for (const why of ["curve", "pad"]) if (d[why] > best.deg) best = { deg: d[why], why, track };
+      }
+      return { ...best, need: Math.ceil(best.deg) };
+    });
+  }
+  // Minimax shift under hard anchors and per-transition lower bounds.
+  function place(bounds, pins, slack = 360) {
+    let angle = 0;
+    for (let i = 1; i <= 6; i++) {
+      const window = i === 6 || pins[i] ? 0 : slack;
+      angle = Math.max(angle + bounds[i - 1], 60 * i - window);
+      if (angle > 60 * i + window) return false;
+    }
+    return true;
+  }
+  function retime(bounds, pins) {
+    if (!place(bounds, pins)) return null;
+    let lo = -1,
+      hi = 360;
+    while (hi - lo > 1) {
+      const mid = (hi + lo) >> 1;
+      if (place(bounds, pins, mid)) hi = mid;
+      else lo = mid;
+    }
+    let cost = Array(361).fill(Infinity);
+    cost[0] = 0;
+    const links = [];
+    for (let i = 1; i <= 6; i++) {
+      const next = Array(361).fill(Infinity),
+        back = [],
+        w = pins[i] || i === 6 ? 0 : hi;
+      let best = Infinity,
+        k = -1;
+      for (let x = bounds[i - 1]; x <= 360; x++) {
+        const j = x - bounds[i - 1];
+        if (cost[j] < best) {
+          best = cost[j];
+          k = j;
+        }
+        if (Math.abs(x - i * 60) <= w) {
+          next[x] = best + (x - i * 60) ** 2;
+          back[x] = k;
+        }
+      }
+      links.push(back);
+      cost = next;
+    }
+    const angles = [360];
+    for (let i = 5; i >= 0; i--) angles.unshift(links[i][angles[0]]);
+    return { angles, slack: hi, cost: cost[360] };
+  }
+  function solve(project, straight = false) {
+    const p = validate(project),
+      pins = straight ? p.pins.map(() => true) : p.pins;
+    let lo = 0,
+      hi = p.stroke * 100 + 1;
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1;
+      if (
+        place(
+          demands(p, m / 100).map((x) => x.need),
+          pins,
+        )
+      )
+        lo = m;
+      else hi = m;
+    }
+    const lift = lo / 100,
+      steps = demands(p, lift);
+    return {
+      ...retime(
+        steps.map((x) => x.need),
+        pins,
+      ),
+      steps,
+      lift,
+      p,
+    };
+  }
+  function state(plan, track, degree) {
+    const { angles, lift, p } = plan;
+    const theta = ((degree % 360) + 360) % 360;
+    let i = 0;
+    while (theta >= angles[i + 1]) i++;
+    const span = angles[i + 1] - angles[i],
+      t = (theta - angles[i]) / span;
+    const row = p.score[track],
+      d = ((row[(i + 1) % 6] - row[i]) * lift) / 10;
+    const y = (row[i] * lift) / 10 + d * f(t),
+      h = p.base + y,
+      dx = (d * v(t)) / (span * rad);
+    return { i, y, h, dx, curvature: h + (d * accel(t)) / (span * rad) ** 2 };
+  }
+  function point(plan, track, angle) {
+    const { h, dx } = state(plan, track, angle),
+      s = Math.sin(angle * rad),
+      c = Math.cos(angle * rad);
+    return [-h * s - dx * c, -h * c + dx * s];
+  }
+  function path(plan, track, n = 1440) {
+    return (
+      Array.from(
+        { length: n },
+        (_, i) =>
+          (i ? "L" : "M") +
+          point(plan, track, (360 * i) / n)
+            .map((v) => v.toFixed(5))
+            .join(" "),
+      ).join("") + "Z"
+    );
+  }
+  function sheet(plan) {
+    const { p, lift, angles } = plan;
+    const groups = [
+      [56, 64],
+      [154, 64],
+      [56, 162],
+    ]
+      .map(
+        ([x, y], i) => `
+ <g transform="translate(${x} ${y})">
+ <g stroke="#bc2241" stroke-width=".18" fill="none"><path d="${path(plan, i)}"/><circle r="2"/></g>
+ <g stroke="#2360b3" stroke-width=".2" fill="none"><path d="M0 -4V-9 M-1 -8 L0 -9 L1 -8"/></g>
+ <text text-anchor="middle" y="2" x="6">${"ABC"[i]}</text>
+ <text text-anchor="middle" y="47">${"ABC"[i]}   /   ${p.score[i].join(" · ")}</text></g>`,
+      )
+      .join("");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm">
+ <rect width="210" height="297" fill="white"/>
+ <g font-family="monospace" font-size="3.2" fill="#193656"><text x="12" y="13" font-size="5">ShoalCrank   /   01   +   ${lift.toFixed(2)} mm</text>${groups}
+ <g transform="translate(115 137)"><text font-size="5">ASSEMBLY</text>
+ <text y="10">01   Red outlines + Ø4 mm bore</text>
+ <text y="17">02   Arrows up at zero</text>
+ <text y="24">03   Clockwise, front view</text>
+ <text y="31">04   Separate parallel planes</text>
+ <text y="38">05   Centered ${p.width} mm flat feet</text>
+ <text y="45">06   Static paper model only</text>
+ <text y="52">07   Base ${p.base} mm, no kerf</text>
+ </g>
+ <g transform="translate(12 228)"><text>BEATS   /   ${angles.join("   ")} deg</text>
+ ${p.score.map((row, i) => `<text y="${10 + 7 * i}">${"ABC"[i]}   mm     ${row.map((a) => ((a * lift) / 10).toFixed(3)).join("    ")}</text>`).join("")}
+ <path d="M0 37v5m0 -2.5h50m0 -2.5v5" fill="none" stroke="#193656" stroke-width=".2"/>
+ <text y="41" x="54">50 mm   /   Print A4 at 100%</text><text y="53">Cut only the red paths. Keep the blue marks facing you.</text></g>
+ </g></svg>`;
+  }
+  return { demo, validate, limit, demands, place, retime, solve, state, point, path, sheet };
+})();
+if (typeof module !== "undefined") module.exports = Shoal;
+
+    </script>
+    <script>
+      "use strict";
+function stageArt() {
+  const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
+  const waves = (y, color, off, amp) =>
+    `<path d="M${off - 120} ${y}${repeat(10, () => ` q24 -${amp} 48 0 t48 0`)} V230H-120Z" fill="${color}"/>`;
+  const cloud = (x, y, s) =>
+    `<path transform="translate(${x} ${y})scale(${s})" d="M0 0 Q1 -17 20 -13 C22 -37 55 -47 65 -21 Q86 -28 90 -10 Q109 -10 111 0Z" fill="#fff9df"/>`;
+  const seaweed = (x, y, rot, s) =>
+    `<g transform="translate(${x} ${y})rotate(${rot})scale(${s})" stroke="#27606b" fill="#286b73"><path d="M0 0Q16 -73 -5 -124" stroke-width="4" fill="none"/>${repeat(6, (i) => `<path transform="translate(${4 - i * i * 0.22} ${-i * 15 - 13})scale(${i % 2 ? -1 : 1} 1)" d="M0 0 Q2 -25 27 -40 Q27 -15 0 0"/>`)}</g>`;
+  const whale = (i, c) => `<g transform="translate(0 158)scale(${i === 1 ? -0.97 : 0.96} 0.96)">
+ <path d="M-102 3 C-39 -24 8 20 91 -26" fill="none"/>
+ <path fill="#234057" d="M-99 13 Q-100 -26 -64 -33 Q-32 -41 -2 -21 Q72 23 76 -28 Q54 -29 52 -52 Q75 -54 82 -38 Q94 -57 112 -52 Q112 -29 88 -26 Q79 26 17 38 Q-85 51 -99 13Z"/>
+ <path fill="${c}" d="M-101 6 Q-100 -29 -68 -38 Q-32 -46 -2 -26 Q72 18 76 -32 Q54 -33 52 -56 Q75 -58 82 -42 Q94 -61 112 -56 Q112 -33 88 -30 Q79 22 17 34 Q-85 47 -101 6Z"/>
+ <path d="M-70 -20Q-68 -34 -39 -29" fill="none" stroke="white" opacity=".38" stroke-width="6" stroke-linecap="round"/>
+ <path d="M-100 5 Q-82 22 -52 9 Q-32 3 -7 16 Q13 25 46 20 C8 43 -85 50 -100 5Z" fill="#fff2ce"/>
+ ${repeat(8, (j) => `<path d="M${-75 + j * 11} ${j < 3 ? 15 : 12}l${6 + j * 0.4} ${13 + Math.sin((j / 8) * Math.PI) * 9}" stroke="#d6ae7d" stroke-width="1.4" fill="none"/>`)}
+ <circle cx="-57" cy="-5" r="5.5" fill="#13273b"/><circle cx="-58" cy="-6" r="1.8" fill="white"/>
+ <ellipse cx="-44" cy="2" rx="7" ry="3.6" fill="#ffab7c"/>
+ <path d="M-35 5Q-14 1 -3 16L4 34Q-23 35 -35 5" fill="#132e43" opacity=".28"/>
+ <path d="M-35 1Q-12 -2 4 30Q-23 31 -35 1" fill="${c}"/>
+ <path d="M-33 4Q-24 20 1 28" fill="none" stroke="#142f44" opacity=".3" stroke-width="2"/>
+ <g fill="none" stroke="#fff8db" stroke-width="5.5" stroke-linecap="round">
+ <path d="M-14 -41q-1 -29 -25 -27 M-6 -41q10 -25 27 -18 M-12 -53l1 -16"/></g>
+ <g fill="#fff8db"><circle cx="-45" cy="-61" r="3"/><circle cx="25" cy="-53" r="3.7"/><circle cx="-9" cy="-80" r="3.5"/></g></g>`;
+  const colors = ["#f06548", "#2068b4", "#10a48d"];
+  const wheels = ["#ff835f", "#74c7ff", "#5fdbc0"];
+  const track = (x, i) => `<g transform="translate(${x} 0)">
+ <g transform="translate(0 375)"><circle r="113" stroke="#a6e3d8" stroke-width="1.6" stroke-dasharray="1 7" fill="none"/>
+ <circle r="94" stroke="#2f5b70" stroke-width="1" fill="#0f2e46"/>
+ </g><g id="lift${i}">
+ <rect x="-6" width="12" y="167" height="147" id="rod${i}" fill="#e2b474"/><rect x="-4" width="4" y="167" height="147" id="glint${i}" fill="#fff3c1"/>
+ ${whale(i, colors[i])}
+ <g id="pad${i}"><rect y="303" x="-10" width="20" height="12" rx="4" fill="#ab7654"/>
+ <rect y="310" height="10" rx="2" fill="#efba74" id="shoe${i}"/><path id="edge${i}" stroke="#ffebbc" stroke-width="3"/></g>
+ </g>
+ <g transform="translate(0 375)">
+ <g id="cam${i}"><path id="under${i}" fill="#071c31" transform="translate(0 5)"/><path id="disk${i}" fill="${wheels[i]}"/>
+ <circle id="ring${i}" stroke="#132e46" opacity=".32" stroke-width="1.6" stroke-dasharray="2 4" fill="none"/>
+ <path d="M-4 -21 0 -28 4 -21Z" fill="#15324c"/>
+ <circle r="19" fill="#173951"/><circle r="13" fill="#ffe2a2"/><path d="M-7 0H7" stroke-linecap="round" stroke="#87543e" stroke-width="4"/></g>
+ <circle id="dot${i}" r="4.6" fill="#fff" stroke="#112a42" stroke-width="1.7"/>
+ </g>
+ <g transform="translate(0 242)"><rect x="-24" y="-11" width="48" height="22" rx="5" fill="#16314b"/>
+ <rect x="-20" y="-8" width="40" height="16" rx="3" fill="#9a7963"/>
+ <path d="M-17 0H17" stroke="#ffdfa0" stroke-dasharray="3 28" stroke-width="4"/>
+ <rect x="-6" y="-12" width="12" height="24" fill="#e2b474"/><rect x="-4" y="-12" width="4" height="24" fill="#fff3c1"/></g>
+ <rect x="-55" y="486" width="110" height="28" rx="14" fill="#0b273e"/>
+ <text y="505" text-anchor="middle" font-size="15" font-weight="700" fill="${wheels[i]}" id="read${i}"></text></g>`;
+  return `<svg viewBox="0 0 840 530" aria-label="顺时针旋转三片凸轮，同步抬起三只鲸鱼" role="img">
+ <defs><linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#218e98"/><stop offset="1" stop-color="#15394f"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8ed4e1"/><stop offset="1" stop-color="#ffedbd"/></linearGradient>
+ <pattern id="grain" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".62" fill="#2b4054" opacity=".17"/></pattern>
+ </defs>
+ <rect width="840" height="530" fill="url(#ocean)"/><rect width="840" height="231" fill="url(#sky)"/>
+ <circle cx="589" cy="89" r="68" fill="#ffc357"/><circle cx="589" cy="89" r="76" fill="none" stroke="#ffea9d" stroke-width="2"/>
+ ${cloud(-36, 76, 1.06)}${cloud(102, 46, 0.54)}${cloud(320, 98, 0.65)}${cloud(625, 80, 0.63)}${cloud(741, 61, 1.25)}
+ <path d="M0 109L59 170L131 126L210 150L288 129L381 196L538 166L629 183L790 114L853 122V230H0Z" fill="#84bdbd"/>
+ <path d="M-6 121L88 164L135 167L230 140L324 188L491 202L608 154L682 170L781 135L847 153V214H0Z" fill="#579bb0"/>
+ <g stroke="#254961" stroke-width="3" fill="none" stroke-linecap="round"><path d="M252 53q9 -2 14 5q4 -9 14 -10M279 32q6 -1 10 4q3 -7 10 -6M695 101q7 -1 12 6q4 -9 12 -8"/></g>
+ ${waves(182, "#288eaa", 0, 19)}${waves(204, "#166589", 18, 22)}${waves(210, "#9fefdc", 30, 14)}
+ <rect width="840" height="212" fill="url(#grain)"/>
+ <rect width="840" y="216" height="25" fill="#184c64"/>
+ ${seaweed(1, 542, 9, 1.53)}${seaweed(44, 554, -20, 1.05)}${seaweed(827, 545, -17, 1.17)}${seaweed(851, 536, 11, 1.9)}
+ ${repeat(26, (i) => `<circle cx="${[18, 278, 554, 818][i % 4] + 19 * Math.cos(i * 8)}" cy="${265 + ((i * 71) % 209)}" r="${2 + (i % 6)}" stroke="#b2eaec" stroke-width="1.3" opacity=".6" fill="none"/>`)}
+ ${[148, 420, 692].map(track).join("")}
+ <path d="M-100 193${repeat(12, () => ` q24 -21 48 0t48 0`)} V213 H-100Z" fill="#d1f5df"/>
+ <path d="M-100 200${repeat(12, () => ` q24 -21 48 0t48 0`)} V229 H-100Z" fill="#258ba1"/>
+ <path d="M-81 216${repeat(12, () => ` q24 -17 48 0t48 0`)} V230 H-100Z" fill="#164d6a"/>
+ <rect y="223" width="840" height="5" fill="#143148"/>
+ </svg>`;
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  C = Shoal;
+const abc = "ABC",
+  cfg = ["stroke", "base", "width"],
+  colors = ["#e96041", "#246cb2", "#09917e"];
+let p = C.demo(),
+  plan,
+  even,
+  angle = 113,
+  playing = false,
+  then = 0;
+const historyList = [];
+function remember() {
+  const s = JSON.stringify(p);
+  if (s === historyList.at(-1)) return;
+  historyList.push(s);
+  if (historyList.length > 100) historyList.shift();
+  $("undo").disabled = false;
+}
+$("window").innerHTML = stageArt();
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+$("pins").innerHTML =
+  "<span>拍点</span>" +
+  range(6)
+    .map(
+      (i) =>
+        `<div><button id="jump${i}" title="跳到第 ${i + 1} 拍">0${i + 1}</button><button class="pin" id="pin${i}" ${i === 0 ? "disabled" : ""}></button></div>`,
+    )
+    .join("");
+$("tracks").innerHTML = range(3)
+  .map(
+    (j) =>
+      `<div class="lane lane${j}" style="--color:${colors[j]}"><b>${abc[j]}</b>${range(6)
+        .map(
+          (i) =>
+            `<div class="tile"><input id="height${j}${i}" type="range" min="0" max="10" aria-label="${abc[j]} 轨第 ${i + 1} 拍的高度"><span id="bar${j}${i}"></span></div>`,
+        )
+        .join("")}</div>`,
+  )
+  .join("");
+for (const i of range(6)) {
+  $("jump" + i).onclick = () => {
+    pause();
+    angle = plan.angles[i];
+    render();
+  };
+  $("pin" + i).onclick = () => {
+    if (!i) return;
+    remember();
+    p.pins[i] = !p.pins[i];
+    update();
+  };
+  for (const j of range(3)) {
+    const input = $("height" + j + i);
+    drag(input, (value) => (p.score[j][i] = value));
+  }
+}
+function drag(input, set) {
+  let changing = false;
+  input.oninput = () => {
+    if (!changing) remember();
+    changing = true;
+    set(+input.value);
+    update();
+  };
+  input.onchange = input.onblur = () => {
+    changing = false;
+  };
+}
+for (const key of cfg) drag($(key), (value) => (p[key] = value));
+function fill(input) {
+  input.style.setProperty("--pct", (100 * (input.value - input.min)) / (input.max - input.min) + "%");
+}
+function render() {
+  $("angle").value = angle;
+  fill($("angle"));
+  $("deg").textContent = Math.round(angle) + "°";
+  for (let j = 0; j < 3; j++) {
+    const { i, y, dx, h } = C.state(plan, j, angle);
+    $("cam" + j).setAttribute("transform", `rotate(${angle})`);
+    $("lift" + j).setAttribute("transform", `translate(0 ${-y * 2.45})`);
+    $("dot" + j).setAttribute("cx", -dx * 2.45);
+    $("dot" + j).setAttribute("cy", -h * 2.45);
+    $("read" + j).textContent = abc[j] + " " + y.toFixed(2) + " mm";
+    if (j === 0) {
+      for (const k of range(6)) {
+        $("jump" + k).classList.toggle("current", i === k);
+        $("phase" + k).classList.toggle("current", i === k);
+      }
+    }
+  }
+}
+function update() {
+  plan = C.solve(p);
+  even = C.solve(p, true);
+  for (const key of cfg) {
+    $(key).value = p[key];
+    $(key + "Val").textContent = p[key] + " mm";
+    fill($(key));
+  }
+  for (const j of range(3)) {
+    const d = C.path(plan, j, 720);
+    for (const part of ["under", "disk"]) {
+      $(part + j).setAttribute("d", d);
+      $(part + j).setAttribute("transform", `translate(0 ${part === "under" ? 5 : 0})scale(2.45)`);
+    }
+    $("ring" + j).setAttribute("r", p.base * 2.45 - 6);
+    const offset = 55 - p.base * 2.45;
+    $("pad" + j).setAttribute("transform", "translate(0 " + offset + ")");
+    for (const el of ["rod", "glint"]) $(el + j).setAttribute("height", 144 + offset);
+    const w = p.width * 2.45;
+    $("shoe" + j).setAttribute("x", -w / 2);
+    $("shoe" + j).setAttribute("width", w);
+    $("edge" + j).setAttribute("d", `M${2 - w / 2} 313h${w - 4}`);
+    for (const i of range(6)) {
+      const t = p.score[j][i],
+        bar = $("bar" + j + i);
+      $("height" + j + i).value = t;
+      bar.style.setProperty("--fill", t * 10 + "%");
+      bar.textContent = t;
+    }
+  }
+  $("lift").textContent = plan.lift.toFixed(2);
+  $("ratio").textContent = "× " + (plan.lift / even.lift).toFixed(2);
+  $("even").textContent = even.lift.toFixed(2);
+  $("meter").style.setProperty("--bar", (100 * even.lift) / plan.lift + "%");
+  const sentence =
+    plan.lift === p.stroke ? "已达到目标升程。" : `比目标少 ${(p.stroke - plan.lift).toFixed(2)} mm。`;
+  const tip = plan.slack === 0 ? "保留六个等拍位置。" : `最大拍点偏移 ${plan.slack}°。`;
+  $("note").textContent = sentence + tip;
+  $("ribbon").innerHTML = plan.steps
+    .map(({ track, why, need }, i) => {
+      const size = plan.angles[i + 1] - plan.angles[i];
+      const reason = { rest: "最短停留", curve: "曲率限制", pad: "托板宽度" }[why];
+      return `<button id="phase${i}" style="--color:${colors[track] || "#b2ab96"};flex:${size}" title="第 ${i + 1} 段 · ${abc[track] || ""} ${reason} · 至少 ${need}°" aria-label="第 ${i + 1} 段，占 ${size} 度">${size >= 26 ? size + "°" : ""}</button>`;
+    })
+    .join("");
+  for (const i of range(6)) {
+    $("phase" + i).onclick = () => $("jump" + i).click();
+    const b = $("pin" + i);
+    b.textContent = (p.pins[i] ? "● " : "") + plan.angles[i] + "°";
+    b.setAttribute("aria-pressed", String(p.pins[i]));
+    b.setAttribute(
+      "aria-label",
+      `第 ${i + 1} 拍 ${plan.angles[i]} 度，${p.pins[i] ? "已固定" : "固定至 " + 60 * i + " 度"}`,
+    );
+    b.title = i === 0 ? "起点" : p.pins[i] ? "点击释放" : "锁定到 " + 60 * i + "°";
+  }
+  render();
+}
+function pause() {
+  playing = false;
+  $("play").setAttribute("aria-label", "播放");
+  $("glyph").setAttribute("d", "M5 2 18 10 5 18Z");
+}
+let frame;
+function tick(now) {
+  if (!playing) return;
+  angle = (angle + Math.min(100, now - then) * 0.006 * +$("speed").value) % 360;
+  then = now;
+  render();
+  frame = requestAnimationFrame(tick);
+}
+$("play").onclick = () => {
+  if (playing) return pause();
+  cancelAnimationFrame(frame);
+  $("play").setAttribute("aria-label", "暂停");
+  $("glyph").setAttribute("d", "M4 3H8V17H4ZM12 3H16V17H12Z");
+  playing = true;
+  then = performance.now();
+  frame = requestAnimationFrame(tick);
+};
+$("rewind").onclick = () => {
+  pause();
+  angle = 0;
+  render();
+};
+$("angle").oninput = (e) => {
+  pause();
+  angle = +e.target.value;
+  render();
+};
+$("help").onclick = () => {
+  pause();
+  $("guide").showModal();
+};
+$("preset").onchange = $("reset").onclick = () => {
+  remember();
+  p = C.demo($("preset").selectedIndex);
+  update();
+};
+$("undo").onclick = () => {
+  if (!historyList.length) return;
+  p = JSON.parse(historyList.pop());
+  $("undo").disabled = !historyList.length;
+  update();
+};
+function download(name, type, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("print").onclick = () => download("ShoalCrank-A4.svg", "image/svg+xml", C.sheet(plan));
+$("save").onclick = () => download("ShoalCrank.json", "application/json", JSON.stringify(p, null, 2));
+$("open").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 16000) throw new Error();
+    const data = C.validate(JSON.parse(await f.text()));
+    remember();
+    p = data;
+    update();
+    $("message").textContent = "已打开工程";
+  } catch {
+    $("message").textContent = "无法读取，请选择保存的 ShoalCrank JSON 工程。";
+  }
+  setTimeout(() => ($("message").textContent = ""), 4500);
+};
+update();
+
+    </script>
+  </body>
+</html>

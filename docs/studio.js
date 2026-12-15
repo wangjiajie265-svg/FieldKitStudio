@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "ShoalCrank",
+    "#15324c",
+    "#85e0cb",
+    [
+      "鲸游手摇剧场",
+      "MECHANICS",
+      "编排三只鲸鱼的动作，自动分配同轴凸轮转角，比较等拍升程并导出原尺寸剪裁图。",
+      "点击播放，再把第二拍锁回 60°，比较升程后导出纸模。",
+    ],
+    [
+      "Whale automata studio",
+      "MECHANICS",
+      "Time three paper whales on one shaft and export full-size cam profiles.",
+      "Press play, lock beat two to 60° and compare the available stroke before printing the cams.",
+    ],
+  ],
+  [
+    "ReelWeft",
+    "#202125",
+    "#bdff89",
+    [
+      "录屏转竖版",
+      "VIDEO",
+      "框选代码与演示区域，在切镜预算下放大画面，预览上下分屏并导出 WebM 和 FFmpeg 滤镜。",
+      "点对比单窗，看一处切镜如何兼顾代码和效果，再导出视频。",
+    ],
+    [
+      "Portrait tutorial editor",
+      "VIDEO",
+      "Keep code and its output legible in portrait video with a limited number of cuts and an adaptive split.",
+      "Compare the stacked preview with one window. Try reducing the cut budget to zero.",
+    ],
+  ],
+  [
+    "LampSieve",
+    "#ae3f1b",
+    "#f1e5cc",
+    [
+      "换灯比色实验室",
+      "COLOR",
+      "生成日光下同色的两块虚拟布料，挑选复检灯以缩小换灯后的最坏通道偏差。",
+      "切换现场灯和日光，点选复检灯查看仍可能漏掉的色差。",
+    ],
+    [
+      "Metamer inspection lab",
+      "COLOR",
+      "Explore daylight-matched fabrics, compare LED inspection lamps and bound the remaining XYZ mismatch.",
+      "Toggle daylight and site lighting, then select a second inspection lamp and examine its worst pair.",
+    ],
+  ],
+  [
+    "OrbitPatch",
+    "#4d42cf",
+    "#e3e5fb",
+    [
+      "三维扫描补拍",
+      "3D SCANNING",
+      "导入 STL，分配补拍机位，在三维模型上预演丢失一张照片后的双视角覆盖。",
+      "转动兔子，选择一张照片失效，比较两种补拍目标的覆盖率。",
+    ],
+    [
+      "Scan view planner",
+      "3D SCANNING",
+      "Plan extra camera positions around a mesh and see which surfaces stay paired after any one photo is lost.",
+      "Rotate the hare, switch objectives and choose one missing image to replay the coverage.",
+    ],
+  ],
+  [
     "MattePrism",
     "#4b2698",
     "#eee7fc",
@@ -690,8 +758,10 @@ function render() {
   $("shot").src = "images/" + n + ".png";
   $("shot").alt = title + " · " + n;
   $("note").textContent = label(
-    "所有项目均使用 MIT 许可。关闭前请保存结果。",
-    "MIT licensed. Save your results before leaving.",
+    n === "LampSieve" ? "代码 MIT，CIE 光谱数据 CC BY-SA 4.0。" : "代码使用 MIT 许可。关闭前请保存结果。",
+    n === "LampSieve"
+      ? "MIT code. CIE tables under CC BY-SA 4.0."
+      : "MIT code. Save your results before leaving.",
   );
 }
 $("browse").onchange = (e) => {

@@ -1,0 +1,1519 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OrbitPatch · 三维扫描补拍</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --slate: #23263c;
+  --edge: #dfe2eb;
+  --violet: #564cdb;
+  --text: #62677c;
+  --mint: #16b7a0;
+}
+body {
+  margin: 0;
+  background: #f3f4f9;
+  color: var(--slate);
+  font:
+    14px "Segoe UI",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+}
+main {
+  width: min(1340px, 94vw);
+  margin: 0 auto;
+}
+header,
+.logo,
+nav,
+.bar,
+.bar label,
+#tabs,
+.key,
+.replay,
+.stats,
+.span,
+.legend,
+.summary,
+#shots,
+#shots button,
+footer,
+#goals {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 20px 0;
+}
+.logo {
+  font:
+    750 26px "Segoe UI",
+    Arial,
+    sans-serif;
+  letter-spacing: -1.2px;
+}
+.logo svg {
+  width: 36px;
+}
+header span {
+  margin-left: 12px;
+  padding-left: 18px;
+  border-left: 1px solid #c5c6d2;
+  color: var(--text);
+}
+nav {
+  margin-left: auto;
+}
+button,
+select {
+  font: inherit;
+  cursor: pointer;
+  background: #fff;
+  color: inherit;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  padding: 9px 15px;
+  font-weight: 500;
+}
+button:hover,
+select:hover {
+  border-color: #9991ff;
+  color: var(--violet);
+}
+#help {
+  background: none;
+  border-color: transparent;
+}
+#export {
+  background: var(--violet);
+  color: white;
+}
+#export:hover {
+  background: #4038ba;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 402px;
+  gap: 20px;
+}
+.stage,
+aside,
+#list {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  overflow: hidden;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+}
+.bar,
+.replay {
+  padding: 14px 19px;
+  min-height: 65px;
+}
+.bar {
+  border-bottom: 1px solid var(--edge);
+}
+#name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 35%;
+  font:
+    700 15px Consolas,
+    monospace;
+}
+.bar label {
+  font-size: 13px;
+  margin-left: 9px;
+  gap: 7px;
+  color: var(--text);
+}
+.bar button,
+.bar select,
+.replay select {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.bar span {
+  flex: 1;
+}
+#tabs,
+#goals {
+  gap: 0;
+  padding: 4px;
+  border-radius: 10px;
+  background: #eff0f6;
+}
+#tabs button,
+#goals button {
+  border: none;
+  background: none;
+  color: var(--text);
+  flex: 1;
+  white-space: nowrap;
+}
+#tabs [aria-pressed="true"],
+#goals [aria-pressed="true"] {
+  background: white;
+  color: var(--violet);
+  box-shadow: 0 1px 5px #1910481a;
+  font-weight: 650;
+  border-radius: 7px;
+}
+#scene {
+  position: relative;
+  flex: 1;
+  min-height: 480px;
+  isolation: isolate;
+  background:
+    radial-gradient(#c7cada 0.7px, transparent 0.9px) 0 0/16px 16px,
+    radial-gradient(ellipse, #fbfcff, #eaedf7);
+}
+#mesh,
+#rail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#mesh:active {
+  cursor: grabbing;
+}
+#scene:before {
+  position: absolute;
+  content: "";
+  width: 40%;
+  height: 10%;
+  bottom: 10%;
+  left: 30%;
+  background: #3033482e;
+  filter: blur(17px);
+  border-radius: 50%;
+}
+#tools {
+  display: grid;
+  position: absolute;
+  right: 17px;
+  top: 16px;
+  box-shadow: 0 4px 8px #23263c0a;
+  border-radius: 9px;
+}
+#tools button {
+  font-size: 18px;
+  padding: 4px;
+  width: 34px;
+  height: 35px;
+  border-radius: 0;
+}
+#tools button:first-child {
+  border-radius: 9px 9px 0 0;
+}
+#tools button:last-child {
+  border-radius: 0 0 9px 9px;
+}
+#stamp,
+.hint {
+  position: absolute;
+  left: 21px;
+  top: 20px;
+  color: #656c85;
+  font:
+    600 12px Consolas,
+    monospace;
+  letter-spacing: 0.7px;
+  pointer-events: none;
+}
+.hint {
+  font: 12px system-ui;
+  top: 40px;
+}
+.key {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffffeb;
+  padding: 9px 17px;
+  border-radius: 30px;
+  white-space: nowrap;
+  color: #40475a;
+  font-size: 12px;
+  gap: 18px;
+  box-shadow: 0 3px 11px #1e2e570b;
+}
+.key span:before,
+.legend span:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mint);
+  margin-right: 6px;
+}
+.key span:nth-child(2):before {
+  background: #ff9250;
+}
+.key span:nth-child(3):before {
+  background: #6a6c84;
+}
+.replay {
+  border-top: 1px solid var(--edge);
+  padding-block: 12px;
+}
+#loss {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--violet);
+}
+aside {
+  padding: 24px 25px;
+}
+.step,
+footer {
+  font:
+    600 12px Consolas,
+    monospace;
+  color: var(--violet);
+  letter-spacing: 1.3px;
+}
+h1 {
+  margin: 9px 0 17px;
+  font-size: 26px;
+}
+.stats {
+  margin-top: 22px;
+  gap: 0;
+}
+.stats > div {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+}
+.stats > div + div {
+  padding-left: 20px;
+  border-left: 1px solid var(--edge);
+}
+.stats span {
+  color: var(--text);
+  font-size: 13px;
+}
+.stats b {
+  font:
+    650 32px "Segoe UI",
+    sans-serif;
+  letter-spacing: -1px;
+}
+#stable {
+  color: #048473;
+}
+#meter {
+  height: 8px;
+  border-radius: 5px;
+  margin: 12px 0 23px;
+}
+.count {
+  display: block;
+  font-weight: 600;
+}
+#number {
+  float: right;
+  color: var(--violet);
+}
+#budget {
+  width: 100%;
+  margin: 11px 0 12px;
+  accent-color: var(--violet);
+}
+.span {
+  justify-content: space-between;
+}
+.span select {
+  font:
+    14px Consolas,
+    monospace;
+  padding: 7px 10px;
+}
+#panel {
+  margin-top: 18px;
+  border-top: 1px solid var(--edge);
+}
+.orbit {
+  margin-top: 15px;
+}
+.orbit label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 7px;
+  color: var(--text);
+}
+.orbit > div {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.orbit button {
+  font:
+    500 14px Consolas,
+    monospace;
+  padding: 8px 0;
+  border-radius: 6px;
+  position: relative;
+}
+.held,
+.legend span:first-child:before {
+  background: #143c39;
+  color: white;
+}
+.add,
+.legend span:nth-child(2):before {
+  background: #e9e7ff;
+  border-color: #cbc7ff;
+  color: #463cc0;
+  font-weight: 700;
+}
+.legend span:nth-child(2):before {
+  background: #8178fa;
+}
+.legend span:nth-child(3):before {
+  background: white;
+  border: 1px solid var(--edge);
+}
+.ban,
+.legend span:nth-child(4):before {
+  background: #e1e2e9;
+  color: #6c7283;
+  text-decoration: line-through;
+}
+.held:hover {
+  color: white;
+  background: #335c57;
+}
+.legend {
+  color: var(--text);
+  font-size: 12px;
+  justify-content: space-between;
+  margin-top: 17px;
+}
+.legend span:before {
+  border-radius: 3px;
+}
+p,
+footer {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.65;
+}
+aside p {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+#list {
+  margin-top: 19px;
+  padding: 19px 23px 23px;
+}
+h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.summary {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.summary span {
+  font-size: 13px;
+  color: var(--text);
+}
+#shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+  margin-top: 15px;
+}
+#shots button {
+  text-align: left;
+  gap: 11px;
+  padding: 12px;
+}
+#shots b {
+  font:
+    600 17px Consolas,
+    monospace;
+  color: var(--violet);
+  background: #efeeff;
+  padding: 9px 6px;
+  border-radius: 7px;
+}
+#shots span {
+  font-size: 12px;
+  line-height: 1.6;
+}
+em {
+  margin-left: auto;
+  color: #828198;
+  font-style: normal;
+}
+footer {
+  justify-content: space-between;
+  letter-spacing: 0;
+  padding: 18px 0;
+}
+footer span:last-child {
+  font: 400 12px system-ui;
+}
+dialog {
+  border: none;
+  color: inherit;
+  border-radius: 15px;
+  max-width: min(92vw, 560px);
+  padding: 26px;
+}
+dialog::backdrop {
+  background: #161930b3;
+}
+dialog p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+form {
+  float: right;
+}
+#error:not(:empty) {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #332b53;
+  color: white;
+  padding: 15px;
+  border-radius: 8px;
+}
+@media (max-width: 1130px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 346px;
+    gap: 14px;
+  }
+  aside {
+    padding: 21px 18px;
+  }
+  .bar,
+  .replay {
+    padding-inline: 12px;
+  }
+  .stats b {
+    font-size: 28px;
+  }
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #scene {
+    min-height: min(76vw, 570px);
+  }
+  .stage {
+    min-height: 0;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+  .step,
+  h1,
+  #goals,
+  .stats,
+  #meter,
+  .count,
+  .span {
+    grid-column: 1;
+  }
+  .legend,
+  #panel,
+  aside p {
+    grid-column: 2;
+  }
+  #panel {
+    grid-row: 1/6;
+    border: none;
+    margin: 0;
+  }
+  .legend {
+    grid-row: 6;
+  }
+  aside p {
+    grid-row: 7;
+  }
+  .orbit {
+    margin-top: 5px;
+  }
+  .orbit + .orbit {
+    margin-top: 15px;
+  }
+  header span {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  header {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 14px 0;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  button {
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+  .bar {
+    flex-wrap: wrap;
+    gap: 5px;
+    min-height: 0;
+    padding: 8px;
+  }
+  .bar label {
+    margin-left: 0;
+  }
+  .bar button,
+  .bar select {
+    padding: 6px;
+    font-size: 12px;
+  }
+  #name {
+    max-width: 30%;
+    font-size: 12px;
+  }
+  .replay {
+    font-size: 12px;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 45px;
+  }
+  .replay select {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .hint {
+    display: none;
+  }
+  #stamp {
+    left: 10px;
+    top: 12px;
+    font-size: 10px;
+  }
+  #scene {
+    min-height: max(325px, 85vw);
+  }
+  #tools {
+    top: 9px;
+    right: 9px;
+  }
+  #tools button {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+    padding: 2px;
+  }
+  .key {
+    padding: 7px 10px;
+    font-size: 10px;
+    gap: 8px;
+    bottom: 7px;
+  }
+  aside {
+    display: block;
+  }
+  .legend {
+    margin-top: 15px;
+  }
+  #panel {
+    margin-top: 15px;
+  }
+  #list {
+    padding: 16px 12px;
+  }
+  #shots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #shots button {
+    padding: 8px;
+    gap: 6px;
+  }
+  #shots b {
+    font-size: 13px;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+  .stats {
+    margin-top: 18px;
+  }
+  #meter {
+    margin-bottom: 16px;
+  }
+  .summary span {
+    font-size: 12px;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="logo">
+          <svg viewBox="0 0 40 40">
+            <path d="M4 19A16 16 0 1 0 20 4" stroke="#534acf" fill="none" stroke-width="5" />
+            <circle cx="20" cy="20" r="7" fill="#534acf" />
+            <circle cx="8" cy="7" r="4" fill="#18ad98" /></svg
+          >OrbitPatch
+        </div>
+        <span>三维扫描补拍</span>
+        <nav>
+          <button id="help">使用说明</button><button id="import">导入 STL</button
+          ><input id="file" type="file" hidden accept=".stl" />
+          <button id="export">↓　机位清单</button>
+        </nav>
+      </header>
+      <div class="layout">
+        <section class="stage">
+          <div class="bar">
+            <div id="name"></div>
+            <label
+              >朝上
+              <select id="up">
+                <option value="z">Z+</option>
+                <option value="y">Y+</option>
+                <option value="x">X+</option>
+                <option value="down">Z−</option>
+              </select></label
+            ><button id="demo">示例</button> <span></span>
+            <div id="tabs">
+              <button id="surface">材质</button><button id="covered" aria-pressed="true">覆盖</button>
+            </div>
+          </div>
+          <div id="scene">
+            <svg id="rail" aria-hidden="true"></svg
+            ><canvas id="mesh" aria-label="拖动旋转三维模型"></canvas>
+            <div id="stamp"></div>
+            <div id="tools">
+              <button id="in" aria-label="放大">＋</button><button id="out" aria-label="缩小">−</button
+              ><button id="home" aria-label="复位">⟲</button>
+            </div>
+            <div class="hint">拖动旋转　·　轨道高度为示意</div>
+            <div class="key"><span>丢一张仍配对</span><span>仅当前配对</span><span>缺少配对</span></div>
+          </div>
+          <div class="replay">
+            <label for="lost">模拟照片失效</label
+            ><select id="lost"></select
+            ><span id="loss"></span>
+          </div>
+        </section>
+        <aside>
+          <div class="step">01　/　CAPTURE PLAN</div>
+          <h1>补拍哪些角度？</h1>
+          <div id="goals">
+            <button id="safe" aria-pressed="true">防漏拍优先</button><button id="total">总覆盖优先</button>
+          </div>
+          <div class="stats">
+            <div><span>丢任一张仍配对</span><b id="stable"></b></div>
+            <div><span>完整双视角覆盖</span><b id="paired"></b></div>
+          </div>
+          <div id="meter"></div>
+          <label class="count"
+            >补拍张数 <output id="number"></output
+            ><input id="budget" min="0" max="8" type="range" value="5"
+          /></label>
+          <div class="span">
+            <label for="angle">有效机位夹角</label>
+            <select id="angle">
+              <option value="18,70">18° – 70°</option>
+              <option value="15,50">15° – 50°</option>
+              <option value="25,85">25° – 85°</option>
+            </select>
+          </div>
+          <div id="panel"></div>
+          <div class="legend"><span>已拍</span><span>建议补拍</span><span>备选</span><span>禁用</span></div>
+          <p>点击机位切换「已拍 → 禁用 → 备选」。下方清单可切到对应视角。</p>
+        </aside>
+      </div>
+      <section id="list">
+        <div class="summary">
+          <h2>补拍清单</h2>
+          <span id="status" role="status"></span>
+        </div>
+        <div id="shots"></div>
+      </section>
+      <footer><span id="backend"></span><span>仅评估三角面中心的几何可见性，不预测重建质量。</span></footer>
+      <dialog id="about">
+        <form method="dialog"><button>关闭 ×</button></form>
+        <h2>把有限的补拍留给缺口</h2>
+        <p>
+          适合拿着粗模回到桌面补拍，或规划物件的扫描角度。拖动预览调整观察方向，不会改变机位。导入不超过
+          30,000 面、12 MB 的二进制或文本 STL，顶点次序应使法线朝外。调整朝上轴以符合摆放方向。
+        </p>
+        <p>
+          正前为方位角 0°，对应模型的 −Y 方向，向 +X 转为 90°。L 圈仰角 12°，H 圈仰角
+          49°。方位角是相机绕物体转动的方向。转动转台时相对方向相反。所有机位为朝向模型的平行视线。
+        </p>
+        <p>
+          每面只测中心。表面法向与相机方向的点积至少为
+          0.25，且没有其他面遮挡，才算可见。两张可见照片的方向夹角还须落在所选范围内。颜色按三角面面积统计，包含底面和内部面。
+        </p>
+        <p>
+          「防漏拍」最大化无论失去哪张都能留下至少一对有效视角的表面，平局再看总覆盖。「总覆盖」反过来。选择照片失效时，预览按剩余照片重新着色，右侧统计保留原方案。青色表示剩余照片还能再丢一张。
+        </p>
+        <p>
+          机位范围是可调整的建模假设。未计算材质反射、纹理、景深、对焦、相机内参、外部支架或标定误差。程序不读取照片，所有模型计算留在本机。
+        </p>
+        <button id="stl">下载示例兔子 STL</button>
+      </dialog>
+      <div id="error" role="alert"></div>
+    </main>
+    <script>
+      "use strict";
+const Facets = (() => {
+  const add = (p, q) => p.map((v, i) => v + q[i]);
+  const sub = (p, q) => p.map((v, i) => v - q[i]);
+  const mul = (p, x) => p.map((v) => v * x);
+  const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const cross = ([x, y, z], [a, b, c]) => [y * c - z * b, z * a - x * c, x * b - y * a];
+  const unit = (p) => mul(p, 1 / (Math.hypot(...p) || 1));
+  const mid = (points) => mul(points.reduce(add), 1 / points.length);
+  function hare(x, y, z) {
+    const u = Math.abs(x);
+    const ell = (a, b, c, h, i, j) => Math.min(h, i, j) * (Math.hypot(a / h, b / i, c / j) - 1);
+    const blend = (a, b, r) => Math.min(a, b) - Math.max(r - Math.abs(a - b), 0) ** 2 / (4 * r);
+    let d = ell(x, y - 0.1, z - 0.67, 0.52, 0.54, 0.68);
+    d = blend(d, ell(x, y + 0.22, z - 1.38, 0.48, 0.47, 0.43), 0.13);
+    d = blend(d, ell(u - 0.132, y + 0.537, z - 1.26, 0.218, 0.204, 0.183), 0.045);
+    d = blend(
+      d,
+      ell(u - 0.245 - (z - 1.92) * 0.24, y + 0.12 - (z - 1.95) * 0.42, z - 2.02, 0.143, 0.14, 0.56),
+      0.057,
+    );
+    d = Math.max(
+      d,
+      -ell(u - 0.242 - (z - 1.92) * 0.24, y + 0.245 - (z - 1.95) * 0.42, z - 2.049, 0.08, 0.09, 0.406),
+    );
+    d = blend(d, ell(u - 0.343, y - 0.061, z - 0.41, 0.252, 0.428, 0.388), 0.08);
+    d = blend(d, ell(u - 0.395, y + 0.244, z - 0.155, 0.184, 0.39, 0.152), 0.042);
+    d = blend(d, ell(u - 0.179, y + 0.37, z - 0.495, 0.135, 0.151, 0.5), 0.035);
+    d = blend(d, ell(u - 0.172, y + 0.455, z - 0.14, 0.155, 0.263, 0.178), 0.025);
+    d = blend(d, ell(x, y - 0.675, z - 0.435, 0.255, 0.24, 0.246), 0.05);
+    return Math.max(d, -z);
+  }
+  // Surface nets on a regular lattice. Each crossing edge contributes a quad.
+  function demo(step = 0.054) {
+    const start = [-0.97, -1.02, -0.21],
+      nx = Math.ceil(2 / step),
+      ny = nx + 2,
+      nz = Math.ceil(3 / step);
+    const stride = [1, nx, nx * ny],
+      grid = new Float64Array(nx * ny * nz),
+      pos = [];
+    for (let k = 0; k < nz; k++)
+      for (let j = 0; j < ny; j++)
+        for (let i = 0; i < nx; i++) {
+          const idx = i + nx * j + nx * ny * k;
+          grid[idx] = hare(start[0] + i * step, start[1] + j * step, start[2] + k * step);
+        }
+    const corners = Array.from({ length: 8 }, (_, m) => [0, 1, 2].map((i) => (m >> i) & 1));
+    const offsets = corners.map((a) => dot(a, stride)),
+      quads = [];
+    for (let k = 0; k < nz - 1; k++)
+      for (let j = 0; j < ny - 1; j++)
+        for (let i = 0; i < nx - 1; i++) {
+          const idx = i + nx * j + nx * ny * k;
+          let mask = 0;
+          for (let m = 0; m < 8; m++) if (grid[idx + offsets[m]] < 0) mask |= 1 << m;
+          if (mask === 0 || mask === 255) continue;
+          const points = [];
+          for (let m = 0; m < 8; m++)
+            for (let axis = 0; axis < 3; axis++) {
+              if (m & (1 << axis)) continue;
+              const a = grid[idx + offsets[m]],
+                b = grid[idx + offsets[m] + stride[axis]];
+              if (a < 0 === b < 0) continue;
+              const point = corners[m].slice();
+              point[axis] += a / (a - b);
+              points.push(point);
+              if (m === 0) {
+                const s = stride[(axis + 1) % 3],
+                  t = stride[(axis + 2) % 3];
+                const q = [idx, idx - s, idx - s - t, idx - t];
+                quads.push(a < 0 ? q : q.reverse());
+              }
+            }
+          pos[idx] = add(start, mul(add([i, j, k], mid(points)), step));
+        }
+    return quads.flatMap((q) => {
+      const [a, b, c, d] = q.map((i) => pos[i]);
+      return [
+        [a, b, c],
+        [a, c, d],
+      ];
+    });
+  }
+  function read(buffer) {
+    if (!buffer || buffer.byteLength > 12 * 1024 ** 2) throw Error("仅支持 12 MB 以内的 STL");
+    const view = new DataView(buffer);
+    let faces = [];
+    const n = buffer.byteLength >= 84 ? view.getUint32(80, true) : 0;
+    if (84 + 50 * n === buffer.byteLength) {
+      if (n > 30000) throw Error("请先减面至 30,000 面以内");
+      for (let i = 0; i < n; i++)
+        faces.push(
+          [0, 1, 2].map((j) => [0, 1, 2].map((k) => view.getFloat32(96 + i * 50 + 12 * j + 4 * k, true))),
+        );
+    } else {
+      const src = new TextDecoder().decode(buffer);
+      if (!/^\s*solid/i.test(src)) throw Error("文件不是完整的 STL");
+      const vertices = [];
+      for (const m of src.matchAll(/^\s*vertex\s+(\S+)\s+(\S+)\s+(\S+)\s*$/gim)) {
+        if (vertices.length >= 90000) throw Error("请先减面至 30,000 面以内");
+        vertices.push(m.slice(1).map(Number));
+      }
+      if (vertices.length % 3) throw Error("三角面数量不完整");
+      for (let i = 0; i < vertices.length; i += 3) faces.push(vertices.slice(i, i + 3));
+    }
+    if (
+      !faces.length ||
+      faces.some((f) => f.some((p) => p.some((v) => !Number.isFinite(v) || Math.abs(v) > 1e12)))
+    )
+      throw Error("STL 无有效坐标");
+    return faces;
+  }
+  function write(faces) {
+    const buf = new ArrayBuffer(84 + 50 * faces.length),
+      view = new DataView(buf);
+    view.setUint32(80, faces.length, true);
+    faces.forEach((f, i) => {
+      const n = unit(cross(sub(f[1], f[0]), sub(f[2], f[0])));
+      [n, ...f].flat().forEach((v, j) => view.setFloat32(84 + 50 * i + 4 * j, v, true));
+    });
+    return buf;
+  }
+  function orient(faces, axis) {
+    return faces.map((f) =>
+      f.map(([x, y, z]) =>
+        axis === "y" ? [x, -z, y] : axis === "x" ? [-z, y, x] : axis === "down" ? [x, -y, -z] : [x, y, z],
+      ),
+    );
+  }
+  function prepare(source) {
+    const points = source.flat(),
+      center = [0, 1, 2].map((j) => {
+        let lo = Infinity,
+          hi = -Infinity;
+        for (const v of points) {
+          lo = Math.min(lo, v[j]);
+          hi = Math.max(hi, v[j]);
+        }
+        return (lo + hi) / 2;
+      });
+    const radius = points.reduce((r, v) => Math.max(r, Math.hypot(...sub(v, center))), 0);
+    if (!(radius > 0)) throw Error("模型尺寸为零");
+    const faces = [];
+    for (const raw of source) {
+      const f = raw.map((p) => mul(sub(p, center), 1 / radius)),
+        [a, b, c] = f;
+      const e = sub(b, a),
+        g = sub(c, a),
+        n = cross(e, g),
+        area = Math.hypot(...n) / 2;
+      if (area < 1e-12) continue;
+      faces.push({ f, a, e, g, n: unit(n), area, p: mid(f) });
+    }
+    if (!faces.length) throw Error("模型没有非退化面");
+    return faces;
+  }
+  function tree(faces) {
+    const box = [0, 1, 2].map((d) => {
+      let a = Infinity,
+        b = -Infinity;
+      for (const q of faces)
+        for (const v of q.f) {
+          a = Math.min(a, v[d]);
+          b = Math.max(b, v[d]);
+        }
+      return [a - 1e-9, b + 1e-9];
+    });
+    if (faces.length <= 8) return { box, faces };
+    const span = box.map(([a, b]) => b - a),
+      axis = span.indexOf(Math.max(...span)),
+      m = faces.length >> 1;
+    const sorted = faces.slice().sort((a, b) => a.p[axis] - b.p[axis]);
+    return { box, left: tree(sorted.slice(0, m)), right: tree(sorted.slice(m)) };
+  }
+  function blocked(o, d, node) {
+    let near = 1e-7,
+      far = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const bounds = node.box[i];
+      if (Math.abs(d[i]) < 1e-14) {
+        if (o[i] < bounds[0] || o[i] > bounds[1]) return false;
+        continue;
+      }
+      const x = (bounds[0] - o[i]) / d[i],
+        y = (bounds[1] - o[i]) / d[i];
+      near = Math.max(near, Math.min(x, y));
+      far = Math.min(far, Math.max(x, y));
+      if (near > far) return false;
+    }
+    if (!node.faces) return blocked(o, d, node.left) || blocked(o, d, node.right);
+    for (const { a, e, g } of node.faces) {
+      const px = d[1] * g[2] - d[2] * g[1],
+        py = d[2] * g[0] - d[0] * g[2],
+        pz = d[0] * g[1] - d[1] * g[0];
+      const det = e[0] * px + e[1] * py + e[2] * pz;
+      if (Math.abs(det) < 1e-13) continue;
+      const x = o[0] - a[0],
+        y = o[1] - a[1],
+        z = o[2] - a[2];
+      const u = (x * px + y * py + z * pz) / det;
+      if (u < 0 || u > 1) continue;
+      const qx = y * e[2] - z * e[1],
+        qy = z * e[0] - x * e[2],
+        qz = x * e[1] - y * e[0];
+      const v = (d[0] * qx + d[1] * qy + d[2] * qz) / det;
+      if (v < 0 || u + v > 1) continue;
+      if ((g[0] * qx + g[1] * qy + g[2] * qz) / det > 1e-7) return true;
+    }
+    return false;
+  }
+  return { demo, read, write, orient, prepare, tree, blocked, add, sub, mul, dot, cross, unit };
+})();
+if (typeof module !== "undefined") module.exports = Facets;
+
+    </script>
+    <script>
+      "use strict";
+const Orbit = (() => {
+  const M = typeof module !== "undefined" ? require("./mesh") : Facets;
+  const rad = Math.PI / 180,
+    all = (1 << 20) - 1;
+  const bit = (i) => 1 << i,
+    idx = (m) => 31 - Math.clz32(m & -m);
+  function direction(az, el) {
+    const a = az * rad,
+      b = el * rad;
+    return [Math.sin(a) * Math.cos(b), -Math.cos(a) * Math.cos(b), Math.sin(b)];
+  }
+  const cams = Array.from({ length: 20 }, (_, i) => {
+    const az = (i % 10) * 36 + (i >= 10 ? 18 : 0),
+      el = i < 10 ? 12 : 49;
+    return {
+      id: (i < 10 ? "L" : "H") + String((i % 10) + 1).padStart(2, "0"),
+      az,
+      el,
+      d: direction(az, el),
+    };
+  });
+  const ids = (m) => cams.map((_, i) => i).filter((i) => m & bit(i));
+  const pop = (m) => {
+    let k = 0;
+    while (m) {
+      k++;
+      m &= m - 1;
+    }
+    return k;
+  };
+  function trace(source) {
+    const faces = M.prepare(source),
+      tree = M.tree(faces);
+    let area = 0;
+    for (const q of faces) {
+      q.mask = 0;
+      area += q.area;
+      cams.forEach((cam, i) => {
+        if (M.dot(q.n, cam.d) >= 0.25 && !M.blocked(q.p, cam.d, tree)) q.mask |= bit(i);
+      });
+    }
+    const merged = new Map();
+    for (const face of faces) merged.set(face.mask, (merged.get(face.mask) || 0) + face.area / area);
+    return { faces, area, groups: [...merged].sort((a, b) => a[0] - b[0]) };
+  }
+  function table(min = 18, max = 70) {
+    const edges = cams.map((p) =>
+      cams.reduce((m, q, j) => {
+        const x = M.dot(p.d, q.d);
+        return x <= Math.cos(min * rad) + 1e-12 && x >= Math.cos(max * rad) - 1e-12 ? m | bit(j) : m;
+      }, 0),
+    );
+    const status = new Uint8Array(1 << 20);
+    for (let m = 1; m <= all; m++) {
+      const k = m & -m,
+        rest = m ^ k,
+        adj = edges[idx(k)] & rest;
+      if (!adj) status[m] = status[rest];
+      else status[m] = status[rest] && status[m ^ (adj & -adj)] ? 2 : 1;
+    }
+    return { status, edges };
+  }
+  function evaluate(groups, status, selection) {
+    let safe = 0,
+      pair = 0;
+    for (let j = 0; j < groups.length; j++) {
+      const v = status[selection & groups[j][0]];
+      if (v === 2) safe += groups[j][1];
+      if (v) pair += groups[j][1];
+    }
+    return { safe, pair };
+  }
+  function solve(groups, status, held, ban, extra, robust = true) {
+    if (
+      held & ban ||
+      (held | ban) & (0xffffffff ^ all) ||
+      !Number.isInteger(extra) ||
+      extra < 0 ||
+      extra > pop(all ^ (held | ban))
+    )
+      throw Error("可选位置不足");
+    const free = all ^ (held | ban);
+    let best = null,
+      count = 0;
+    function check(selection) {
+      count++;
+      const v = evaluate(groups, status, selection);
+      const x = robust ? v.safe : v.pair,
+        y = robust ? v.pair : v.safe;
+      if (
+        best === null ||
+        x > best.x + 1e-10 ||
+        (Math.abs(x - best.x) < 1e-10 &&
+          (y > best.y + 1e-10 || (Math.abs(y - best.y) < 1e-10 && selection < best.selection)))
+      )
+        best = { selection, x, y, ...v };
+    }
+    function walk(pool, need, m) {
+      if (!need) {
+        check(m);
+        return;
+      }
+      while (pool) {
+        const k = pool & -pool;
+        pool ^= k;
+        if (need > 1 && pop(pool) < need - 1) break;
+        walk(pool, need - 1, m | k);
+      }
+    }
+    walk(free, extra, held);
+    const failures = ids(best.selection).map((i) => ({
+      i,
+      ...evaluate(groups, status, best.selection ^ bit(i)),
+    }));
+    return { ...best, count, held, ban, extra, robust, failures, before: evaluate(groups, status, held) };
+  }
+  function csv(plan) {
+    return (
+      "camera,azimuth_deg,elevation_deg,state,pair_coverage_without_this_photo\n" +
+      plan.failures
+        .map(({ i, pair }) =>
+          [
+            cams[i].id,
+            cams[i].az,
+            cams[i].el,
+            plan.held & bit(i) ? "existing" : "add",
+            pair.toFixed(9),
+          ].join(","),
+        )
+        .join("\n") +
+      "\n"
+    );
+  }
+  return { cams, trace, table, evaluate, solve, csv, bit, all, ids, pop, direction };
+})();
+if (typeof module !== "undefined") module.exports = Orbit;
+
+    </script>
+    <script>
+      "use strict";
+function createView(canvas, overlay) {
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, preserveDrawingBuffer: true });
+  const ctx = gl ? null : canvas.getContext("2d");
+  const palette = [
+    [0.36, 0.38, 0.51],
+    [1, 0.53, 0.24],
+    [0.09, 0.77, 0.68],
+    [0.75, 0.75, 0.83],
+  ];
+  let program,
+    buffer,
+    count = 0,
+    faces,
+    mode,
+    model = null,
+    selection = 0,
+    held = 0,
+    ban = 0;
+  let az = 34,
+    el = 14,
+    zoom = 1;
+  if (gl) {
+    program = gl.createProgram();
+    function shader(kind, source) {
+      const s = gl.createShader(kind);
+      gl.shaderSource(s, source);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(program, s);
+    }
+    shader(
+      gl.VERTEX_SHADER,
+      `#version 300 es
+ layout(location=0) in vec3 position;
+ layout(location=1) in vec3 normal;
+ layout(location=2) in vec3 paint;
+ uniform vec3 side,up,view;
+ uniform vec2 scale;
+ out vec3 color;
+ void main(){
+ vec3 n=vec3(dot(normal,side),dot(normal,up),dot(normal,view));
+ float warm=max(0.,dot(n,normalize(vec3(-.54,.75,.43))));
+ float rim=pow(1.-clamp(abs(n.z),0.,1.),3.);
+ float reflection=pow(max(0.,dot(n,normalize(vec3(.37,.45,.8)))),20.);
+ float bounce=max(0.,dot(n,normalize(vec3(.6,.5,-.6))));
+ color=paint*(.51+.61*warm+.11*n.y+.16*bounce)+vec3(.042,.054,.09)+vec3(.23)*rim+vec3(.16)*reflection;
+ gl_Position=vec4(dot(position,side)*scale.x,dot(position,up)*scale.y,-dot(position,view)*.45,1.);
+ }`,
+    );
+    shader(
+      gl.FRAGMENT_SHADER,
+      `#version 300 es
+ precision highp float;
+ in vec3 color;
+ out vec4 pixel;
+ void main(){pixel=vec4(color,1.);}
+ `,
+    );
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (let i = 0; i < 3; i++) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12);
+    }
+    gl.enable(gl.DEPTH_TEST);
+  }
+  function set(mesh, plan, status, chosen, plain) {
+    model = mesh;
+    selection = chosen;
+    held = plan.held;
+    ban = plan.ban;
+    mode = plain;
+    faces = mesh.faces;
+    if (gl) {
+      const a = new Float32Array(faces.length * 27);
+      let i = 0;
+      for (const q of faces) {
+        const color = palette[mode ? 3 : status[q.mask & selection]];
+        for (const v of q.f) {
+          a.set(v, i);
+          a.set(q.n, i + 3);
+          a.set(color, i + 6);
+          i += 9;
+        }
+      }
+      count = faces.length * 3;
+      gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW);
+    } else for (const q of faces) q.color = palette[mode ? 3 : status[q.mask & selection]];
+    render();
+  }
+  function render() {
+    if (!model) return;
+    const { dot } = Facets;
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    if (!w || !h) return;
+    const s = Math.min(w * 0.287, h * 0.405) * zoom;
+    const view = Orbit.direction(az, el),
+      up = Orbit.direction(az, el + 90),
+      side = Orbit.direction(az + 90, 0);
+    const r = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(w * r) || canvas.height !== Math.round(h * r)) {
+      canvas.width = Math.round(w * r);
+      canvas.height = Math.round(h * r);
+    }
+    const project = (p) => [w / 2 + dot(p, side) * s, h / 2 - dot(p, up) * s];
+    if (gl) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform3fv(gl.getUniformLocation(program, "side"), side);
+      gl.uniform3fv(gl.getUniformLocation(program, "up"), up);
+      gl.uniform3fv(gl.getUniformLocation(program, "view"), view);
+      gl.uniform2f(gl.getUniformLocation(program, "scale"), (2 * s) / w, (2 * s) / h);
+      gl.drawArrays(gl.TRIANGLES, 0, count);
+    } else {
+      ctx.setTransform(r, 0, 0, r, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      for (const q of faces) q.depth = dot(q.p, view);
+      for (const q of [...faces].sort((a, b) => a.depth - b.depth)) {
+        const [a, b, c] = q.f.map(project);
+        const light =
+          0.58 + 0.54 * Math.max(0, -0.54 * dot(q.n, side) + 0.75 * dot(q.n, up) + 0.43 * dot(q.n, view));
+        const css = "rgb(" + q.color.map((x) => Math.round(255 * (x * light + 0.04))).join(",") + ")";
+        ctx.beginPath();
+        ctx.moveTo(...a);
+        ctx.lineTo(...b);
+        ctx.lineTo(...c);
+        ctx.closePath();
+        ctx.fillStyle = css;
+        ctx.strokeStyle = css;
+        ctx.lineWidth = 0.6;
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    // Schematic rails are compressed vertically. The actual directions are in the shot list.
+    const radius = Math.min(s * 1.46, w / 2 - 37);
+    let svg = "";
+    overlay.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    for (const top of [false, true]) {
+      const base = h / 2 + (top ? -0.51 : 0.59) * s;
+      const rise = radius * 0.19;
+      const factors = Orbit.cams.slice(top ? 10 : 0, top ? 20 : 10);
+      svg += `<ellipse cx="${w / 2}" cy="${base}" rx="${radius}" ry="${rise}" fill="none" stroke="#8f96a6" stroke-dasharray="3 4"/>`;
+      factors.forEach((cam, j) => {
+        const i = top ? 10 + j : j,
+          k = 1 << i,
+          active = k & selection;
+        const phase = ((cam.az - az) * Math.PI) / 180,
+          x = w / 2 + radius * Math.sin(phase),
+          y = base + rise * Math.cos(phase);
+        const fill = ban & k ? "#a8a8b1" : held & k ? "#143c39" : active ? "#564cdb" : "#fff",
+          ink = active ? "#fff" : "#596276";
+        svg += `<g transform="translate(${x} ${y})">
+ ${active ? `<path d="M0 0L${(w / 2 - x) * 0.65} ${(h / 2 - y) * 0.65}" stroke="${fill}" stroke-opacity=".6" stroke-width="1.3"/>` : ""}
+ <circle r="${active ? 8 : 4}" fill="${fill}" stroke="${active ? "#fff" : "#a5aabe"}" stroke-width="1.5"/>
+ ${active ? `<circle r="3" fill="${ink}"/><text x="${x >= w / 2 ? 11 : -11}" y="4" text-anchor="${x >= w / 2 ? "start" : "end"}" fill="${fill}" font-family="Consolas,monospace" font-size="12" font-weight="bold">${cam.id}</text>` : ""}</g>`;
+      });
+    }
+    overlay.innerHTML = svg;
+  }
+  let dragging = null;
+  canvas.onpointerdown = (e) => {
+    dragging = [e.clientX, e.clientY, az, el];
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove = (e) => {
+    if (dragging) {
+      az = dragging[2] - (e.clientX - dragging[0]) * 0.52;
+      el = Math.max(-89, Math.min(89, dragging[3] + (e.clientY - dragging[1]) * 0.42));
+      render();
+    }
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => {
+    dragging = null;
+  };
+  new ResizeObserver(render).observe(canvas);
+  return {
+    set,
+    backend: gl ? "WEBGL 2" : "CANVAS",
+    reset: () => {
+      az = 34;
+      el = 14;
+      zoom = 1;
+      render();
+    },
+    zoom: (k) => {
+      zoom = Math.max(0.7, Math.min(2.8, zoom * k));
+      render();
+    },
+    snap: (i) => {
+      az = Orbit.cams[i].az;
+      el = Orbit.cams[i].el;
+      render();
+    },
+  };
+}
+
+    </script>
+    <script>
+      "use strict";
+const O = Orbit,
+  M = Facets,
+  $ = (id) => document.getElementById(id),
+  pct = (n) => (100 * n).toFixed(2) + "%";
+const view = createView($("mesh"), $("rail"));
+let source,
+  mesh,
+  plan,
+  held = 137,
+  ban = 0,
+  robust = true,
+  plain = false,
+  quality = O.table();
+$("backend").textContent = view.backend + "　/　LOCAL STL";
+function color() {
+  const m = $("lost").value;
+  const mask = m === "" ? plan.selection : plan.selection ^ O.bit(+m);
+  const a = O.evaluate(mesh.groups, quality.status, mask);
+  $("loss").textContent = `当前配对 ${pct(a.pair)}`;
+  $("stamp").textContent = mesh.faces.length.toLocaleString("en-US") + " TRI　/　" + O.pop(mask) + " VIEWS";
+  $("surface").setAttribute("aria-pressed", String(plain));
+  $("covered").setAttribute("aria-pressed", String(!plain));
+  document.querySelector(".key").hidden = plain;
+  view.set(mesh, plan, quality.status, mask, plain);
+}
+function refresh() {
+  $("budget").max = Math.min(8, 20 - O.pop(held | ban));
+  const extra = +$("budget").value;
+  $("number").textContent = extra + " 张";
+  plan = O.solve(mesh.groups, quality.status, held, ban, extra, robust);
+  $("safe").setAttribute("aria-pressed", String(robust));
+  $("total").setAttribute("aria-pressed", String(!robust));
+  $("stable").textContent = pct(plan.safe);
+  $("paired").textContent = pct(plan.pair);
+  $("meter").style.background =
+    `linear-gradient(90deg,#16b7a0 0 ${pct(plan.safe)},#ff9250 ${pct(plan.safe)} ${pct(plan.pair)},#6a6c84 ${pct(plan.pair)} 100%)`;
+  $("panel").innerHTML = [0, 10]
+    .map(
+      (start) =>
+        `<div class="orbit"><label>${start ? "高位 H · 49°" : "低位 L · 12°"}</label><div>${O.cams
+          .slice(start, start + 10)
+          .map(({ id, az }, i) => {
+            const k = O.bit(i + start);
+            const [cls, txt] =
+              held & k
+                ? ["held", "已拍"]
+                : ban & k
+                  ? ["ban", "禁用"]
+                  : plan.selection & k
+                    ? ["add", "补拍"]
+                    : ["open", "备选"];
+            return `<button data-n="${i + start}" aria-label="${id} 方位 ${az} 度 ${txt}" title="${id} · ${az}°　${txt}" class="${cls}">${az}°</button>`;
+          })
+          .join("")}</div></div>`,
+    )
+    .join("");
+  $("lost").innerHTML =
+    '<option value="">全部有效</option>' +
+    plan.failures
+      .map(({ i, pair }) => `<option value="${i}">缺 ${O.cams[i].id}　${pct(pair)}</option>`)
+      .join("");
+  $("status").textContent =
+    `已拍 ${O.pop(held)} 张，原覆盖 ${pct(plan.before.pair)}　/　比较 ${plan.count.toLocaleString("en-US")} 种组合`;
+  $("shots").innerHTML =
+    O.ids(plan.selection ^ held)
+      .map((i) => {
+        const { id, az, el } = O.cams[i];
+        return `<button data-cam="${i}"><b>${id}</b><span>方位 ${az}°<br>仰角 ${el}°</span><em>↗</em></button>`;
+      })
+      .join("") || "<p>当前没有补拍机位。提高补拍张数，或释放禁用的机位。</p>";
+  color();
+}
+function model(raw, name, example) {
+  const next = O.trace(raw);
+  $("name").textContent = name;
+  $("up").value = "z";
+  source = raw;
+  mesh = next;
+  held = example ? 137 : 0;
+  ban = 0;
+  robust = true;
+  plain = false;
+  $("budget").max = 8;
+  $("budget").value = example ? 5 : 7;
+  $("angle").selectedIndex = 0;
+  quality = O.table();
+  $("error").textContent = "";
+  view.reset();
+  refresh();
+}
+$("panel").onclick = (e) => {
+  const b = e.target.closest("[data-n]");
+  if (!b) return;
+  const mask = O.bit(+b.dataset.n);
+  if (held & mask) {
+    held ^= mask;
+    ban |= mask;
+  } else if (ban & mask) ban ^= mask;
+  else held |= mask;
+  refresh();
+};
+$("shots").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) view.snap(+b.dataset.cam);
+};
+$("in").onclick = () => view.zoom(1.15);
+$("out").onclick = () => view.zoom(1 / 1.15);
+$("home").onclick = view.reset;
+$("safe").onclick = () => {
+  robust = true;
+  refresh();
+};
+$("total").onclick = () => {
+  robust = false;
+  refresh();
+};
+$("surface").onclick = () => {
+  plain = true;
+  color();
+};
+$("covered").onclick = () => {
+  plain = false;
+  color();
+};
+$("lost").onchange = color;
+$("budget").oninput = refresh;
+$("angle").onchange = () => {
+  quality = O.table(...$("angle").value.split(",").map(Number));
+  refresh();
+};
+$("up").onchange = () => {
+  mesh = O.trace(M.orient(source, $("up").value));
+  refresh();
+};
+$("help").onclick = () => $("about").showModal();
+$("import").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 12 * 1024 ** 2) throw Error("文件过大，请先减面。");
+    const faces = M.read(await file.arrayBuffer());
+    model(faces, file.name, false);
+  } catch (e) {
+    $("error").textContent = e.message;
+    setTimeout(() => ($("error").textContent = ""), 4400);
+  }
+};
+function download(name, data, type) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("export").onclick = () => download("OrbitPatch-views.csv", O.csv(plan), "text/csv");
+$("stl").onclick = () => download("OrbitPatch-hare.stl", M.write(M.demo()), "model/stl");
+$("demo").onclick = () => model(M.demo(), "Hare.stl", true);
+$("demo").click();
+
+    </script>
+  </body>
+</html>
