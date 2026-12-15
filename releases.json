@@ -1,5 +1,33 @@
 [
   {
+    "name": "UmbraTile",
+    "version": "0.1.0",
+    "revision": "d485667450d3f2f109249fa588876d80e72215fa",
+    "sha256": "7c12664688960e4fac668af3a7f633d7364c1ef1ed46971a4a65c251bda964cd",
+    "preview": "a361faf17d2d5060eeffca56547a6890c4d4c73d947e422f45387f547d4d0d9d"
+  },
+  {
+    "name": "SortStitch",
+    "version": "0.1.0",
+    "revision": "868d2109e66f5ba29a6b53aa907c4a381601a9eb",
+    "sha256": "c77191f0ea58e235759598df90a91132a8a903108944248117d6ffbd2540e068",
+    "preview": "d4f0fa86decb30617d968fee55351c249339ad4c9ef9a000c260c4336567ba44"
+  },
+  {
+    "name": "RoomSlate",
+    "version": "0.1.0",
+    "revision": "f0c41ab9a08595335e8581d8d728eb847aeb9543",
+    "sha256": "c2f943fc2f487343bb3966ae299f458dd4b666b643280ca82885594cf675b9a3",
+    "preview": "83d92e366a47163d3dd5a44697cac5cb438e2bc58a2c566c5bb1689b90d423eb"
+  },
+  {
+    "name": "AislePact",
+    "version": "0.1.0",
+    "revision": "1a0d97f8cd3b23324210c13a2fe697968f2318ed",
+    "sha256": "5df997980d35594d25033b8a406e1b2882f09101bd384799c5831de05eecec70",
+    "preview": "9dec34988c1e9dc95b80d6ccd2548a9926dbdd626444a06d40d98cf538e48cac"
+  },
+  {
     "name": "FoldGap",
     "version": "0.1.0",
     "revision": "3e92aac269650bf4ef346828df1cc32fde29e341",

@@ -31,7 +31,8 @@ with sync_playwright() as pw:
         for lang in range(2):
             page.locator("#lang").click()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    for name,ready in [("FoldGap","#export:enabled"),("DriftSplice","#export:enabled"),
+    for name,ready in [("UmbraTile","#stl:enabled"),("SortStitch","#table table"),
+                       ("RoomSlate","#waves:has(path)"),("AislePact","#trips .trip.active"),("FoldGap","#export:enabled"),("DriftSplice","#export:enabled"),
                        ("CourtPatch","#choices .on"),("OhmPair","#chart svg")]:
         page.locator(".picks a[href='#"+name+"']").click()
         page.locator('#download[download="'+name+'.html"]').wait_for()

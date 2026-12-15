@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AislePact · 拣货预案</title>
+    <style>
+      :root {
+  --bg: #f2f4f8;
+  --ink: #18253d;
+  --second: #556680;
+  --blue: #234fe5;
+  --pale: #eef3ff;
+  --line: #e2e7f0;
+  --orange: #c95118;
+  --green: #087864;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border-radius: 9px;
+  background: none;
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+button,
+.line label {
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(0.94);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #ef953c;
+  outline-offset: 2px;
+}
+button,
+.brand,
+.actions,
+.panelhead,
+.headline,
+.bar,
+h2,
+.eyebrow,
+.line,
+.key,
+footer,
+.bottom,
+#score,
+.risk,
+#scenarios,
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+button {
+  justify-content: center;
+  transition: background 0.15s;
+  font-weight: 600;
+  white-space: nowrap;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+main {
+  max-width: 1264px;
+  padding: 0 32px;
+  margin: auto;
+}
+.bar,
+.panelhead,
+.headline,
+.line,
+footer,
+#score,
+.risk {
+  justify-content: space-between;
+}
+.bar {
+  height: 78px;
+}
+.brand {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  gap: 12px;
+}
+.brand small {
+  letter-spacing: 1px;
+  border-left: 1px solid #ccd4df;
+  font-weight: 500;
+  color: var(--second);
+  font-size: 15px;
+  padding-left: 14px;
+}
+.actions button {
+  gap: 0;
+}
+.actions svg {
+  margin-right: 7px;
+}
+.plain,
+.primary {
+  font-size: 14px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid #d8dfe9;
+  background: white;
+}
+.primary {
+  border: none;
+  color: white;
+  background: var(--blue);
+  box-shadow: 0 2px 3px #194ad226;
+}
+.text {
+  font-size: 13px;
+  color: var(--blue);
+  font-weight: 600;
+  gap: 5px;
+}
+.text:hover {
+  text-decoration: underline;
+}
+.headline {
+  margin: 27px 0 23px;
+  align-items: flex-end;
+}
+.eyebrow {
+  font:
+    700 11px/1.2 Consolas,
+    monospace;
+  letter-spacing: 1.6px;
+  color: var(--blue);
+}
+i {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--blue);
+}
+em {
+  font:
+    500 11px/1.2 "Microsoft Yahei",
+    sans-serif;
+  color: var(--second);
+  letter-spacing: 0.4px;
+}
+h1 {
+  font-size: 32px;
+  letter-spacing: 1px;
+  margin: 4px 0 1px;
+}
+#subtitle,
+#truckNum,
+#number,
+footer,
+.explain,
+dialog p,
+.key,
+#delta,
+#route {
+  color: var(--second);
+  font-size: 13px;
+}
+.tabs {
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #e3e8f0;
+}
+.tabs button {
+  height: 34px;
+  color: var(--second);
+  padding: 0 17px;
+  font-size: 14px;
+}
+.tabs .active {
+  background: white;
+  box-shadow: 0 1px 4px #18253d21;
+  color: var(--blue);
+}
+#layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.84fr) minmax(352px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+aside {
+  display: grid;
+  gap: 18px;
+}
+.panel {
+  background: white;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 4px 12px #19274704,
+    0 1px 2px #19274704;
+  min-width: 0;
+}
+.panelhead {
+  padding: 20px 22px 0;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: 0.2px;
+}
+h2 b {
+  display: flex;
+  color: var(--blue);
+}
+#scenarios {
+  flex-wrap: wrap;
+  margin: 15px 22px 17px;
+  gap: 7px;
+}
+#scenarios button {
+  font-size: 13px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: #f4f6fa;
+  color: #455677;
+  border: 1px solid transparent;
+  gap: 6px;
+}
+#scenarios i {
+  border-radius: 50%;
+  background: #0faf86;
+}
+#scenarios button.active {
+  background: #fff2ed;
+  color: #ba4414;
+  border-color: #ffcdb2;
+}
+#scenarios button:first-child.active {
+  background: #e2f7f1;
+  color: #146b5a;
+  border-color: #94dfc7;
+}
+.slash:before,
+#scenarios button:not(:first-child):before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  background: repeating-linear-gradient(120deg, #f69b24, #f69b24 3px, #fff4d8 3px, #fff4d8 5px);
+  border: 1px solid #eb901c;
+  border-radius: 2px;
+}
+.slash.red:before,
+#scenarios button.active:not(:first-child):before {
+  background: repeating-linear-gradient(120deg, #e64e31, #e64e31 3px, #fff2eb 3px, #fff2eb 5px);
+  border-color: #e64e31;
+}
+.drawing {
+  background:
+    radial-gradient(#d3dce88a 0.82px, transparent 1px) 0 0/14px 14px,
+    #f8fafd;
+  border-block: 1px solid #e7ecf3;
+  padding: 10px 12px 14px;
+}
+#floor svg {
+  width: 100%;
+  max-height: 452px;
+  display: block;
+  font-family: Consolas, monospace;
+  user-select: none;
+}
+#floor .edge {
+  cursor: pointer;
+  stroke: transparent;
+  stroke-width: 21;
+  stroke-linecap: round;
+}
+#floor .edge:hover {
+  stroke: #f7ae404a;
+}
+.key {
+  justify-content: center;
+  gap: 22px;
+  font-size: 12px;
+}
+.key span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dot:before {
+  content: "";
+  display: block;
+  border-radius: 50%;
+  background: var(--blue);
+  height: 10px;
+  width: 10px;
+}
+.hollow:before {
+  background: white;
+  border: 2px solid #8ea1bd;
+  height: 6px;
+  width: 6px;
+}
+.bottom {
+  padding: 17px 22px;
+  align-items: flex-start;
+}
+#routeHead {
+  font-weight: bold;
+  white-space: nowrap;
+}
+#route {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#route span {
+  background: var(--pale);
+  border-radius: 6px;
+  color: var(--blue);
+  font:
+    700 13px/1.7 Consolas,
+    monospace;
+  padding: 0 5px;
+}
+#score {
+  margin: 20px 22px 14px;
+  gap: 0;
+}
+#score div {
+  width: 50%;
+  color: var(--second);
+  font-size: 13px;
+}
+#score div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 19px;
+}
+#score strong {
+  display: block;
+  color: var(--ink);
+  font-size: 36px;
+  line-height: 1.3;
+  letter-spacing: -1px;
+}
+#score div + div strong {
+  color: var(--blue);
+}
+#score small {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#delta {
+  margin: 0 22px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eaf8f3;
+  color: #086654;
+}
+#compare {
+  padding: 11px 22px 18px;
+}
+.meter {
+  display: grid;
+  grid-template-columns: 60px 1fr 55px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  margin-top: 8px;
+  color: var(--second);
+}
+.meter span {
+  height: 8px;
+  border-radius: 4px;
+  background: #f2f4f8;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #aab9d2;
+}
+.meter b {
+  text-align: right;
+}
+.meter.selected {
+  color: var(--blue);
+  font-weight: 700;
+}
+.meter.selected i {
+  background: var(--blue);
+}
+#trips {
+  padding: 15px;
+  display: grid;
+  gap: 8px;
+}
+.trip {
+  justify-content: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+  padding: 12px 14px;
+  gap: 13px;
+  white-space: normal;
+}
+.trip.active {
+  border-color: #91a9ff;
+  background: #f3f7ff;
+  box-shadow: inset 0 0 0 0.5px #91a9ff;
+}
+.trip > span:first-child {
+  font:
+    bold 16px/38px Consolas,
+    monospace;
+  text-align: center;
+  display: block;
+  border-radius: 10px;
+  color: #5c6b86;
+  background: #eef2f8;
+  width: 38px;
+  flex: none;
+}
+.trip.active > span:first-child {
+  background: var(--blue);
+  color: white;
+}
+.trip > span:nth-child(2) {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.trip small {
+  display: block;
+  color: var(--second);
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.trip b {
+  white-space: nowrap;
+  font-size: 15px;
+}
+.lower {
+  margin-top: 18px;
+}
+#matrix {
+  padding: 15px 22px;
+}
+.matrixrow {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(4, 1fr);
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  width: 100%;
+  text-align: left;
+  font-weight: 500;
+}
+.matrixrow:first-child {
+  font-size: 12px;
+  color: var(--second);
+}
+.matrixrow.active,
+.matrixrow:hover:not(:first-child) {
+  background: var(--pale);
+}
+.matrixrow .selected {
+  color: var(--blue);
+  font-weight: bold;
+}
+.explain {
+  margin: 0 22px 20px;
+}
+footer {
+  margin: 22px 0 34px;
+  font-size: 12px;
+}
+dialog {
+  color: inherit;
+  width: min(490px, 96vw);
+  border: none;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 20px 80px #0c1b4124;
+}
+dialog::backdrop {
+  background: #13254377;
+  backdrop-filter: blur(3px);
+}
+dialog .panelhead {
+  padding: 0 0 12px;
+}
+.close:not(.wide) {
+  color: #556680;
+  background: #f0f3f8;
+  font: 20px/30px sans-serif;
+  width: 30px;
+}
+dialog p {
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 6px 0 12px;
+}
+input:not([hidden]),
+select {
+  display: block;
+  width: 100%;
+  border: 1px solid #d1dbe9;
+  padding: 7px 8px;
+  background: white;
+}
+.row,
+.twocol {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 0.65fr 26px;
+  gap: 8px;
+  margin: 8px 0;
+  align-items: center;
+}
+.twocol {
+  grid-template-columns: 1fr 1fr;
+}
+.row small,
+.twocol label {
+  color: var(--second);
+}
+.row button {
+  color: var(--orange);
+}
+.line {
+  margin: 12px 0;
+}
+.wide {
+  width: 100%;
+  margin-top: 8px;
+}
+.risk {
+  padding: 10px;
+  background: #f3f6fb;
+  margin: 5px 0;
+  border-radius: 8px;
+}
+#error {
+  color: var(--orange);
+}
+#notice:not(:empty) {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  border-radius: 10px;
+  padding: 10px 20px;
+  width: max-content;
+  max-width: 95vw;
+}
+#paper {
+  display: none;
+}
+@media (max-width: 1024px) {
+  .bar,
+  main {
+    padding: 0 18px;
+  }
+  #layout {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1.6fr) 322px;
+  }
+  .brand small {
+    display: none;
+  }
+  .key {
+    gap: 12px;
+  }
+  .tabs button {
+    padding: 0 12px;
+  }
+  .drawing {
+    padding: 10px;
+  }
+  .bottom {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 850px) {
+  #layout {
+    grid-template-columns: 100%;
+  }
+  aside {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .actions span {
+    display: none;
+  }
+  .bar {
+    height: 66px;
+  }
+  .headline {
+    margin: 18px 0;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  .bar,
+  main {
+    padding: 0 12px;
+  }
+  .headline {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .tabs button {
+    flex: 1;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 31px;
+  }
+  .actions {
+    gap: 5px;
+  }
+  .actions button {
+    font-size: 12px;
+    padding: 0 9px;
+    height: 35px;
+  }
+  .actions svg {
+    display: none;
+  }
+  h1 {
+    font-size: 27px;
+  }
+  #subtitle {
+    font-size: 12px;
+  }
+  aside {
+    grid-template-columns: 100%;
+  }
+  .panelhead {
+    padding: 15px 14px 0;
+  }
+  #scenarios {
+    margin: 12px 14px;
+    gap: 4px;
+  }
+  #scenarios button {
+    font-size: 11px;
+    padding: 5px 6px;
+    gap: 3px;
+  }
+  #scenarios button:not(:first-child):before {
+    display: none;
+  }
+  .key {
+    font-size: 10px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .key span {
+    gap: 3px;
+  }
+  .drawing {
+    padding: 6px 0 10px;
+  }
+  .bottom {
+    padding: 13px 16px;
+  }
+  .lower .panelhead {
+    align-items: start;
+    flex-wrap: wrap;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  #matrix {
+    padding: 12px 6px;
+  }
+  .matrixrow,
+  .matrixrow:first-child {
+    font-size: 11px;
+    gap: 2px;
+    padding: 9px 5px;
+  }
+  .explain,
+  footer {
+    font-size: 11px;
+    margin: 10px 14px 18px;
+  }
+  footer {
+    flex-wrap: wrap;
+    margin: 15px 0;
+  }
+  dialog {
+    padding: 14px;
+  }
+  .row {
+    gap: 4px;
+  }
+}
+@media (max-width: 385px) {
+  .brand {
+    font-size: 16px;
+  }
+  .actions button {
+    padding: 0 6px;
+  }
+  .key {
+    gap: 5px;
+  }
+  .tabs button {
+    padding: 0 6px;
+  }
+  .matrixrow,
+  .matrixrow:first-child {
+    font-size: 10px;
+  }
+}
+@media print {
+  body > *:not(#paper) {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  #paper {
+    display: block;
+    font-size: 12pt;
+  }
+  #paper section {
+    break-inside: avoid;
+    padding: 14px 0;
+    border-top: 2px solid;
+  }
+  #paper p {
+    margin: 6px 0;
+    font-size: 11pt;
+    overflow-wrap: anywhere;
+  }
+  #paper section div {
+    border-bottom: 1px dotted;
+    padding: 5px 0;
+  }
+}
+
+.playback {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 22px 17px;
+}
+.playback input[type="range"] {
+  min-width: 30px;
+  flex: 1;
+  accent-color: var(--blue);
+  cursor: pointer;
+  appearance: auto;
+  height: 18px;
+  padding: 0;
+}
+#waypoint {
+  color: var(--second);
+  font-size: 12px;
+  min-width: 108px;
+  text-align: right;
+}
+#play {
+  min-width: 52px;
+}
+@media (max-width: 700px) {
+  .playback {
+    padding: 0 16px 15px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#2455f5" />
+            <path
+              stroke="white"
+              stroke-width="4"
+              fill="none"
+              stroke-linejoin="round"
+              d="M9 29L20 10L31 29H21L18 24"
+            />
+            <circle cx="18" cy="24" r="3.2" fill="#fcbb51" /></svg
+          >AislePact <small>拣货预案</small>
+        </div>
+        <div class="actions">
+          <button id="open" class="plain" data-icon="edit">编辑订单</button
+          ><button id="save" class="plain" data-icon="out">导出<span>预案</span></button
+          ><button class="primary" id="print" data-icon="print">打印<span>拣货单</span></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="headline">
+        <div>
+          <div class="eyebrow"><i></i> DISPATCH &nbsp; / &nbsp; 01 <em id="example"></em></div>
+          <h1>出库调度台</h1>
+          <div id="subtitle"></div>
+        </div>
+        <div id="modes" class="tabs"></div>
+      </div>
+      <section id="layout">
+        <div class="panel floor">
+          <div class="panelhead">
+            <h2><b data-icon="grid"></b> 货区路线</h2>
+            <button id="riskEdit" class="text" data-icon="settings">设置路段</button>
+          </div>
+          <div id="scenarios" aria-label="模拟路况"></div>
+          <div class="drawing">
+            <div id="floor"></div>
+            <div class="key">
+              <span class="dot">本车货位</span><span class="dot hollow">其他货位</span
+              ><span class="slash">备选封路</span><span class="slash red">当前封路</span>
+            </div>
+          </div>
+          <div class="bottom">
+            <div id="routeHead"></div>
+            <div id="route"></div>
+          </div>
+          <div class="playback">
+            <button class="text" id="play">▶ 回放</button
+            ><input type="range" id="step" aria-label="路线进度" min="0" max="1" value="0" /><output
+              id="waypoint"
+            ></output>
+          </div>
+        </div>
+        <aside>
+          <section class="panel compare">
+            <div class="panelhead">
+              <h2><b data-icon="chart"></b> 方案对比</h2>
+              <button class="text" id="help" data-icon="info">怎么读</button>
+            </div>
+            <div id="score"></div>
+            <div id="delta"></div>
+            <div id="compare"></div>
+          </section>
+          <section class="panel">
+            <div class="panelhead">
+              <h2><b data-icon="box"></b> 装车顺序</h2>
+              <span id="truckNum"></span>
+            </div>
+            <div id="trips"></div>
+          </section>
+        </aside>
+      </section>
+      <section class="panel lower">
+        <div class="panelhead">
+          <h2><b data-icon="target"></b> 每种路况要多走多远？</h2>
+          <span id="number"></span>
+        </div>
+        <div id="matrix"></div>
+        <div class="explain">
+          每次最多封闭一段，出发前获知路况。额外路程相对于提前知道该路况、允许重新分单的最短总路程。点击上方地图的路段可修改预案。
+        </div>
+      </section>
+      <footer>
+        <span>AislePact &nbsp; / &nbsp; v0.1.0</span><span>固定仓型 · 往返距离估算 · 仅供排程模拟</span>
+      </footer>
+    </main>
+    <dialog id="editor">
+      <form method="dialog" id="form">
+        <div class="panelhead">
+          <h2>编辑出库任务</h2>
+          <button class="close" type="button" id="dismiss" aria-label="关闭">×</button>
+        </div>
+        <div class="twocol">
+          <label>推车容量<input type="number" id="cap" min="1" max="99" required /></label
+          ><label
+            >出发站<select id="dock">
+              <option value="40">A 南</option>
+              <option value="42">C 南</option>
+              <option value="44">E 南</option>
+            </select></label
+          >
+        </div>
+        <p>每车可放 4 单，容量按整单占用计算。每单填 1–2 个货位，用空格分隔。支持 A1 至 E6。</p>
+        <div class="row"><small>订单编号</small><small>货位</small><small>占用</small></div>
+        <div id="rows"></div>
+        <div class="line">
+          <button type="button" id="add" class="text">＋ 添加订单</button
+          ><button type="button" class="text" id="restore">载入示例</button
+          ><label class="text" for="file" tabindex="0">导入预案</label
+          ><input type="file" id="file" accept=".json" hidden />
+        </div>
+        <div id="error" role="alert"></div>
+        <button class="primary wide" value="apply">重新计算</button>
+      </form>
+    </dialog>
+    <dialog id="settings">
+      <div class="panelhead">
+        <h2>备选封路</h2>
+        <button class="close" aria-label="关闭">×</button>
+      </div>
+      <p>
+        最多 4
+        个可能封闭的路段。逐一模拟单段封闭，也可以直接点地图中的通道添加或移除。北、中、南为三条横向通道。
+      </p>
+      <div id="riskList"></div>
+      <div class="line">
+        <select id="edge"></select
+        ><button class="primary" id="addEdge">加入预案</button>
+      </div>
+      <button class="plain close wide">完成</button>
+    </dialog>
+    <dialog id="about">
+      <div class="panelhead">
+        <h2>怎样选方案</h2>
+        <button class="close" aria-label="关闭">×</button>
+      </div>
+      <p>
+        <strong>稳健分单</strong>
+        先把订单分进各车。路况确定后，每车各自选择最短的往返路线。比较所有分法，选择在各种路况下“最多额外走多少米”最小的方案。
+      </p>
+      <p>
+        <strong>畅通优先</strong> 优先让未封路时总路程最短，同样短时再选最坏损失最小的方案。<strong
+          >按序装车</strong
+        >
+        按输入顺序放单，下一单放不下就发车。
+      </p>
+      <p>
+        按同一固定仓型计算。横向每跨 7 米，纵向每格 3
+        米。货位在通道上，可双向通行，允许原路折返。同一车首次经过所需货位时，合并拣取该车所有需要此货位的订单。图上蓝线表示行走范围，完整往返节点见导出预案和打印单。
+      </p>
+      <p>模型没有考虑拥堵、转弯成本和现场通行规则，请按实际条件核对。</p>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <div id="paper"></div>
+    <script>
+      "use strict";
+const Pact = (() => {
+  const columns = "ABCDE",
+    rows = [1, 2, 3, 5, 6, 7],
+    nodes = Array.from({ length: 45 }, (_, i) => i);
+  const addr = (id) =>
+    columns[id % 5] +
+    (rows.indexOf(Math.floor(id / 5)) >= 0
+      ? rows.indexOf(Math.floor(id / 5)) + 1
+      : ["北", "中", "南"][Math.floor(id / 20)]);
+  function location(key) {
+    if (!/^[A-E][1-6]$/.test(key)) throw Error("货位需在 A1 至 E6 之间");
+    return columns.indexOf(key[0]) + 5 * rows[Number(key[1]) - 1];
+  }
+  const edges = nodes.flatMap((a) => [
+    ...(a % 5 < 4 && Math.floor(a / 5) % 4 === 0 ? [[a, a + 1, 7]] : []),
+    ...(a < 40 ? [[a, a + 5, 3]] : []),
+  ]);
+  const segment = (i) => edges[i].slice(0, 2).map(addr).join("–");
+  function graph(block = -1) {
+    const dist = nodes.map((i) => nodes.map((j) => (i === j ? 0 : Infinity))),
+      next = nodes.map(() => nodes.map((j) => j));
+    edges.forEach(([u, v, w], i) => {
+      if (i !== block) dist[u][v] = dist[v][u] = w;
+    });
+    for (const k of nodes)
+      for (const i of nodes)
+        for (const j of nodes) {
+          let d = dist[i][k] + dist[k][j];
+          if (d < dist[i][j]) {
+            dist[i][j] = d;
+            next[i][j] = next[i][k];
+          }
+        }
+    return { dist, next, block };
+  }
+  // Subset DP over distinct stops. The costs-only pass does not store parent pointers.
+  function tour(g, dock, bins, details = false) {
+    const stops = [...new Set(bins)];
+    const n = stops.length,
+      nm = 1 << n,
+      d = g.dist;
+    if (!n) return details ? { cost: 0, path: [dock], sequence: [] } : 0;
+    const dp = new Float64Array(nm * n).fill(Infinity);
+    const prev = details ? new Int8Array(nm * n).fill(-1) : null;
+    for (let i = 0; i < n; i++) dp[(1 << i) * n + i] = d[dock][stops[i]];
+    for (let mask = 1; mask < nm; mask++) {
+      for (let bits = mask; bits; bits &= bits - 1) {
+        let bit = bits & -bits,
+          i = 31 - Math.clz32(bit),
+          remain = mask ^ bit,
+          index = mask * n + i;
+        for (let p = remain; p; p &= p - 1) {
+          let j = 31 - Math.clz32(p & -p);
+          let value = dp[remain * n + j] + d[stops[j]][stops[i]];
+          if (value < dp[index]) {
+            dp[index] = value;
+            if (details) prev[index] = j;
+          }
+        }
+      }
+    }
+    let last = -1,
+      cost = Infinity,
+      mask = nm - 1;
+    for (let i = 0; i < n; i++) {
+      let value = dp[mask * n + i] + d[stops[i]][dock];
+      if (value < cost) {
+        last = i;
+        cost = value;
+      }
+    }
+    if (!details) return cost;
+    const order = [];
+    while (last >= 0) {
+      order.unshift(stops[last]);
+      let j = prev[mask * n + last];
+      mask ^= 1 << last;
+      last = j;
+    }
+    let path = [dock],
+      u = dock;
+    for (let v of [...order, dock])
+      while (u !== v) {
+        u = g.next[u][v];
+        path.push(u);
+      }
+    // Record stops on first passage even if a shortest path crosses a later target.
+    const sequence = [...new Set(path.filter((i) => stops.includes(i)))];
+    return { cost, path, sequence };
+  }
+  function validate(data) {
+    if (!data || !Array.isArray(data.orders) || data.orders.length < 1 || data.orders.length > 10)
+      throw Error("请输入 1 至 10 单");
+    if (![40, 42, 44].includes(data.dock)) throw Error("请选择出发站");
+    if (!Number.isInteger(data.capacity) || data.capacity < 1 || data.capacity > 99)
+      throw Error("推车容量需为 1 至 99 的整数");
+    if (
+      !Array.isArray(data.risks) ||
+      data.risks.length > 4 ||
+      new Set(data.risks).size !== data.risks.length ||
+      data.risks.some((i) => !Number.isInteger(i) || !edges[i])
+    )
+      throw Error("最多选择 4 条不同的备选封闭路段");
+    const ids = new Set();
+    const orders = data.orders.map((o, i) => {
+      const msg = "第 " + (i + 1) + " 单";
+      if (
+        !o ||
+        typeof o.id !== "string" ||
+        !o.id.trim() ||
+        o.id.trim().length > 16 ||
+        /[\x00-\x1f]/.test(o.id) ||
+        ids.has(o.id.trim())
+      )
+        throw Error(msg + "的编号无效或重复，请填写 1–16 个字符");
+      ids.add(o.id.trim());
+      if (!Number.isInteger(o.load) || o.load < 1 || o.load > data.capacity)
+        throw Error(msg + "的占用需为正整数且不能超出容量");
+      if (
+        !Array.isArray(o.slots) ||
+        o.slots.length < 1 ||
+        o.slots.length > 2 ||
+        o.slots.some((s) => typeof s !== "string")
+      )
+        throw Error(msg + "需包含 1 或 2 个货位");
+      const slots = [...new Set(o.slots.map((x) => x.toUpperCase()))];
+      slots.forEach(location);
+      return { id: o.id.trim(), load: o.load, slots };
+    });
+    return { orders, capacity: data.capacity, risks: [...data.risks], dock: data.dock };
+  }
+  function solve(raw) {
+    const data = validate(raw),
+      { orders, capacity, risks, dock } = data;
+    const graphs = [-1, ...risks].map(graph),
+      n = orders.length,
+      full = (1 << n) - 1;
+    const groups = [],
+      starts = Array.from({ length: n }, () => []);
+    for (let m = 1; m <= full; m++) {
+      const members = orders.flatMap((o, i) => (m & (1 << i) ? [i] : []));
+      if (members.length > 4) continue;
+      const load = members.reduce((a, i) => a + orders[i].load, 0);
+      if (load > capacity) continue;
+      const bins = [...new Set(members.flatMap((i) => orders[i].slots.map(location)))];
+      groups[m] = { members, load, bins, costs: graphs.map((g) => tour(g, dock, bins)) };
+      starts[members[0]].push(m);
+    }
+    const optimum = graphs.map(() => Infinity),
+      totals = graphs.map(() => 0),
+      active = [],
+      front = new Map();
+    let count = 0;
+    function enumerate(mask, visit) {
+      if (!mask) {
+        visit();
+        return;
+      }
+      const index = 31 - Math.clz32(mask & -mask);
+      for (const id of starts[index])
+        if ((id & mask) === id) {
+          const costs = groups[id].costs;
+          active.push(id);
+          for (let i = 0; i < totals.length; i++) totals[i] += costs[i];
+          enumerate(mask ^ id, visit);
+          for (let i = 0; i < totals.length; i++) totals[i] -= costs[i];
+          active.pop();
+        }
+    }
+    enumerate(full, () => {
+      count++;
+      for (let i = 0; i < totals.length; i++) optimum[i] = Math.min(optimum[i], totals[i]);
+    });
+    const record = (masks, costs) => ({
+      masks: [...masks],
+      costs: [...costs],
+      regrets: costs.map((d, i) => d - optimum[i]),
+      worst: Math.max(...costs.map((d, i) => d - optimum[i])),
+    });
+    enumerate(full, () => {
+      let worst = 0,
+        sum = 0;
+      for (let i = 0; i < totals.length; i++) {
+        worst = Math.max(worst, totals[i] - optimum[i]);
+        sum += totals[i];
+      }
+      const existing = front.get(totals[0]);
+      if (!existing || existing.worst > worst || (existing.worst === worst && existing.sum > sum))
+        front.set(totals[0], { ...record(active, totals), sum });
+    });
+    let best = Infinity;
+    const frontier = [...front.values()]
+      .sort((a, b) => a.costs[0] - b.costs[0])
+      .filter((v) => {
+        if (v.worst >= best) return false;
+        best = v.worst;
+        return true;
+      });
+    let masks = [],
+      batch = 0;
+    for (let i = 0; i < n; i++) {
+      if (!groups[batch | (1 << i)]) {
+        masks.push(batch);
+        batch = 0;
+      }
+      batch |= 1 << i;
+    }
+    masks.push(batch);
+    const fifo = record(
+      masks,
+      graphs.map((_, i) => masks.reduce((acc, m) => acc + groups[m].costs[i], 0)),
+    );
+    function route(m, s) {
+      const group = groups[m];
+      return {
+        ...tour(graphs[s], dock, group.bins, true),
+        members: group.members.map((i) => orders[i]),
+        load: group.load,
+      };
+    }
+    return { data, count, optimum, frontier, robust: frontier.at(-1), nominal: frontier[0], fifo, route };
+  }
+  return { solve, validate, graph, tour, addr, location, nodes, edges, segment };
+})();
+if (typeof module !== "undefined") module.exports = Pact;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  p = Pact;
+const esc = (x) =>
+  String(x)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const example = {
+  capacity: 9,
+  dock: 42,
+  risks: [20, 4, 8],
+  orders: [
+    ["B3", 1],
+    ["E1", 1],
+    ["E2 A2", 2],
+    ["D2 B5", 4],
+    ["D3 B3", 5],
+    ["A4 E3", 2],
+    ["B3", 3],
+    ["C1", 1],
+  ].map(([keys, load], i) => ({ id: "B-" + (501 + i), load, slots: keys.split(" ") })),
+};
+const icons = {
+  print: "M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM16 11.5h2",
+  edit: "M5 16L17 4l3 3L8 19l-5 1zM14 7l3 3M14 20h7",
+  out: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  box: "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4.5l9 5",
+  chart: "M4 4v16h17M8 15V9M13 15V4M18 15v-4",
+  target: "M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4 9-9m-4 0v4h4",
+  info: "M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M12 10v6M12 7v.5",
+  settings: "M3 7h5m4 0h9M3 17h9m4 0h5M8 4v6h4V4zM12 14v6h4v-6z",
+};
+document
+  .querySelectorAll("[data-icon]")
+  .forEach((el) =>
+    el.insertAdjacentHTML(
+      "afterbegin",
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' +
+        icons[el.dataset.icon] +
+        '"/></svg>',
+    ),
+  );
+let state = p.solve(example),
+  mode = "robust",
+  s = 1,
+  trip = 0,
+  timer;
+const labels = { robust: "稳健分单", nominal: "畅通优先", fifo: "按序装车" };
+const options = Object.keys(labels);
+const road = (i) => (i ? p.segment(state.data.risks[i - 1]) : "全线畅通");
+const number = (i) => String(i + 1).padStart(2, "0");
+function note(message) {
+  clearTimeout(timer);
+  $("notice").textContent = message;
+  timer = setTimeout(() => ($("notice").textContent = ""), 3500);
+}
+const x = (k) => 72 + (k % 5) * 134,
+  y = (k) => 44 + Math.floor(k / 5) * 41;
+function floorPlan(t) {
+  const { risks, dock } = state.data;
+  const block = risks[s - 1];
+  const text = (a, b, title, size = 13, fill = "#536784") =>
+    `<text x="${a}" y="${b}" font-weight="bold" text-anchor="middle" font-size="${size}" fill="${fill}">${title}</text>`;
+  const xy = (n) => x(n) + "," + y(n);
+  const line = (u, v) => "M" + xy(u) + "L" + xy(v);
+  let svg = `<svg viewBox="0 0 680 430" role="img" aria-label="五列六排仓库，第 ${trip + 1} 车，${road(s)}"><defs>
+ <pattern id="mark" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><rect width="3" height="7" fill="white" opacity=".8"/></pattern>
+ <g id="rack"><rect y="2" width="34" height="29" rx="4" fill="#bdccdd"/><rect width="34" height="27" rx="4" fill="#e1e8f2" stroke="#bacadc"/><path d="M5 5H29 M5 22H29" stroke="white" stroke-width="1.6"/><path d="M14 1v25h6V1" fill="#d0ddec"/><path d="M6 10v7m3-7v7" stroke="#acbcd1" stroke-width="1.3"/></g></defs>`;
+  for (let i = 0; i < 5; i++) {
+    const a = x(i);
+    svg += text(a, 21, "ABCDE"[i], 17, "#334765");
+    for (const row of [1, 5]) {
+      svg += `<rect x="${a - 58}" y="${row * 41 + 44 - 19}" width="116" height="123" rx="8" fill="#e9eff7" stroke="#dbe3ee"/>`;
+    }
+    for (let j of [1, 2, 3, 5, 6, 7]) {
+      const k = i + 5 * j;
+      for (const offset of [-54, 20]) svg += `<use href="#rack" x="${x(k) + offset}" y="${y(k) - 15}"/>`;
+    }
+  }
+  const roads = p.edges.map(([u, v]) => line(u, v)).join("");
+  svg += `<path d="${roads}" fill="none" stroke="#fdfefe" stroke-linecap="round" stroke-width="25"/><path d="${roads}" fill="none" stroke="#c7d3e5" stroke-width="2" stroke-dasharray="4 5"/>`;
+  const points = t.path.map(xy).join(" ");
+  svg += `<polyline points="${points}" stroke="#2456ee" stroke-linecap="round" stroke-linejoin="round" stroke-width="8" fill="none"/><polyline points="${points}" fill="none" stroke="white" stroke-dasharray="5 9" stroke-width="2"/>`;
+  for (let k of p.nodes)
+    if (Math.floor(k / 5) % 4) {
+      let pos = t.sequence.indexOf(k);
+      svg += `<circle cx="${x(k)}" cy="${y(k)}" r="${pos === -1 ? 5 : 14}" stroke="${pos === -1 ? "#8ea1bd" : "white"}" fill="${pos === -1 ? "white" : "#1749db"}" stroke-width="2"/>`;
+      if (pos !== -1) svg += text(x(k), y(k) + 5, pos + 1, 15, "white");
+      if (k % 5 === 0) svg += text(8, y(k) + 5, p.addr(k)[1], 13);
+    }
+  for (const i of risks) {
+    let [a, b] = p.edges[i],
+      xx = (x(a) + x(b)) / 2,
+      yy = (y(a) + y(b)) / 2;
+    let color = i === block ? "#e54624" : "#f99f19";
+    svg += `<g transform="translate(${xx},${yy}) rotate(${a + 1 === b ? 90 : 0})"><rect x="-15" y="-6" width="30" height="12" fill="white" rx="3"/><rect x="-13" y="-4" width="26" height="8" fill="${color}" stroke="${color}" stroke-width="2" rx="1"/><rect x="-12" y="-3" width="24" height="6" fill="url(#mark)"/></g>`;
+  }
+  svg += `<g transform="translate(${x(dock)},${y(dock)})"><path d="M0 0v16" stroke="#142846" stroke-width="5"/><circle r="7" fill="#142846" stroke="white" stroke-width="2"/><rect x="-47" y="13" width="94" height="30" rx="8" fill="#18283e"/>${text(0, 33, "DOCK " + p.addr(dock)[0], 15, "white")}</g>`;
+  svg += p.edges
+    .map(
+      ([a, b], i) =>
+        `<path class="edge" data-edge="${i}" d="${line(a, b)}"><title>${p.segment(i)} · ${risks.includes(i) ? "移除" : "加入"}备选封路</title></path>`,
+    )
+    .join("");
+  $("floor").innerHTML =
+    svg +
+    '<circle id="cursor" pointer-events="none" fill="none" stroke="#ed641a" stroke-width="4" r="16"/></svg>';
+}
+
+let playback = 0,
+  path = [],
+  progress = [];
+function stopPlayback() {
+  clearInterval(playback);
+  playback = 0;
+  $("play").textContent = "▶ 回放";
+}
+function move() {
+  const i = Number($("step").value),
+    node = path[i],
+    dot = $("cursor");
+  dot.setAttribute("cx", x(node));
+  dot.setAttribute("cy", y(node));
+  dot.setAttribute("opacity", i ? 1 : 0);
+  $("waypoint").value = p.addr(node) + " · " + progress[i] + " / " + progress.at(-1) + " m";
+  if (i === path.length - 1) stopPlayback();
+}
+$("step").oninput = () => {
+  stopPlayback();
+  move();
+};
+$("play").onclick = () => {
+  if (playback) return stopPlayback();
+  if (+$("step").value === path.length - 1) $("step").value = 0;
+  $("play").textContent = "Ⅱ 暂停";
+  const advance = () => {
+    $("step").stepUp();
+    move();
+  };
+  playback = setInterval(advance, 430);
+  advance();
+};
+function render() {
+  const { data, count, optimum } = state,
+    plan = state[mode],
+    trips = plan.masks.map((m) => state.route(m, s)),
+    t = trips[trip];
+  $("example").textContent =
+    JSON.stringify(data) === JSON.stringify(p.validate(example)) ? "示例订单" : "自定义订单";
+  $("subtitle").textContent =
+    `${data.orders.length} 笔订单　/　每车容量 ${data.capacity}　/　${optimum.length} 种路况　/　${p.addr(data.dock)} 出发`;
+  const btn = (name, idx, value, selected, content) =>
+    `<button class="${name} ${selected ? "active" : ""}" aria-pressed="${selected}" data-${idx}="${value}">${content}</button>`;
+  $("modes").innerHTML = options.map((k) => btn("", "mode", k, k === mode, labels[k])).join("");
+  $("scenarios").innerHTML = optimum
+    .map((_, i) => btn("", "road", i, i === s, (i ? "" : "<i></i>") + road(i)))
+    .join("");
+  floorPlan(t);
+  stopPlayback();
+  path = t.path;
+  progress = [0];
+  for (let i = 1; i < path.length; i++)
+    progress.push(progress.at(-1) + (Math.abs(path[i] - path[i - 1]) === 1 ? 7 : 3));
+  $("step").max = path.length - 1;
+  $("step").value = 0;
+  move();
+  $("routeHead").textContent = `第 ${trip + 1} 车 · ${t.cost} m`;
+  $("route").innerHTML = [
+    p.addr(data.dock),
+    ...t.sequence.map((k) => "<span>" + p.addr(k) + "</span>"),
+    p.addr(data.dock),
+  ].join(" → ");
+  $("score").innerHTML =
+    `<div>当前路况总路程<strong>${plan.costs[s]} <small>m</small></strong></div><div>最坏额外路程<strong>+${plan.worst} <small>m</small></strong></div>`;
+  const gain = state.nominal.worst - plan.worst,
+    fee = plan.costs[0] - optimum[0];
+  $("delta").textContent =
+    mode === "robust"
+      ? gain
+        ? `畅通时多走 ${fee} m，最坏损失减少 ${gain} m。`
+        : "畅通时的最优分单也能应对所选路况。"
+      : `当前比临时重排多走 ${plan.regrets[s]} m，最坏情况出现在${road(plan.regrets.indexOf(plan.worst))}。`;
+  const max = Math.max(...options.map((k) => state[k].worst), 1);
+  $("compare").innerHTML = options
+    .map(
+      (k) =>
+        `<div class="meter ${mode === k ? "selected" : ""}">${labels[k]}<span><i style="width:${(100 * state[k].worst) / max}%"></i></span><b>+${state[k].worst} m</b></div>`,
+    )
+    .join("");
+  $("truckNum").textContent = trips.length + " 车 · 点选查看";
+  $("trips").innerHTML = trips
+    .map((u, i) =>
+      btn(
+        "trip",
+        "trip",
+        i,
+        trip === i,
+        `<span>${number(i)}</span><span>${u.members.map((o) => esc(o.id)).join(" · ")}<small>占用 ${u.load} / ${data.capacity}　·　${u.sequence.length} 个货位</small></span><b>${u.cost} m</b>`,
+      ),
+    )
+    .join("");
+  $("number").textContent = `已比较 ${count.toLocaleString("en-US")} 种分单`;
+  $("matrix").innerHTML =
+    `<div class="matrixrow"><span>模拟路况</span><span>重排最短</span>${options.map((k) => "<span>" + labels[k] + "</span>").join("")}</div>` +
+    optimum
+      .map((v, i) =>
+        btn(
+          "matrixrow",
+          "road",
+          i,
+          i === s,
+          `<span>${road(i)}</span><span>${v} m</span>` +
+            options
+              .map((k) => `<span class="${mode === k ? "selected" : ""}">+${state[k].regrets[i]} m</span>`)
+              .join(""),
+        ),
+      )
+      .join("");
+  $("paper").innerHTML =
+    `<h2>AislePact · ${labels[mode]}　${s ? road(s) + " 封闭" : road(s)}　${plan.costs[s]} m</h2><p>${p.addr(data.dock)} 出发与归还 · 容量 ${data.capacity} · 按首次经过顺序勾选</p>` +
+    trips
+      .map(
+        (u, i) =>
+          `<section><strong>${number(i)} 车 · ${u.cost} m · 占用 ${u.load}</strong><p>${u.members.map((o) => esc(o.id) + " × " + o.load).join("　")}</p>${u.sequence
+            .map(
+              (k) =>
+                `<div>□ ${p.addr(k)}　${u.members
+                  .filter((o) => o.slots.includes(p.addr(k)))
+                  .map((o) => esc(o.id))
+                  .join(" / ")}</div>`,
+            )
+            .join("")}<p>${u.path.map(p.addr).join(" → ")}</p></section>`,
+      )
+      .join("");
+}
+
+function reset(data) {
+  state = p.solve(data);
+  s = 0;
+  trip = 0;
+  mode = "robust";
+  render();
+}
+function showRisks() {
+  const risks = state.data.risks;
+  $("riskList").innerHTML = risks
+    .map(
+      (i) => `<div class="risk">${p.segment(i)}<button class="text" data-edge="${i}">移除</button></div>`,
+    )
+    .join("");
+  $("edge").innerHTML = p.edges
+    .map((_, i) => (risks.includes(i) ? "" : `<option value="${i}">${p.segment(i)}</option>`))
+    .join("");
+  $("addEdge").disabled = risks.length >= 4;
+}
+function toggleEdge(i) {
+  const old = state.data.risks,
+    remove = old.includes(i);
+  if (!remove && old.length === 4) {
+    note("已有 4 条备选路段，请先移除一条");
+    return;
+  }
+  const risks = remove ? old.filter((j) => j !== i) : [...old, i];
+  const prev = old[s - 1];
+  state = p.solve({ ...state.data, risks });
+  s = remove ? risks.indexOf(prev) + 1 : risks.length;
+  trip = 0;
+  render();
+  showRisks();
+  if (!$("settings").open) note((remove ? "已移除 " : "已加入并模拟 ") + p.segment(i));
+}
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("[data-mode],[data-trip],[data-road],[data-edge]");
+  if (!target) return;
+  const a = target.dataset;
+  if ("edge" in a) return toggleEdge(+a.edge);
+  if (a.mode) {
+    mode = a.mode;
+    trip = 0;
+  }
+  if ("trip" in a) trip = +a.trip;
+  if ("road" in a) s = +a.road;
+  const id = target.parentElement.id;
+  render();
+  const key = id === "modes" ? "mode" : id === "trips" ? "trip" : "road";
+  $(id)
+    .querySelector("[data-" + key + '="' + a[key] + '"]')
+    ?.focus({ preventScroll: true });
+});
+$("addEdge").onclick = () => toggleEdge(+$("edge").value);
+$("riskEdit").onclick = () => {
+  showRisks();
+  $("settings").showModal();
+};
+$("help").onclick = () => $("about").showModal();
+for (const b of document.querySelectorAll("dialog:not(#editor) .close"))
+  b.onclick = () => b.closest("dialog").close();
+let draft;
+function appendOrder(o) {
+  const box = document.createElement("div");
+  box.className = "row";
+  box.innerHTML = `<input required maxlength="16" aria-label="编号" value="${esc(o.id)}"><input required maxlength="12" aria-label="货位" placeholder="A1 B4" value="${esc(o.slots.join(" "))}"><input aria-label="占用" type="number" min="1" max="99" required value="${o.load}"><button type="button" aria-label="删除订单">×</button>`;
+  box.lastElementChild.onclick = () => {
+    box.remove();
+    $("add").disabled = false;
+  };
+  $("rows").append(box);
+  $("add").disabled = $("rows").childElementCount >= 10;
+}
+function fill(data) {
+  draft = p.validate(data);
+  $("cap").value = draft.capacity;
+  $("dock").value = draft.dock;
+  $("rows").replaceChildren();
+  draft.orders.forEach(appendOrder);
+  $("error").textContent = "";
+}
+$("add").onclick = () => appendOrder({ id: "", slots: [], load: 1 });
+$("restore").onclick = () => fill(example);
+$("open").onclick = () => {
+  fill(state.data);
+  $("editor").showModal();
+};
+document.querySelector('[for="file"]').onkeydown = (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    $("file").click();
+  }
+};
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 500000) throw Error("预案文件过大");
+    const doc = JSON.parse(await f.text());
+    fill(doc.input || doc);
+  } catch (err) {
+    $("error").textContent = "无法导入，请检查预案格式。" + err.message;
+  }
+};
+$("dismiss").onclick = () => $("editor").close();
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+
+  try {
+    const orders = Array.from($("rows").children, (row) => {
+      const [id, slots, load] = row.querySelectorAll("input");
+      return { id: id.value, slots: slots.value.trim().split(/[\s,，]+/), load: +load.value };
+    });
+    reset({ ...draft, orders, capacity: +$("cap").value, dock: +$("dock").value });
+    $("editor").close();
+  } catch (err) {
+    $("error").textContent = err.message;
+  }
+};
+$("print").onclick = () => window.print();
+$("save").onclick = () => {
+  const report = {
+    version: 1,
+    input: state.data,
+    mode,
+    activeScenario: s,
+    partitions: state.count,
+    pareto: state.frontier,
+    scenarios: state.optimum.map((minimum, i) => ({
+      road: road(i),
+      minimum,
+      total: state[mode].costs[i],
+      regret: state[mode].regrets[i],
+      trips: state[mode].masks.map((m) => {
+        const r = state.route(m, i);
+        return { ...r, path: r.path.map(p.addr), sequence: r.sequence.map(p.addr) };
+      }),
+    })),
+  };
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "AislePact-" + mode + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+render();
+
+    </script>
+  </body>
+</html>

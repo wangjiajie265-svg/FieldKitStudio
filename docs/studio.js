@@ -1,6 +1,75 @@
 "use strict";
 const works = [
   [
+    "UmbraTile",
+    "#9e4127",
+    "#ffdfbf",
+    [
+      "双影浮雕",
+      "3D PRINT",
+      "用两张像素图设计一块浮雕，移动两侧的光源检查影子，再导出 STL。",
+      "切换左侧光和右侧光，比较同一块浮雕投出的两幅影子。拖动预览可以旋转模型。",
+    ],
+    [
+      "Shadow reliefs",
+      "3D PRINT",
+      "Design a 3D relief for two different shadows. Edit both pixel targets and export the printable geometry.",
+      "Switch the light between left and right, then drag the relief to inspect the column heights.",
+    ],
+  ],
+  [
+    "SortStitch",
+    "#116654",
+    "#c3ece4",
+    [
+      "错列复原",
+      "TABLES",
+      "对照旧表查找误排序的列，核对行间移动，选定范围后导出修复表和撤销补丁。",
+      "在示例中点一条连线，追踪一个数值去了哪一行，再核对其他列是否需要保留。",
+    ],
+    [
+      "Sort recovery",
+      "TABLES",
+      "Find a partial-column sort by comparing two spreadsheet snapshots. Trace movements and export a reversible patch.",
+      "Click a line in the example to trace a cell across rows. Inspect the surrounding edits before exporting.",
+    ],
+  ],
+  [
+    "RoomSlate",
+    "#5e49b0",
+    "#e6dfff",
+    [
+      "断录对齐",
+      "AUDIO",
+      "将两份同场录音按声音内容对齐，查看断录与时钟漂移，导出分轨 WAV。",
+      "切换原始和已对齐试听，观察中断前后两份录音的时间偏移。",
+    ],
+    [
+      "Audio alignment",
+      "AUDIO",
+      "Align two interrupted recordings of the same event, inspect the timing evidence and export a two-channel WAV.",
+      "Compare the original and aligned tracks. Check how the offset changes after an interruption.",
+    ],
+  ],
+  [
+    "AislePact",
+    "#244bce",
+    "#d2e3ff",
+    [
+      "拣货预案",
+      "LOGISTICS",
+      "提前分拣订单，模拟单段封路后每车的往返路线，打印当前路况的拣货清单。",
+      "先切换畅通和 B3 封路，再比较稳健分单与畅通优先。注意各车订单在切换路况时保持不变。",
+    ],
+    [
+      "Cart planning",
+      "LOGISTICS",
+      "Assign orders before an aisle closure is known. Adapt each route at dispatch and print the resulting pick lists.",
+      "Compare open and B3 closure routes for a fixed cart. Switch strategies to see how order assignments change.",
+    ],
+  ],
+
+  [
     "FoldGap",
     "#be3917",
     "#fcdfcc",
@@ -82,10 +151,10 @@ function render() {
   const [title, category, summary, detail] = works[selected][k];
   document.documentElement.lang = en ? "en" : "zh-CN";
   $("lang").textContent = label("English", "中文");
-  $("title").textContent = label("四件工具，打开即用。", "Four tools. No install.");
+  $("title").textContent = label("八件工具，打开即用。", "Eight tools. No install.");
   $("line").textContent = label(
     "可以在线试用，也可以下载一个 HTML 文件离线使用。应用在你的浏览器里处理文件和输入。",
-    "Try them here or keep a single HTML file. All four tools run locally and have Chinese interfaces.",
+    "Try them here or keep a single HTML file. All eight tools run locally and have Chinese interfaces.",
   );
   document.querySelectorAll("[data-n]").forEach((a, i) => {
     a.setAttribute("aria-current", String(i === selected));
@@ -109,7 +178,7 @@ function render() {
   $("shot").src = "images/" + n + ".png";
   $("shot").alt = title + " · " + n;
   $("note").textContent = label(
-    "四个项目均使用 MIT 许可。关闭前请保存结果。",
+    "八个项目均使用 MIT 许可。关闭前请保存结果。",
     "MIT licensed. Save your results before leaving.",
   );
 }

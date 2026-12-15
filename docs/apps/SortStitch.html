@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>SortStitch · 错列复原</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #232442;
+  --link: #5343bc;
+  --line: #e0e1ec;
+  --muted: #686a80;
+  --mint: #16786b;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.6 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+  color: var(--ink);
+  background: #f5f5fa;
+}
+nav,
+main {
+  width: min(94%, 1260px);
+  margin: auto;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+nav,
+.row,
+.brand,
+.intro,
+.sources,
+.file,
+.two,
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+nav {
+  height: 73px;
+}
+.brand {
+  font: bold 27px Arial;
+  letter-spacing: -0.9px;
+}
+.caption {
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+  color: var(--muted);
+  margin-left: 7px;
+}
+.space {
+  flex: 1;
+}
+button,
+select,
+input {
+  color: inherit;
+  font: inherit;
+  border: 1px solid #d9dbe7;
+  border-radius: 9px;
+  background: white;
+  min-width: 0;
+  padding: 8px 13px;
+  accent-color: var(--link);
+}
+button,
+select {
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+button:hover,
+select:hover {
+  background: #f5f4ff;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ink,
+.primary {
+  color: #fff;
+  background: var(--ink);
+  border-color: transparent;
+}
+.primary {
+  background: var(--link);
+  width: 100%;
+  padding: 11px;
+}
+.ink:hover,
+.primary:hover {
+  background: #41329f;
+}
+#guide {
+  border: none;
+}
+.intro {
+  justify-content: space-between;
+  margin: 22px 0 17px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  letter-spacing: -0.7px;
+}
+h2 {
+  font-size: 18px;
+}
+small {
+  font:
+    600 12px Consolas,
+    monospace;
+  color: var(--link);
+  letter-spacing: 1px;
+}
+#badge {
+  font-size: 13px;
+  color: var(--mint);
+  background: #e1f3ec;
+  padding: 6px 13px;
+  border-radius: 30px;
+}
+section {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  min-width: 0;
+  padding: 21px 24px;
+}
+.sources {
+  padding: 15px 18px;
+  gap: 16px;
+}
+.file {
+  background: #fafafe;
+  text-align: left;
+  flex: 1;
+  padding: 9px 15px;
+}
+.file span,
+.two label {
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+  font-weight: 400;
+}
+.file span {
+  display: flex;
+  flex-direction: column;
+}
+.file b {
+  color: var(--link);
+  font: bold 21px Arial;
+}
+.file strong {
+  font-size: 15px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file em {
+  font-style: normal;
+  margin-left: auto;
+  color: var(--link);
+  font-size: 18px;
+}
+.two {
+  width: 31%;
+}
+.two label {
+  flex: 1;
+}
+.two select {
+  margin-top: 3px;
+  display: block;
+  padding: 7px 11px;
+  color: var(--ink);
+  font-size: 14px;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+#notice {
+  margin: 16px auto;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #53566e;
+  overflow-wrap: anywhere;
+}
+#notice.warn,
+#undoStatus {
+  color: #a33b16;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr;
+  gap: 17px;
+  align-items: start;
+}
+aside {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+.row button,
+.pager,
+#num,
+#range,
+#summary,
+.stat,
+p,
+footer {
+  font-size: 13px;
+}
+#range,
+#num {
+  padding: 3px 9px;
+  color: var(--link);
+  background: #f0eefe;
+  border-radius: 6px;
+}
+.row button {
+  padding: 6px 10px;
+}
+#reset,
+#clearPath {
+  border: none;
+  color: var(--link);
+}
+#braid {
+  margin: 15px 0 12px;
+  user-select: none;
+}
+#braid svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#braid [data-path] {
+  cursor: pointer;
+}
+#braid [data-path]:focus-visible {
+  outline: 2px solid #5440cc;
+}
+#braid .empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #f7f7fd;
+  padding: 60px 15px;
+  border-radius: 13px;
+  color: var(--muted);
+  min-height: 280px;
+}
+.pager {
+  gap: 8px;
+  color: var(--muted);
+}
+.pager button {
+  flex-shrink: 0;
+  line-height: 1.3;
+  padding: 6px 10px;
+}
+#pathText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#list {
+  width: 100%;
+  padding: 11px 9px;
+  margin: 14px 0;
+  font-size: 14px;
+  background: #f9f9fd;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#proof {
+  overflow-wrap: anywhere;
+}
+.stat {
+  justify-content: space-between;
+  margin: 9px 0;
+  color: #5a5e76;
+}
+.stat strong {
+  font-size: 15px;
+  color: var(--ink);
+  text-align: right;
+}
+#clue {
+  background: #f7f6fc;
+  padding: 10px 12px;
+  border-left: 3px solid #9380ee;
+  margin: 14px 0;
+  line-height: 1.7;
+  color: #565478;
+}
+#add.selected {
+  color: var(--link);
+  background: #f0eefe;
+}
+#cart {
+  margin: 10px 0 15px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#cart strong {
+  font-size: 23px;
+  color: var(--mint);
+}
+#cart button {
+  font-size: 12px;
+  color: var(--mint);
+  padding: 4px 9px;
+  margin: 2px 5px 2px 0;
+  border-color: #b3dfd5;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.action .row:last-child button {
+  flex: 1;
+  padding: 10px 6px;
+}
+.diff {
+  margin: 18px 0;
+}
+.diff .row label {
+  font-size: 13px;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  vertical-align: middle;
+  height: 16px;
+  width: 16px;
+}
+#summary {
+  color: var(--muted);
+  margin: 8px 0;
+}
+#table {
+  overflow-x: auto;
+  margin: 15px 0;
+}
+table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+  font-size: 13px;
+}
+td,
+th {
+  padding: 9px 13px;
+  border-bottom: 1px solid #ebebf0;
+  min-width: 86px;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+th {
+  background: #f6f6fb;
+  color: #535771;
+}
+td.was {
+  color: #943c29;
+  background: #fff6f1;
+}
+td.done {
+  color: #056858;
+  background: #eaf9f3;
+}
+td.keep {
+  color: var(--muted);
+}
+footer {
+  margin: 18px 0 32px;
+  color: var(--muted);
+}
+dialog {
+  border: none;
+  border-radius: 18px;
+  max-width: min(93%, 540px);
+  color: var(--ink);
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #20203c80;
+  backdrop-filter: blur(4px);
+}
+dialog p {
+  line-height: 1.9;
+  font-size: 14px;
+  margin: 15px 0;
+}
+dialog input {
+  display: block;
+  margin: 7px 0 13px;
+  width: 100%;
+}
+@media (max-width: 1020px) {
+  .grid {
+    grid-template-columns: 1.65fr 1fr;
+    gap: 12px;
+  }
+  section {
+    padding: 17px;
+  }
+  .sources {
+    gap: 9px;
+  }
+  .file {
+    padding: 8px 10px;
+  }
+  .two {
+    width: 33%;
+  }
+}
+@media (max-width: 810px) {
+  nav,
+  main {
+    width: min(95%, 680px);
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .sources {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .two {
+    grid-column: 1/3;
+    width: 100%;
+  }
+  .caption {
+    display: none;
+  }
+  aside {
+    gap: 12px;
+  }
+  .diff {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 550px) {
+  nav {
+    height: 60px;
+    gap: 4px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  #rollback {
+    font-size: 0;
+  }
+  #rollback:before {
+    content: "撤回";
+    font-size: 12px;
+  }
+  #badge {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  small {
+    font-size: 10px;
+  }
+  .intro {
+    margin: 13px 0;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .intro h1 {
+    font-size: 21px;
+  }
+  section,
+  .sources {
+    padding: 13px;
+    border-radius: 13px;
+  }
+  .sources {
+    gap: 6px;
+  }
+  .file {
+    padding: 7px;
+    gap: 4px;
+  }
+  .file strong {
+    font-size: 13px;
+  }
+  .file em {
+    font-size: 13px;
+  }
+  .file b {
+    display: none;
+  }
+  .file span {
+    font-size: 11px;
+  }
+  #notice {
+    font-size: 12px;
+    margin: 10px 4px;
+  }
+  .row {
+    gap: 6px;
+  }
+  .row button,
+  #range {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  #braid {
+    margin: 10px -7px;
+  }
+  .pager {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .pager button {
+    padding: 4px 7px;
+  }
+  #pathText {
+    max-width: 65%;
+  }
+  .stat {
+    margin: 6px 0;
+  }
+  td,
+  th {
+    padding: 7px 8px;
+    min-width: 65px;
+    font-size: 12px;
+  }
+}
+
+#alerts {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #fff1d9;
+  color: #754307;
+  border-radius: 10px;
+  padding: 13px 17px;
+  margin: 0 0 15px;
+}
+#add {
+  transition: none;
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="38" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#28294a" />
+            <path d="M7 10C20 10 19 30 33 30" stroke="#ffb77a" stroke-width="4" fill="none" />
+            <path d="M7 30C20 30 19 10 33 10" stroke="#9bf0dc" stroke-width="4" fill="none" /></svg
+          >SortStitch
+        </div>
+        <span class="caption">错列复原</span>
+        <div class="space"></div>
+        <button id="guide">说明</button><button id="demo">恢复示例</button
+        ><button id="rollback" class="ink">撤回已导出的修改</button>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <small>CSV &nbsp; / &nbsp; SORT RECOVERY</small>
+          <h1>找出被单独排序的列</h1>
+        </div>
+        <span id="badge">本地分析 · 示例数据</span>
+      </div>
+      <section class="sources">
+        <button id="base" class="file">
+          <b>①</b><span>可信旧版<strong id="baseName"></strong></span><em>↑</em>
+        </button>
+        <button id="edited" class="file">
+          <b>②</b><span>待核对版本<strong id="editedName"></strong></span><em>↑</em>
+        </button>
+        <input type="file" id="loader" accept=".csv,.txt,.tsv" hidden />
+        <div class="two">
+          <label
+            >分隔符<select id="sep">
+              <option value="comma">逗号</option>
+              <option value="tab">制表符</option>
+              <option value="semi">分号</option>
+            </select></label
+          >
+          <label>唯一主键<select id="id"></select></label>
+        </div>
+      </section>
+      <div id="notice" role="status"></div>
+      <div id="work">
+        <div id="alerts" hidden></div>
+        <div class="grid">
+          <section class="chart">
+            <div class="row">
+              <h2>值的去向</h2>
+              <span id="range"></span>
+              <div class="space"></div>
+              <button id="clearPath">查看全部连线</button>
+            </div>
+            <div id="braid"></div>
+            <div class="row pager">
+              <span id="pathText">点击连线追踪一条记录。</span>
+              <div class="space"></div>
+              <button id="prev" aria-label="上一页">←</button><span id="page"></span
+              ><button id="next" aria-label="下一页">→</button>
+            </div>
+          </section>
+          <aside>
+            <section>
+              <div class="row">
+                <h2>疑似错排</h2>
+                <div class="space"></div>
+                <span id="num"></span>
+              </div>
+              <select id="list" aria-label="候选区间"></select>
+              <div id="proof"></div>
+              <p id="clue"></p>
+              <button id="add" class="primary">加入修复清单</button>
+            </section>
+            <section class="action">
+              <div class="row">
+                <h2>修复清单</h2>
+                <div class="space"></div>
+                <button id="reset">清空</button>
+              </div>
+              <div id="cart"></div>
+              <div class="row">
+                <button id="patch">撤回补丁 ↓</button><button id="save" class="ink">修复副本 ↓</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+        <section class="diff">
+          <div class="row">
+            <h2>逐格核对</h2>
+            <span class="space"></span><label><input type="checkbox" id="all" />显示其余变更</label>
+          </div>
+          <div id="summary"></div>
+          <div id="table"></div>
+          <div class="row pager">
+            <span id="tablePage"></span>
+            <div class="space"></div>
+            <button id="back">上一页</button><button id="forward">下一页</button>
+          </div>
+        </section>
+      </div>
+      <footer>
+        候选只表明数据符合重排特征。确认旧版可信、主键稳定且交换并非有意后再导出。原文件保持不变。
+      </footer>
+    </main>
+    <dialog id="help">
+      <div class="row">
+        <h2>如何判断是否发生错排</h2>
+        <div class="space"></div>
+        <button data-close>关闭</button>
+      </div>
+      <p>
+        先后导入同一份数据的可信旧版和待核对 CSV，选择两版中唯一且稳定的主键。支持 UTF-8、可选
+        BOM、相同分隔符、非空且唯一的表头，最多 5000 行、32 列，带引号的字段可包含换行。
+      </p>
+      <p>
+        检测每组 1–4 个连续列，寻找值的组合和出现次数完全一致、至少 3
+        条记录发生移动、其中一列形成新的升序或降序的连续区间。只看能证明的变化范围。首尾原地未动的记录不计入。新增记录会截断区间。行号按非空数据记录计数，不含表头。
+      </p>
+      <p>
+        有相同的值时，连线只展示一种可能的来源。合法调换也可能满足上述条件。较宽的候选和较窄的候选可能相互重叠，请结合实际情况选取。标注为保留的内容不会被改写。
+      </p>
+      <p>
+        先保存撤回补丁，再保存修复副本。补丁含涉及字段的新旧值和文件哈希，请当作原始数据保管。撤回仅对未经另存的匹配副本生效。文件可能包含公式样式内容，应用仅展示文本，导出会保留这些内容。只在表格软件中打开可信数据。
+      </p>
+    </dialog>
+    <dialog id="undoDialog">
+      <div class="row">
+        <h2>验证并撤回</h2>
+        <span class="space"></span><button data-close>关闭</button>
+      </div>
+      <p>分别选择本工具导出的修复副本和对应撤回补丁。验证两个版本的 SHA-256 后，另存撤回结果。</p>
+      <label>修复副本<input id="fixed" type="file" accept=".csv,.txt,.tsv" /></label>
+      <label>撤回补丁<input id="undoFile" type="file" accept=".json" /></label>
+      <p id="undoStatus" role="status"></p>
+      <button class="primary" id="undoNow">验证并下载原版本</button>
+    </dialog>
+    <script>
+      "use strict";
+const SortStitch = (() => {
+  const must = (ok, message) => {
+    if (!ok) throw Error(message);
+  };
+  function parse(text, sep = ",", limit = 5000000) {
+    must(typeof text === "string" && text.length <= limit, "文件过大。");
+    must([",", "\t", ";"].includes(sep), "不支持此分隔符。");
+    const rows = [],
+      spans = [];
+    let pos = text.charCodeAt(0) === 65279 ? 1 : 0;
+    const newline = (c) => c === "\r" || c === "\n";
+    while (pos < text.length) {
+      const row = [],
+        tokens = [];
+      if (newline(text[pos])) {
+        pos += text[pos] === "\r" && text[pos + 1] === "\n" ? 2 : 1;
+        continue;
+      }
+      for (;;) {
+        const start = pos;
+        let value = "";
+        if (text[pos] === '"') {
+          pos++;
+          for (;;) {
+            const end = text.indexOf('"', pos);
+            must(end >= 0, "文件中有未闭合的双引号。");
+            value += text.slice(pos, end);
+            pos = end + 1;
+            if (text[pos] !== '"') break;
+            value += '"';
+            pos++;
+          }
+          must(
+            pos === text.length || text[pos] === sep || newline(text[pos]),
+            "引号后存在多余内容，请核对分隔符。",
+          );
+        } else {
+          while (pos < text.length && text[pos] !== sep && !newline(text[pos])) pos++;
+          value = text.slice(start, pos);
+          must(!value.includes('"'), "未转义的双引号。请使用标准 CSV 文件。");
+        }
+        row.push(value);
+        tokens.push([start, pos]);
+        must(row.length <= 32, "最多支持 32 列。");
+        if (text[pos] !== sep) break;
+        pos++;
+      }
+      if (pos < text.length) pos += text[pos] === "\r" && text[pos + 1] === "\n" ? 2 : 1;
+      must(!rows.length || row.length === rows[0].length, "第 " + (rows.length + 1) + " 条记录列数不符。");
+      rows.push(row);
+      spans.push(tokens);
+      must(rows.length <= 5001, "最多支持 5000 条数据记录。");
+    }
+    const header = rows.shift();
+    spans.shift();
+    must(rows.length > 0 && header.length > 1, "需要表头及数据，至少两列。请核对分隔符。");
+    must(
+      header.every((s) => s.trim()) && new Set(header).size === header.length,
+      "表头必须非空且不能重名。",
+    );
+    return { text, sep, header, rows, spans };
+  }
+  function token(table, i, j) {
+    const [a, b] = table.spans[i][j];
+    return table.text.slice(a, b);
+  }
+  function index(table, key) {
+    const col = table.header.indexOf(key);
+    must(col >= 0, "两份表都需要包含所选主键列。");
+    const ids = new Map();
+    table.rows.forEach((row, i) => {
+      const value = row[col];
+      must(value.trim() && !ids.has(value), "主键有空值或重复值，请选择唯一且稳定的编号列。");
+      ids.set(value, i);
+    });
+    return { col, ids };
+  }
+  // Assign canonical integer ids to a changing vector of tuple frequencies.
+  // Each level has its own interner. Two root ids agree iff every leaf agrees.
+  function balances(oldIds, newIds, distinct) {
+    const n = oldIds.length;
+    let size = 2,
+      depth = 1;
+    while (size < distinct) {
+      size *= 2;
+      depth++;
+    }
+    const tree = new Int32Array(2 * size),
+      prefix = new Int32Array(n + 1);
+    const radix = 2 * n + 2;
+    const intern = Array.from({ length: depth }, (_, level) => new Map([[level ? 0 : n * radix + n, 0]]));
+    function update(id, change) {
+      let i = size + id;
+      tree[i] += change;
+      for (let level = 0; i > 1; level++) {
+        i >>= 1;
+        const bias = level === 0 ? n : 0;
+        const key = (tree[2 * i] + bias) * radix + (tree[2 * i + 1] + bias);
+        const map = intern[level];
+        let next = map.get(key);
+        if (next === undefined) {
+          next = map.size;
+          map.set(key, next);
+        }
+        tree[i] = next;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      if (oldIds[i] !== newIds[i]) {
+        update(oldIds[i], 1);
+        update(newIds[i], -1);
+      }
+      prefix[i + 1] = tree[1];
+    }
+    return prefix;
+  }
+  const plainNumber = (s) =>
+    /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s) && s.replace(/[+.\-]/g, "").length <= 15;
+  const cmp = (a, b) => (a === b ? 0 : a < b ? -1 : 1);
+  // Diagnostic only. Across a contiguous band of matched records, test
+  // whether one unexplained new value prevents a full-column permutation.
+  function irregular(current, aligned, cols, changed) {
+    const warnings = [];
+    for (let col = 0; col < cols.length; col++) {
+      if (cols[col] === -1) continue;
+      for (let a = 0; a < aligned.length; ) {
+        while (a < aligned.length && !aligned[a]) a++;
+        let b = a;
+        while (b < aligned.length && aligned[b]) b++;
+        let l = a,
+          r = b;
+        a = b + 1;
+        while (l < r && !changed[l][col]) l++;
+        while (r > l && !changed[r - 1][col]) r--;
+        if (r - l < 6) continue;
+        const delta = new Map(),
+          positions = new Map();
+        let moved = 0;
+        for (let i = l; i < r; i++) {
+          const old = aligned[i][col],
+            value = current.rows[i][col];
+          if (old !== value) moved++;
+          delta.set(old, (delta.get(old) || 0) + 1);
+          delta.set(value, (delta.get(value) || 0) - 1);
+          positions.set(value, positions.has(value) ? -1 : i);
+        }
+        const differences = [...delta].filter(([, n]) => n);
+        if (moved < 5 || differences.length !== 2) continue;
+        const less = differences.find(([, n]) => n === 1),
+          more = differences.find(([, n]) => n === -1);
+        if (!less || !more || positions.get(more[0]) === -1) continue;
+        const i = positions.get(more[0]),
+          lost = less[0],
+          found = more[0];
+        // Only mark a possible conflict if the old value inventory admits a
+        // monotone ordering when the one unmatched token is set aside.
+        const prior = aligned.slice(l, r).map((row) => row[col]);
+        const test = current.rows.slice(l, r).map((row) => row[col]);
+        test[i - l] = lost;
+        if (new Set(prior).size < 3) continue;
+        for (const numeric of [true, false]) {
+          if (numeric && !prior.every(plainNumber)) continue;
+          const order = (u, v) => (numeric ? cmp(Number(u), Number(v)) : cmp(u, v));
+          const sorted = (x, d) => x.every((v, j) => !j || order(x[j - 1], v) * d <= 0);
+          const dir = [1, -1].find((d) => sorted(test, d) && !sorted(prior, d));
+          if (dir) {
+            warnings.push({ l, r, col, i, lost, found, dir, numeric });
+            break;
+          }
+        }
+      }
+    }
+    return warnings;
+  }
+  function inspect(before, current, key) {
+    const old = index(before, key),
+      now = index(current, key);
+    const cols = current.header.map((h) => before.header.indexOf(h)),
+      n = current.rows.length;
+    const match = current.rows.map((row) => old.ids.get(row[now.col]) ?? -1);
+    const aligned = match.map((i) => (i < 0 ? null : cols.map((j) => before.rows[i][j])));
+    const changed = current.rows.map((row, i) =>
+      cols.map((j, c) => Number(j >= 0 && match[i] >= 0 && aligned[i][c] !== row[c])),
+    );
+    const total = changed.reduce((s, row) => s + row.reduce((a, b) => a + b, 0), 0);
+    const added = match.filter((i) => i < 0).length,
+      removed = before.rows.length - n + added;
+    const candidates = new Map(),
+      runs = [];
+    for (let c = 0; c < cols.length; c++) {
+      runs[c] = [];
+      if (c === now.col || cols[c] < 0) continue;
+      for (const numeric of [true, false])
+        for (const dir of [1, -1]) {
+          const values = current.rows.map((row) => (numeric ? Number(row[c]) : row[c]));
+          const invalid = (i) => match[i] < 0 || (numeric && !plainNumber(current.rows[i][c]));
+          const breaks = new Int32Array(n + 1),
+            steps = new Int32Array(n + 1);
+          let start = 0;
+          for (let i = 0; i <= n; i++) {
+            const bad = i === n || invalid(i);
+            const delta = i > start && !bad ? dir * cmp(values[i], values[i - 1]) : 0;
+            if (bad || delta < 0) {
+              if (i - start >= 3) runs[c].push({ start, end: i, numeric, dir, steps, breaks });
+              start = bad ? i + 1 : i;
+            }
+            if (i === n) break;
+            steps[i + 1] = steps[i] + (i > start && delta > 0 ? 1 : 0);
+            let reverse = false;
+            if (i > start) {
+              const a = aligned[i][c],
+                b = aligned[i - 1][c];
+              reverse = dir * cmp(numeric ? Number(a) : a, numeric ? Number(b) : b) < 0;
+            }
+            breaks[i + 1] = breaks[i] + Number(reverse);
+          }
+        }
+    }
+    for (let lo = 0; lo < cols.length; lo++)
+      for (let hi = lo; hi < Math.min(lo + 4, cols.length); hi++) {
+        if (cols[hi] < 0 || hi === now.col) break;
+        if (!runs.slice(lo, hi + 1).some((r) => r.length)) continue;
+        const ids = new Map(),
+          a = new Int32Array(n),
+          b = new Int32Array(n),
+          diff = new Int32Array(n + 1);
+        const count = Array.from({ length: hi - lo + 1 }, () => new Int32Array(n + 1));
+        const encode = (row) => {
+          const label = JSON.stringify(row.slice(lo, hi + 1));
+          if (!ids.has(label)) ids.set(label, ids.size);
+          return ids.get(label);
+        };
+        for (let i = 0; i < n; i++) {
+          if (match[i] >= 0) {
+            a[i] = encode(aligned[i]);
+            b[i] = encode(current.rows[i]);
+          }
+          diff[i + 1] = diff[i] + Number(a[i] !== b[i]);
+          count.forEach((arr, j) => (arr[i + 1] = arr[i] + changed[i][lo + j]));
+        }
+        if (diff[n] < 3 || !count[0][n] || !count.at(-1)[n]) continue;
+        const prefix = balances(a, b, ids.size);
+        for (let pivot = lo; pivot <= hi; pivot++)
+          for (const run of runs[pivot]) {
+            const { start, end, dir, numeric, steps, breaks } = run;
+            const seen = new Map();
+            for (let i = start; i < end; i++) {
+              if (a[i] === b[i]) continue;
+              if (!seen.has(prefix[i])) seen.set(prefix[i], i);
+              const l = seen.get(prefix[i + 1]),
+                r = i + 1;
+              if (
+                l === undefined ||
+                diff[r] - diff[l] < 3 ||
+                steps[r] - steps[l + 1] < 2 ||
+                breaks[r] === breaks[l + 1]
+              )
+                continue;
+              if (count[0][r] === count[0][l] || count.at(-1)[r] === count.at(-1)[l]) continue;
+              const tag = [lo, hi, l, r].join("/");
+              if (!candidates.has(tag)) {
+                const cells = count.reduce((s, arr) => s + arr[r] - arr[l], 0);
+                candidates.set(tag, {
+                  lo,
+                  hi,
+                  l,
+                  r,
+                  pivot,
+                  numeric,
+                  dir,
+                  cells,
+                  records: diff[r] - diff[l],
+                });
+              }
+            }
+          }
+      }
+    const list = [...candidates.values()].sort(
+      (a, b) => b.cells - a.cells || b.records - a.records || a.lo - b.lo || a.l - b.l,
+    );
+    return {
+      before,
+      current,
+      key,
+      match,
+      cols,
+      aligned,
+      changed,
+      total,
+      added,
+      removed,
+      candidates: list,
+      warnings: irregular(current, aligned, cols, changed),
+    };
+  }
+  function mapping(review, c) {
+    const { aligned, current } = review;
+    const tuple = (row) => JSON.stringify(row.slice(c.lo, c.hi + 1)),
+      queues = new Map(),
+      seen = new Set();
+    let ties = false;
+    for (let i = c.l; i < c.r; i++) {
+      const id = tuple(aligned[i]);
+      if (seen.has(id)) ties = true;
+      seen.add(id);
+      if (tuple(current.rows[i]) === id) continue;
+      if (!queues.has(id)) queues.set(id, []);
+      queues.get(id).push(i);
+    }
+    const edges = [];
+    for (let i = c.l; i < c.r; i++) {
+      const id = tuple(current.rows[i]);
+      if (tuple(aligned[i]) === id) continue;
+      const to = queues.get(id)?.shift();
+      must(to !== undefined, "列块不符合完整重排条件。");
+      edges.push({ from: i, to });
+    }
+    return { edges, ties };
+  }
+  function edits(review, selected) {
+    const { before, current, match, changed, cols } = review;
+    const seen = new Set(),
+      out = [];
+    for (const item of selected) {
+      const c = review.candidates[item];
+      must(c, "无效方案。");
+      for (let i = c.l; i < c.r; i++)
+        for (let j = c.lo; j <= c.hi; j++)
+          if (changed[i][j]) {
+            const key = i + "/" + j;
+            must(!seen.has(key), "选择的方案存在重复单元格。先移除冲突方案。");
+            seen.add(key);
+            out.push({ i, j, was: token(current, i, j), next: token(before, match[i], cols[j]) });
+          }
+    }
+    return out.sort((a, b) => a.i - b.i || a.j - b.j);
+  }
+  function apply(table, changes, undo = false) {
+    const chunks = [];
+    let end = 0;
+    for (const { i, j, was, next } of changes) {
+      must(Number.isInteger(i) && Number.isInteger(j) && table.spans[i]?.[j], "变更单元格不存在。");
+      const [a, b] = table.spans[i][j];
+      must(a >= end && table.text.slice(a, b) === (undo ? next : was), "文件内容与补丁不匹配。");
+      chunks.push(table.text.slice(end, a), undo ? was : next);
+      end = b;
+    }
+    chunks.push(table.text.slice(end));
+    return chunks.join("");
+  }
+  return { parse, token, inspect, balances, edits, apply, mapping };
+})();
+if (typeof module !== "undefined") module.exports = SortStitch;
+
+    </script>
+    <script>
+      "use strict";
+const A = SortStitch,
+  $ = (id) => document.getElementById(id);
+const sep = () => ({ comma: ",", tab: "\t", semi: ";" })[$("sep").value];
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const cut = (s, n = 16) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+const stamp = (s, n) => esc(cut(s.replace(/[\r\n\t]/g, " "), n));
+const short = (s, n = 18) => '<span title="' + esc(cut(s, 160)) + '">' + stamp(s, n) + "</span>";
+let files = {},
+  review = null,
+  selected = [],
+  choice = 0,
+  page = 0,
+  focus = null,
+  diffPage = 0,
+  loadSide,
+  mapping;
+let example = true,
+  serial = 0;
+const pick = () => review?.candidates[choice];
+function demo() {
+  const labels = "山岚 柿子 雾港 红松 候鸟 长街 雨巷 海岸 余晖 池塘 地图 风车".split(" ");
+  const quantities = [24, 28, 12, 35, 16, 40, 10, 32, 21, 19, 17, 25];
+  const paper = "象牙 雪白 米黄 砂岩 浅灰 浅蓝 雪白 米黄 暖白 砂岩 象牙 暖白".split(" ");
+  const rows = labels.map((title, i) => [
+    "P" + (301 + i),
+    title,
+    quantities[i],
+    paper[i],
+    i % 2 ? "待装订" : "已校样",
+  ]);
+  const changed = rows.map((r) => r.slice());
+  rows
+    .slice(1, 9)
+    .sort((a, b) => a[2] - b[2])
+    .forEach((r, i) => changed[i + 1].splice(2, 2, r[2], r[3]));
+  changed[3][4] = "已交付";
+  changed[11][4] = "已交付";
+  changed.push(["P313", "风灯", 18, "浅蓝", "待校样"]);
+  const csv = (r) => ["订单号,作品,份数,纸张,进度", ...r.map((row) => row.join(","))].join("\r\n") + "\r\n";
+  files = {
+    base: { name: "印刷订单 · 旧版.csv", text: csv(rows) },
+    edited: { name: "印刷订单 · 今晨.csv", text: csv(changed) },
+  };
+  example = true;
+  serial++;
+  $("sep").value = "comma";
+  start();
+}
+function notice(s, error = false) {
+  $("notice").textContent = s;
+  $("notice").classList.toggle("warn", error);
+}
+function begin() {
+  review = null;
+  choice = page = diffPage = 0;
+  focus = null;
+  selected = [];
+  $("work").hidden = true;
+  $("all").checked = false;
+}
+function start(keepKey = false) {
+  begin();
+  for (const k of ["base", "edited"]) $(k + "Name").textContent = files[k]?.name || "点击选择 CSV";
+  $("badge").textContent = example ? "本地分析 · 示例数据" : "仅本机处理";
+  if (!files.base || !files.edited) {
+    $("id").innerHTML = "<option>待导入</option>";
+    notice("请载入两份数据。示例文件不会参与对比。");
+    return;
+  }
+  try {
+    const prev = A.parse(files.base.text, sep()),
+      cur = A.parse(files.edited.text, sep());
+    const shared = cur.header.filter((v) => prev.header.includes(v));
+    if (!shared.length) throw Error("未找到同名表头。");
+    const oldKey = keepKey ? $("id").value : "";
+    $("id").replaceChildren(...shared.map((s) => new Option(cut(s, 32), s)));
+    $("id").value = oldKey && shared.includes(oldKey) ? oldKey : shared[0];
+    const key = $("id").value;
+    review = A.inspect(prev, cur, key);
+    $("work").hidden = false;
+    $("alerts").hidden = !review.warnings.length;
+    $("alerts").textContent = review.warnings
+      .map(
+        (w) =>
+          "需人工核对 ·「" +
+          cut(cur.header[w.col], 24) +
+          "」记录 " +
+          (w.l + 1) +
+          "–" +
+          w.r +
+          " 接近完整重排。第 " +
+          (w.i + 1) +
+          " 条的「" +
+          cut(w.found, 30) +
+          "」多出，旧值「" +
+          cut(w.lost, 30) +
+          "」少一份。无法断定改写意图，该提示不生成修复。",
+      )
+      .join("\n");
+    const c = review.candidates;
+    $("list").replaceChildren(
+      ...c.map((q, i) => new Option(i + 1 + ". " + label(q, 16) + " · " + q.cells + " 格", i)),
+    );
+    if (!c.length) $("list").add(new Option("没有满足条件的区间", "0"));
+    $("list").disabled = !c.length;
+    $("num").textContent = c.length + " 个候选";
+    const ignored = review.cols.filter((i) => i < 0).length;
+    const formula = [prev, cur].some((tab) =>
+      tab.rows.some((row) => row.some((s) => /^\s*[=+@-]/.test(s))),
+    );
+    notice(
+      "按「" +
+        cut(key, 18) +
+        "」对齐 " +
+        (cur.rows.length - review.added) +
+        " 条，新增 " +
+        review.added +
+        " 条，移除 " +
+        review.removed +
+        " 条。同名列共 " +
+        review.total +
+        " 处变更。" +
+        (ignored ? "忽略 " + ignored + " 个新列。" : "") +
+        (formula
+          ? "含公式样式文本，请只在表格软件中打开可信文件。"
+          : example
+            ? ""
+            : " 请核实主键后再选择修复范围。"),
+      formula,
+    );
+    select(0);
+  } catch (e) {
+    notice(e.message, true);
+  }
+}
+function label(c, limit = 14) {
+  return cut(review.current.header.slice(c.lo, c.hi + 1).join(" + "), limit);
+}
+function select(i) {
+  choice = i;
+  page = diffPage = 0;
+  focus = null;
+  $("list").value = i;
+  const c = pick();
+  $("add").disabled = !c;
+  if (!c) {
+    $("all").checked = true;
+    $("proof").textContent = "没有检测到满足规则的排序区间。";
+    $("clue").textContent =
+      "仍可核对下方变更。少于 3 条移动记录、混合改写或排序规则不同的情况可能无法识别。";
+    $("range").textContent = "未定位";
+  } else {
+    mapping = A.mapping(review, c);
+    $("range").textContent = "记录 " + (c.l + 1) + "–" + c.r;
+    const name = review.current.header[c.pivot];
+    $("proof").innerHTML = [
+      ["排序依据", cut(name, 15) + " " + (c.numeric ? "数字" : "文本") + (c.dir > 0 ? "升序" : "降序")],
+      ["发生移动", c.records + " / " + (c.r - c.l) + " 条记录"],
+      ["数据组合及次数", "完全一致"],
+      ["涉及修改", c.cells + " 个单元格"],
+    ]
+      .map(([a, b]) => '<div class="stat"><span>' + a + "</span><strong>" + esc(b) + "</strong></div>")
+      .join("");
+    $("clue").textContent =
+      (mapping.ties ? "有重复组合，连线仅是一种可能来源。" : "") +
+      "重排特征成立。请核对实际意图，正常调换也可能符合条件。";
+  }
+  braid();
+  cart();
+}
+function braid() {
+  const c = pick(),
+    target = $("braid");
+  $("clearPath").disabled = focus === null;
+  if (!c) {
+    target.innerHTML = '<div class="empty">未发现完整的局部重排。</div>';
+    $("page").textContent = "";
+    $("pathText").textContent = "可在下方核对其他变更。";
+    $("prev").disabled = $("next").disabled = true;
+    return;
+  }
+  const rows = review.current.rows,
+    key = review.current.header.indexOf(review.key);
+  const count = 8,
+    all = mapping.edges,
+    edges = all.slice(page * count, (page + 1) * count);
+  const origins = edges.map((e) => e.to).sort((a, b) => a - b),
+    pages = Math.ceil(all.length / count);
+  if (focus !== null && !edges.some((e) => e.from === focus)) focus = null;
+  const mobile = target.clientWidth < 530,
+    w = mobile ? 365 : 725,
+    bar = mobile ? 109 : 207,
+    step = mobile ? 49 : 54,
+    top = 66;
+  const h = top + step * (edges.length - 1) + 32;
+  const colors = ["#5546ce", "#ca546b", "#218573", "#386dcb", "#cc7420", "#8f4abb", "#268494", "#c14925"];
+  const data = (i) =>
+    review.aligned[i]
+      .slice(c.lo, c.hi + 1)
+      .map((s) => cut(s || "∅", 16))
+      .join(" · ");
+  const text = (x, y, s, size, color = "#3f425d", bold = false, anchor = "start") =>
+    '<text x="' +
+    x +
+    '" y="' +
+    y +
+    '" font-size="' +
+    size +
+    '" font-weight="' +
+    (bold ? 600 : 400) +
+    '" fill="' +
+    color +
+    '" text-anchor="' +
+    anchor +
+    '">' +
+    esc(s) +
+    "</text>";
+  let s =
+    '<svg viewBox="0 0 ' +
+    w +
+    " " +
+    h +
+    '" xmlns="http://www.w3.org/2000/svg">' +
+    text(5, 20, "旧版归属", mobile ? 12 : 14, "#343555", true) +
+    text(w - bar + 5, 20, "当前归属", mobile ? 12 : 14, "#343555", true) +
+    text(w / 2, 20, "移动路径 →", mobile ? 11 : 13, "#717491", false, "middle") +
+    '<path d="M0 34H' +
+    w +
+    '" stroke="#e0e1ec"/>';
+  const list = edges
+    .map((e, j) => ({ ...e, j }))
+    .sort((a, b) => Number(a.from === focus) - Number(b.from === focus));
+  for (const { from, to, j } of list) {
+    const slot = origins.indexOf(to),
+      color = colors[slot % 8];
+    const y = top + slot * step,
+      v = top + j * step,
+      opaque = focus === null || focus === from;
+    const path =
+      "M" +
+      bar +
+      " " +
+      y +
+      " C" +
+      w * 0.49 +
+      " " +
+      y +
+      " " +
+      w * 0.51 +
+      " " +
+      v +
+      " " +
+      (w - bar) +
+      " " +
+      v;
+    s +=
+      '<g tabindex="0" role="button" aria-label="追踪记录 ' +
+      (from + 1) +
+      '" data-path="' +
+      from +
+      '" opacity="' +
+      (opaque ? 1 : 0.22) +
+      '"><title>' +
+      esc(cut(rows[to][key], 30) + " → " + cut(rows[from][key], 30) + "  " + data(to)) +
+      "</title>";
+    s +=
+      '<path d="' +
+      path +
+      '" stroke="' +
+      color +
+      '" stroke-width="' +
+      (focus === from ? 6 : 3.5) +
+      '" opacity=".87" fill="none"/><path d="' +
+      path +
+      '" stroke="transparent" stroke-width="12" fill="none"/>';
+    for (const [x, z, i] of [
+      [0, y, to],
+      [w - bar, v, from],
+    ]) {
+      s +=
+        '<rect x="' +
+        x +
+        '" y="' +
+        (z - 21) +
+        '" width="' +
+        bar +
+        '" height="42" rx="7" fill="' +
+        color +
+        '" fill-opacity="' +
+        (focus === from ? 0.17 : 0.063) +
+        '"/>';
+      s += '<circle cx="' + (x ? x : x + bar) + '" cy="' + z + '" r="4.7" fill="' + color + '"/>';
+      const code = cut(rows[i][key], mobile ? 10 : 8),
+        value = cut(data(to), 8);
+      if (mobile) s += text(x + 10, z - 3, code, 12, color, true) + text(x + 10, z + 13, value, 11);
+      else
+        s += text(x + 11, z + 5, code, 14, color, true) + text(x + 88, z + 5, value, 13, "#353855", true);
+    }
+    s += "</g>";
+  }
+  target.innerHTML = s + "</svg>";
+  $("page").textContent = page + 1 + " / " + pages;
+  $("prev").disabled = !page;
+  $("next").disabled = page + 1 >= pages;
+  const link = edges.find((e) => e.from === focus);
+  $("pathText").textContent = link
+    ? cut(rows[link.to][key], 16) +
+      " 的「" +
+      cut(data(link.to), 30) +
+      "」出现在 " +
+      cut(rows[link.from][key], 16)
+    : "点击一条连线查看值的去向。";
+}
+function cart() {
+  const actions = A.edits(review, selected),
+    has = selected.includes(choice);
+  $("add").classList.toggle("selected", has);
+  $("add").textContent = has ? "移出修复清单" : "加入修复清单";
+  $("save").disabled = $("patch").disabled = $("reset").disabled = !actions.length;
+  $("cart").innerHTML =
+    selected
+      .map((i) => '<button data-remove="' + i + '">' + esc(label(review.candidates[i])) + " ×</button>")
+      .join("") +
+    "<div>将复原 <strong>" +
+    actions.length +
+    "</strong> 格　保留 " +
+    (review.total - actions.length) +
+    " 处变更</div>";
+  drawDiff(actions);
+}
+function drawDiff(changes = A.edits(review, selected)) {
+  const ids = new Set(changes.map((q) => q.i + "/" + q.j));
+  const { current, changed, aligned, key } = review,
+    c = pick();
+  const col = current.header.indexOf(key),
+    items = [];
+  changed.forEach((row, i) =>
+    row.forEach((delta, j) => {
+      if (!delta) return;
+      if ($("all").checked || !c || (i >= c.l && i < c.r && j >= c.lo && j <= c.hi)) items.push({ i, j });
+    }),
+  );
+  const size = 12,
+    pages = Math.max(1, Math.ceil(items.length / size));
+  diffPage = Math.max(0, Math.min(diffPage, pages - 1));
+  $("summary").textContent = "当前显示 " + items.length + " 处差异，导出仅应用清单中的修改。";
+  let s =
+    "<table><thead><tr><th>记录</th><th>主键</th><th>列</th><th>旧版</th><th>当前</th><th>导出结果</th><th>处理</th></tr></thead><tbody>";
+  for (const { i, j } of items.slice(diffPage * size, (diffPage + 1) * size)) {
+    const active = ids.has(i + "/" + j),
+      old = aligned[i][j],
+      cur = current.rows[i][j];
+    s +=
+      "<tr><td>" +
+      (i + 1) +
+      "</td><td>" +
+      short(current.rows[i][col]) +
+      "</td><td>" +
+      short(current.header[j]) +
+      "</td><td>" +
+      short(old) +
+      '</td><td class="was">' +
+      short(cur) +
+      '</td><td class="' +
+      (active ? "done" : "keep") +
+      '">' +
+      short(active ? old : cur) +
+      "</td><td>" +
+      (active ? "复原" : "保留") +
+      "</td></tr>";
+  }
+  $("table").innerHTML = s + "</tbody></table>";
+  $("back").disabled = diffPage === 0;
+  $("forward").disabled = diffPage + 1 >= pages;
+  $("tablePage").textContent = diffPage + 1 + " / " + pages;
+}
+function toggle(i) {
+  const next = selected.includes(i) ? selected.filter((t) => t !== i) : selected.concat(i);
+  try {
+    A.edits(review, next);
+    selected = next;
+    cart();
+    $("clue").textContent = "请核对下方的导出结果。补丁含修改前后的数据，请妥善保管。";
+  } catch (e) {
+    $("clue").textContent = e.message;
+  }
+}
+const read = async (file, max = 5000000) => {
+  if (!file || file.size > max) throw Error("请选择有效文件，大小上限为 " + max / 1000000 + " MB。");
+  const bytes = await file.arrayBuffer();
+  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+};
+const sha = async (s) => {
+  if (!crypto.subtle) throw Error("需要支持 Web Crypto 的浏览器才能保存可校验补丁。");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf), (v) => v.toString(16).padStart(2, "0")).join("");
+};
+function save(name, body) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([body], { type: "application/octet-stream" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+}
+function prepared() {
+  const actions = A.edits(review, selected),
+    src = review.current,
+    text = A.apply(src, actions);
+  return { actions, src, text };
+}
+$("save").onclick = () => {
+  const { text } = prepared();
+  save(sep() === "\t" ? "SortStitch-fixed.tsv" : "SortStitch-fixed.csv", text);
+};
+$("patch").onclick = async () => {
+  try {
+    const { actions, src, text } = prepared();
+    const patch = {
+      version: 1,
+      sep: src.sep,
+      original: await sha(src.text),
+      repaired: await sha(text),
+      actions,
+    };
+    save("SortStitch-undo.json", JSON.stringify(patch));
+  } catch (e) {
+    notice(e.message, true);
+  }
+};
+$("undoNow").onclick = async () => {
+  $("undoStatus").textContent = "";
+  try {
+    const text = await read($("fixed").files[0], 12000000);
+    const patch = JSON.parse(await read($("undoFile").files[0], 40000000));
+    if (patch.version !== 1 || !Array.isArray(patch.actions) || (await sha(text)) !== patch.repaired)
+      throw Error("修复副本与补丁不匹配，未生成文件。");
+    const source = A.apply(A.parse(text, patch.sep, 10000000), patch.actions, true);
+    if ((await sha(source)) !== patch.original) throw Error("还原校验未通过，未生成文件。");
+    save(patch.sep === "\t" ? "SortStitch-before.tsv" : "SortStitch-before.csv", source);
+    $("undoStatus").textContent = "校验成功，已恢复修复前的文件内容。";
+  } catch (e) {
+    $("undoStatus").textContent = e.message;
+  }
+};
+$("rollback").onclick = () => {
+  $("undoStatus").textContent = "";
+  $("undoDialog").showModal();
+};
+document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+$("guide").onclick = () => $("help").showModal();
+$("demo").onclick = demo;
+for (const key of ["base", "edited"])
+  $(key).onclick = () => {
+    loadSide = key;
+    $("loader").click();
+  };
+$("loader").onchange = async (e) => {
+  const f = e.target.files[0],
+    side = loadSide;
+  e.target.value = "";
+  if (!f) return;
+  const id = ++serial;
+  try {
+    const text = await read(f);
+    if (id !== serial) return;
+    if (example) {
+      files = {};
+      example = false;
+      if (f.name.toLowerCase().endsWith(".tsv")) $("sep").value = "tab";
+    }
+    files[side] = { text, name: f.name };
+    start();
+  } catch {
+    notice("读取失败。请使用 5 MB 以内的 UTF-8 文件。", true);
+  }
+};
+$("id").onchange = () => start(true);
+$("sep").onchange = () => start();
+$("list").onchange = (e) => select(+e.target.value);
+$("prev").onclick = () => {
+  page--;
+  braid();
+};
+$("next").onclick = () => {
+  page++;
+  braid();
+};
+$("clearPath").onclick = () => {
+  focus = null;
+  braid();
+};
+function pathClick(e) {
+  const g = e.target.closest("[data-path]");
+  if (!g) return;
+  const id = +g.dataset.path;
+  focus = id === focus ? null : id;
+  braid();
+  if (e.type === "keydown")
+    $("braid")
+      .querySelector('[data-path="' + id + '"]')
+      .focus();
+}
+$("braid").onclick = pathClick;
+$("braid").onkeydown = (e) => {
+  if (["Enter", " "].includes(e.key)) {
+    e.preventDefault();
+    pathClick(e);
+  }
+};
+$("reset").onclick = () => {
+  selected = [];
+  cart();
+};
+$("add").onclick = () => toggle(choice);
+$("cart").onclick = (e) => {
+  const b = e.target.closest("[data-remove]");
+  if (b) toggle(+b.dataset.remove);
+};
+$("all").onchange = () => {
+  diffPage = 0;
+  drawDiff();
+};
+$("back").onclick = () => {
+  diffPage--;
+  drawDiff();
+};
+$("forward").onclick = () => {
+  diffPage++;
+  drawDiff();
+};
+let redraw;
+window.addEventListener("resize", () => {
+  clearTimeout(redraw);
+  redraw = setTimeout(() => {
+    if (review) braid();
+  }, 90);
+});
+demo();
+
+    </script>
+  </body>
+</html>

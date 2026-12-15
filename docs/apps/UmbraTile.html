@@ -1,0 +1,1553 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"
+    />
+    <title>UmbraTile · 双影浮雕</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #222830;
+  --red: #b7411b;
+  --tangerine: #e5632b;
+  --muted: #68655d;
+  --line: #e4e0d8;
+}
+body {
+  margin: 0;
+  background: #f8f7f3;
+  color: var(--ink);
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+}
+nav,
+main {
+  width: min(94%, 1320px);
+  margin: auto;
+}
+header {
+  background: #fffefa;
+  border-bottom: 1px solid var(--line);
+}
+nav,
+.brand,
+.row,
+.controls,
+.seg,
+.title,
+.title label,
+#foot,
+.cap,
+.try,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav {
+  height: 76px;
+}
+.grow {
+  flex: 1;
+}
+.brand {
+  font: bold 27px Arial;
+  letter-spacing: -1.2px;
+}
+nav span {
+  border-left: 1px solid #d5d1c8;
+  color: var(--muted);
+  margin-left: 8px;
+  padding-left: 18px;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--tangerine);
+  min-width: 0;
+}
+button,
+select {
+  font-weight: 600;
+  background: #fffefa;
+  border: 1px solid #dcd8ce;
+  padding: 9px 15px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover,
+select:hover {
+  background: #f1eee8;
+}
+button:disabled {
+  opacity: 0.5;
+}
+button.dark,
+.seg .on {
+  background: var(--ink);
+  border-color: transparent;
+  color: #fff;
+}
+.dark:hover {
+  background: var(--red);
+}
+#help {
+  border: none;
+}
+.title {
+  justify-content: space-between;
+  margin: 26px 0 18px;
+}
+small,
+footer span:last-child {
+  font:
+    600 12px Consolas,
+    monospace;
+  letter-spacing: 1.5px;
+  color: var(--red);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(28px, 2.7vw, 39px);
+  letter-spacing: -1px;
+  line-height: 1.35;
+  margin-top: 6px;
+}
+.title label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.title select {
+  width: 165px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.58fr) minmax(400px, 1fr);
+  gap: 18px;
+}
+section,
+aside {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 22px 25px;
+  min-width: 0;
+}
+#desk {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 30%, #fbf7ed 2%, #eae0ce 74%, #ddd2bf 115%);
+  position: relative;
+  overflow: hidden;
+  min-height: 520px;
+}
+#desk:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#89725255 1px, transparent 1.1px) 0 0/22px 22px;
+  opacity: 0.6;
+  z-index: -1;
+}
+#stage {
+  position: absolute;
+  inset: 31px 0 14px;
+  z-index: -1;
+}
+#stage:before {
+  content: "";
+  position: absolute;
+  inset: 40% 15% 11%;
+  background: #79644045;
+  border-radius: 50%;
+  filter: blur(36px);
+  z-index: -1;
+}
+#display {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+#display:active {
+  cursor: grabbing;
+}
+.controls {
+  gap: 7px;
+}
+.controls button {
+  background: #fffcf4da;
+  border: none;
+  padding: 8px 13px;
+  font-size: 13px;
+}
+.seg {
+  gap: 3px;
+  border-radius: 11px;
+  padding: 4px;
+  background: #fffcf4e8;
+}
+.seg button {
+  background: none;
+  padding: 7px 14px;
+}
+#foot {
+  margin-top: auto;
+  justify-content: space-between;
+  color: #635544;
+  font-size: 13px;
+  pointer-events: none;
+}
+h2 {
+  font-size: 18px;
+}
+.row button,
+.cap button {
+  background: none;
+  padding: 5px 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.row button:hover,
+.cap button:hover {
+  background: #f6f2eb;
+}
+.cap button,
+#reset,
+#swap {
+  border: none;
+  color: var(--red);
+}
+.pair,
+#parameters,
+.stats {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pair {
+  margin: 12px 0;
+}
+.cap {
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.mask {
+  width: 100%;
+  display: block;
+  border-radius: 9px;
+  border: 1px solid #ded8cd;
+  cursor: crosshair;
+  touch-action: none;
+}
+.stat {
+  font:
+    600 13px Consolas,
+    monospace;
+  color: #55564f;
+  margin-top: 7px;
+}
+.hint,
+.legend,
+p,
+footer {
+  font-size: 13px;
+  color: var(--muted);
+}
+.legend {
+  gap: 6px;
+  margin: 9px 0;
+  font-size: 12px;
+}
+.legend i {
+  height: 10px;
+  width: 10px;
+  background: #293748;
+  border-radius: 2px;
+}
+.legend i + i {
+  background: #ea6632;
+  margin-left: 7px;
+}
+.legend i + i + i {
+  background: #5686b5;
+}
+.divider {
+  margin: 16px 0;
+  border-top: 1px solid var(--line);
+}
+#parameters {
+  gap: 20px 24px;
+  margin: 17px 0 3px;
+}
+#parameters label {
+  color: #545650;
+  font-size: 13px;
+}
+output {
+  float: right;
+  font:
+    600 15px Consolas,
+    monospace;
+  color: var(--red);
+}
+input[type="range"] {
+  width: 100%;
+  height: 5px;
+  margin: 15px 0 6px;
+  cursor: pointer;
+}
+#report {
+  margin-top: 18px;
+}
+.stats {
+  grid-template-columns: repeat(3, 1fr);
+  margin: 14px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stats strong {
+  display: block;
+  font:
+    bold 23px/1.5 Consolas,
+    monospace;
+  color: var(--ink);
+}
+#probe {
+  color: var(--red);
+}
+#plot {
+  margin: 7px 33px 0;
+}
+#plot svg {
+  display: block;
+  width: 100%;
+  height: 54px;
+}
+.try {
+  font:
+    14px Consolas,
+    monospace;
+  margin-bottom: 10px;
+}
+.try input {
+  margin: 4px 0;
+}
+footer {
+  justify-content: space-between;
+  margin: 20px 0 32px;
+}
+dialog {
+  width: min(92%, 560px);
+  border: none;
+  border-radius: 20px;
+  padding: 25px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #15120dab;
+}
+dialog p {
+  line-height: 1.85;
+  font-size: 14px;
+  margin-top: 12px;
+  color: #44443d;
+}
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(370px, 1fr);
+    gap: 12px;
+  }
+  section,
+  aside {
+    padding: 17px;
+  }
+  .pair {
+    gap: 10px;
+  }
+  #parameters {
+    gap: 15px;
+  }
+  #gesture {
+    font-size: 12px;
+  }
+}
+@media (max-width: 840px) {
+  nav,
+  main {
+    width: min(94%, 690px);
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  #desk {
+    min-height: clamp(300px, 73vw, 510px);
+  }
+  nav span {
+    display: none;
+  }
+  #report {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 560px) {
+  nav {
+    height: 60px;
+    gap: 5px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+  #help {
+    font-size: 0;
+    padding: 5px;
+  }
+  #help:after {
+    content: "?";
+    font-size: 15px;
+  }
+  .title {
+    margin: 17px 0 13px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .title small {
+    display: none;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0;
+  }
+  .title label {
+    font-size: 0;
+    gap: 0;
+  }
+  .title select {
+    width: 109px;
+    padding: 6px;
+    font-size: 12px;
+  }
+  section,
+  aside {
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .controls button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .controls {
+    gap: 4px;
+  }
+  #foot {
+    font-size: 11px;
+  }
+  #gesture {
+    font-size: 10px;
+  }
+  #stage {
+    inset: 34px 0 15px;
+  }
+  .stat {
+    font-size: 12px;
+  }
+  .row button,
+  #swap {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .stats div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stats strong {
+    font-size: 17px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .legend {
+    gap: 4px;
+  }
+  #parameters label {
+    font-size: 12px;
+  }
+  output {
+    font-size: 13px;
+  }
+  footer span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .brand {
+    font-size: 16px;
+  }
+  .brand svg {
+    width: 23px;
+  }
+  nav button {
+    padding: 6px;
+  }
+  #gesture {
+    display: none;
+  }
+  #parameters {
+    grid-template-columns: 1fr;
+  }
+  .legend i + i {
+    margin-left: 3px;
+  }
+  .legend {
+    font-size: 11px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 42 42" width="40">
+            <path d="M2 13L21 3L40 13L21 23Z" fill="#f2854e" />
+            <path d="M2 16L20 26V40L2 30Z" fill="#a74322" />
+            <path d="M40 16L22 26V40L40 30Z" fill="#252a2e" /></svg
+          >UmbraTile
+        </div>
+        <span>双影浮雕</span>
+        <div class="grow"></div>
+        <button id="help">设计说明</button><button id="json">导出设计</button
+        ><button id="stl" class="dark">下载 STL ↓</button>
+      </nav>
+    </header>
+    <main>
+      <div class="title">
+        <div>
+          <small>OPTICAL OBJECTS &nbsp;/&nbsp; NO. 01</small>
+          <h1>一块浮雕，两幅影子。</h1>
+        </div>
+        <label
+          >图案预设
+          <select id="preset">
+            <option>风向与帆</option>
+            <option>心形与星</option>
+            <option>百叶光栅</option>
+            <option>空白网格</option>
+            <option disabled>自定义</option>
+          </select></label
+        >
+      </div>
+      <div class="grid">
+        <section id="desk">
+          <div class="controls">
+            <div class="seg">
+              <button id="left" class="on">左侧光</button><button id="right">右侧光</button>
+            </div>
+            <div class="grow"></div>
+            <button id="over">俯视</button><button id="home">复位 ↺</button>
+          </div>
+          <div id="stage"><canvas id="display" aria-label="可旋转三维浮雕模型"></canvas></div>
+          <div id="foot"><span id="model"></span><span id="gesture">拖动旋转 · 滚轮缩放</span></div>
+        </section>
+        <aside>
+          <div class="row">
+            <h2>轮廓编辑</h2>
+            <span class="grow"></span><button id="undo">撤销</button><button id="import">导入设计</button
+            ><input type="file" id="file" accept=".json" hidden />
+          </div>
+          <div class="pair">
+            <div>
+              <div class="cap"><b>左侧光</b><button data-load="left">换图</button></div>
+              <canvas
+                class="mask"
+                id="maskL"
+                width="576"
+                height="384"
+                aria-label="左侧光目标，拖动可编辑"
+              ></canvas>
+              <div id="statL" class="stat"></div>
+            </div>
+            <div>
+              <div class="cap"><b>右侧光</b><button data-load="right">换图</button></div>
+              <canvas
+                class="mask"
+                id="maskR"
+                width="576"
+                height="384"
+                aria-label="右侧光目标，拖动可编辑"
+              ></canvas>
+              <div id="statR" class="stat"></div>
+            </div>
+          </div>
+          <input id="picture" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+          <p class="hint">在两幅网格上涂画或擦除。换图时按深色提取轮廓。</p>
+          <div class="row legend">
+            <i></i>匹配暗格<i></i>缺失<i></i>多余<span class="grow"></span
+            ><button id="swap">左右互换 ⇄</button>
+          </div>
+          <div class="divider"></div>
+          <div class="row">
+            <h2>制作参数</h2>
+            <span class="grow"></span><button id="reset">重置参数</button>
+          </div>
+          <div id="parameters"></div>
+        </aside>
+      </div>
+      <section id="report">
+        <div class="row">
+          <h2>光源角度测试</h2>
+          <span class="grow"></span><button id="design">回到设计角度</button>
+        </div>
+        <div class="stats">
+          <div><span>设计角下的目标误差</span><strong id="mismatch"></strong></div>
+          <div><span>格点图案不变的角度区间</span><strong id="range"></strong></div>
+          <div><span>试照角度 / 变化格数</span><strong id="probe"></strong></div>
+        </div>
+        <div id="plot"></div>
+        <label class="try"
+          ><span>10°</span
+          ><input
+            id="angle"
+            aria-label="试照角度"
+            type="range"
+            min="10"
+            max="80"
+            step=".5"
+            value="35"
+          /><span>80°</span></label
+        >
+        <p>
+          拖动滑块，查看改变光源仰角后有多少采样点偏离设计投影。这里按每格中心计数，格子边缘可能仍有明暗变化。
+        </p>
+      </section>
+      <footer><span id="msg" role="status">计算和导出在本机完成。</span><span>UMBRA / 0.1</span></footer>
+    </main>
+    <dialog id="guide">
+      <div class="row">
+        <h2>制作一块双影浮雕</h2>
+        <div class="grow"></div>
+        <button id="close">关闭</button>
+      </div>
+      <p>
+        在同一块浅色底板上排布深色凸点。左侧光照时，影子向右延伸，换到右侧光照则相反。每次只打开一个方向的光源，光线水平投影应沿格子的行方向。设计仰角相对于底板平面。
+      </p>
+      <p>
+        两幅 48 × 32
+        网格是希望从正上方看见的暗格。点击深色格开始擦除，点击浅色格开始绘制。导入图片时等比缩放，在白底上将深像素转成目标。冲突时可调整偏向，或增加最大投影长度。
+      </p>
+      <p>
+        求解器在离散高度模型内先优化两幅图的加权错误格数，再压低凸点总高度。每个深色凸点本身在两幅图里都计为暗格。角度区间每
+        0.5° 采样一次，比较实际格点投影和设计角下的格点投影。
+      </p>
+      <p>
+        STL 单位为毫米，底板厚 2
+        mm。导出保留设计角度，试照滑块只影响预览。实体需给凸点上深色或分层换色，底板保持浅色。切片前检查高细凸点和狭窄沟槽。表面反光、光源大小、打印误差都会影响实际效果。
+      </p>
+      <p>设计文件包含目标网格与参数，不含上传原图。关闭页面前请保存。</p>
+    </dialog>
+    <script>
+      "use strict";
+const Umbra = (() => {
+  const W = 48,
+    H = 32;
+  function checkGrid(w, h, grid, limit) {
+    if (
+      !Number.isInteger(w) ||
+      !Number.isInteger(h) ||
+      w < 1 ||
+      h < 1 ||
+      w > 128 ||
+      h > 128 ||
+      !grid ||
+      grid.length !== w * h
+    )
+      throw Error("Unexpected grid size");
+    for (const v of grid) if (!Number.isInteger(v) || v < 0 || v > limit) throw Error("Invalid cell");
+  }
+  // The two residuals cross a cut in opposite directions. A transition
+  // consumes one cell. Impossible residual pairs never enter the graph.
+  const tables = new Map();
+  function graph(k) {
+    if (tables.has(k)) return tables.get(k);
+    const n = k + 1,
+      from = [],
+      to = [],
+      height = [],
+      bits = [],
+      penalty = [];
+    for (let left = 0; left <= k; left++)
+      for (let right = 0; right <= k; right++)
+        for (let h = 0; h <= k; h++) {
+          const outL = Math.max(left - 1, h),
+            outR = Math.max(right - 1, h);
+          from.push(left * n + outR);
+          to.push(outL * n + right);
+          height.push(h);
+          bits.push(Number(outL > 0) + 2 * Number(outR > 0));
+          penalty.push(h ? 4 * h - 3 : 0);
+        }
+    const g = {
+      n,
+      from: Int32Array.from(from),
+      to: Int32Array.from(to),
+      height: Uint8Array.from(height),
+      bits: Uint8Array.from(bits),
+      penalty: Int32Array.from(penalty),
+    };
+    tables.set(k, g);
+    return g;
+  }
+  function solve({ w = W, h = H, left, right, k = 9, weight = 5 }) {
+    if (!Number.isInteger(k) || k < 1 || k > 16 || !Number.isInteger(weight) || weight < 1 || weight > 9)
+      throw Error("Invalid settings");
+    checkGrid(w, h, left, 1);
+    checkGrid(w, h, right, 1);
+    const { n, from, to, height, bits, penalty } = graph(k),
+      N = n * n;
+    const unit = 4 * k * w + 1,
+      inf = 1e12; // one error unit beats all possible row material
+    const costs = new Float64Array(16);
+    for (let a = 0; a < 4; a++)
+      for (let b = 0; b < 4; b++) {
+        const e = a ^ b;
+        costs[4 * a + b] = unit * ((e & 1 ? weight : 0) + (e & 2 ? 10 - weight : 0));
+      }
+    let d = new Float64Array(N),
+      next = new Float64Array(N);
+    const parent = new Int32Array(w * N),
+      grid = new Uint8Array(w * h);
+    const rows = [];
+    for (let y = 0; y < h; y++) {
+      d.fill(inf);
+      d.fill(0, 0, n);
+      for (let x = 0; x < w; x++) {
+        next.fill(inf);
+        const index = y * w + x,
+          offset = 4 * (left[index] + right[index] * 2);
+        for (let r = 0; r < from.length; r++) {
+          const old = d[from[r]];
+          if (old === inf) continue;
+          const value = old + costs[offset + bits[r]] + penalty[r],
+            v = to[r];
+          if (value < next[v]) {
+            next[v] = value;
+            parent[x * N + v] = r;
+          }
+        }
+        [d, next] = [next, d];
+      }
+      let last = 0;
+      for (let i = n; i < N; i += n) if (d[i] < d[last]) last = i;
+      const total = d[last];
+      rows.push({ weighted: Math.floor(total / unit), material: total % unit });
+      for (let x = w - 1; x >= 0; x--) {
+        const r = parent[x * N + last];
+        grid[y * w + x] = height[r];
+        last = from[r];
+      }
+    }
+    const projection = project(grid, w, h);
+    const stats = [compare(left, projection.left), compare(right, projection.right)];
+    return {
+      w,
+      h,
+      k,
+      weight,
+      grid,
+      projection,
+      stats,
+      rows,
+      material: rows.reduce((s, r) => s + r.material, 0),
+      weighted: rows.reduce((s, r) => s + r.weighted, 0),
+    };
+  }
+  function compare(target, actual) {
+    let missing = 0,
+      extra = 0,
+      both = 0;
+    for (let i = 0; i < target.length; i++) {
+      if (target[i] && actual[i]) both++;
+      else if (actual[i]) extra++;
+      else if (target[i]) missing++;
+    }
+    return {
+      missing,
+      extra,
+      both,
+      errors: missing + extra,
+      iou: both + missing + extra ? both / (both + missing + extra) : 1,
+    };
+  }
+  function project(grid, w, h, factor = 1) {
+    const left = new Uint8Array(w * h),
+      right = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++)
+      for (let dir of [1, -1]) {
+        const mask = dir === 1 ? left : right;
+        let reach = -1;
+        for (let j = 0; j < w; j++) {
+          const i = y * w + (dir > 0 ? j : w - j - 1);
+          if (grid[i]) reach = Math.max(reach, j + 0.4 + (grid[i] - 0.75) * factor);
+          if (reach > j) mask[i] = 1;
+        }
+      }
+    return { left, right };
+  }
+  // Build a continuous piecewise planar height field with zero-height valleys
+  // at all cell borders. Only three knots per axis per pixel, plus the end.
+  function mesh(grid, w, h, pitch, angle, base = 2) {
+    checkGrid(w, h, grid, 16);
+    if (!(pitch >= 1 && pitch <= 10 && angle >= 15 && angle <= 70 && base >= 1 && base <= 10))
+      throw Error("Invalid dimensions");
+    const slope = Math.tan((angle * Math.PI) / 180),
+      nx = w * 3 + 1,
+      ny = h * 3 + 1,
+      n = nx * ny;
+    const positions = new Float32Array(n * 2 * 3),
+      indices = [];
+    const coord = (i) => Math.floor(i / 3) + [0, 0.1, 0.9][i % 3];
+    const tri = (a, b, c) => indices.push(a, b, c);
+    const quad = (a, b, c, d) => {
+      tri(a, b, c);
+      tri(c, d, a);
+    };
+    for (let y = 0; y < ny; y++)
+      for (let x = 0; x < nx; x++) {
+        const i = y * nx + x,
+          level = x % 3 && y % 3 ? grid[(h - 1 - Math.floor(y / 3)) * w + Math.floor(x / 3)] : 0;
+        const rise = level ? (level - 0.75) * pitch * slope : 0;
+        const X = coord(x) * pitch,
+          Y = coord(y) * pitch;
+        positions.set([X, Y, base + rise], 3 * i);
+        positions.set([X, Y, 0], 3 * (n + i));
+        if (x && y) {
+          const p = i - nx - 1;
+          quad(p, p + 1, i, i - 1);
+          quad(p + n, i - 1 + n, i + n, p + 1 + n);
+        }
+        if (x && y === 0) quad(i - 1 + n, i + n, i, i - 1);
+        if (x && y === ny - 1) quad(i + n, i - 1 + n, i - 1, i);
+        if (y && x === 0) quad(i + n, i - nx + n, i - nx, i);
+        if (y && x === nx - 1) quad(i - nx + n, i + n, i, i - nx);
+      }
+    return { positions, indices: new Uint32Array(indices) };
+  }
+  function stl({ positions: p, indices: f }) {
+    const out = new ArrayBuffer(84 + (50 * f.length) / 3),
+      v = new DataView(out);
+    new Uint8Array(out).set(new TextEncoder().encode("UmbraTile | mm | plate on Z=0"));
+    v.setUint32(80, f.length / 3, true);
+    let offset = 84;
+    const write = (x) => {
+      v.setFloat32(offset, x, true);
+      offset += 4;
+    };
+    for (let i = 0; i < f.length; i += 3) {
+      const a = 3 * f[i],
+        b = 3 * f[i + 1],
+        c = 3 * f[i + 2];
+      const u = p[b] - p[a],
+        s = p[b + 1] - p[a + 1],
+        t = p[b + 2] - p[a + 2];
+      const l = p[c] - p[a],
+        m = p[c + 1] - p[a + 1],
+        r = p[c + 2] - p[a + 2];
+      const nx = s * r - t * m,
+        ny = t * l - u * r,
+        nz = u * m - s * l,
+        q = Math.hypot(nx, ny, nz);
+      if (!q) throw Error("Degenerate triangle");
+      write(nx / q);
+      write(ny / q);
+      write(nz / q);
+      for (const vertex of [a, b, c]) for (let k = 0; k < 3; k++) write(p[vertex + k]);
+      offset += 2;
+    }
+    return out;
+  }
+  function example(id = 0) {
+    const left = new Uint8Array(W * H),
+      right = left.slice();
+    const fill = (a, y, l, r) => {
+      for (let x = Math.max(0, Math.round(l)); x <= Math.min(W - 1, Math.round(r)); x++) a[y * W + x] = 1;
+    };
+    if (id === 0) {
+      // Two origami sails on a shared hull.
+      for (let y = 3; y < 23; y++) {
+        const r = Math.floor((y - 3) * 0.84);
+        fill(left, y, 23, 24 + r);
+        fill(right, y, 23 - r, 24);
+        if (y >= 11) {
+          const q = Math.floor((y - 11) * 0.73);
+          fill(left, y, 20 - q, 20);
+          fill(right, y, 27, 27 + q);
+        }
+      }
+      for (let y = 24; y <= 27; y++)
+        for (const a of [left, right]) fill(a, y, 7 + 2 * (y - 24), 40 - 2 * (y - 24));
+      for (const a of [left, right]) {
+        fill(a, 29, 7, 18);
+        fill(a, 29, 23, 37);
+      }
+    } else if (id === 1) {
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          const u = (x - 24) / 12,
+            v = (16 - y) / 11;
+          if ((u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0) left[y * W + x] = 1;
+          const theta = Math.atan2(x - 23.5, 15.5 - y);
+          const d = Math.hypot(x - 23.5, y - 15.5);
+          if (d < 9 / Math.cos((((theta + Math.PI * 20.2) % (Math.PI * 0.4)) - Math.PI * 0.2) * 1.48))
+            right[y * W + x] = 1;
+        }
+    } else if (id === 2) {
+      const a = new Uint8Array(W * H);
+      for (let x = 4; x < 45; x += 10)
+        for (let y = 5; y < 27; y++) {
+          a[y * W + x] = Math.max(
+            1,
+            Math.min(9, Math.round(1 + 7 * Math.abs(Math.sin(((y - 5) * Math.PI) / 21)) ** 2)),
+          );
+        }
+      return project(a, W, H);
+    }
+    return { left, right };
+  }
+  function sweep(solution, angle) {
+    const tan = (d) => Math.tan((d * Math.PI) / 180),
+      out = [];
+    for (let a = 10; a <= 80; a += 0.5) {
+      const p = project(solution.grid, solution.w, solution.h, tan(angle) / tan(a));
+      const changes =
+        compare(solution.projection.left, p.left).errors +
+        compare(solution.projection.right, p.right).errors;
+      out.push({ angle: a, changes });
+    }
+    return out;
+  }
+  return { W, H, solve, project, mesh, stl, compare, example, sweep };
+})();
+if (typeof module !== "undefined") module.exports = Umbra;
+
+    </script>
+    <script>
+      "use strict";
+function makeView(canvas) {
+  const gl = canvas.getContext("webgl2", {
+    alpha: true,
+    antialias: true,
+    premultipliedAlpha: false,
+    preserveDrawingBuffer: true,
+  });
+  if (!gl) return null;
+  function shader(type, body) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, "#version 300 es\nprecision highp float;\n" + body);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(
+    prog,
+    shader(
+      gl.VERTEX_SHADER,
+      `
+    layout(location=0) in vec3 aPosition;
+    uniform vec3 size, lightDir, lightUp, eyeDir, eyeX, eyeY;
+    uniform vec2 zoom;
+    uniform float pitch;
+    uniform bool depthPass;
+    out vec3 pos;
+    out vec3 shadowUV;
+    void main(){
+      pos=(aPosition-vec3(size.xy*.5,2.0))/pitch;
+      vec3 sp=vec3(pos.y/17.0,dot(pos,lightUp)/56.0,-dot(pos,lightDir)/80.0);
+      shadowUV=sp*.5+.5;
+      vec3 cp=pos-vec3(0.,0.,size.z);
+      vec3 vp=vec3(dot(cp,eyeX)*zoom.x,dot(cp,eyeY)*zoom.y,-dot(cp,eyeDir)/80.);
+      gl_Position=vec4(depthPass?sp:vp,1.);
+    }`,
+    ),
+  );
+  gl.attachShader(
+    prog,
+    shader(
+      gl.FRAGMENT_SHADER,
+      `
+    precision highp sampler2D;
+    uniform sampler2D shadows;
+    uniform vec3 lightDir,eyeDir;
+    uniform bool depthPass;
+    in vec3 pos,shadowUV;
+    out vec4 color;
+    void main(){
+      if(depthPass){color=vec4(1.);return;}
+      vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+      float light=0.;
+      vec2 delta=1./vec2(textureSize(shadows,0));
+      for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+        float d=texture(shadows,shadowUV.xy+vec2(i,j)*delta).r;
+        light+=step(shadowUV.z-.0013,d)/9.;
+      }
+      float top=clamp(n.z,0.,1.);
+      float lit=max(0.,dot(n,lightDir));
+      float spec=pow(max(0.,dot(n,normalize(lightDir+eyeDir))),18.);
+      vec3 albedo=vec3(.64,.57,.47)+top*vec3(.35,.39,.43);
+      vec3 c=albedo*(.46+.17*top+.50*lit*light)+vec3(.12,.09,.07)*light;
+      if(pos.z>0.0001){
+        c=vec3(.10,.145,.19)+vec3(.15,.16,.17)*top+vec3(.44,.27,.12)*lit*light;
+        c+=vec3(.3,.18,.11)*light*spec;
+      }else if(pos.z>-.001){
+        c=mix(vec3(.25,.31,.37),c,light);
+      }
+      color=vec4(c,1.);
+    }`,
+    ),
+  );
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const loc = (id) => gl.getUniformLocation(prog, id);
+  const vec = (id, p) => gl.uniform3fv(loc(id), p);
+  const vbo = gl.createBuffer(),
+    ibo = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  const tex = gl.createTexture(),
+    fbo = gl.createFramebuffer(),
+    res = 2048;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.DEPTH_COMPONENT24,
+    res,
+    res,
+    0,
+    gl.DEPTH_COMPONENT,
+    gl.UNSIGNED_INT,
+    null,
+  );
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+    gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+    gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.readBuffer(gl.NONE);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+    throw Error("Depth buffer unavailable");
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0, 0, 0, 0);
+  let current,
+    count,
+    lighting = "";
+  return function draw(mesh, pitch, cam, angle, side) {
+    if (mesh !== current) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, mesh.positions, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+      current = mesh;
+      count = mesh.indices.length;
+      lighting = "";
+    }
+    const theta = (angle * Math.PI) / 180,
+      ratio = canvas.width / canvas.height;
+    vec("size", [48 * pitch, 32 * pitch, cam.mid]);
+    gl.uniform1f(loc("pitch"), pitch);
+    vec("lightDir", [side * Math.cos(theta), 0, Math.sin(theta)]);
+    vec("lightUp", [-side * Math.sin(theta), 0, Math.cos(theta)]);
+    vec("eyeDir", cam.d);
+    vec("eyeX", cam.u);
+    vec("eyeY", cam.v);
+    gl.uniform2f(loc("zoom"), 1 / (ratio * cam.radius), 1 / cam.radius);
+    if (lighting !== angle * side) {
+      lighting = angle * side;
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.viewport(0, 0, res, res);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.uniform1i(loc("depthPass"), 1);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform1i(loc("depthPass"), 0);
+    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+  };
+}
+function camera(yaw, elevation, aspect, zoom, height, pitch) {
+  const a = (yaw * Math.PI) / 180,
+    b = (elevation * Math.PI) / 180;
+  const d = [Math.sin(a) * Math.cos(b), -Math.cos(a) * Math.cos(b), Math.sin(b)];
+  const u = [Math.cos(a), Math.sin(a), 0],
+    v = [-Math.sin(a) * Math.sin(b), Math.cos(a) * Math.sin(b), Math.cos(b)];
+  const span = (axis) => 24 * Math.abs(axis[0]) + 16 * Math.abs(axis[1]);
+  const high = Math.max(0, height * Math.cos(b));
+  const mid = Math.min(height * 0.34, Math.max(0, (high - span(v) * 0.24) * 0.6));
+  const radius =
+    (1.08 * Math.max(span(u) / aspect, span(v) + Math.cos(b) * (mid + 2 / pitch), high * 0.9)) / zoom;
+  return { d, u, v, radius, mid };
+}
+// Canvas fallback for browsers without WebGL2. Draw a simplified height map
+// under the same orthographic camera and mark the center-sampled shadows.
+function basicView(canvas, cam, grid, factor, mask, pitch) {
+  const ctx = canvas.getContext("2d"),
+    W = canvas.width,
+    H = canvas.height,
+    scale = H / (2 * cam.radius);
+  ctx.clearRect(0, 0, W, H);
+  const point = (x, y, z) => {
+    const d = (k) => (x - 24) * k[0] + (16 - y) * k[1] + (z - cam.mid) * k[2];
+    return [W / 2 + scale * d(cam.u), H / 2 - scale * d(cam.v)];
+  };
+  const face = (pts, color) => {
+    ctx.beginPath();
+    for (const p of pts) ctx.lineTo(...p);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+  };
+  const box = (x, y, w, h, z, b, c, s) => {
+    const top = [
+      [x, y],
+      [x + w, y],
+      [x + w, y + h],
+      [x, y + h],
+    ].map(([a, k]) => point(a, k, z));
+    const low = [
+      [x, y],
+      [x + w, y],
+      [x + w, y + h],
+      [x, y + h],
+    ].map(([a, k]) => point(a, k, b));
+    for (const i of [cam.d[0] > 0 ? 1 : 3, cam.d[1] > 0 ? 0 : 2]) {
+      const j = (i + 1) % 4;
+      face([top[i], top[j], low[j], low[i]], s);
+    }
+    face(top, c);
+  };
+  box(0, 0, 48, 32, 0, -2 / pitch, "#fff9e8", "#9d8c73");
+  const order = [];
+  for (let i = 0; i < grid.length; i++) {
+    const x = i % 48,
+      y = (i / 48) | 0;
+    if (mask[i]) box(x, y, 1, 1, 0, 0, "#465463", "#465463");
+    if (grid[i]) order.push([x, y, x * cam.d[0] - y * cam.d[1], (grid[i] - 0.75) * factor]);
+  }
+  order.sort((a, b) => a[2] - b[2]);
+  for (const [x, y, , z] of order) box(x + 0.1, y + 0.1, 0.8, 0.8, z, 0, "#896542", "#263544");
+}
+
+    </script>
+    <script>
+      "use strict";
+const A = Umbra,
+  $ = (id) => document.getElementById(id),
+  { W, H } = A;
+const fields = [
+  ["k", "投影上限", 1, 16, 1, 12, " 格"],
+  ["weight", "左光权重", 1, 9, 1, 5, ""],
+  ["pitch", "格距", 1.5, 6, 0.5, 3, " mm"],
+  ["designAngle", "设计仰角", 15, 60, 1, 35, "°"],
+];
+const defaults = () => Object.fromEntries(fields.map(([key, , , , , val]) => [key, val]));
+let cfg = defaults(),
+  target = A.example(),
+  solution,
+  mesh,
+  table,
+  side = -1,
+  angle = 35,
+  history = [],
+  stroke = null;
+let yaw = -23,
+  elevation = 48,
+  zoom = 1,
+  drag = null,
+  uploadSide,
+  display = $("display"),
+  render = null;
+try {
+  render = makeView(display);
+} catch (e) {
+  const copy = display.cloneNode();
+  display.replaceWith(copy);
+  display = copy;
+}
+if (!render) $("gesture").textContent = "简化预览 · 拖动旋转";
+function tan(x) {
+  return Math.tan((x * Math.PI) / 180);
+}
+function scene() {
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(display.clientWidth * ratio),
+    h = Math.round(display.clientHeight * ratio);
+  if (!w || !h || !mesh) return;
+  if (display.width !== w || display.height !== h) {
+    display.width = w;
+    display.height = h;
+  }
+  const height = Math.max(0, Math.max(...solution.grid) - 0.75) * tan(cfg.designAngle);
+  const cam = camera(yaw, elevation, w / h, zoom, height, cfg.pitch);
+  if (render) render(mesh, cfg.pitch, cam, angle, side);
+  else {
+    const p = A.project(solution.grid, W, H, tan(cfg.designAngle) / tan(angle));
+    basicView(display, cam, solution.grid, tan(cfg.designAngle), side < 0 ? p.left : p.right, cfg.pitch);
+  }
+}
+function drawMask(key, draft = false) {
+  const left = key === "left",
+    view = $(left ? "maskL" : "maskR"),
+    ctx = view.getContext("2d");
+  const goal = target[key],
+    actual = draft ? goal : solution.projection[key];
+  ctx.fillStyle = "#f2eee5";
+  ctx.fillRect(0, 0, view.width, view.height);
+  const px = view.width / W;
+  for (let i = 0; i < goal.length; i++) {
+    const x = (i % W) * px,
+      y = ((i / W) | 0) * px;
+    if (goal[i] || actual[i]) {
+      ctx.fillStyle = goal[i] ? (actual[i] ? "#293748" : "#ea6632") : "#5686b5";
+      ctx.fillRect(x, y, px, px);
+    } else {
+      ctx.fillStyle = "#d3ccb9";
+      ctx.fillRect(x + px / 2 - 1, y + px / 2 - 1, 2, 2);
+    }
+  }
+  const stat = solution.stats[left ? 0 : 1];
+  $(left ? "statL" : "statR").textContent =
+    "IoU " + (100 * stat.iou).toFixed(1) + "%　·　" + stat.errors + " 格误差";
+}
+function probe() {
+  angle = +$("angle").value;
+  const curr = table.find((q) => q.angle === angle);
+  $("probe").textContent = angle + "° / " + curr.changes + " 格";
+  const max = Math.max(1, ...table.map((q) => q.changes));
+  let html =
+    '<svg viewBox="0 0 1410 60" preserveAspectRatio="none" aria-label="各角度与设计结果不同的格数">';
+  for (const [i, q] of table.entries()) {
+    const h = (q.changes / max) * 52;
+    html +=
+      '<rect x="' +
+      i * 10 +
+      '" y="' +
+      (56 - h) +
+      '" width="9" height="' +
+      (4 + h) +
+      '" fill="' +
+      (q.changes ? "#dfbda7" : "#4c9384") +
+      '"/>';
+  }
+  html += '<rect x="' + (angle - 10) * 20 + '" width="10" height="60" fill="#c24010"/></svg>';
+  $("plot").innerHTML = html;
+  scene();
+}
+function rebuild() {
+  mesh = A.mesh(solution.grid, W, H, cfg.pitch, cfg.designAngle);
+  table = A.sweep(solution, cfg.designAngle);
+  const valid = table.filter((q) => !q.changes);
+  $("range").textContent = valid[0].angle + "° – " + valid.at(-1).angle + "°";
+  $("mismatch").textContent = solution.stats.reduce((s, x) => s + x.errors, 0) + " / " + 2 * W * H;
+  const height = 2 + Math.max(0, Math.max(...solution.grid) - 0.75) * tan(cfg.designAngle) * cfg.pitch;
+  $("model").textContent = W * cfg.pitch + " × " + H * cfg.pitch + " × " + height.toFixed(1) + " mm";
+  $("angle").value = cfg.designAngle;
+  probe();
+}
+function solve() {
+  solution = A.solve({ ...target, ...cfg, w: W, h: H });
+  drawMask("left");
+  drawMask("right");
+  rebuild();
+  $("undo").disabled = !history.length;
+}
+function setup() {
+  $("parameters").innerHTML = fields
+    .map(
+      ([key, name, min, max, step]) =>
+        '<label><output id="v' +
+        key +
+        '"></output>' +
+        name +
+        '<input type="range" id="' +
+        key +
+        '" aria-label="' +
+        name +
+        '" min="' +
+        min +
+        '" max="' +
+        max +
+        '" step="' +
+        step +
+        '" value="' +
+        cfg[key] +
+        '"></label>',
+    )
+    .join("");
+  for (const [key, , , , , , suffix] of fields) {
+    const label = () =>
+      ($("v" + key).textContent = key === "weight" ? 10 * cfg[key] + "%" : cfg[key] + suffix);
+    label();
+    $(key).oninput = () => {
+      cfg[key] = +$(key).value;
+      label();
+      if (key === "k" || key === "weight") solve();
+      else rebuild();
+    };
+  }
+}
+function remember() {
+  history.push({ left: target.left.slice(), right: target.right.slice() });
+  if (history.length > 40) history.shift();
+  $("preset").selectedIndex = 4;
+}
+for (const key of ["left", "right"]) {
+  const c = $(key === "left" ? "maskL" : "maskR");
+  function pixel(e) {
+    const r = c.getBoundingClientRect();
+    return [
+      Math.max(0, Math.min(W - 1, Math.floor(((e.clientX - r.left) / r.width) * W))),
+      Math.max(0, Math.min(H - 1, Math.floor(((e.clientY - r.top) / r.height) * H))),
+    ];
+  }
+  c.onpointerdown = (e) => {
+    if (e.button !== 0 || stroke) return;
+    remember();
+    c.setPointerCapture(e.pointerId);
+    const [x, y] = pixel(e);
+    stroke = { key, x, y, id: e.pointerId, value: 1 - target[key][y * W + x] };
+    c.onpointermove(e);
+  };
+  c.onpointermove = (e) => {
+    if (!stroke || stroke.id !== e.pointerId || stroke.key !== key) return;
+    const [x, y] = pixel(e),
+      n = Math.max(1, Math.abs(x - stroke.x), Math.abs(y - stroke.y));
+    for (let j = 1; j <= n; j++) {
+      const a = Math.round(stroke.x + ((x - stroke.x) * j) / n),
+        b = Math.round(stroke.y + ((y - stroke.y) * j) / n);
+      target[key][b * W + a] = stroke.value;
+    }
+    stroke.x = x;
+    stroke.y = y;
+    drawMask(key, true);
+  };
+  c.onpointerup = c.onpointercancel = (e) => {
+    if (stroke && stroke.id === e.pointerId) {
+      stroke = null;
+      solve();
+    }
+  };
+  $(key).onclick = () => {
+    side = key === "left" ? -1 : 1;
+    for (const s of ["left", "right"]) $(s).classList.toggle("on", s === key);
+    scene();
+  };
+}
+display.onpointerdown = (e) => {
+  display.setPointerCapture(e.pointerId);
+  drag = { x: e.clientX, y: e.clientY, yaw, elevation };
+};
+display.onpointermove = (e) => {
+  if (!drag) return;
+  yaw = drag.yaw + (e.clientX - drag.x) * 0.52;
+  elevation = Math.max(9, Math.min(90, drag.elevation + (e.clientY - drag.y) * 0.45));
+  scene();
+};
+display.onpointerup = display.onpointercancel = () => (drag = null);
+display.onwheel = (e) => {
+  e.preventDefault();
+  zoom = Math.max(0.6, Math.min(2.6, zoom * Math.exp(-e.deltaY * 0.001)));
+  scene();
+};
+$("home").onclick = () => {
+  yaw = -23;
+  elevation = 48;
+  zoom = 1;
+  scene();
+};
+$("over").onclick = () => {
+  yaw = 0;
+  elevation = 90;
+  zoom = 1;
+  scene();
+};
+$("angle").oninput = probe;
+$("design").onclick = () => {
+  $("angle").value = cfg.designAngle;
+  probe();
+};
+$("undo").onclick = () => {
+  if (history.length) {
+    target = history.pop();
+    $("preset").selectedIndex = 4;
+    solve();
+  }
+};
+$("swap").onclick = () => {
+  remember();
+  target = { left: target.right, right: target.left };
+  solve();
+};
+$("reset").onclick = () => {
+  cfg = defaults();
+  setup();
+  solve();
+};
+$("preset").onchange = (e) => {
+  target = A.example(e.target.selectedIndex);
+  history = [];
+  solve();
+};
+$("help").onclick = () => $("guide").showModal();
+$("close").onclick = () => $("guide").close();
+$("import").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 200000) throw Error();
+    const data = JSON.parse(await file.text());
+    if (data.version !== 1 || !Array.isArray(data.left) || !Array.isArray(data.right)) throw Error();
+    for (const [key, , min, max, step] of fields) {
+      const x = data.config[key];
+      if (!Number.isFinite(x) || x < min || x > max || !Number.isInteger((x - min) / step)) throw Error();
+    }
+    A.solve({
+      w: W,
+      h: H,
+      left: data.left,
+      right: data.right,
+      k: data.config.k,
+      weight: data.config.weight,
+    });
+    target = { left: Uint8Array.from(data.left), right: Uint8Array.from(data.right) };
+    history = [];
+    cfg = Object.fromEntries(fields.map(([k]) => [k, data.config[k]]));
+    $("preset").selectedIndex = 4;
+    setup();
+    solve();
+    $("msg").textContent = "已读取设计，重新计算模型。";
+  } catch {
+    $("msg").textContent = "请使用本工具导出的设计 JSON。";
+  }
+};
+document.querySelectorAll("[data-load]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      uploadSide = b.dataset.load;
+      $("picture").click();
+    }),
+);
+$("picture").onchange = async (e) => {
+  const file = e.target.files[0],
+    key = uploadSide;
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 24 * 1024 * 1024 || !["image/png", "image/jpeg", "image/webp"].includes(file.type))
+      throw Error();
+    const bitmap = await createImageBitmap(file);
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const g = c.getContext("2d"),
+      s = Math.min(W / bitmap.width, H / bitmap.height),
+      w = bitmap.width * s,
+      h = bitmap.height * s;
+    g.imageSmoothingQuality = "high";
+    g.fillStyle = "white";
+    g.fillRect(0, 0, W, H);
+    g.drawImage(bitmap, (W - w) / 2, (H - h) / 2, w, h);
+    bitmap.close();
+    const data = g.getImageData(0, 0, W, H).data;
+    remember();
+    target[key] = Uint8Array.from(
+      { length: W * H },
+      (_, i) => 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2] < 140,
+    );
+    solve();
+    $("msg").textContent = "已将深色部分转成轮廓。";
+  } catch {
+    $("msg").textContent = "请使用 24 MiB 以内的 PNG、JPEG 或 WebP。";
+  }
+};
+function save(ext, data, type) {
+  const a = document.createElement("a");
+  a.download = "UmbraTile." + ext;
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+$("stl").onclick = () => save("stl", A.stl(mesh), "model/stl");
+$("json").onclick = () =>
+  save(
+    "json",
+    JSON.stringify({
+      version: 1,
+      config: cfg,
+      w: W,
+      h: H,
+      base: 2,
+      left: [...target.left],
+      right: [...target.right],
+      levels: [...solution.grid],
+      stats: solution.stats,
+      rows: solution.rows,
+      sweep: table,
+    }),
+    "application/json",
+  );
+window.addEventListener("resize", scene);
+setup();
+solve();
+
+    </script>
+  </body>
+</html>
