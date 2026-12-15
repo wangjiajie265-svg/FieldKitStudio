@@ -42,12 +42,13 @@ with sync_playwright() as pw:
     page.locator("#matches p").wait_for()
     search.press("Escape")
     assert page.locator("#matches").is_hidden()
-    for keyword,project in [("晨鸣","DawnRoster"),("投影","MuralDock"),("clock order","SkewAtlas"),("拼豆","BeadReserve"),("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
+    for keyword,project in [("透明还原","MattePrism"),("报表","CountQuill"),("漂流邮局","SlipPost"),("跑分","BenchTandem"),("晨鸣","DawnRoster"),("投影","MuralDock"),("clock order","SkewAtlas"),("拼豆","BeadReserve"),("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
         search.fill(keyword)
         page.locator("#matches a[href='#"+project+"']").wait_for()
         search.press("Enter")
         page.locator('#download[download="'+project+'.html"]').wait_for()
-    for name,ready in [("DawnRoster","#plot .lane:first-of-type"),("MuralDock","#dims"),("SkewAtlas","#answer"),("BeadReserve","#suggest"),
+    for name,ready in [("MattePrism","#stats .row:first-child"),("CountQuill","#ticket"),("SlipPost","#sea"),("BenchTandem","#metric"),
+                       ("DawnRoster","#plot .lane:first-of-type"),("MuralDock","#dims"),("SkewAtlas","#answer"),("BeadReserve","#suggest"),
                        ("SeekShelter","#band"),("FolioRoom","#arrivals"),("TineOrbit","#board"),("SillSky","#sky"),
                        ("MipHarbor","#lod"),("TraceFork","#budget"),("InkRejoin","#matrix"),("StepQuilt","#range"),
                        ("CellTuck","#solution"),("TwinTreat","#moved"),("PhaseParcel","#regions .row.on"),("RiseLedger","#lower"),

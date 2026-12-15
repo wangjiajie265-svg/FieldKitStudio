@@ -11,7 +11,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--upstream",action="store_true")
 options = parser.parse_args()
 manifest = json.loads((root/"releases.json").read_text())
-assert {item["name"] for item in manifest} == {"DawnRoster","MuralDock","SkewAtlas","BeadReserve","SeekShelter","FolioRoom","TineOrbit","SillSky","MipHarbor","TraceFork","InkRejoin","StepQuilt","CellTuck","TwinTreat","PhaseParcel","RiseLedger","MoireRail","WrapTreaty","PlaidSpare","ArcWitness","TapLoom","HemAgain","HoldoutCut","BarHinge","UmbraTile","RoomSlate","AislePact","SortStitch","FoldGap","CourtPatch","OhmPair","DriftSplice"}
+assert {item["name"] for item in manifest} == {"MattePrism","CountQuill","SlipPost","BenchTandem","DawnRoster","MuralDock","SkewAtlas","BeadReserve","SeekShelter","FolioRoom","TineOrbit","SillSky","MipHarbor","TraceFork","InkRejoin","StepQuilt","CellTuck","TwinTreat","PhaseParcel","RiseLedger","MoireRail","WrapTreaty","PlaidSpare","ArcWitness","TapLoom","HemAgain","HoldoutCut","BarHinge","UmbraTile","RoomSlate","AislePact","SortStitch","FoldGap","CourtPatch","OhmPair","DriftSplice"}
 for item in manifest:
     name = item["name"]
     app = (root/"docs/apps"/(name+".html")).read_bytes()

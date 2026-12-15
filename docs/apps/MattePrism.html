@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MattePrism · 双底色透明还原</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #251945;
+  --purple: #6136ca;
+  --dim: #746d85;
+  --line: #e2ddec;
+  --fog: #f1eef9;
+}
+body {
+  background: #f4f2fb;
+  color: var(--ink);
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+  margin: 0;
+  padding: 0 3vw;
+}
+header,
+main,
+footer {
+  max-width: 1270px;
+  margin: auto;
+}
+.row,
+nav,
+.brand,
+#backs,
+.modes,
+.inputs label,
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.row {
+  justify-content: space-between;
+}
+header {
+  height: 86px;
+}
+header > span {
+  color: #75688d;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-right: auto;
+  border-left: 1px solid #cfc7e3;
+  padding-left: 19px;
+  margin-left: 13px;
+}
+.brand {
+  font: 700 28px Arial;
+  letter-spacing: -1.25px;
+  gap: 6px;
+}
+.brand svg {
+  color: var(--purple);
+}
+button,
+input {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 8px 14px;
+}
+button:hover {
+  background: var(--fog);
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #9a64ff;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.save,
+#exampleA,
+#exampleB {
+  background: var(--purple);
+  border: none;
+  color: white;
+  padding: 11px 18px;
+  font-weight: 600;
+}
+.save:hover,
+#exampleA,
+#exampleB:hover {
+  background: #4520aa;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 364px;
+  align-items: start;
+  gap: 20px;
+}
+section,
+dialog {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 4px 12px #21134404;
+  border: 1px solid #e6e2ef;
+  padding: 22px;
+}
+.workspace {
+  padding: 16px 19px 20px;
+}
+.toolbar {
+  padding-bottom: 15px;
+}
+.modes {
+  border-radius: 12px;
+  padding: 4px;
+  background: var(--fog);
+  gap: 4px;
+}
+.modes button {
+  font-size: 13px;
+  background: none;
+  border: none;
+  padding: 7px 14px;
+  color: #675c7e;
+}
+.modes button[aria-pressed="true"] {
+  background: white;
+  color: var(--purple);
+  box-shadow: 0 1px 7px #34197014;
+  font-weight: 600;
+}
+#backs {
+  margin-right: 6px;
+  gap: 12px;
+}
+#backs button,
+#backs label {
+  display: block;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  padding: 0;
+  border: 1px solid #c6bfd9;
+}
+#backs button[aria-pressed="true"] {
+  outline: 2px solid #6638d1;
+  outline-offset: 3px;
+}
+#grid {
+  background: repeating-conic-gradient(#b4aec4 0 25%, #fff 0 50%) 0 0/10px 10px;
+}
+#dark {
+  background: #120e25;
+}
+#bright {
+  background: #f1edff;
+}
+#backs label {
+  background: conic-gradient(#ff7289, #fff28d, #66f8bb, #5658fa, #ff7289);
+  overflow: hidden;
+}
+#swatch {
+  opacity: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(380px, 43vw, 620px);
+  border-radius: 14px;
+  overflow: hidden;
+}
+#result {
+  max-height: 100%;
+  max-width: 100%;
+  display: block;
+  cursor: crosshair;
+  min-width: 0;
+}
+.info,
+#xy {
+  font:
+    13px/1.55 Consolas,
+    monospace;
+  color: var(--dim);
+}
+.info {
+  padding: 12px 3px 13px;
+}
+.inspector {
+  padding: 13px 16px 16px;
+  border-radius: 12px;
+  background: #f7f5fc;
+}
+.inspector h2 {
+  font-size: 15px;
+}
+#detail {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px 22px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+#detail strong {
+  font:
+    700 18px Consolas,
+    monospace;
+  color: var(--purple);
+}
+#detail small {
+  color: #6c5e80;
+  font-size: 12px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-size: 19px;
+}
+p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--dim);
+  margin-top: 11px;
+}
+#help,
+#mask,
+#mono {
+  background: none;
+  color: var(--purple);
+  font-size: 13px;
+  padding: 5px;
+  border: 0;
+}
+.inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  margin: 17px 0 19px;
+}
+.inputs button {
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  display: block;
+}
+.inputs canvas {
+  display: block;
+  width: 100%;
+}
+.inputs button span {
+  display: block;
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  font-weight: 600;
+  font-size: 12px;
+  border-radius: 7px;
+  background: #ffffffed;
+  padding: 3px 10px;
+}
+.inputs label {
+  gap: 7px;
+  padding: 9px 0 0;
+}
+.inputs input[type="color"] {
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid #0001;
+  border-radius: 7px;
+}
+.inputs b {
+  font:
+    14px Consolas,
+    monospace;
+}
+.tolerance {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  font-weight: 600;
+}
+output {
+  padding: 3px 9px;
+  background: #f4effd;
+  border-radius: 6px;
+  color: var(--purple);
+}
+input {
+  accent-color: var(--purple);
+}
+input[type="range"] {
+  width: 100%;
+  padding: 0;
+  margin: 15px 0;
+}
+.check {
+  font-size: 13px;
+  gap: 5px;
+}
+.check input {
+  margin: 0 3px 0 0;
+  width: 16px;
+  height: 16px;
+}
+.numbers {
+  margin-top: 17px;
+}
+#bar {
+  display: flex;
+  height: 13px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 17px 0 10px;
+}
+#stats i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+#stats .row {
+  padding: 10px 0;
+  border-bottom: 1px solid #edeaf4;
+  font-size: 13px;
+}
+#stats span {
+  margin-right: auto;
+}
+#stats b {
+  font:
+    600 15px Consolas,
+    monospace;
+}
+#stats small {
+  min-width: 61px;
+  text-align: right;
+  color: var(--dim);
+  font:
+    13px Consolas,
+    monospace;
+}
+button#mono {
+  font-size: 12px;
+}
+footer {
+  padding: 24px 0;
+  color: var(--dim);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+dialog {
+  width: min(93vw, 585px);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #110935a6;
+}
+ol {
+  padding-left: 22px;
+}
+li {
+  margin-bottom: 13px;
+}
+@media (max-width: 1060px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 325px;
+    gap: 14px;
+  }
+  .workspace,
+  section {
+    padding: 15px;
+  }
+  .modes button {
+    padding: 7px 10px;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  header > span {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+    gap: 13px;
+  }
+  .numbers {
+    margin: 0;
+  }
+  .stage {
+    height: 68vw;
+  }
+}
+@media (max-width: 700px) {
+  aside {
+    display: block;
+  }
+  .numbers {
+    margin-top: 12px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  nav {
+    gap: 6px;
+  }
+  nav button,
+  .save {
+    font-size: 12px;
+    padding: 9px 10px;
+  }
+  header {
+    height: 68px;
+  }
+  .toolbar {
+    gap: 12px;
+  }
+  .info,
+  #xy {
+    font-size: 11px;
+  }
+}
+@media (max-width: 520px) {
+  header {
+    height: auto;
+    padding: 14px 0;
+    flex-wrap: wrap;
+  }
+  nav {
+    display: contents;
+  }
+  #reset {
+    order: 3;
+    padding: 4px 0;
+    border: none;
+    background: none;
+    color: #635581;
+  }
+  header .save {
+    order: 2;
+  }
+  .workspace {
+    padding: 10px;
+  }
+  .stage {
+    height: 79vw;
+  }
+  .modes {
+    gap: 0;
+  }
+  .modes button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  #backs button,
+  #backs label {
+    width: 19px;
+    height: 19px;
+  }
+  #backs {
+    gap: 9px;
+    margin-left: auto;
+  }
+  .toolbar {
+    padding-bottom: 10px;
+  }
+  .inspector {
+    padding: 12px;
+  }
+  #detail {
+    gap: 6px;
+  }
+  #detail small {
+    width: 100%;
+  }
+  footer {
+    font-size: 10px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header class="row">
+      <div class="brand">
+        <svg width="39" viewBox="0 0 40 40" fill="none">
+          <path d="M4 34L20 5L36 34Z" stroke="currentColor" stroke-width="3.5" />
+          <path d="M20 13L9 34H31Z" fill="#f57fb5" />
+          <path d="M20 13V34H31Z" fill="#8060f5" /></svg
+        >MattePrism
+      </div>
+      <span>双底色透明还原</span>
+      <nav>
+        <button id="reset">恢复水母示例</button><button class="save" id="export">导出透明 PNG ↓</button>
+      </nav>
+    </header>
+    <main>
+      <section class="workspace">
+        <div class="row toolbar">
+          <div class="modes">
+            <button id="recovered">换底预览</button><button id="alpha">透明度</button
+            ><button id="ambiguity">不确定区域</button>
+          </div>
+          <div id="backs">
+            <button id="grid" aria-label="棋盘格"></button><button id="dark" aria-label="深色"></button
+            ><button id="bright" aria-label="浅色"></button
+            ><label title="自定义背景"
+              ><input id="swatch" type="color" aria-label="自定义背景" value="#8651df"
+            /></label>
+          </div>
+        </div>
+        <div class="stage">
+          <canvas
+            id="result"
+            width="960"
+            height="848"
+            aria-label="查看结果，点选像素可检查透明度范围"
+          ></canvas>
+        </div>
+        <div class="row info">
+          <span id="resolution"></span><span id="status" aria-live="polite"></span>
+        </div>
+        <div class="inspector">
+          <div class="row">
+            <h2>像素检查</h2>
+            <span id="xy"></span>
+          </div>
+          <div id="detail"></div>
+        </div>
+      </section>
+      <aside>
+        <section>
+          <div class="row">
+            <h1>原始截图</h1>
+            <button id="help">操作说明 ↗</button>
+          </div>
+          <p>同一画面，两种纯色背景。保持像素大小和位置一致。</p>
+          <div class="inputs">
+            <div>
+              <button id="load0"><canvas id="thumb0"></canvas><span>A　换图 ↑</span></button
+              ><label
+                ><input type="color" value="#180e33" id="color0" aria-label="底色 A" /><b id="hex0"></b
+              ></label>
+            </div>
+            <div>
+              <button id="load1"><canvas id="thumb1"></canvas><span>B　换图 ↑</span></button
+              ><label
+                ><input type="color" value="#d5edfa" id="color1" aria-label="底色 B" /><b id="hex1"></b
+              ></label>
+            </div>
+          </div>
+          <input hidden id="file" type="file" accept="image/png,image/webp" />
+          <div class="row tolerance">
+            <label for="epsilon">每通道容差</label><output id="amount"></output>
+          </div>
+          <input id="epsilon" type="range" min="0" max="8" value="0" />
+          <div class="row">
+            <label class="check"><input type="checkbox" id="speed" checked /> 优先使用 WebGL 2</label
+            ><button id="mono">黑白底示例</button>
+          </div>
+        </section>
+        <section class="numbers">
+          <div class="row">
+            <h2>透明度判定</h2>
+            <button id="mask">导出标记图 ↓</button>
+          </div>
+          <div id="bar"></div>
+          <div id="stats"></div>
+          <p id="note"></p>
+        </section>
+      </aside>
+    </main>
+    <footer class="row"><span>MATTEPRISM　/　01</span><span>本地计算　·　图片不会上传</span></footer>
+    <dialog id="tips">
+      <div class="row">
+        <h2>怎样得到可靠的透明素材</h2>
+        <button id="close">关闭 ×</button>
+      </div>
+      <ol>
+        <li>
+          在同一位置、相同缩放比例下，分别用黑色、白色做背景，导出两张完全不透明的 PNG 或无损
+          WebP。其他纯色也可，底色差距越大通常越容易区分。
+        </li>
+        <li>
+          依次替换 A 和
+          B，检查底色。默认从四个角出现最多的颜色估算。若物体碰到角落，请点色块输入正确的背景色。每张限 600
+          万像素，最长边不超过 4096。
+        </li>
+        <li>
+          从容差 0 开始，逐像素枚举能同时生成两幅图的 8
+          位透明度与前景颜色。容差越大，允许每个通道的偏差越大，解也可能更多。透明度唯一时前景 RGB
+          仍可能不唯一。
+        </li>
+        <li>
+          标记图中薄荷色表示透明度唯一，紫色表示有多种可能，红色表示无解。点选结果能检查像素。导出选用合成残差最小的可行像素，同分取较低透明度，无解位置留空。
+        </li>
+        <li>
+          假设对编码后的 8 位 RGB
+          直接做普通透明混合并取整。线性光、叠加模式、折射、动态阴影、压缩和图像错位均可能破坏这个假设。导出不含原图元数据。
+        </li>
+      </ol>
+      <button id="exampleA">下载示例 A</button> <button id="exampleB">下载示例 B</button>
+    </dialog>
+    <script>
+      "use strict";
+const Prism = (() => {
+  function config(bg1, bg2, t) {
+    const diff = bg1.map((v, c) => Math.abs(v - bg2[c])),
+      d = Math.max(...diff);
+    if (
+      bg1.length !== 3 ||
+      bg2.length !== 3 ||
+      [...bg1, ...bg2].some((v) => !Number.isInteger(v) || v < 0 || v > 255)
+    )
+      throw Error("底色应为 8 位 RGB");
+    if (!d) throw Error("两幅图的底色不能相同");
+    if (!Number.isInteger(t) || t < 0 || t > 8) throw Error("容差应为 0 到 8 的整数");
+    const k = diff.indexOf(d),
+      sign = bg1[k] > bg2[k] ? 1 : -1;
+    return { b: bg1, z: bg2, e: 255 * t + 127, d, k, sign };
+  }
+  function range(q, r, a, b, z, e) {
+    const u = q * 255 - (255 - a) * b,
+      v = r * 255 - (255 - a) * z;
+    if (!a) return Math.max(Math.abs(u), Math.abs(v)) <= e ? [0, 255] : null;
+    const l = Math.max(0, Math.ceil((Math.max(u, v) - e) / a)),
+      h = Math.min(255, Math.floor((Math.min(u, v) + e) / a));
+    return l <= h ? [l, h] : null;
+  }
+  // rgba holds a feasible minimax-residual witness. The second attachment
+  // stores [lowest alpha, highest alpha, feasible count minus one, valid].
+  function solveRows(p, q, opts, rgba, status, start = 0, stop = p.length) {
+    const { b, z, e, d, k, sign } = opts;
+    const f = [0, 0, 0];
+    for (let i = start; i < stop; i += 4) {
+      const delta = (p[i + k] - q[i + k]) * sign * 255;
+      const first = Math.max(0, 255 - Math.floor((delta + 2 * e) / d));
+      const last = Math.min(255, 255 - Math.ceil((delta - 2 * e) / d));
+      let best = 1e9,
+        count = 0;
+      alpha: for (let a = first; a <= last; a++) {
+        let score = 0;
+        for (let j = 0; j < 3; j++) {
+          const u = p[i + j] * 255 - (255 - a) * b[j],
+            v = q[i + j] * 255 - (255 - a) * z[j];
+          const low = Math.max(0, Math.max(u, v) - e),
+            high = Math.min(255 * a, Math.min(u, v) + e);
+          if (low > high) continue alpha;
+          const div = a || 1;
+          const l = Math.floor((low + div - 1) / div),
+            h = Math.floor(high / div);
+          if (l > h) continue alpha;
+          const x = Math.max(l, Math.min(h, Math.floor((u + v + a) / (2 * div))));
+          f[j] = x;
+          score = Math.max(score, Math.abs(u - a * x), Math.abs(v - a * x));
+        }
+        if (!count) status[i] = a;
+        status[i + 1] = a;
+        status[i + 2] = count++;
+        status[i + 3] = 255;
+        if (score < best) {
+          best = score;
+          rgba[i] = f[0];
+          rgba[i + 1] = f[1];
+          rgba[i + 2] = f[2];
+          rgba[i + 3] = a;
+        }
+      }
+      if (!count) {
+        rgba.fill(0, i, i + 4);
+        status.fill(0, i, i + 4);
+      }
+    }
+  }
+  function composite(rgba, b) {
+    const out = new Uint8Array(rgba.length);
+    for (let i = 0; i < rgba.length; i += 4) {
+      const a = rgba[i + 3];
+      for (let j = 0; j < 3; j++) out[i + j] = Math.floor((a * rgba[i + j] + (255 - a) * b[j] + 127) / 255);
+      out[i + 3] = 255;
+    }
+    return out;
+  }
+  function summarize(status) {
+    let invalid = 0,
+      ambiguous = 0,
+      maximum = 0;
+    for (let i = 0; i < status.length; i += 4) {
+      if (!status[i + 3]) invalid++;
+      else {
+        if (status[i + 2]) ambiguous++;
+        maximum = Math.max(maximum, status[i + 2] + 1);
+      }
+    }
+    return { invalid, ambiguous, maximum, unique: status.length / 4 - invalid - ambiguous };
+  }
+  function u32(x) {
+    return new Uint8Array([x >>> 24, x >>> 16, x >>> 8, x]);
+  }
+  const table = Uint32Array.from({ length: 256 }, (_, v) => {
+    for (let i = 0; i < 8; i++) v = (v >>> 1) ^ (v & 1 ? 0xedb88320 : 0);
+    return v;
+  });
+  function chunk(tag, payload) {
+    const name = new TextEncoder().encode(tag);
+    let r = 0xffffffff;
+    for (const block of [name, payload])
+      for (let i = 0; i < block.length; i++) r = table[(r ^ block[i]) & 255] ^ (r >>> 8);
+    return [u32(payload.length), name, payload, u32(r ^ 0xffffffff)];
+  }
+  // Avoid browser canvas premultiplication during straight-RGBA export.
+  async function png(data, w, h) {
+    if (data.length !== w * h * 4) throw Error("像素尺寸错误");
+    const scan = new Uint8Array(data.length + h);
+    for (let y = 0; y < h; y++) scan.set(data.subarray(y * w * 4, (y + 1) * w * 4), y * (w * 4 + 1) + 1);
+    const stream = new Blob([scan]).stream().pipeThrough(new CompressionStream("deflate"));
+    const body = new Uint8Array(await new Response(stream).arrayBuffer());
+    const header = new Uint8Array([...u32(w), ...u32(h), 8, 6, 0, 0, 0]);
+    return new Blob(
+      [
+        new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+        ...chunk("IHDR", header),
+        ...chunk("IDAT", body),
+        ...chunk("IEND", new Uint8Array()),
+      ],
+      { type: "image/png" },
+    );
+  }
+  return { config, range, solveRows, composite, summarize, png };
+})();
+if (typeof module !== "undefined") module.exports = Prism;
+
+    </script>
+    <script>
+      "use strict";
+const shader = `#version 300 es
+precision highp float;
+precision highp int;
+precision highp usampler2D;
+uniform usampler2D pic0, pic1;
+uniform ivec3 base0,base1;
+uniform ivec4 cfg;
+layout(location=0) out uvec4 outColor;
+layout(location=1) out uvec4 outInfo;
+void main() {
+  ivec2 pos=ivec2(gl_FragCoord.xy);
+  ivec3 p=ivec3(texelFetch(pic0,pos,0).rgb)*255;
+  ivec3 q=ivec3(texelFetch(pic1,pos,0).rgb)*255;
+  int e=cfg.x, d=cfg.y, k=cfg.z, sg=cfg.w;
+  int delta=(p[k]-q[k])*sg;
+  int hi=delta+2*e;
+  int lo=delta-2*e;
+  outColor=uvec4(0u);
+  outInfo=uvec4(0u);
+  if(hi<0 || lo>d*255) return;
+  int first=max(0,255-hi/d);
+  int last=255-(max(lo,0)+d-1)/d;
+  int best=1000000;
+  uint n=0u;
+  for(int a=first;a<=last;++a) {
+    ivec3 u=p-(255-a)*base0,v=q-(255-a)*base1;
+    ivec3 low=max(ivec3(0),max(u,v)-e),high=min(ivec3(a*255),min(u,v)+e);
+    if(any(greaterThan(low,high)))continue;
+    int divisor=max(a,1);
+    ivec3 l=(low+divisor-1)/divisor,h=high/divisor;
+    if(any(greaterThan(l,h)))continue;
+    ivec3 x=clamp(max(ivec3(0),u+v+a)/(2*divisor),l,h);
+    ivec3 residual=max(abs(u-x*a),abs(v-x*a));
+    int score=max(max(residual.x,residual.y),residual.z);
+    if(n==0u)outInfo.r=uint(a);
+    outInfo.gba=uvec3(uint(a),n++,255u);
+    if(score<best){best=score;outColor=uvec4(x,a);}
+  }
+}`;
+function accelerator() {
+  const g = document.createElement("canvas").getContext("webgl2", {
+    antialias: false,
+    depth: false,
+    stencil: false,
+    powerPreference: "high-performance",
+  });
+  if (!g) throw Error("WebGL2 unavailable");
+  const program = g.createProgram();
+  function add(type, code) {
+    const s = g.createShader(type);
+    g.shaderSource(s, code);
+    g.compileShader(s);
+    if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(s));
+    g.attachShader(program, s);
+    g.deleteShader(s);
+  }
+  add(
+    g.VERTEX_SHADER,
+    `#version 300 es
+ void main(){gl_Position=vec4(gl_VertexID==1?3.0:-1.0,gl_VertexID==2?3.0:-1.0,0.,1.);}`,
+  );
+  add(g.FRAGMENT_SHADER, shader);
+  g.linkProgram(program);
+  if (!g.getProgramParameter(program, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(program));
+  g.useProgram(program);
+  g.disable(g.DITHER);
+  const loc = (s) => g.getUniformLocation(program, s);
+  g.uniform1i(loc("pic0"), 0);
+  g.uniform1i(loc("pic1"), 1);
+  const fb = g.createFramebuffer();
+  g.bindFramebuffer(g.FRAMEBUFFER, fb);
+  const colors = [g.COLOR_ATTACHMENT0, g.COLOR_ATTACHMENT1];
+  function run(w, h, p, q, { b, z, d, k, sign, e }, rgba, status) {
+    if (g.isContextLost()) throw Error("WebGL context lost");
+    const tex = [];
+    try {
+      for (let i = 0; i < 4; i++) {
+        const tx = g.createTexture();
+        tex.push(tx);
+        g.activeTexture(g.TEXTURE0 + i);
+        g.bindTexture(g.TEXTURE_2D, tx);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.NEAREST);
+        g.texImage2D(
+          g.TEXTURE_2D,
+          0,
+          g.RGBA8UI,
+          w,
+          h,
+          0,
+          g.RGBA_INTEGER,
+          g.UNSIGNED_BYTE,
+          i === 0 ? p : i === 1 ? q : null,
+        );
+        if (i >= 2) g.framebufferTexture2D(g.FRAMEBUFFER, colors[i - 2], g.TEXTURE_2D, tx, 0);
+      }
+      g.drawBuffers(colors);
+      if (g.checkFramebufferStatus(g.FRAMEBUFFER) !== g.FRAMEBUFFER_COMPLETE)
+        throw Error("Framebuffer incomplete");
+      g.uniform3iv(loc("base0"), b);
+      g.uniform3iv(loc("base1"), z);
+      g.uniform4i(loc("cfg"), e, d, k, sign);
+      g.viewport(0, 0, w, h);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+      for (let i = 0; i < 2; i++) {
+        g.readBuffer(colors[i]);
+        g.readPixels(0, 0, w, h, g.RGBA_INTEGER, g.UNSIGNED_BYTE, i ? status : rgba);
+      }
+      if (g.isContextLost() || g.getError() !== g.NO_ERROR) throw Error("GPU computation failed");
+    } finally {
+      for (const t of tex) g.deleteTexture(t);
+    }
+  }
+  return { g, run };
+}
+
+    </script>
+    <script>
+      "use strict";
+// Draw a translucent jelly with fine radial canals and rippling oral arms.
+function bloom() {
+  const a = document.createElement("canvas");
+  const w = (a.width = 960),
+    h = (a.height = 848),
+    c = a.getContext("2d");
+  let seed = 826;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pi = Math.PI;
+  function colors(g, stops) {
+    stops.forEach((v, i) => g.addColorStop(i / (stops.length - 1), v));
+    return g;
+  }
+  function line(points, color, thick = 1) {
+    c.beginPath();
+    for (const p of points) c.lineTo(...p);
+    c.strokeStyle = color;
+    c.lineWidth = thick;
+    c.stroke();
+  }
+  function circle(x, y, r, ink) {
+    c.beginPath();
+    c.arc(x, y, r, 0, pi * 2);
+    c.fillStyle = ink;
+    c.fill();
+  }
+  c.translate(487, 304);
+  c.rotate(-0.3);
+  c.lineCap = "round";
+  for (let i = 0; i < 95; i++) {
+    const x = (rnd() - 0.5) * 735,
+      y = rnd() * 645 - 220,
+      r = 1 + rnd() ** 4 * 5;
+    circle(x, y, r, "#bc9aff42");
+    circle(x - r * 0.35, y - r * 0.4, r * 0.35, "#fff8ff8c");
+  }
+  for (let n = 0; n < 90; n++) {
+    const start = (rnd() - 0.5) * 410,
+      f = rnd() * 5 + 5,
+      k = rnd() * 6;
+    const len = 170 + rnd() * 335;
+    const pts = [];
+    for (let i = 0; i <= 135; i++) {
+      const t = i / 135;
+      pts.push([
+        start * (1 - t * 0.5) + Math.sin(t * f + k) * t * 74 - t * t * 160 + Math.sin(t * 22 + k) * 7,
+        len * t + 25 * Math.cos(t * 6 + k),
+      ]);
+    }
+    const ink = colors(c.createLinearGradient(0, 10, 0, len), [
+      "#ff96f57c",
+      n % 2 ? "#ac8fffaa" : "#fc87bc8c",
+      "#918bfe70",
+      "#615fff00",
+    ]);
+    line(pts, ink, 0.5 + rnd() ** 4 * 2.5);
+  }
+  for (let n = 0; n < 7; n++) {
+    const phase = n * 1.2,
+      f = 11 + rnd() * 5,
+      len = 285 + rnd() * 175;
+    const point = (t, v) => {
+      const shift = 18 + 12 * Math.sin(t * 33 + phase);
+      return [
+        (n - 3) * 32 -
+          t * t * 137 +
+          Math.sin(t * f + phase) * (35 + t * 28) +
+          v * shift * (1 - t * 0.72) +
+          Math.sin(t * 98 + v * 2) * 7,
+        t * len + 28 * Math.sin(t * f * 0.81 + phase) + v * (9 + Math.sin(t * 67 + phase) * 17),
+      ];
+    };
+    for (let k = 0; k < 45; k++) {
+      const pts = [];
+      for (let i = 0; i < 300; i++) pts.push(point(i / 300, k / 22 - 1));
+      line(
+        pts,
+        colors(c.createLinearGradient(0, 0, 0, len), [
+          "#ffdddd55",
+          n % 2 ? "#ff66c234" : "#7268ff38",
+          "#814afd19",
+          "#dd68ce00",
+        ]),
+        1.45,
+      );
+    }
+    for (const v of [-1, 1])
+      line(
+        Array.from({ length: 300 }, (_, i) => point(i / 300, v)),
+        "#ffb3df70",
+        1.3,
+      );
+  }
+  const bell = new Path2D(
+    "M-245 24C-249 -116 -162 -218 -18 -221C149 -231 239 -115 245 13C248 123 -243 130 -245 24Z",
+  );
+  c.save();
+  c.clip(bell);
+  const halo = colors(c.createRadialGradient(-40, -37, 10, -4, -33, 226), [
+    "#ff93cc49",
+    "#ce7df83b",
+    "#7662ffc5",
+    "#7565f4bd",
+    "#bdbaffed",
+    "#ffd7f1ed",
+    "#fb779a98",
+  ]);
+  c.fillStyle = halo;
+  c.fillRect(-265, -239, 530, 380);
+  for (let n = 0; n < 130; n++) {
+    const t = n / 129,
+      k = pi * t;
+    const rim = 241 * Math.cos(k);
+    for (let j = 0; j < 2; j++) {
+      c.beginPath();
+      c.moveTo(-69, -178);
+      c.bezierCurveTo(rim * 0.7 - 54, -185, rim * 1.1, -94, rim, 26 + Math.sin(k) * (j ? 58 : -60));
+      c.lineWidth = n % 9 === 0 ? 3 : 0.75;
+      c.strokeStyle = n % 9 === 0 ? "#ffedf28a" : "#fce8ff45";
+      c.stroke();
+    }
+  }
+  for (let i = 0; i < 620; i++) {
+    const x = (rnd() - 0.5) * 476,
+      y = rnd() * 290 - 224;
+    const r = 0.65 + rnd() ** 6 * 4.3;
+    circle(x, y, r, "#fff3ff86");
+  }
+  c.restore();
+  c.strokeStyle = "#ffe3ffc4";
+  c.lineWidth = 2.6;
+  c.stroke(bell);
+  c.save();
+  c.scale(1, 0.35);
+  const rim = colors(c.createRadialGradient(0, 45, 0, 0, 45, 243), [
+    "#a585ff99",
+    "#ff866ba8",
+    "#f2489d82",
+    "#7357bd94",
+    "#ffc7c9c7",
+  ]);
+  circle(0, 45, 242, rim);
+  c.restore();
+  for (let k = 0; k < 32; k++) {
+    const pts = [];
+    for (let i = 0; i <= 500; i++) {
+      const t = (i * pi) / 250,
+        s = Math.sin(21 * t) + 0.4 * Math.sin(42 * t);
+      pts.push([
+        (228 + k * 0.54 + 3 * s) * Math.cos(t),
+        14 + (68 + k * 0.59 + 9 * s) * Math.sin(t) + s * 4,
+      ]);
+    }
+    line(pts, k % 7 ? "#ffb8eb55" : "#fff5f7d0", k % 7 ? 0.85 : 1.6);
+  }
+  for (let i = 0; i < 300; i++) {
+    const t = rnd() * 2 * pi,
+      r = 240 + rnd() * 14;
+    circle(r * Math.cos(t), 20 + (r - 162) * Math.sin(t) + rnd() * 16 - 8, 1 + rnd() ** 3 * 3, "#fce1ffbc");
+  }
+  c.beginPath();
+  c.ellipse(-45, -149, 85, 24, -0.18, 0, pi * 2);
+  c.fillStyle = "#ffffff39";
+  c.fill();
+  const data = c.getImageData(0, 0, w, h).data;
+  return { w, h, data: new Uint8Array(data.buffer) };
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const view = $("result"),
+  ctx = view.getContext("2d");
+const rgb = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+const hex = (color) => "#" + color.map((v) => v.toString(16).padStart(2, "0")).join("");
+const colors = [
+  [83, 217, 186],
+  [165, 113, 247],
+  [242, 70, 86],
+];
+const names = ["透明度唯一", "多种透明度", "无法同时还原"];
+const original = bloom(),
+  bg = ["#180e33", "#d5edfa"];
+const examples = bg.map((h, i) => ({
+  w: original.w,
+  h: original.h,
+  data: Prism.composite(original.data, rgb(h)),
+  base: h,
+}));
+let frames,
+  output,
+  accel,
+  mode = "recovered",
+  back = "dark",
+  px,
+  py,
+  version = 0,
+  upload,
+  reads = [0, 0];
+function paint(el, data, w, h) {
+  el.width = w;
+  el.height = h;
+  el.getContext("2d").putImageData(
+    new ImageData(new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), w, h),
+    0,
+    0,
+  );
+}
+function thumbnail(i) {
+  const { data, w, h, base } = frames[i],
+    a = document.createElement("canvas");
+  paint(a, data, w, h);
+  const thumb = $("thumb" + i);
+  thumb.width = 310;
+  thumb.height = 220;
+  const c = thumb.getContext("2d"),
+    k = Math.min(310 / w, 220 / h);
+  c.fillStyle = base;
+  c.fillRect(0, 0, 310, 220);
+  c.drawImage(a, (310 - w * k) / 2, (220 - h * k) / 2, w * k, h * k);
+  $("color" + i).value = base;
+  $("hex" + i).textContent = base.toUpperCase();
+}
+function selectBack(k) {
+  back = k;
+  for (const id of ["grid", "dark", "bright"]) $(id).setAttribute("aria-pressed", id === k);
+  view.parentElement.style.background = {
+    grid: "repeating-conic-gradient(#dfdcea 0 25%,#faf9ff 0 50%) 0 0/28px 28px",
+    dark: "#120e25",
+    bright: "#f1edff",
+    custom: $("swatch").value,
+  }[k];
+}
+function busy() {
+  $("export").disabled = true;
+  $("mask").disabled = true;
+  $("stats").textContent = "";
+  $("bar").replaceChildren();
+  $("note").textContent = "";
+  $("detail").replaceChildren();
+  $("xy").textContent = "";
+  output = null;
+  $("status").textContent = "计算中…";
+  $("resolution").textContent = "";
+  ctx.clearRect(0, 0, view.width, view.height);
+}
+function err(s) {
+  $("status").textContent = "请检查输入";
+  $("note").textContent = s;
+}
+function inspect() {
+  if (!output) return;
+  const { w, h, rgba, status, opt } = output;
+  const index = 4 * (py * w + px);
+  $("xy").textContent = "X " + px + "　Y " + py;
+  const valid = status[index + 3],
+    a = rgba[index + 3],
+    low = status[index],
+    high = status[index + 1],
+    count = status[index + 2] + 1;
+  const rgbText = Array.from(rgba.slice(index, index + 3)).join(", ");
+  let f = "无解";
+  if (valid) {
+    const ranges = [0, 1, 2].map((j) =>
+      Prism.range(frames[0].data[index + j], frames[1].data[index + j], a, opt.b[j], opt.z[j], opt.e),
+    );
+    f = "取 α = " + a + " 时，RGB 范围 " + ranges.map(([l, h]) => (l === h ? l : l + "–" + h)).join(" / ");
+  }
+  $("detail").innerHTML = valid
+    ? `<strong>α　${low} – ${high}</strong><span>可行值 ${count} 个　·　选用 RGBA (${rgbText}, ${a})</span><small>${f}</small>`
+    : "这个像素无解，导出时为全透明。";
+}
+function adjustSize() {
+  const el = view.parentElement;
+  const factor = Math.min(el.clientWidth / view.width, el.clientHeight / view.height);
+  view.style.width = view.width * factor + "px";
+  view.style.height = view.height * factor + "px";
+  view.style.imageRendering = factor > 3 ? "pixelated" : "auto";
+}
+new ResizeObserver(adjustSize).observe(view.parentElement);
+function show() {
+  for (const k of ["recovered", "alpha", "ambiguity"]) $(k).setAttribute("aria-pressed", k === mode);
+  if (!output) return;
+  const { w, h, rgba, status } = output;
+  let shown = rgba;
+  if (mode !== "recovered") {
+    shown = new Uint8Array(rgba.length);
+    for (let i = 0; i < rgba.length; i += 4) {
+      if (mode === "alpha") shown[i] = shown[i + 1] = shown[i + 2] = rgba[i + 3];
+      else {
+        const color = colors[!status[i + 3] ? 2 : status[i + 2] ? 1 : 0];
+        shown[i] = color[0];
+        shown[i + 1] = color[1];
+        shown[i + 2] = color[2];
+      }
+      shown[i + 3] = 255;
+    }
+  }
+  paint(view, shown, w, h);
+  adjustSize();
+  inspect();
+}
+function mask({ status }) {
+  const data = new Uint8Array(status.length);
+  for (let i = 0; i < data.length; i += 4) {
+    data.set(colors[!status[i + 3] ? 2 : status[i + 2] ? 1 : 0], i);
+    data[i + 3] = 255;
+  }
+  return data;
+}
+const delay = () => new Promise((done) => setTimeout(done, 0));
+async function compute() {
+  const id = ++version;
+  busy();
+  const [{ w, h, data: p }, { data: q }] = frames;
+  const t = +$("epsilon").value;
+  $("amount").textContent = "± " + t;
+  await delay();
+  if (id !== version) return;
+  try {
+    if (frames[1].w !== w || frames[1].h !== h) throw Error("两张图大小不同，请上传同尺寸截图。");
+    const opt = Prism.config(rgb(frames[0].base), rgb(frames[1].base), t);
+    const rgba = new Uint8Array(p.length),
+      status = new Uint8Array(p.length);
+    let accelerated = false;
+    const start = performance.now();
+    if ($("speed").checked) {
+      try {
+        accel ??= accelerator();
+        accel.run(w, h, p, q, opt, rgba, status);
+        accelerated = true;
+      } catch {
+        accel = null;
+      }
+    }
+    if (!accelerated) {
+      let since = performance.now();
+      for (let i = 0; i < h; i += 8) {
+        Prism.solveRows(p, q, opt, rgba, status, i * w * 4, Math.min(h, i + 8) * w * 4);
+        if (performance.now() - since > 20) {
+          $("status").textContent = "CPU　" + Math.floor((i / h) * 100) + "%";
+          await delay();
+          if (id !== version) return;
+          since = performance.now();
+        }
+      }
+    }
+    const elapsed = performance.now() - start;
+    output = { rgba, status, opt, w, h, accelerated };
+    const stats = Prism.summarize(status);
+    $("resolution").textContent = w + " × " + h + "　/　8 BIT";
+    $("status").textContent = (accelerated ? "WebGL 2" : "CPU") + "　·　" + elapsed.toFixed(1) + " ms";
+    const counts = [stats.unique, stats.ambiguous, stats.invalid];
+    $("bar").innerHTML = counts
+      .map((n, i) => `<i style="background:${hex(colors[i])};width:${(100 * n) / (w * h)}%"></i>`)
+      .join("");
+    $("stats").innerHTML = counts
+      .map(
+        (n, i) =>
+          `<div class="row"><i style="background:${hex(colors[i])}"></i><span>${names[i]}</span><b>${n.toLocaleString("en-US")}</b><small>${((100 * n) / (w * h)).toFixed(2)}%</small></div>`,
+      )
+      .join("");
+    $("note").textContent = stats.invalid
+      ? "红色位置没有可行像素，导出时留空。请检查对齐和底色。"
+      : stats.ambiguous
+        ? "有多解时选择合成残差最小的颜色。点按图片可查各像素。"
+        : "所有像素的透明度都已确定。前景 RGB 仍可能存在多解。";
+    $("export").disabled = stats.invalid === w * h;
+    $("mask").disabled = false;
+    px = Math.floor(w * 0.46);
+    py = Math.floor(h * 0.25);
+    show();
+  } catch (e) {
+    if (id === version) err(e.message);
+  }
+}
+function reset(mono = false) {
+  reads = reads.map((v) => v + 1);
+  frames = mono
+    ? ["#000000", "#ffffff"].map((base) => ({
+        w: original.w,
+        h: original.h,
+        data: Prism.composite(original.data, rgb(base)),
+        base,
+      }))
+    : examples.map((f) => ({ ...f }));
+  mode = "recovered";
+  selectBack("dark");
+  $("epsilon").value = 0;
+  thumbnail(0);
+  thumbnail(1);
+  compute();
+}
+for (const i of [0, 1]) {
+  $("load" + i).onclick = () => {
+    upload = i;
+    $("file").click();
+  };
+  $("color" + i).onchange = (e) => {
+    frames[i].base = e.target.value;
+    thumbnail(i);
+    compute();
+  };
+}
+$("file").onchange = async () => {
+  const f = $("file").files[0],
+    i = upload,
+    key = ++reads[i];
+  $("file").value = "";
+  if (!f) return;
+  let bitmap;
+  try {
+    if (!["image/png", "image/webp"].includes(f.type) || f.size > 36e6)
+      throw Error("请使用 36 MB 以内的 PNG 或 WebP。");
+    bitmap = await createImageBitmap(f);
+    if (key !== reads[i]) return;
+    const w = bitmap.width,
+      h = bitmap.height;
+    if (Math.max(w, h) > 4096 || w * h > 6000000) throw Error("图片超过 600 万像素或最长边超过 4096。");
+    const a = document.createElement("canvas");
+    a.width = w;
+    a.height = h;
+    const c = a.getContext("2d");
+    c.drawImage(bitmap, 0, 0);
+    const data = new Uint8Array(c.getImageData(0, 0, w, h).data.buffer);
+    for (let s = 3; s < data.length; s += 4)
+      if (data[s] !== 255) throw Error("截图含透明像素，请先在纯色背景上合成。");
+    const corners = [0, w - 1, w * (h - 1), w * h - 1].map((j) =>
+      hex(Array.from(data.slice(j * 4, j * 4 + 3))),
+    );
+    const base = corners.reduce((a, b) =>
+      corners.filter((t) => t === b).length > corners.filter((t) => t === a).length ? b : a,
+    );
+    frames[i] = { data, w, h, base };
+    thumbnail(i);
+    compute();
+  } catch (e) {
+    $("note").textContent = "保留原图。" + e.message;
+  } finally {
+    bitmap?.close();
+  }
+};
+function save(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+for (const k of ["export", "mask"])
+  $(k).onclick = async () => {
+    if (!output) return;
+    try {
+      const data = k === "export" ? output.rgba : mask(output);
+      save(
+        await Prism.png(data, output.w, output.h),
+        k === "export" ? "MattePrism.png" : "MattePrism-map.png",
+      );
+    } catch (e) {
+      $("note").textContent = e.message;
+    }
+  };
+for (const [i, s] of ["A", "B"].entries())
+  $("example" + s).onclick = async () => {
+    const { w, h, data } = examples[i];
+    save(await Prism.png(data, w, h), "MattePrism-" + s + ".png");
+  };
+$("reset").onclick = () => reset();
+$("mono").onclick = () => reset(true);
+$("help").onclick = () => $("tips").showModal();
+$("close").onclick = () => $("tips").close();
+$("epsilon").oninput = compute;
+$("speed").onchange = compute;
+for (const k of ["recovered", "alpha", "ambiguity"])
+  $(k).onclick = () => {
+    mode = k;
+    show();
+  };
+for (const k of ["grid", "dark", "bright"])
+  $(k).onclick = () => {
+    mode = "recovered";
+    selectBack(k);
+    show();
+  };
+$("swatch").oninput = () => {
+  mode = "recovered";
+  selectBack("custom");
+  show();
+};
+view.onclick = (e) => {
+  if (!output) return;
+  const box = view.getBoundingClientRect();
+  px = Math.max(0, Math.min(output.w - 1, Math.floor(((e.clientX - box.left) * output.w) / box.width)));
+  py = Math.max(0, Math.min(output.h - 1, Math.floor(((e.clientY - box.top) * output.h) / box.height)));
+  inspect();
+};
+reset();
+
+    </script>
+  </body>
+</html>

@@ -1,11 +1,15 @@
 # FieldKit Studio
 
-[**Open the collection · 打开在线工具展**](https://wangjiajie265-svg.github.io/FieldKitStudio/)
+[**Open the collection · 打开在线应用展**](https://wangjiajie265-svg.github.io/FieldKitStudio/)
 
-A small bilingual gallery of thirty-two offline-first tools. Search in English or Chinese across titles, categories, summaries and example instructions. Use the arrow keys to browse results, Enter to open a project and Escape to clear a query. Each Chinese-language app runs in a browser tab or as a single downloaded file. All thirty-two include a built-in example. No build step, CDN, application backend or analytics script.
+A small bilingual gallery of thirty-six offline-first apps. Search in English or Chinese across titles, categories, summaries and example instructions. Use the arrow keys to browse results, Enter to open a project and Escape to clear a query. Each Chinese-language app runs in a browser tab or as a single downloaded file. All thirty-six include a built-in example. No build step, CDN, application backend or analytics script.
 
 | 在线试用 · Live demo | What to try | Source and reproducible tests |
 |---|---|---|
+| [双底色透明还原 · MattePrism](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/MattePrism.html) | Try the black and white example, switch to the ambiguity map and inspect individual pixels. | [MattePrism](https://github.com/wangjiajie265-svg/MattePrism) |
+| [报表追问单 · CountQuill](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/CountQuill.html) | Compare two possible tables and export the smallest questionnaire. Reimport the answers as CSV. | [CountQuill](https://github.com/wangjiajie265-svg/CountQuill) |
+| [漂流邮局 · SlipPost](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/SlipPost.html) | Send four rightward commands on the first island, then choose one to drop and replay the trip. | [SlipPost](https://github.com/wangjiajie265-svg/SlipPost) |
+| [跑分顺序实验室 · BenchTandem](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/BenchTandem.html) | Click a slot to lose one measurement and compare designs, then benchmark row and column scans. | [BenchTandem](https://github.com/wangjiajie265-svg/BenchTandem) |
 | [晨鸣排班 · DawnRoster](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/DawnRoster.html) | Load annotations, adjust margins and select a withheld day to inspect its result. | [DawnRoster](https://github.com/wangjiajie265-svg/DawnRoster) |
 | [墙面投影校准 · MuralDock](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/MuralDock.html) | Photograph a projected grid, mark the wall and projection, then draw exclusions in the rectified view. | [MuralDock](https://github.com/wangjiajie265-svg/MuralDock) |
 | [跨设备时序复核 · SkewAtlas](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/SkewAtlas.html) | Move the time ruler or load the conflicting example to test single-bound repairs. | [SkewAtlas](https://github.com/wangjiajie265-svg/SkewAtlas) |
@@ -39,9 +43,9 @@ A small bilingual gallery of thirty-two offline-first tools. Search in English o
 | [球局补位 · CourtPatch](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/CourtPatch.html) | Repair doubles lineups when the third court closes | [CourtPatch](https://github.com/wangjiajie265-svg/CourtPatch) |
 | [双点诊断 · OhmPair](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/OhmPair.html) | Compare independent voltage ranges against joint envelopes | [OhmPair](https://github.com/wangjiajie265-svg/OhmPair) |
 
-打开工具展，选择项目后点击「立即使用」。点击「离线下载」保存完整的 HTML，双击即可运行。页面不向服务器发送导入的文件、名单或测量值。访问在线版时浏览器仍会向 GitHub Pages 请求静态页面和图片。示例只用于说明各工具的适用范围，各仓库含模型假设和对照实验。
+打开应用展，选择项目后点击「立即使用」。点击「离线下载」保存完整的 HTML，双击即可运行。页面不向服务器发送导入的文件、名单或测量值。访问在线版时浏览器仍会向 GitHub Pages 请求静态页面和图片。示例只用于说明各应用的适用范围，各仓库含模型假设和对照实验。
 
-[第 10 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.8.0/FieldKit-10.zip) · [第 09 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.7.0/FieldKit-09.zip) · [第 08 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.6.0/FieldKit-08.zip) · [第 07 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.5.0/FieldKit-07.zip) · [第 06 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.4.0/FieldKit-06.zip) · [第 05 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.3.0/FieldKit-05.zip) · [第 04 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.2.0/FieldKit-04.zip) · [第 03 辑](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/tag/v0.1.0)
+[第 11 辑离线包 · 四个新应用与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.9.0/FieldKit-11.zip) · [第 10 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.8.0/FieldKit-10.zip) · [第 09 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.7.0/FieldKit-09.zip) · [第 08 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.6.0/FieldKit-08.zip) · [第 07 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.5.0/FieldKit-07.zip) · [第 06 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.4.0/FieldKit-06.zip) · [第 05 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.3.0/FieldKit-05.zip) · [第 04 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.2.0/FieldKit-04.zip) · [第 03 辑](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/tag/v0.1.0)
 
 ## Integrity
 
@@ -56,6 +60,6 @@ python tests/studio.py
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-The browser test also accepts a deployed base URL with a trailing slash via `--url`. It checks both gallery languages, five viewport sizes, all thirty-two downloads, launches and back navigation.
+The browser test also accepts a deployed base URL with a trailing slash via `--url`. It checks both gallery languages, five viewport sizes, all thirty-six downloads, launches and back navigation.
 
 [MIT License](LICENSE)

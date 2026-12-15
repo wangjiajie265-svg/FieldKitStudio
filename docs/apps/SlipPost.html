@@ -1,0 +1,1582 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SlipPost · 漂流邮局</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --navy: #15364c;
+  --ink: #15364c;
+  --red: #db4929;
+  --muted: #527183;
+  --line: #c7dbd8;
+  --paper: #fffef3;
+}
+body {
+  background: #ebf3ec;
+  color: var(--navy);
+  width: min(1320px, 94%);
+  margin: auto;
+  font:
+    14px/1.65 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: #fffff8;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 7px 14px;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+button:not(:disabled):hover {
+  background: #ffedbe;
+  transform: translateY(-2px);
+}
+button:active {
+  transform: translateY(2px);
+}
+:focus-visible {
+  outline: 3px solid #f39c41;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+header,
+.row,
+nav,
+.brand,
+.ports,
+.legend,
+#tape,
+#paints {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row,
+.level {
+  justify-content: space-between;
+}
+header {
+  height: 80px;
+  border-bottom: 1px solid #a9c7bf;
+}
+.brand {
+  font: italic 800 32px Georgia;
+  letter-spacing: -1.5px;
+}
+header > span {
+  margin-right: auto;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-left: 10px;
+  border-left: 1px solid #a1bcb8;
+  padding-left: 20px;
+}
+nav {
+  margin-left: auto;
+}
+#guide,
+#share {
+  background: none;
+  border: none;
+}
+#sound {
+  min-width: 66px;
+}
+main {
+  margin: 23px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: start;
+}
+article {
+  padding: 20px;
+  background: #fffef6;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 4px 0 #c8ddd7;
+}
+.level {
+  padding: 0 4px 15px;
+}
+#number {
+  font-size: 12px;
+  color: #bd4126;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 30px;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+h2 {
+  font-size: 20px;
+}
+.ports {
+  gap: 5px;
+}
+.ports button:not(#browse) {
+  font: 24px/1 Georgia;
+  padding: 6px 13px;
+}
+.scene {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #16445e11;
+}
+#sea {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #195d70;
+}
+.legend {
+  justify-content: center;
+  padding: 14px 0;
+  gap: 24px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.legend span:before {
+  display: inline-block;
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 6px;
+  background: #ffb82f;
+}
+.legend span:nth-child(2):before {
+  background: #7ba0ba;
+}
+.legend span:nth-child(3):before {
+  background: var(--red);
+}
+.legend span:nth-child(4):before {
+  background: #428060;
+}
+.note {
+  padding: 10px 15px;
+  border-radius: 10px;
+  background: #edf5eb;
+  color: #315752;
+}
+.note:before {
+  content: "航海提示　";
+  font-weight: 700;
+}
+section,
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  padding: 23px;
+  box-shadow: 0 4px 0 #c8ddd7;
+  color: var(--ink);
+}
+.log {
+  background-image: repeating-linear-gradient(
+    110deg,
+    #ea5636 0 18px,
+    transparent 18px 32px,
+    #2c758e 32px 50px,
+    transparent 50px 64px
+  );
+  background-size: 100% 7px;
+  background-repeat: no-repeat;
+  padding-top: 28px;
+}
+#length {
+  font-size: 13px;
+  color: #406778;
+  font-weight: 600;
+}
+p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 10px 0 14px;
+}
+#tape {
+  background: #ecf1e8;
+  border: 1px dashed #b9c9ba;
+  border-radius: 12px;
+  padding: 10px;
+  min-height: 92px;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-content: start;
+}
+#tape span {
+  color: #637a77;
+  font-size: 13px;
+  margin: 21px auto;
+  align-self: center;
+}
+#tape button {
+  padding: 4px;
+  width: 31px;
+  height: 32px;
+  font: 700 19px/1 Arial;
+  border: 0;
+  box-shadow: 0 2px 0 #b2c6bf;
+  border-radius: 6px;
+}
+#tape button.safe {
+  background: #b4e7cf;
+}
+#tape button.omit {
+  background: #f37654;
+  color: #fff;
+  text-decoration: line-through;
+}
+#tape button.active {
+  outline: 3px solid #fec24e;
+}
+.edit {
+  margin: 10px 0 5px;
+  gap: 3px;
+}
+.edit button {
+  padding: 5px 8px;
+  background: none;
+  font-weight: 500;
+  font-size: 13px;
+}
+#hint {
+  color: #9a4121;
+  border-color: #edc492;
+}
+#pad {
+  display: grid;
+  grid-template-columns: repeat(3, 70px);
+  gap: 9px;
+  justify-content: center;
+  margin: 15px auto 17px;
+}
+#pad button {
+  background: #ffce64;
+  border: 2px solid #694726;
+  box-shadow: 0 4px 0 #8d5731;
+  border-radius: 13px;
+  font: 700 30px/1.2 Arial;
+  padding: 8px;
+  color: #573620;
+}
+#pad button:first-child {
+  grid-column: 2;
+}
+#pad button:nth-child(2) {
+  grid-column: 1;
+}
+#pad button:hover {
+  background: #ffe9a2;
+}
+#pad button:active {
+  box-shadow: 0 1px 0 #8d5731;
+  transform: translateY(3px);
+}
+.keys {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.report {
+  margin-top: 20px;
+  background: var(--navy);
+  color: white;
+  box-shadow: 0 4px 0 #0b2638;
+  border-color: #16354b;
+}
+#score {
+  font: 700 25px Georgia;
+  color: #ffce64;
+}
+#bar {
+  margin: 14px 0 10px;
+  border-radius: 6px;
+  height: 9px;
+  background: #35536a;
+  overflow: hidden;
+}
+#bar i {
+  background: #ffce64;
+  height: 100%;
+  display: block;
+  transition: width 0.25s;
+}
+#bar.won i {
+  background: #85e2b7;
+}
+#message {
+  color: #dcefea;
+  min-height: 42px;
+}
+.report label {
+  font-size: 13px;
+}
+#loss {
+  margin-left: 14px;
+  color: white;
+  background: #294e69;
+  border-color: #42637b;
+  font-size: 13px;
+  width: calc(100% - 76px);
+}
+.bottom {
+  margin-top: 18px;
+}
+.bottom button {
+  flex: 1;
+  color: var(--navy);
+  font-size: 13px;
+  padding: 10px 5px;
+}
+#play,
+#launch {
+  background: var(--red);
+  border-color: transparent;
+  color: white;
+}
+#advance {
+  width: 100%;
+  background: #ffda75;
+  color: var(--ink);
+  border: 0;
+  margin-top: 12px;
+}
+footer {
+  font-size: 12px;
+  border-top: 1px solid #b2c7c1;
+  padding: 14px 0;
+  color: #526e79;
+}
+dialog {
+  max-width: min(94vw, 520px);
+  box-shadow: 0 5px 24px #10263848;
+}
+dialog::backdrop {
+  background: #0c2945ac;
+}
+#islands {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+#islands button {
+  text-align: left;
+  padding: 11px;
+}
+#islands button.gold {
+  background: #ffdd8b;
+  border-color: #d2af5e;
+}
+#islands button.done {
+  background: #bae6e9;
+}
+#islands small,
+#islands span {
+  display: block;
+  font-size: 12px;
+}
+#islands b {
+  display: block;
+  font-size: 15px;
+  margin: 4px 0;
+}
+#paints {
+  gap: 4px;
+}
+#paints button {
+  padding: 5px 1px;
+  flex: 1;
+}
+#paints [aria-pressed="true"] {
+  background: var(--navy);
+  color: white;
+}
+#draft {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-top: 18px;
+}
+#draft button {
+  padding: 8px 1px;
+  background: #77d7da;
+}
+#draft .cellrock {
+  background: #639368;
+  color: white;
+}
+#draft .cellS {
+  background: #ffdf83;
+}
+#draft .cellG {
+  background: #ea6040;
+  color: white;
+}
+#warning {
+  color: #ae431c;
+}
+@media (max-width: 1100px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 314px;
+    gap: 15px;
+  }
+  article,
+  section {
+    padding: 15px;
+  }
+  .log {
+    padding-top: 23px;
+  }
+  #sea {
+    max-height: none;
+  }
+  .legend {
+    gap: 12px;
+  }
+  .note {
+    font-size: 13px;
+  }
+}
+@media (max-width: 870px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 14px;
+  }
+  .report {
+    margin-top: 0;
+  }
+  header > span {
+    display: none;
+  }
+  .brand {
+    font-size: 26px;
+  }
+  .brand svg {
+    width: 35px;
+  }
+}
+@media (max-width: 640px) {
+  body {
+    width: 95%;
+  }
+  main {
+    margin: 12px 0;
+  }
+  header {
+    height: 62px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 27px;
+  }
+  nav {
+    gap: 4px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  #sound {
+    min-width: 0;
+  }
+  article {
+    padding: 10px;
+  }
+  .level {
+    padding: 0 2px 9px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  #number {
+    font-size: 10px;
+  }
+  #browse {
+    font-size: 13px;
+    padding: 5px 9px;
+  }
+  .ports button:not(#browse) {
+    padding: 4px 9px;
+  }
+  .legend {
+    gap: 9px;
+    font-size: 11px;
+    padding: 10px 0;
+  }
+  .note {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+  aside {
+    display: block;
+  }
+  .log,
+  .report {
+    padding: 15px;
+  }
+  .report {
+    margin-top: 13px;
+  }
+  .log {
+    padding-top: 20px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  #tape {
+    min-height: 53px;
+  }
+  #tape span {
+    margin: 5px auto;
+  }
+  #pad {
+    margin: 8px auto 12px;
+    grid-template-columns: repeat(3, 64px);
+  }
+  #pad button {
+    font-size: 24px;
+  }
+  .keys {
+    display: none;
+  }
+  #message {
+    min-height: 0;
+  }
+  dialog {
+    padding: 15px;
+  }
+  #islands button {
+    padding: 8px 3px;
+    text-align: center;
+  }
+  #islands b {
+    font-size: 13px;
+  }
+  #islands span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  nav button {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand svg {
+    display: none;
+  }
+  .legend {
+    font-size: 10px;
+    gap: 6px;
+  }
+  .legend span:before {
+    width: 8px;
+    height: 8px;
+    margin-right: 3px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header class="row">
+      <div class="brand">
+        <svg viewBox="0 0 44 44" width="44">
+          <path fill="#15354a" d="M2 16l26-10 12 16-26 9Z" />
+          <path fill="#f6f3e5" d="M7 16l13 3 7-10-7 14z" />
+          <path
+            fill="none"
+            stroke="#e85132"
+            stroke-width="3"
+            stroke-linecap="round"
+            d="M4 32q6 5 12 0t12 0t12 0M5 39q6 5 12 0t12 0t12 0"
+          /></svg
+        >SlipPost
+      </div>
+      <span>漂流邮局</span>
+      <nav>
+        <button id="guide">玩法说明</button><button id="make">造一座岛</button
+        ><button id="sound" aria-label="切换音效">♪ 关</button>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <div class="row level">
+          <div>
+            <span id="number"></span>
+            <h1 id="harbor"></h1>
+          </div>
+          <div class="ports">
+            <button id="prev" aria-label="上一关">‹</button><button id="browse">航海图</button
+            ><button id="next" aria-label="下一关">›</button>
+          </div>
+        </div>
+        <div class="scene">
+          <canvas id="sea" width="1040" height="800" aria-label="海图，纸船是起点，红旗是邮局"></canvas>
+        </div>
+        <div class="legend">
+          <span>纸船</span><span>漏收后的落点</span><span>投递码头</span><span>礁石</span>
+        </div>
+        <div class="note" id="note"></div>
+      </article>
+      <aside>
+        <section class="log">
+          <div class="row">
+            <h2>航线电报</h2>
+            <span id="length"></span>
+          </div>
+          <p>每次移动一格。即使漏收任意一条指令，也要在最后停靠红旗码头。</p>
+          <div id="tape"></div>
+          <div class="row edit">
+            <button id="remove">撤回一步</button><button id="reset">清空</button
+            ><button id="hint">提示一步</button>
+          </div>
+          <div id="pad">
+            <button data-dir="U" aria-label="向上">↑</button
+            ><button data-dir="L" aria-label="向左">←</button
+            ><button data-dir="D" aria-label="向下">↓</button
+            ><button data-dir="R" aria-label="向右">→</button>
+          </div>
+          <div class="keys">方向键移动　·　退格键撤回</div>
+        </section>
+        <section class="report">
+          <div class="row">
+            <h2>送达测试</h2>
+            <strong id="score"></strong>
+          </div>
+          <div id="bar"><i></i></div>
+          <p id="message" role="status"></p>
+          <label for="loss">模拟漏收</label
+          ><select id="loss"></select>
+          <div class="row bottom">
+            <button id="play">▶　试航</button><button id="fail">看失败航线</button>
+          </div>
+          <button id="advance" hidden>邮件已送达　·　下一岛 →</button>
+        </section>
+      </aside>
+    </main>
+    <footer class="row"><span>SLIPPOST　/　01</span><button id="share">导出航线记录 ↓</button></footer>
+    <dialog id="manual">
+      <div class="row">
+        <h2>给海上的邮差</h2>
+        <button data-close>关闭 ×</button>
+      </div>
+      <p>
+        按方向键或点箭头，把一整串指令写入电报。撞到礁石或地图边缘就原地停留。进入箭头格时顺水多走一格，途中不连锁触发。只有成功驶入箭头格时才会触发。
+      </p>
+      <p>
+        接收端可能漏掉其中任意一条，也可能全部收到。漏收的那一步完全不动。所有情况下都要在电报结束时停在码头，提前到达后仍可能驶离。
+      </p>
+      <p>
+        白色纸船代表完整电报，灰蓝纸船表示不同漏收情形的最终位置。点击电报中的一步即可模拟漏掉它。送达数统计完整情况与每种单次漏收。电报里绿色按键表示漏收该步后仍能抵达。所有情况都成功就过关，使用最少步数获得金色邮戳。
+      </p>
+      <p>
+        提示会优先保留现有指令，在搜索预算内找最短补法。退格、清空、切换关卡均可重试。成绩仅尝试保存在本机浏览器。
+      </p>
+    </dialog>
+    <dialog id="map">
+      <div class="row">
+        <h2>十二岛航海图</h2>
+        <button data-close>关闭 ×</button>
+      </div>
+      <p>金色邮戳为最短航线，蓝色为成功送达。点选任意岛屿启航。</p>
+      <div id="islands"></div>
+    </dialog>
+    <dialog id="editor">
+      <div class="row">
+        <h2>自制岛屿</h2>
+        <button data-close>关闭 ×</button>
+      </div>
+      <p>选一支画笔，点格子布置海图。固定 6 列 5 行，选择纸船或红旗可移动起终点。可读入导出的航线记录。</p>
+      <div id="paints"></div>
+      <div id="draft"></div>
+      <p id="warning" role="alert"></p>
+      <div class="row">
+        <button id="read">读入 JSON</button><input type="file" hidden id="file" accept=".json" /><button
+          id="launch"
+        >
+          试航这张海图 →
+        </button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+const Slip = (() => {
+  const dirs = "URDL",
+    symbols = "↑→↓←";
+  const dr = [-1, 0, 1, 0],
+    dc = [0, 1, 0, -1];
+  function build(rows) {
+    if (
+      !Array.isArray(rows) ||
+      rows.length !== 5 ||
+      !rows.every((v) => typeof v === "string" && v.length === 6 && /^[.SG#URDL]+$/.test(v))
+    )
+      throw Error("地图应为 6 列 5 行。");
+    const map = rows.join(""),
+      start = map.indexOf("S"),
+      goal = map.indexOf("G");
+    if (start < 0 || goal < 0 || start !== map.lastIndexOf("S") || goal !== map.lastIndexOf("G"))
+      throw Error("地图需要一个起点和一个终点。");
+    function sail(p, d) {
+      const x = (p % 6) + dc[d],
+        y = Math.floor(p / 6) + dr[d];
+      const q = x + y * 6;
+      return x >= 0 && x < 6 && y >= 0 && y < 5 && map[q] !== "#" ? q : p;
+    }
+    const step = Array.from(dirs, (_, d) =>
+      Array.from(map, (_, p) => {
+        const mid = sail(p, d);
+        const flow = dirs.indexOf(map[mid]);
+        return { mid, end: mid !== p && flow >= 0 ? sail(mid, flow) : mid };
+      }),
+    );
+    const next = step.map((a) => a.map((e) => e.end));
+    return { map, rows, start, goal, step, next };
+  }
+  function advance(board, front, dir) {
+    const jump = board.next[dir];
+    let m = front.lost,
+      lost = 1 << front.main;
+    while (m) {
+      const p = 31 - Math.clz32(m & -m);
+      lost |= 1 << jump[p];
+      m &= m - 1;
+    }
+    return { main: jump[front.main], lost };
+  }
+  const initial = (b) => ({ main: b.start, lost: 0 });
+  const won = (b, f) => f.main === b.goal && (f.lost & ~(1 << b.goal)) === 0;
+  function route(b, tape, skip = -1) {
+    const stops = [b.start],
+      via = [];
+    for (let k = 0; k < tape.length; k++) {
+      const d = dirs.indexOf(tape[k]),
+        p = stops.at(-1);
+      if (d < 0) throw Error("未知方向");
+      const { mid, end } = b.step[d][p];
+      via.push(skip === k ? p : mid);
+      stops.push(skip === k ? p : end);
+    }
+    return { stops, via, arrived: stops.at(-1) === b.goal };
+  }
+  function audit(b, tape) {
+    const outcomes = Array.from({ length: tape.length + 1 }, (_, i) => route(b, tape, i - 1));
+    const count = outcomes.filter((v) => v.arrived).length;
+    let front = initial(b);
+    for (const d of tape) front = advance(b, front, dirs.indexOf(d));
+    return { front, outcomes, count, perfect: won(b, front) };
+  }
+  // Search over the exact set of outcomes after zero and one erasure.
+  function shortest(b, from = initial(b), limit = 45000) {
+    const key = (x) => x.lost * 32 + x.main;
+    const queue = [from],
+      parent = [-1],
+      by = [""];
+    const seen = new Set([key(from)]);
+    for (let i = 0; i < queue.length && i < limit; i++) {
+      const f = queue[i];
+      if (won(b, f)) {
+        let tape = "";
+        for (let j = i; j; j = parent[j]) tape = by[j] + tape;
+        return { tape, visited: i + 1 };
+      }
+      for (let d = 0; d < 4; d++) {
+        const a = advance(b, f, d),
+          id = key(a);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        queue.push(a);
+        parent.push(i);
+        by.push(dirs[d]);
+      }
+    }
+    return { tape: null, visited: Math.min(queue.length, limit), limited: queue.length > limit };
+  }
+  return { build, dirs, symbols, initial, advance, route, audit, shortest, won };
+})();
+if (typeof module !== "undefined") module.exports = Slip;
+
+    </script>
+    <script>
+      "use strict";
+const ports = [
+  [
+    "初航湾",
+    "礁石能挡住多余的一步。试着多发一次向右的指令。",
+    ["..#...", ".#....", ".S..G#", "....#.", ".#...."],
+  ],
+  [
+    "白帆角",
+    "东边和北边都是岸，贴着边走能让偏航的船重新靠拢。",
+    [".....G", ".#....", ".S....", "......", "#..##."],
+  ],
+  [
+    "信鸥岛",
+    "灰蓝色小船代表漏掉一条指令后的落点。让它们全部重合。",
+    [".#...#", ".##..G", "..#...", "S....#", "....#."],
+  ],
+  [
+    "橙灯塔",
+    "码头不会自动留住船。最后一条指令发完才算抵达。",
+    ["...#G.", "......", "S...#.", ".#....", "...###"],
+  ],
+  [
+    "北风渡",
+    "成功进入箭头格时，水流额外推你一格。每次只推一下。",
+    ["..#.#.", ".D...#", ".....G", ".S....", "#.#..."],
+  ],
+  [
+    "风琴滩",
+    "漏收的指令不会触发水流。试试先绕到通道下面。",
+    ["....##", "#..R.G", "..#...", "S.....", "#...#."],
+  ],
+  [
+    "潮汐梯",
+    "连续两道北上水流，能让不同的船在同一列会合。",
+    ["#.#..G", "...#U.", "..#..#", "S...U.", ".#...."],
+  ],
+  [
+    "回声堤",
+    "顺流未必能直抵终点，借南岸收拢零散航线。",
+    ["......", "......", "##.#UG", ".SD..#", ".#...."],
+  ],
+  ["双月屿", "起点上方的空隙是离开这座小岛的关键。", [".##...", ".....#", "..#R.G", ".S#..U", "..#.#."]],
+  ["落潮港", "刻意借一次反向水流，让落后的船追上来。", ["...#G.", ".....#", ".#D...", ".S..L.", "..#.#."]],
+  ["绕云峡", "有时要先朝离码头更远的方向走。", [".#.#.G", "#.....", ".#....", ".S#...", "......"]],
+  [
+    "远洋邮局",
+    "沿途两道水流会把船推回去。在最终靠岸前，让所有落点重新汇合。",
+    ["....#.", ".....G", "...D..", "#S.L..", "#.#..."],
+  ],
+];
+if (typeof module !== "undefined") module.exports = ports;
+
+    </script>
+    <script>
+      "use strict";
+function seaside(el) {
+  const c = el.getContext("2d");
+  const point = (p) => [170 + 140 * (p % 6), 258 + 107 * Math.floor(p / 6)];
+  const frame = document.createElement("canvas");
+  frame.width = 1040;
+  frame.height = 800;
+  const g = frame.getContext("2d");
+  const tau = Math.PI * 2;
+  let seed = 738;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function grad(x, y, x1, y1, ...colors) {
+    const a = g.createLinearGradient(x, y, x1, y1);
+    colors.forEach((color, i) => a.addColorStop(i / (colors.length - 1), color));
+    return a;
+  }
+  function path(d, color, ink, width = 2) {
+    const k = new Path2D(d);
+    if (color) {
+      g.fillStyle = color;
+      g.fill(k);
+    }
+    if (ink) {
+      g.strokeStyle = ink;
+      g.lineWidth = width;
+      g.stroke(k);
+    }
+  }
+  function oval(x, y, w, h, color) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.ellipse(x, y, w, h, 0, 0, tau);
+    g.fill();
+  }
+  function wood(x, y, w, h, color) {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
+  }
+  function island(x, y, k, forest) {
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    oval(0, 15, 59, 31, "#c9f8de8f");
+    oval(0, 17, 54, 29, "#1564778a");
+    path("M-49 7Q-55 -6 -28 -24L1 -30L41 -17L50 11L38 29L7 37L-19 32L-43 27Z", "#8d6948");
+    path("M-43 10l17 11 5 11-21-5zM4 17L30 1L48 13L37 28L7 37Z", "#5a5540");
+    path("M-48 4Q-51 -10 -28 -23L-6 -31L40 -17L50 10L38 19L3 27L-19 22L-47 14Z", "#f7c47c");
+    path("M-43 -4L-34 -23L-6 -35L29 -26L42 -8L45 4L32 12L0 17L-22 14L-42 7Z", "#388364");
+    path("M-43 -8L-32 -23L-6 -35L29 -26L42 -8L28 5L-8 10L-31 5Z", "#81bd62");
+    path("M-43 -8L-32 -23L-6 -35L29 -26L6 -22L-26 -7Z", "#bedb73");
+    if (forest)
+      for (const [xx, yy, l] of [
+        [-24, 0, 0.73],
+        [0, -7, 1],
+        [18, 5, 0.6],
+      ]) {
+        g.save();
+        g.translate(xx, yy);
+        g.scale(l, l);
+        oval(4, 1, 15, 5, "#22634e7a");
+        wood(-3, -20, 6, 21, "#704333");
+        path(
+          "M0 -70L-14 -39L-8 -40L-21 -20L-14 -20L-24 -10L0 -6L22 -12L13 -19L19 -20L8 -38L14 -37Z",
+          "#114a49",
+        );
+        path("M0 -70L-14 -39L-8 -40L-21 -20L-14 -20L-24 -10L-2 -16L-7 -21L2 -26L-3 -39L2 -44Z", "#2d7956");
+        g.restore();
+      }
+    else {
+      path("M-29 8L-35 -11L-19 -36L3 -43L17 -11L8 5Z", "#436375");
+      path("M-35 -11L-19 -36L3 -43L-9 -17L-3 5L-29 8Z", "#759298");
+      path("M-19 -36L3 -43L-9 -17L-35 -11Z", "#c5c3a1");
+      path("M0 8L14 -19L30 -16L38 0L31 10Z", "#426373");
+      path("M0 8L14 -19L26 -8L21 4Z", "#94aaa0");
+    }
+    for (let i = 0; i < 4; i++) oval(rand() * 36 - 29, rand() * 8 + 7, 2.3, 1.8, "#f7db6d");
+    g.restore();
+  }
+  function dock(x, y) {
+    g.save();
+    g.translate(x, y);
+    oval(0, 8, 55, 40, "#ffdf7a75");
+    for (let i = 0; i < 6; i++) {
+      wood(-39, -25 + i * 10, 78, 12, "#8b492c");
+      wood(-39, -25 + i * 10, 78, 8, i % 2 ? "#db8b46" : "#f5b250");
+    }
+    for (const u of [-35, 35])
+      for (const v of [-27, 26]) {
+        wood(u - 5, v - 4, 10, 16, "#7d4327");
+        oval(u, v - 4, 5, 4, "#ffe194");
+      }
+    wood(28, -80, 4, 68, "#623d2e");
+    path("M29 -79L-15 -77L-5 -64L-16 -51L29 -53Z", "#f6472a", "#fff8d6", 2);
+    wood(-1, -71, 20, 12, "#fff4dd");
+    path("M-1 -71L9 -64L19 -71", null, "#e24c27", 1.5);
+    oval(30, -82, 4, 4, "#ffea78");
+    g.restore();
+  }
+  function background(board, level) {
+    seed = 772 + level;
+    const sunset = level >= 8;
+    wood(
+      0,
+      0,
+      1040,
+      182,
+      grad(
+        0,
+        0,
+        0,
+        175,
+        ...(sunset ? ["#7066a5", "#ee9f91", "#ffdfad"] : ["#67bed6", "#b8e3db", "#fff5c9"]),
+      ),
+    );
+    oval(684, 91, 70, 70, "#ffeebd44");
+    oval(684, 91, 46, 46, "#fff4c0");
+    for (let i = 0; i < 10; i++) {
+      const x = rand() * 1040,
+        y = 14 + rand() * 91;
+      oval(x, y, 68, 5, "#fff7ea99");
+      oval(x + 26, y - 6, 27, 9, "#fff7ed98");
+    }
+    path(
+      "M0 85L58 111L130 46L173 117L254 85L348 143L416 112L534 166L714 153L818 78L897 118L998 68L1040 102V190H0Z",
+      sunset ? "#af8095" : "#8abab6",
+    );
+    path(
+      "M0 142L80 94L190 147L242 132L307 159L424 172H677L754 135L826 148L960 98L1040 123V186H0Z",
+      sunset ? "#695c85" : "#55989a",
+    );
+    wood(
+      0,
+      164,
+      1040,
+      650,
+      grad(
+        0,
+        162,
+        140,
+        834,
+        ...(sunset
+          ? ["#ecb49d", "#6f9eb6", "#526496", "#454a7b"]
+          : ["#77d5cc", "#41bdbf", "#228eaa", "#196e91"]),
+      ),
+    );
+    for (let i = 0; i < 155; i++) {
+      const t = rand() * 225;
+      oval(680 + rand() * (t + 35) - (t + 35) / 2, 164 + t, rand() * 30, rand() * 2, "#fff6bc44");
+    }
+    for (let i = 0; i < 720; i++)
+      oval(
+        rand() * 1040,
+        166 + rand() * 640,
+        4 + rand() * 36,
+        rand() * 2,
+        i % 2 ? "#12496a17" : "#ecfff639",
+      );
+    for (let i = 0; i < 14; i++) {
+      const x = 180 + rand() * 340,
+        y = 30 + rand() * 60;
+      g.save();
+      g.translate(x, y);
+      g.scale(0.4 + rand() * 0.9, 0.5 + rand() * 0.45);
+      path("M-10 -4Q-4 -6 0 0Q3 -6 11 -5", null, "#355d65", 2);
+      g.restore();
+    }
+    for (const [x, y, k] of [
+      [234, 170, 0.9],
+      [325, 181, 0.6],
+      [786, 170, 0.44],
+    ]) {
+      g.save();
+      g.translate(x, y);
+      g.scale(k, k);
+      path("M-20 0H22L17 7H-14Z", "#395565");
+      path("M0 -46V-3H-17Z", "#ffffe6");
+      path("M4 -37L19 -4H4Z", "#eb7750");
+      g.restore();
+    }
+    island(968, 165, 1.65, false);
+    g.save();
+    g.translate(967, 122);
+    path("M-18 8L-11 -64H10L19 8Z", "#fff3ca");
+    path("M-13 -47H12L14 -27H-15Z", "#db533a");
+    path("M-17 -11H17L19 7H-18Z", "#db533a");
+    wood(-16, -65, 32, 5, "#163e4d");
+    wood(-10, -83, 20, 18, "#27435a");
+    wood(-7, -80, 13, 13, "#ffec72");
+    path("M-17 -82L0 -98L16 -82Z", "#e85139");
+    wood(0, -107, 2, 13, "#17374b");
+    g.restore();
+    island(29, 177, 1.56, true);
+    island(81, 181, 0.76, true);
+    island(25, 688, 1.46, false);
+    island(1007, 715, 1.5, true);
+    island(991, 419, 0.64, false);
+    wood(100, 204.5, 840, 535, "#063d7320");
+    for (let p = 0; p < 30; p++) {
+      const [x, y] = point(p);
+      if ((p + Math.floor(p / 6)) % 2 === 0) wood(x - 70, y - 53.5, 140, 107, "#b8fff714");
+      if (p === board.start) {
+        oval(x, y + 7, 47, 27, "#bafefd4f");
+        oval(x, y + 7, 41, 23, "#257b943f");
+      }
+    }
+    g.strokeStyle = "#f4ffec80";
+    g.lineWidth = 2;
+    g.setLineDash([5, 6]);
+    for (let i = 1; i < 6; i++) {
+      g.beginPath();
+      g.moveTo(100 + i * 140, 205);
+      g.lineTo(100 + i * 140, 740);
+      g.stroke();
+    }
+    for (let i = 1; i < 5; i++) {
+      g.beginPath();
+      g.moveTo(100, 204.5 + i * 107);
+      g.lineTo(940, 204.5 + i * 107);
+      g.stroke();
+    }
+    g.setLineDash([]);
+    g.strokeStyle = "#edffedaf";
+    g.strokeRect(100, 204.5, 840, 535);
+    for (let p = 0; p < 30; p++) {
+      const [x, y] = point(p),
+        cell = board.map[p];
+      if (cell === "#") island(x, y, rand() * 0.15 + 0.86, rand() > 0.35);
+      else if (cell === "G") dock(x, y);
+      else if (Slip.dirs.includes(cell)) {
+        g.save();
+        g.translate(x, y);
+        g.rotate((Slip.dirs.indexOf(cell) * Math.PI) / 2);
+        path("M-27 4L0 -22L27 4M-27 23L0 -3L27 23", null, "#bcfefd", 9);
+        g.restore();
+      }
+    }
+    const pixels = g.getImageData(0, 0, 1040, 800);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const v = rand() * 10 - 5;
+      pixels.data[i] += v;
+      pixels.data[i + 1] += v;
+      pixels.data[i + 2] += v;
+    }
+    g.putImageData(pixels, 0, 0);
+  }
+
+  function shape(d, color) {
+    c.fillStyle = color;
+    c.fill(new Path2D(d));
+  }
+  function boat(x, y, ghost, t) {
+    c.save();
+    c.translate(x, y);
+    c.globalAlpha = ghost ? 0.77 : 1;
+    c.fillStyle = "#00375844";
+    c.beginPath();
+    c.ellipse(0, 17, 43, 11, 0, 0, tau);
+    c.fill();
+    c.translate(0, -3 + Math.sin(t * 1.7 + x) * 2.5);
+    c.rotate(Math.sin(t * 2 + y) * 0.05);
+    if (ghost) c.scale(0.78, 0.78);
+    shape("M-52 -9L-23 -4L0 -44L25 -6L51 -14L30 19L-29 19Z", ghost ? "#a5dbfa" : "#fffde7");
+    shape("M-23 -4L0 -44L1 3Z", ghost ? "#6097ba" : "#ffbb48");
+    shape("M0 -44L25 -6L4 8Z", ghost ? "#377a9a" : "#eb642b");
+    shape("M-52 -9L29 19H-29Z", ghost ? "#e1f4fc" : "#fffce7");
+    shape("M51 -14L-29 19H30Z", ghost ? "#a4bbd5" : "#f4debd");
+    shape("M-29 19H30L31 13L-24 13Z", ghost ? "#5a95ad" : "#db502f");
+    if (!ghost) {
+      shape("M-12 -15L5 -19L8 -8L-9 -4Z", "#fff");
+      shape("M-11 -15L-1 -11L5 -19L0 -8Z", "#b23e31");
+    }
+    c.restore();
+  }
+  function line(pts, color, width) {
+    c.beginPath();
+    for (const [x, y] of pts) c.lineTo(x, y);
+    c.strokeStyle = color;
+    c.lineJoin = "round";
+    c.lineWidth = width;
+    c.stroke();
+  }
+  function draw(board, trip, ghosts, t, progress, success) {
+    c.clearRect(0, 0, 1040, 800);
+    c.drawImage(frame, 0, 0);
+    for (let i = 0; i < 19; i++) {
+      const x = ((i * 223 + t * 13) % 1090) - 20,
+        y = 218 + ((i * 127) % 564);
+      c.globalAlpha = 0.14 + Math.sin(i + t) * 0.11;
+      line(
+        [
+          [x - 10, y + 3],
+          [x, y],
+          [x + 10, y + 3],
+          [x + 20, y],
+        ],
+        "#fff",
+        3,
+      );
+    }
+    c.globalAlpha = 1;
+    const pts = [point(board.start)];
+    for (let j = 0; j < Math.floor(progress); j++) pts.push(point(trip.via[j]), point(trip.stops[j + 1]));
+    let [x, y] = pts.at(-1);
+    if (progress % 1) {
+      const m = Math.floor(progress);
+      const a = point(trip.stops[m]),
+        b = point(trip.via[m]),
+        d = point(trip.stops[m + 1]);
+      const u = progress % 1,
+        v = b[0] === d[0] && b[1] === d[1] ? u : u * 2;
+      const start = v <= 1 ? a : b,
+        end = v <= 1 ? b : d,
+        p = v <= 1 ? v : v - 1;
+      if (v > 1) pts.push(b);
+      const s = p * p * (3 - 2 * p);
+      x = start[0] + (end[0] - start[0]) * s;
+      y = start[1] + (end[1] - start[1]) * s;
+      pts.push([x, y]);
+    }
+    const [sx, sy] = point(board.start);
+    c.beginPath();
+    c.arc(sx, sy, 9, 0, tau);
+    c.fillStyle = "#ffeb87";
+    c.fill();
+    line(pts, "#13547299", 8);
+    c.setLineDash([12, 8]);
+    line(pts, "#ffec84", 5);
+    c.setLineDash([]);
+    if (progress === trip.stops.length - 1) {
+      for (const p of new Set(ghosts)) if (p !== trip.stops.at(-1)) boat(...point(p), true, t);
+    }
+    boat(x, y, false, t);
+    if (success)
+      for (let i = 0; i < 35; i++) {
+        const dx = 50 * (1 + 0.7 * Math.sin(t + i)),
+          a = i * 2.7 + t * 0.65;
+        c.fillStyle = ["#fff", "#ffd562", "#f86741"][i % 3];
+        c.fillRect(x + Math.cos(a) * dx, y + Math.sin(a) * dx, 5, 5);
+      }
+  }
+  return { background, draw };
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  sea = seaside($("sea"));
+const { build, dirs, symbols, shortest, audit } = Slip;
+const symbol = (d) => symbols[dirs.indexOf(d)];
+let index,
+  board,
+  opt,
+  run,
+  tape,
+  skip,
+  animation = null,
+  step = -1,
+  sound = false,
+  audio,
+  results = {},
+  draft,
+  brush = "#",
+  imported = "",
+  completed = false;
+const counts = [1, 30, 4, 4, 7, 17, 1, 6, 2, 2, 68, 3];
+const key = "SlipPost-v1",
+  limit = 36;
+try {
+  const prior = JSON.parse(localStorage.getItem(key) || "{}");
+  for (let k = 0; k < ports.length; k++)
+    if (Number.isInteger(prior[k]) && prior[k] > 0 && prior[k] <= limit) results[k] = prior[k];
+} catch {}
+function playNote(index) {
+  if (!sound) return;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === "suspended") audio.resume();
+    const osc = audio.createOscillator(),
+      amp = audio.createGain(),
+      t = audio.currentTime;
+    osc.frequency.value = [392, 493.88, 587.33, 659.25, 783.99][index];
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(0.04, t + 0.01);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+    osc.connect(amp);
+    amp.connect(audio.destination);
+    osc.start(t);
+    osc.stop(t + 0.34);
+  } catch {
+    sound = false;
+    $("sound").textContent = "♪ 关";
+  }
+}
+function enter(i, custom = null, plan = "") {
+  index = i;
+  const [name, note, rows] = custom || ports[i];
+  board = build(rows);
+  opt = shortest(board);
+  $("harbor").textContent = name;
+  $("note").textContent = note;
+  $("number").textContent =
+    i < 0 ? "原创海图　/　FREE SAIL" : `第 ${String(i + 1).padStart(2, "0")} 岛　/　12`;
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === ports.length - 1;
+  sea.background(board, i);
+  completed = false;
+  setTape(plan);
+}
+function stop() {
+  animation = null;
+  step = -1;
+  $("play").textContent = "▶　试航";
+  $("tape")
+    .querySelectorAll("button")
+    .forEach((el) => el.classList.remove("active"));
+}
+function setTape(s) {
+  stop();
+  tape = s;
+  skip = -1;
+  run = audit(board, tape);
+  const saved = results[index];
+  if (run.perfect && index >= 0 && (!saved || saved > s.length)) {
+    results[index] = s.length;
+    try {
+      localStorage.setItem(key, JSON.stringify(results));
+    } catch {}
+  }
+  if (!completed && run.perfect) playNote(4);
+  completed = run.perfect;
+  $("length").textContent = `${s.length} 步　/　最短 ${opt.tape?.length ?? "?"}`;
+  $("score").textContent = run.count + " / " + run.outcomes.length;
+  $("bar").firstElementChild.style.width = (run.count * 100) / run.outcomes.length + "%";
+  $("bar").classList.toggle("won", run.perfect);
+  $("advance").hidden = !run.perfect;
+  $("advance").textContent =
+    index === ports.length - 1 || index < 0 ? "邮件已送达　·　返回航海图" : "邮件已送达　·　下一岛 →";
+  $("fail").disabled = run.perfect || !tape;
+  $("play").disabled = !tape;
+  $("remove").disabled = !tape;
+  $("reset").disabled = !tape;
+  $("hint").disabled = run.perfect || s.length >= limit;
+  $("loss").replaceChildren();
+  run.outcomes.forEach((item, i) => {
+    const label = i === 0 ? "完整接收" : `漏收第 ${i} 步　${symbol(s[i - 1])}`;
+    $("loss").add(new Option(label + (item.arrived ? "　✓" : "　×"), i - 1));
+  });
+  $("tape").replaceChildren();
+  if (!tape) $("tape").innerHTML = "<span>点下方方向键，写下第一步。</span>";
+  for (const [k, d] of [...tape].entries()) {
+    const btn = document.createElement("button");
+    btn.textContent = symbol(d);
+    btn.title = "漏收第 " + (k + 1) + " 步";
+    btn.setAttribute("aria-label", btn.title);
+    btn.className = run.outcomes[k + 1].arrived ? "safe" : "";
+    btn.onclick = () => choose(skip === k ? -1 : k);
+    $("tape").append(btn);
+  }
+  choose(-1);
+}
+function choose(k) {
+  stop();
+  skip = k;
+  $("loss").value = k;
+  $("tape")
+    .querySelectorAll("button")
+    .forEach((btn, i) => btn.classList.toggle("omit", i === k));
+  const current = run.outcomes[k + 1];
+  $("message").textContent = run.perfect
+    ? tape.length === opt.tape?.length
+      ? index < 0
+        ? "金色邮戳！最短航线通过全部测试。"
+        : "金色邮戳！本关有 " + counts[index] + " 条最短航线，你找到了一条。"
+      : "每种情况都能送达！可以再试试缩短航线。"
+    : !tape
+      ? "先试试完整航线，再看看哪一步漏掉会偏航。"
+      : k < 0
+        ? current.arrived
+          ? "正常送达，但漏收某一步仍会偏航。"
+          : "完整接收时，纸船还没停在投递码头。"
+        : `漏收第 ${k + 1} 步时，${current.arrived ? "仍然抵达码头。" : "这条航线会偏航。"}`;
+  render(performance.now());
+}
+function append(d) {
+  if (tape.length >= limit) {
+    $("message").textContent = "电报最多 36 步，请撤回几步再试。";
+    return;
+  }
+  playNote(dirs.indexOf(d));
+  setTape(tape + d);
+}
+function render(now) {
+  let p = tape.length;
+  if (animation !== null) {
+    p = Math.min(tape.length, Math.max(0, (now - animation) / 360));
+    if (Math.floor(p) !== step) {
+      step = Math.floor(p);
+      if (step < tape.length && step !== skip) playNote(dirs.indexOf(tape[step]));
+      $("tape")
+        .querySelectorAll("button")
+        .forEach((btn, i) => btn.classList.toggle("active", i === step));
+    }
+    if (p === tape.length) stop();
+  }
+  const ghosts = skip < 0 ? run.outcomes.slice(1).map((v) => v.stops.at(-1)) : [];
+  sea.draw(board, run.outcomes[skip + 1], ghosts, now * 0.001, p, run.perfect && animation === null);
+}
+const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+let last = 0;
+function loop(now) {
+  if (animation !== null || (!reduced.matches && now - last > 65)) {
+    render(now);
+    last = now;
+  }
+  requestAnimationFrame(loop);
+}
+function sail() {
+  animation = performance.now();
+  step = -1;
+  $("play").textContent = "■　停止";
+}
+for (const b of document.querySelectorAll("#pad button")) b.onclick = () => append(b.dataset.dir);
+$("loss").onchange = (e) => choose(+e.target.value);
+$("remove").onclick = () => setTape(tape.slice(0, -1));
+$("reset").onclick = () => setTape("");
+$("play").onclick = () => {
+  if (animation === null) sail();
+  else choose(skip);
+};
+$("fail").onclick = () => {
+  for (let j = 1; j <= run.outcomes.length; j++) {
+    const k = (skip + 1 + j) % run.outcomes.length;
+    if (!run.outcomes[k].arrived) {
+      choose(k - 1);
+      sail();
+      return;
+    }
+  }
+};
+$("hint").onclick = () => {
+  const res = shortest(board, run.front);
+  if (!res.tape || res.tape.length + tape.length > limit) {
+    $("message").textContent =
+      `从当前航线未找到预算内的补法。请撤回几步，或从起点尝试 ${symbol(opt.tape[0])}。`;
+    return;
+  }
+  $("message").textContent =
+    `建议下一步 ${symbol(res.tape[0])}　·　保留当前指令，最少还需 ${res.tape.length} 步。`;
+};
+$("sound").onclick = () => {
+  sound = !sound;
+  $("sound").textContent = sound ? "♪ 开" : "♪ 关";
+  playNote(0);
+};
+$("guide").onclick = () => $("manual").showModal();
+$("prev").onclick = () => enter(index < 0 ? 0 : index - 1);
+$("next").onclick = () => enter(index + 1);
+$("advance").onclick = () => (index < 0 || index === ports.length - 1 ? browse() : enter(index + 1));
+function browse() {
+  $("islands").replaceChildren();
+  ports.forEach(([name, note, rows], i) => {
+    const b = document.createElement("button"),
+      best = results[i],
+      gold = best && best === shortest(build(rows)).tape.length;
+    b.className = gold ? "gold" : best ? "done" : "";
+    b.innerHTML = `<small>${String(i + 1).padStart(2, "0")}　/　${gold ? "★" : best ? "✓" : "○"}</small><b>${name}</b><span>${best ? best + " 步" : "尚未送达"}</span>`;
+    b.onclick = () => {
+      $("map").close();
+      enter(i);
+    };
+    $("islands").append(b);
+  });
+  $("map").showModal();
+}
+$("browse").onclick = browse;
+document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+document.addEventListener("keydown", (e) => {
+  if (
+    document.querySelector("dialog[open]") ||
+    e.target.matches("select,input") ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey
+  )
+    return;
+  const d = { ArrowUp: "U", ArrowRight: "R", ArrowDown: "D", ArrowLeft: "L" }[e.key];
+  if (!d && e.key !== "Backspace") return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (d) append(d);
+  else setTape(tape.slice(0, -1));
+});
+$("share").onclick = () => {
+  const body = {
+    name: "SlipPost",
+    version: 1,
+    rows: board.rows,
+    tape,
+    arrived: run.outcomes.map((v) => v.arrived),
+    shortest: opt.tape.length,
+  };
+  const a = document.createElement("a");
+  a.download = "SlipPost-route.json";
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(body, null, 2)], { type: "application/json" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+const icons = { ".": "水", "#": "礁", S: "船", G: "旗", U: "↑", R: "→", D: "↓", L: "←" };
+function edit() {
+  $("paints").replaceChildren();
+  $("draft").replaceChildren();
+  for (const [v, s] of Object.entries(icons)) {
+    const b = document.createElement("button");
+    b.setAttribute("aria-pressed", v === brush);
+    b.textContent = s;
+    b.onclick = () => {
+      brush = v;
+      edit();
+    };
+    $("paints").append(b);
+  }
+  draft.forEach((v, i) => {
+    const b = document.createElement("button");
+    b.textContent = icons[v];
+    b.className = "cell" + (v === "#" ? "rock" : v === "." ? "sea" : v);
+    b.onclick = () => {
+      if (["S", "G"].includes(v) && v !== brush) {
+        $("warning").textContent = "先用船或旗画笔把这个标记移到别处。";
+        return;
+      }
+      if (["S", "G"].includes(brush)) draft[draft.indexOf(brush)] = ".";
+      draft[i] = brush;
+      imported = "";
+      $("warning").textContent = "";
+      edit();
+    };
+    $("draft").append(b);
+  });
+}
+$("make").onclick = () => {
+  draft = [...board.map];
+  imported = "";
+  $("warning").textContent = "";
+  edit();
+  $("editor").showModal();
+};
+$("read").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  $("file").value = "";
+  if (!f) return;
+  try {
+    if (f.size > 10000) throw Error("文件超过 10 KB");
+    const data = JSON.parse(await f.text());
+    if (
+      data.name !== "SlipPost" ||
+      data.version !== 1 ||
+      typeof data.tape !== "string" ||
+      !/^[URDL]{0,36}$/.test(data.tape)
+    )
+      throw Error("请载入 SlipPost 航线文件");
+    const b = build(data.rows);
+    draft = [...b.map];
+    imported = data.tape;
+    edit();
+    $("warning").textContent = "已载入海图与电报，点击试航可重新检验。";
+  } catch (e) {
+    $("warning").textContent = e.message;
+  }
+};
+$("launch").onclick = () => {
+  const rows = draft.join("").match(/.{6}/g);
+  const res = shortest(build(rows));
+  if (!res.tape || res.tape.length > limit) {
+    $("warning").textContent = res.limited
+      ? "搜索达到上限，无法确认解。试试调整礁石。"
+      : "没有 36 步内的可靠航线。";
+    return;
+  }
+  $("editor").close();
+  enter(-1, ["自制海岛", "你的海图已就绪。试试能否用最短电报完成投递。", rows], imported);
+};
+enter(0);
+requestAnimationFrame(loop);
+
+    </script>
+  </body>
+</html>

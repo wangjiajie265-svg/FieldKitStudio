@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CountQuill · 报表追问单</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #faf7ed;
+  --ink: #1e352e;
+  --muted: #63726a;
+  --red: #c8421f;
+  --line: #d3d5c5;
+  --peach: #fee4cb;
+}
+body {
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(transparent 96%, #69804f06 96%), linear-gradient(90deg, transparent 96%, #69804f06 96%);
+  background-size: 12px 12px;
+  margin: 0 auto;
+  width: min(1240px, 93%);
+  font:
+    14px/1.6 "Segoe UI",
+    "Microsoft Yahei",
+    sans-serif;
+}
+.row,
+.brand,
+nav,
+.banner,
+#key,
+.tabs,
+#ticket,
+#ask label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.row,
+.banner,
+#ticket,
+#ask label {
+  justify-content: space-between;
+}
+header {
+  height: 81px;
+  border-bottom: 2px solid var(--ink);
+}
+header > span {
+  letter-spacing: 3px;
+  margin-right: auto;
+  border-left: 1px solid #92998c;
+  padding-left: 22px;
+  margin-left: 9px;
+}
+.brand {
+  font: 700 31px/1 Georgia;
+  letter-spacing: -1.1px;
+}
+nav {
+  margin-left: auto;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: #fffdf5;
+  border: 1px solid #b6bbaa;
+  border-radius: 6px;
+  padding: 8px 15px;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:hover {
+  background: #f3eddf;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #3285a0;
+  outline-offset: 2px;
+}
+button.ink {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  font-weight: bold;
+}
+button.ink:hover {
+  background: #315548;
+}
+.banner {
+  padding: 34px 10px 32px 0;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font:
+    800 clamp(36px, 4vw, 53px) / 1.38 "STSong",
+    "SimSun",
+    serif;
+  letter-spacing: 1px;
+  margin: 3px 0;
+}
+h1 em {
+  font: italic bold 1.21em Georgia;
+  color: var(--red);
+}
+#kind {
+  font:
+    600 13px Consolas,
+    "Microsoft Yahei",
+    sans-serif;
+  color: var(--red);
+  letter-spacing: 2px;
+}
+p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.85;
+}
+#intro {
+  font-size: 15px;
+}
+.seal {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  border: 3px double;
+  width: 113px;
+  height: 113px;
+  border-radius: 50%;
+  outline: 2px solid;
+  outline-offset: 4px;
+  color: #cf572c;
+  transform: rotate(12deg);
+  margin-right: 28px;
+}
+.seal b {
+  letter-spacing: 1.2px;
+  font-size: 11px;
+}
+.seal strong {
+  font: italic 800 42px/1.18 Georgia;
+}
+#layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 344px;
+  gap: 24px;
+  align-items: start;
+}
+.sheet,
+.proof,
+.receipt,
+dialog {
+  border: 1px solid var(--line);
+  background: #fffef8;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #caccb928;
+}
+h2 {
+  font-size: 20px;
+  letter-spacing: 0.5px;
+}
+.tabs {
+  border: 1px solid #bcc4b4;
+  border-radius: 7px;
+  gap: 0;
+}
+.tabs button {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  font-size: 13px;
+}
+.tabs button[aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+}
+#table {
+  margin: 20px 0 16px;
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+th {
+  font-weight: 600;
+  color: #42564e;
+  padding: 10px 3px;
+}
+th:first-child,
+th:last-child {
+  width: 11%;
+}
+thead,
+tfoot {
+  border-block: 1px solid #a8ae9d;
+  background: #f3f3e9;
+}
+thead,
+tfoot th {
+  font-size: 14px;
+}
+tbody tr {
+  border-bottom: 1px solid #e0e1d2;
+}
+td {
+  padding: 5px 3px;
+}
+td button {
+  position: relative;
+  width: 100%;
+  padding: 11px 3px 9px;
+  display: block;
+  background: var(--peach);
+  border: 1px solid transparent;
+}
+td .certain:disabled {
+  background: #e8eee4;
+  opacity: 1;
+}
+td button:hover:not(:disabled) {
+  border-color: var(--red);
+  background: #fbd1ac;
+}
+td button[aria-pressed="true"] {
+  background: var(--red);
+  color: #fffdf3;
+}
+td button[aria-pressed="true"]:hover:not(:disabled) {
+  background: #9f331b;
+}
+td button.changed {
+  border: 2px solid #e45522;
+  padding: 10px 2px 8px;
+}
+td button span {
+  font-size: 12px;
+  opacity: 0.8;
+}
+td button b {
+  display: block;
+  font:
+    600 19px/1.58 Consolas,
+    monospace;
+  letter-spacing: -0.6px;
+}
+#key {
+  font-size: 12px;
+  gap: 17px;
+}
+#key span:before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background: #e3ebdf;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+#key span:nth-child(2):before {
+  background: var(--peach);
+}
+#key span:nth-child(3):before {
+  background: var(--red);
+}
+#hint {
+  margin-top: 10px;
+}
+.proof {
+  margin-top: 20px;
+}
+#changes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 9px;
+}
+#changes div {
+  display: grid;
+  gap: 4px;
+  background: #f4f2e8;
+  border-radius: 6px;
+  padding: 11px;
+  margin: 15px 0 0;
+  overflow-wrap: anywhere;
+}
+#changes span {
+  font-size: 12px;
+}
+#changes b {
+  font: 600 18px Consolas;
+}
+#changes i {
+  color: var(--red);
+}
+.proof .row:last-child {
+  margin-top: 13px;
+}
+#next,
+#saveTables {
+  flex-shrink: 0;
+  font-size: 13px;
+  padding: 6px 11px;
+}
+aside {
+  background: var(--ink);
+  padding: 20px 15px 30px;
+  border-radius: 12px;
+}
+.receipt {
+  padding: 18px;
+  border: 0;
+  position: relative;
+  border-radius: 3px;
+  background: #fffaf0;
+}
+.receipt:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 13px;
+  bottom: -12px;
+  background:
+    linear-gradient(135deg, #fffaf0 50%, transparent 50%) left top/20px 20px,
+    linear-gradient(-135deg, #fffaf0 50%, transparent 50%) left top/20px 20px;
+}
+#index {
+  letter-spacing: 1px;
+  color: #847349;
+}
+#ticket {
+  margin-top: 19px;
+  border-block: 1px dashed #b4b19a;
+  padding: 15px 4px;
+  color: #5e6251;
+  font-size: 13px;
+}
+#ticket strong {
+  display: block;
+  color: var(--ink);
+  font: 700 34px/1.2 Georgia;
+}
+#ticket div:nth-child(2) strong {
+  color: var(--red);
+}
+#explain {
+  margin: 12px 0;
+}
+#recommend {
+  background: var(--red);
+  color: white;
+  flex: 1;
+  border: 0;
+  font-weight: bold;
+}
+#ask {
+  margin-top: 16px;
+}
+#ask label {
+  padding: 12px 0;
+  border-top: 1px solid #e6e1d3;
+  overflow-wrap: anywhere;
+}
+#ask label span {
+  font-weight: 600;
+}
+#ask small {
+  display: block;
+  font: 12px/1.6 Consolas;
+  color: #8b8167;
+}
+#ask input {
+  width: 86px;
+  flex-shrink: 0;
+  padding: 7px 5px 7px 10px;
+}
+#confirm,
+#undo,
+#returns {
+  width: 100%;
+  margin-top: 9px;
+}
+.empty {
+  text-align: center;
+  margin: 27px auto;
+  padding: 5px 10px 20px;
+  border-bottom: 1px dashed #bab4a2;
+}
+.empty b {
+  display: inline-block;
+  border: 3px double;
+  border-radius: 5px;
+  font:
+    600 22px "SimSun",
+    serif;
+  letter-spacing: 3px;
+  transform: rotate(-7deg);
+  color: #9b926c;
+  padding: 5px 12px;
+  margin-bottom: 16px;
+}
+#problem,
+#warn {
+  color: #b33017;
+  overflow-wrap: anywhere;
+}
+details {
+  margin-top: 23px;
+  padding: 17px 0;
+  border-block: 1px solid #aab8a5;
+}
+details p,
+dialog p {
+  margin: 10px 0;
+}
+footer {
+  color: #748171;
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 20px 0;
+}
+dialog {
+  color: var(--ink);
+  width: min(95vw, 590px);
+}
+dialog::backdrop {
+  background: #16291fb8;
+}
+textarea {
+  width: 100%;
+  height: 190px;
+  margin-top: 14px;
+  font:
+    14px/1.8 Consolas,
+    "Microsoft Yahei",
+    monospace;
+  resize: vertical;
+  white-space: pre;
+}
+@media (max-width: 1050px) {
+  #layout {
+    grid-template-columns: minmax(0, 1fr) 308px;
+    gap: 14px;
+  }
+  .sheet,
+  .proof {
+    padding: 16px;
+  }
+  td button b {
+    font-size: 16px;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .receipt {
+    padding: 15px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .banner {
+    padding: 27px 4px 26px 0;
+  }
+}
+@media (max-width: 880px) {
+  #layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ledger {
+    display: contents;
+  }
+  .proof {
+    order: 3;
+    margin: 0;
+  }
+  .seal {
+    scale: 0.8;
+    margin-right: 10px;
+  }
+  header > span {
+    display: none;
+  }
+  .receipt {
+    padding: 20px;
+  }
+  #ticket {
+    justify-content: space-around;
+  }
+  #ask input {
+    width: 110px;
+  }
+}
+@media (max-width: 620px) {
+  .seal {
+    display: none;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 25px;
+  }
+  header {
+    height: 67px;
+  }
+  nav {
+    gap: 5px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  h1 {
+    font-size: clamp(23px, 6.9vw, 35px);
+  }
+  #intro {
+    font-size: 13px;
+  }
+  #kind {
+    font-size: 11px;
+  }
+  .banner {
+    padding: 23px 0;
+  }
+  .heading {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sheet,
+  .proof {
+    padding: 11px;
+  }
+  .tabs button {
+    padding: 6px;
+  }
+  .tabs {
+    gap: 1px;
+  }
+  #table {
+    margin: 13px 0;
+  }
+  th,
+  thead th,
+  tfoot th {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  td {
+    padding: 2px 1px;
+  }
+  td button,
+  td button.changed {
+    padding: 6px 0;
+  }
+  td button b {
+    font-size: 11px;
+    letter-spacing: -0.8px;
+  }
+  td button span {
+    font-size: 10px;
+  }
+  #key {
+    font-size: 11px;
+  }
+  p {
+    font-size: 12px;
+  }
+  #changes {
+    grid-template-columns: 1fr 1fr;
+  }
+  #changes div {
+    margin-top: 5px;
+  }
+  .proof .row:last-child {
+    flex-wrap: wrap;
+  }
+  footer {
+    font-size: 10px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .brand svg {
+    display: none;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .row {
+    gap: 6px;
+  }
+  .receipt {
+    padding: 12px;
+  }
+  td button b {
+    font-size: 10px;
+  }
+  .tabs button {
+    font-size: 11px;
+  }
+  .sheet {
+    padding: 9px;
+  }
+  #key {
+    gap: 9px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header class="row">
+      <div class="brand">
+        <svg width="38" viewBox="0 0 40 40">
+          <path fill="currentColor" d="M3 5h34v4H3zM3 15h18v4H3zM3 25h14v4H3z" />
+          <path fill="#dc4e24" d="M17 36l4-10L34 13l6 6-13 13-10 4z" /></svg
+        >CountQuill
+      </div>
+      <span>报表追问单</span>
+      <nav><button id="edit">编辑报表</button><button id="download" class="ink">导出清单 ↓</button></nav>
+    </header>
+    <main>
+      <div class="banner">
+        <div>
+          <div id="kind"></div>
+          <h1 id="title"></h1>
+          <p id="intro"></p>
+        </div>
+        <div class="seal" aria-hidden="true"><b>数 据 校 对</b><strong>∑</strong><b>COUNT QUILL</b></div>
+      </div>
+      <div id="layout">
+        <div class="ledger">
+          <section class="sheet">
+            <div class="row heading">
+              <h2 id="name"></h2>
+              <div class="tabs">
+                <button id="limits">可行范围</button><button id="one">对照甲</button
+                ><button id="two">对照乙</button>
+              </div>
+            </div>
+            <div id="table"></div>
+            <div id="key"><span>已确定</span><span>可以追问</span><span>已选</span></div>
+            <p id="hint"></p>
+          </section>
+          <section class="proof">
+            <div class="row">
+              <h2 id="compare"></h2>
+              <button id="next">下一组 ↻</button>
+            </div>
+            <div id="changes"></div>
+            <div class="row">
+              <p id="summary"></p>
+              <button id="saveTables">下载两表 ↓</button>
+            </div>
+          </section>
+        </div>
+        <aside>
+          <div class="receipt">
+            <div class="row">
+              <h2>追问清单</h2>
+              <code id="index"></code>
+            </div>
+            <div id="ticket"></div>
+            <p id="explain"></p>
+            <div class="row">
+              <button id="recommend">选好最少方案</button><button id="clear">清空</button>
+            </div>
+            <div id="ask"></div>
+            <button id="returns">读入回复清单 ↑</button
+            ><input hidden id="returned" type="file" accept=".csv" />
+            <p id="warn" role="alert"></p>
+            <button id="confirm" class="ink">按回复重新计算</button>
+            <button id="undo">撤销上次回复</button>
+          </div>
+        </aside>
+      </div>
+      <details>
+        <summary>为什么只问这些格就够了？</summary>
+        <p>
+          这张表要求行列合计准确、每项非负且是整数。百分数是本格数量占本行总数的比例，按显示的小数位数四舍五入，尾随的零也算精度。算法先把它转为人数区间，再联合行列合计收紧每格范围。
+        </p>
+        <p>
+          两张符合报表的不同整数表，差异一定包含沿若干行列交替加一、减一的闭环。程序列出所有真正能完成这种调整的环。只要问到每一个环中的至少一格，就能排除所有歧义。清单针对一次发出的固定问题，保证任何与原表相容的准确回复都能唯一还原。
+        </p>
+        <p>
+          对照甲乙只展示两种可能。拿到真实数量后再填入追问单。逐轮追问时，某些答案可能提前消除其他歧义。加权调查、截尾取整、为了凑足
+          100% 重新分配比例的报表不适用。
+        </p>
+      </details>
+      <footer class="row"><span>COUNTQUILL　·　01</span><span>本地计算　/　仅使用汇总数据</span></footer>
+    </main>
+    <dialog id="modal">
+      <div class="row">
+        <h2>录入报表</h2>
+        <button id="close">关闭 ×</button>
+      </div>
+      <p>
+        首行列名，首列行名，末行和末列为准确合计。每格可填百分数、确切整数或 ?
+        表示未知。保留百分数原有小数位，如 20% 和 20.0% 的精度不同。
+      </p>
+      <p>使用半角逗号，无引号。行列各 2 至 5 项，最多 20 个内部格。合计不超过一千万。</p>
+      <div class="row">
+        <button id="open">打开 CSV</button><input id="file" type="file" accept=".csv" hidden /><button
+          id="demo"
+        >
+          载入餐厅示例
+        </button>
+      </div>
+      <textarea id="csv" spellcheck="false" aria-label="报表 CSV"></textarea>
+      <p role="alert" id="problem"></p>
+      <button class="ink" id="apply">核对这张表</button>
+    </dialog>
+    <script>
+      "use strict";
+const Quill = (() => {
+  function ok(x, s) {
+    if (!x) throw Error(s);
+  }
+  function number(s) {
+    ok(/^\d{1,8}$/.test(s) && +s <= 10000000, "合计和人数须为 0 到一千万之间的整数");
+    return +s;
+  }
+  function interval(s, total) {
+    if (s === "?") return [0, total];
+    if (/^\d+$/.test(s)) {
+      const value = number(s);
+      return [value, value];
+    }
+    const match = /^(\d{1,3})(?:\.(\d{1,3}))?%$/.exec(s);
+    ok(match, "请填写百分数、准确整数或 ?，百分数最多三位小数");
+    const digits = match[2] || "",
+      base = 10 ** digits.length,
+      p = Number(match[1] + digits);
+    ok(p <= 100 * base && total > 0, "百分数须在 0% 到 100% 之间，空行请写 0 或 ?");
+    return [
+      Math.max(0, Math.ceil(((2 * p - 1) * total) / (200 * base))),
+      Math.min(total, Math.ceil(((2 * p + 1) * total) / (200 * base)) - 1),
+    ];
+  }
+  function parse(csv) {
+    ok(csv.length <= 12000, "请截取一张小表");
+    const lines = csv
+      .trim()
+      .split(/\r?\n/)
+      .map((x) => x.split(",").map((s) => s.trim()));
+    const head = lines.shift(),
+      totals = lines.pop(),
+      r = lines.length,
+      c = head.length - 2;
+    ok(r >= 2 && r <= 5 && c >= 2 && c <= 5 && r * c <= 20, "支持 2–5 行和 2–5 列，最多 20 个数据格");
+    ok(totals.length === c + 2 && lines.every((row) => row.length === c + 2), "请检查每行列数和末列合计");
+    const rows = lines.map((x) => x[0]),
+      cols = head.slice(1, -1);
+    for (const names of [rows, cols])
+      ok(
+        new Set(names).size === names.length &&
+          names.every((x) => /^[\p{L}\p{N}][\p{L}\p{N} .·_（）()-]{0,29}$/u.test(x)),
+        "行列名称须各自唯一，限 30 个字符，以字母或数字开头",
+      );
+    const R = lines.map((x) => number(x.at(-1))),
+      C = totals.slice(1, -1).map(number),
+      total = number(totals.at(-1));
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    ok(sum(R) === total && sum(C) === total, "行合计、列合计与总数对不上，请逐项核对");
+    const labels = lines.flatMap((row) => row.slice(1, -1));
+    const limits = labels.map((s, i) => interval(s, R[Math.floor(i / c)]));
+    return {
+      r,
+      c,
+      rows,
+      cols,
+      R,
+      C,
+      total,
+      labels,
+      lower: limits.map((a) => a[0]),
+      upper: limits.map((a) => a[1]),
+    };
+  }
+  function write(m, cells = m.labels) {
+    const lines = [["分组", ...m.cols, "合计"]];
+    m.rows.forEach((key, i) => lines.push([key, ...cells.slice(i * m.c, (i + 1) * m.c), m.R[i]]));
+    lines.push(["合计", ...m.C, m.total]);
+    return lines.map((row) => row.join(",")).join("\n");
+  }
+  // Remove lower bounds, then saturate each row by integral augmenting paths.
+  function table(m, lower = m.lower, upper = m.upper) {
+    const { r, c } = m,
+      n = r + c + 2,
+      S = n - 2,
+      T = n - 1;
+    const a = Array.from({ length: n }, () => new Int32Array(n));
+    m.R.forEach((v, i) => (a[S][i] = v));
+    m.C.forEach((v, i) => (a[r + i][T] = v));
+    for (let k = 0; k < r * c; k++) {
+      const i = Math.floor(k / c),
+        j = r + (k % c);
+      a[i][j] = upper[k] - lower[k];
+      a[S][i] -= lower[k];
+      a[j][T] -= lower[k];
+      if (a[i][j] < 0 || a[S][i] < 0 || a[j][T] < 0) return null;
+    }
+    while (true) {
+      const prev = new Int32Array(n).fill(-1);
+      const queue = [S];
+      prev[S] = S;
+      for (const u of queue) {
+        for (let v = 0; v < n; v++)
+          if (a[u][v] > 0 && prev[v] < 0) {
+            prev[v] = u;
+            queue.push(v);
+          }
+        if (prev[T] >= 0) break;
+      }
+      if (prev[T] < 0) break;
+      let z = Infinity;
+      for (let v = T; v !== S; v = prev[v]) z = Math.min(z, a[prev[v]][v]);
+      for (let v = T; v !== S; v = prev[v]) {
+        a[prev[v]][v] -= z;
+        a[v][prev[v]] += z;
+      }
+    }
+    if (m.R.some((_, i) => a[S][i] > 0)) return null;
+    return lower.map((v, k) => v + a[r + (k % c)][Math.floor(k / c)]);
+  }
+  function extrema(m, start) {
+    return start.map((v, k) => {
+      const a = m.lower.slice(),
+        b = m.upper.slice();
+      let low = a[k],
+        high = v;
+      while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        b[k] = mid;
+        if (table(m, a, b)) high = mid;
+        else low = mid + 1;
+      }
+      b[k] = m.upper[k];
+      const lo = low;
+      low = v;
+      high = b[k];
+      while (low < high) {
+        const mid = Math.ceil((low + high) / 2);
+        a[k] = mid;
+        if (table(m, a, b)) low = mid;
+        else high = mid - 1;
+      }
+      return [lo, low];
+    });
+  }
+  function switches(m, bounds) {
+    const { r, c } = m;
+    const adj = Array.from({ length: r + c }, () => []);
+    const keys = [];
+    bounds.forEach(([l, h], k) => {
+      if (l === h) return;
+      const i = Math.floor(k / c),
+        j = r + (k % c),
+        id = keys.length;
+      keys.push(k);
+      adj[i].push([j, id]);
+      adj[j].push([i, id]);
+    });
+    const cycles = [];
+    function walk(first, u, seen, path) {
+      for (const [v, id] of adj[u]) {
+        if (v === first) {
+          if (path.length < 3 || path[0] > id) continue;
+          const seq = [...path, id],
+            lower = bounds.map((x) => x[0]),
+            upper = bounds.map((x) => x[1]);
+          seq.forEach((z, i) => {
+            if (i % 2) lower[keys[z]]++;
+            else upper[keys[z]]--;
+          });
+          const x = table(m, lower, upper);
+          if (!x) continue;
+          const y = x.slice();
+          seq.forEach((z, i) => (y[keys[z]] += i % 2 ? -1 : 1));
+          cycles.push({ x, y, mask: seq.reduce((mask, z) => mask | (1 << z), 0) });
+        } else if (v > first && !(seen & (1 << v))) walk(first, v, seen | (1 << v), [...path, id]);
+      }
+    }
+    for (let i = 0; i < r; i++) walk(i, i, 1 << i, []);
+    return { keys, cycles };
+  }
+  function analyze(m) {
+    const start = table(m);
+    ok(start, "没有满足所有取整区间和行列合计的整数表。请核对精度与总数。");
+    const bounds = extrema(m, start);
+    const { keys, cycles } = switches(m, bounds);
+    const size = 1 << keys.length,
+      full = size - 1;
+    const ambiguous = new Uint8Array(size),
+      bits = new Uint8Array(size);
+    for (const pair of cycles) ambiguous[pair.mask] = 1;
+    // Mark all supersets of the support of a realizable ambiguity.
+    for (let bit = 1; bit < size; bit *= 2) {
+      for (let base = 0; base < size; base += bit * 2)
+        for (let i = base; i < base + bit; i++) ambiguous[i + bit] |= ambiguous[i];
+    }
+    for (let i = 1; i < size; i++) bits[i] = bits[i >> 1] + (i & 1);
+    function recommend(picked = 0) {
+      let best = Infinity,
+        count = 0,
+        first = 0;
+      const rest = full ^ picked;
+      for (let keep = rest; ; keep = (keep - 1) & rest) {
+        if (!ambiguous[keep]) {
+          const extra = bits[rest] - bits[keep];
+          if (extra < best) {
+            best = extra;
+            first = full ^ keep;
+            count = 0;
+          }
+          if (extra === best) count++;
+        }
+        if (!keep) break;
+      }
+      const witness = cycles.find((e) => !(e.mask & picked));
+      return { best, count, first, witness };
+    }
+    return { start, bounds, keys, cycles, full, recommend };
+  }
+  return { parse, write, interval, table, analyze };
+})();
+if (typeof module !== "undefined") module.exports = Quill;
+
+    </script>
+    <script>
+      "use strict";
+const sample = `分组,牛肉面,菌菇饭,番茄面,咖喱饭,合计
+江湾,32%,18%,26%,24%,350
+南湖,25%,30.0%,23%,22%,400
+西关,28%,20%,33.0%,19%,300
+北城,32.0%,24%,16%,28.0%,250
+合计,376,303,322,299,1300`;
+const $ = (id) => document.getElementById(id);
+let m,
+  r,
+  best,
+  choice,
+  pair,
+  answers,
+  past = [],
+  picked = 0,
+  mode = "limits",
+  cursor = 0,
+  example = true;
+function selected(k) {
+  const i = r.keys.indexOf(k);
+  return i >= 0 && (picked & (1 << i)) !== 0;
+}
+function nameOf(k) {
+  return m.rows[Math.floor(k / m.c)] + " · " + m.cols[k % m.c];
+}
+function load(csv, isSample) {
+  const parsed = Quill.parse(csv),
+    solved = Quill.analyze(parsed);
+  m = parsed;
+  r = solved;
+  example = isSample;
+  best = r.recommend();
+  mode = "limits";
+  picked = 0;
+  cursor = 0;
+  answers = {};
+  $("kind").textContent =
+    (example ? "模拟月报　/　食堂午餐" : "本地报表　/　汇总数据") + "　　 0" + m.r + " × 0" + m.c;
+  $("title").innerHTML = best.best ? `这张表，问 <em>${best.best}</em> 格就够。` : "这张表已能唯一还原。";
+  $("intro").textContent = best.best
+    ? `${m.r * m.c} 格中有 ${r.keys.length} 格数量不确定。一次问清的最少方案有 ${best.count.toLocaleString()} 种。`
+    : "所有数量都由当前约束确定，可以下载完整整数表。";
+  $("name").textContent = example ? "四店午餐统计" : "数量核对表";
+  render();
+}
+function render() {
+  choice = r.recommend(picked);
+  const pairs = r.cycles.filter((v) => !(v.mask & picked));
+  cursor = pairs.length ? cursor % pairs.length : 0;
+  pair = pairs[cursor];
+  if (!pair) mode = "limits";
+  for (const k of ["one", "two"]) $(k).disabled = !pair;
+  updateTable();
+  $("compare").textContent = pair
+    ? "还能有不同的答案"
+    : best.best
+      ? "已选问题能消除全部歧义"
+      : "没有其他相容的表";
+  $("index").textContent = "Nº " + String(m.total).padStart(5, "0");
+  $("next").hidden = pairs.length <= 1;
+  $("saveTables").hidden = !pair;
+  const changed = pair ? r.keys.filter((k) => pair.x[k] !== pair.y[k]) : [];
+  $("changes").innerHTML = changed
+    .map((k) => `<div><span>${nameOf(k)}</span><b>${pair.x[k]} <i>→</i> ${pair.y[k]}</b></div>`)
+    .join("");
+  $("summary").textContent = pair
+    ? `对照甲和乙只在这 ${changed.length} 格有差异，两表的合计、原始比例和已选格的数量完全相同。`
+    : best.best
+      ? "拿到准确回复后，在清单中填写数字并重新计算。"
+      : "当前报表的每一格都有唯一的整数值。";
+  const sel = r.keys.filter(selected);
+  $("ticket").innerHTML =
+    `<div>已选<strong>${sel.length}</strong></div><div>还需选<strong>${choice.best}</strong></div><div>最少合计<strong>${sel.length + choice.best}</strong></div>`;
+  $("explain").textContent = choice.best
+    ? "点选表格，或保留已选项自动补齐。"
+    : best.best
+      ? "问题已够用，等待制表方回复。"
+      : "核对完毕，可直接导出。";
+  $("recommend").textContent = sel.length ? "补齐当前方案" : "选好最少方案";
+  $("recommend").disabled = !choice.best;
+  $("clear").disabled = !sel.length;
+  $("download").textContent = !best.best ? "下载整数表 ↓" : sel.length ? "导出已选 ↓" : "导出最少清单 ↓";
+  $("confirm").hidden = !sel.length;
+  $("undo").hidden = !past.length;
+  $("warn").textContent = "";
+  $("ask").innerHTML = sel.length
+    ? sel
+        .map((k, i) => {
+          const [l, h] = r.bounds[k];
+          return `<label><span><small>0${i + 1}　·　${l}–${h}</small>${nameOf(k)}</span><input data-k="${k}" type="number" step="1" min="${l}" max="${h}" value="${answers[k] ?? ""}" placeholder="回复"></label>`;
+        })
+        .join("")
+    : `<div class="empty"><b>${best.best ? "待选" : "完成"}</b><p>${best.best ? "清单会列出要询问的行列和数量范围。" : "合计与取整范围相符。"}</p></div>`;
+  $("ask")
+    .querySelectorAll("input")
+    .forEach(
+      (e) =>
+        (e.oninput = () => {
+          answers[e.dataset.k] = e.value;
+        }),
+    );
+}
+function updateTable() {
+  for (const key of ["one", "two", "limits"]) $(key).setAttribute("aria-pressed", key === mode);
+  let html = `<table><thead><tr><th>分组</th>${m.cols.map((n) => `<th>${n}</th>`).join("")}<th>合计</th></tr></thead><tbody>`;
+  m.rows.forEach((name, i) => {
+    html += `<tr><th>${name}</th>`;
+    m.cols.forEach((label, j) => {
+      const k = i * m.c + j,
+        [lo, hi] = r.bounds[k],
+        locked = lo === hi;
+      const v = mode === "limits" ? (locked ? lo : lo + "–" + hi) : pair[mode === "one" ? "x" : "y"][k];
+      const changed = mode !== "limits" && pair.x[k] !== pair.y[k];
+      html += `<td><button class="${locked ? "certain" : ""} ${changed ? "changed" : ""}" aria-pressed="${selected(k)}" data-k="${k}" ${locked ? "disabled" : ""} aria-label="${nameOf(k)}　${v}"><span>${m.labels[k]}</span><b>${v}</b></button></td>`;
+    });
+    html += `<th>${m.R[i]}</th></tr>`;
+  });
+  $("table").innerHTML =
+    html +
+    `</tbody><tfoot><tr><th>合计</th>${m.C.map((v) => `<th>${v}</th>`).join("")}<th>${m.total}</th></tr></tfoot></table>`;
+  $("table")
+    .querySelectorAll("button:enabled")
+    .forEach(
+      (el) =>
+        (el.onclick = () => {
+          const k = +el.dataset.k;
+          picked ^= 1 << r.keys.indexOf(k);
+          if (!selected(k)) delete answers[k];
+          cursor = 0;
+          mode = "limits";
+          render();
+        }),
+    );
+  $("hint").textContent =
+    mode === "limits"
+      ? "上方是原表数据，下方是可行的整数范围。点击浅橙色格子加入清单。"
+      : "描边格子是这两张相容报表的不同之处。甲乙均为演示，请勿当作真实回复。";
+}
+$("next").onclick = () => {
+  cursor++;
+  render();
+};
+for (const k of ["limits", "one", "two"])
+  $(k).onclick = () => {
+    mode = k;
+    updateTable();
+  };
+$("recommend").onclick = () => {
+  picked = choice.first;
+  cursor = 0;
+  render();
+};
+$("clear").onclick = () => {
+  picked = 0;
+  cursor = 0;
+  answers = {};
+  mode = "limits";
+  render();
+};
+$("confirm").onclick = () => {
+  try {
+    const cells = m.labels.slice();
+    let count = 0;
+    for (const e of $("ask").querySelectorAll("input")) {
+      if (e.validity.badInput || !e.validity.valid) throw Error("回复须为相应范围内的整数。");
+      if (!e.value) continue;
+      cells[e.dataset.k] = String(+e.value);
+      count++;
+    }
+    if (!count) throw Error("至少填写一项准确回复，再重新计算。");
+    const next = Quill.write(m, cells);
+    past.push(Quill.write(m));
+    try {
+      load(next, example);
+    } catch (e) {
+      past.pop();
+      throw e;
+    }
+  } catch (e) {
+    $("warn").textContent = e.message;
+  }
+};
+$("undo").onclick = () => {
+  if (past.length) load(past.pop(), example);
+};
+function save(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff", text], { type: "text/csv;charset=utf-8" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$("returns").onclick = () => $("returned").click();
+$("returned").onchange = async () => {
+  const f = $("returned").files[0];
+  $("returned").value = "";
+  if (!f) return;
+  try {
+    if (f.size > 30000) throw Error("回复清单过大。");
+    const lines = (await f.text())
+      .trim()
+      .split(/\r?\n/)
+      .filter((s) => s.trim());
+    if (lines.shift() !== "分组,类别,原始显示,最低,最高,准确数量" || !lines.length)
+      throw Error("请读入导出的清单，保留表头和六列。");
+    const fresh = {};
+    let mask = 0;
+    for (const line of lines) {
+      const fields = line.split(",").map((x) => x.trim());
+      const [a, b, , lo, hi, v] = fields;
+      const i = m.rows.indexOf(a),
+        j = m.cols.indexOf(b),
+        k = i * m.c + j,
+        id = r.keys.indexOf(k);
+      if (
+        fields.length !== 6 ||
+        i < 0 ||
+        j < 0 ||
+        id < 0 ||
+        mask & (1 << id) ||
+        String(r.bounds[k][0]) !== lo ||
+        String(r.bounds[k][1]) !== hi
+      )
+        throw Error("清单与当前报表不匹配或行列重复。");
+      if ((v && !/^\d+$/.test(v)) || (v && (+v < +lo || +v > +hi)))
+        throw Error("请检查回复是否在允许的整数范围内。");
+      mask |= 1 << id;
+      fresh[k] = v;
+    }
+    answers = fresh;
+    picked = mask;
+    cursor = 0;
+    render();
+    $("warn").textContent = "回复已填入。核对后点击重新计算。";
+  } catch (e) {
+    $("warn").textContent = e.message;
+  }
+};
+$("download").onclick = () => {
+  if (!best.best) return save("CountQuill-resolved.csv", Quill.write(m, r.start));
+  const plan = picked || best.first;
+  const list = ["分组,类别,原始显示,最低,最高,准确数量"];
+  r.keys.forEach((k, i) => {
+    if (plan & (1 << i))
+      list.push([m.rows[Math.floor(k / m.c)], m.cols[k % m.c], m.labels[k], ...r.bounds[k], ""].join(","));
+  });
+  save("CountQuill-questions.csv", list.join("\n"));
+};
+$("saveTables").onclick = () =>
+  save(
+    "CountQuill-alternatives.csv",
+    "对照甲（示例）\n" + Quill.write(m, pair.x) + "\n\n对照乙（示例）\n" + Quill.write(m, pair.y),
+  );
+$("edit").onclick = () => {
+  $("csv").value = Quill.write(m);
+  $("problem").textContent = "";
+  $("modal").showModal();
+};
+$("close").onclick = () => $("modal").close();
+$("demo").onclick = () => ($("csv").value = sample);
+$("open").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  $("file").value = "";
+  if (!f) return;
+  try {
+    if (f.size > 30000) throw Error("文件过大，请截取小表。");
+    $("csv").value = await f.text();
+    $("problem").textContent = "";
+  } catch (e) {
+    $("problem").textContent = e.message;
+  }
+};
+$("apply").onclick = () => {
+  const s = $("csv").value.trim();
+  try {
+    load(s, s === sample);
+    past = [];
+    $("undo").hidden = true;
+    $("modal").close();
+  } catch (e) {
+    $("problem").textContent = e.message;
+  }
+};
+load(sample, true);
+
+    </script>
+  </body>
+</html>

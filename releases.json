@@ -1,5 +1,33 @@
 [
   {
+    "name": "MattePrism",
+    "version": "0.1.0",
+    "revision": "a27f55435cf26566781d08a773c65c53a69c10a8",
+    "sha256": "677affe988cb78f7c48e82c38c3278048822f5cedb3a7caa1fcd0cc1ef1ef738",
+    "preview": "d550d49c2a6782a1768cefda76bb56303a8bbce31f41bd3b020f3d1cda901ba4"
+  },
+  {
+    "name": "CountQuill",
+    "version": "0.1.0",
+    "revision": "eae1770002137bd61a072c8ddc68b7f06f7ec6e8",
+    "sha256": "5b925bd6a2afd979ea667d0ecb399322ce7085c90baf4c0bd1008624a132281f",
+    "preview": "d240e687f204b884d28cad967d3d2a7814339d20ea99338262c97a47b4e513d1"
+  },
+  {
+    "name": "SlipPost",
+    "version": "0.1.0",
+    "revision": "45fda7ba9be3cd613bba8231b1431502c9563af4",
+    "sha256": "2764215933eb6eccd801613367aceeb7a5984de69499ebc507b37f07413050d0",
+    "preview": "2c1665761a4c2aa26f2f2930d34a37f8cfa293975b3e3cdde4bcdf2588caef5d"
+  },
+  {
+    "name": "BenchTandem",
+    "version": "0.1.0",
+    "revision": "9a2412882102cb6e1c5eee7dfe24636601175798",
+    "sha256": "4cd556aceb58fb95f74167435c16b45d7f85bc0f0474a0fba4f4b7c16088b7a5",
+    "preview": "88f227217d7c347f184ae929819ae3e26e0a2dcf06aeb8a206b744a3dfd7d8fd"
+  },
+  {
     "name": "DawnRoster",
     "version": "0.1.0",
     "revision": "23fdb00598e37b0e40afe4903740b2e04be4712c",

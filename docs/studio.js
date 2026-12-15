@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "MattePrism",
+    "#4b2698",
+    "#eee7fc",
+    [
+      "双底色透明还原",
+      "GRAPHICS",
+      "从两张纯色背景图还原透明素材，标出哪些像素有多种解，导出透明 PNG 与诊断图。",
+      "切换黑白底示例，再查看不确定区域，点一个像素核对透明度范围。",
+    ],
+    [
+      "Two-background matte recovery",
+      "GRAPHICS",
+      "Recover transparent RGBA from two solid-color renders and flag ambiguous or impossible pixels.",
+      "Try the black and white example, switch to the ambiguity map and inspect individual pixels.",
+    ],
+  ],
+  [
+    "CountQuill",
+    "#c34122",
+    "#f9eacb",
+    [
+      "报表追问单",
+      "DATA",
+      "从行百分比与合计求每格范围，生成最少追问清单，导入准确回复还原整张整数表。",
+      "对比两张相容表，生成最少提问清单，填回数量后重新计算。",
+    ],
+    [
+      "Rounded report reconstruction",
+      "DATA",
+      "Request the fewest exact counts to resolve a table of rounded row percentages with known margins.",
+      "Compare two possible tables and export the smallest questionnaire. Reimport the answers as CSV.",
+    ],
+  ],
+  [
+    "SlipPost",
+    "#15364c",
+    "#ffda73",
+    [
+      "漂流邮局",
+      "PUZZLE",
+      "设计一条漏掉任意一条指令仍能进港的航线，逐次回放，挑战十二座岛或自制地图。",
+      "先连续发四次向右，再点其中一步试试漏收。通过后也可以自己造岛。",
+    ],
+    [
+      "Lost-signal island puzzle",
+      "PUZZLE",
+      "Plan a route that reaches the pier despite any one dropped command. Explore twelve islands or design your own.",
+      "Send four rightward commands on the first island, then choose one to drop and replay the trip.",
+    ],
+  ],
+  [
+    "BenchTandem",
+    "#096a5b",
+    "#c8f2e5",
+    [
+      "跑分顺序实验室",
+      "BENCHMARK",
+      "编排对照测试，复核漏记和漂移的影响，支持本机访问速度比较与 CSV 导入。",
+      "点选一次记录模拟漏记，比较三种顺序，再用本机实测逐行和逐列访问。",
+    ],
+    [
+      "Benchmark order lab",
+      "BENCHMARK",
+      "Plan balanced A/B benchmarks, model drift, recover from a lost timing and run a local memory test.",
+      "Click a slot to lose one measurement and compare designs, then benchmark row and column scans.",
+    ],
+  ],
+  [
     "DawnRoster",
     "#134539",
     "#f7e6bc",
@@ -560,13 +628,10 @@ function render() {
   const [title, category, summary, detail] = works[selected][k];
   document.documentElement.lang = en ? "en" : "zh-CN";
   $("lang").textContent = label("English", "中文");
-  $("title").textContent = label(
-    works.length + " 件工具，打开即用。",
-    works.length + " tools. No install.",
-  );
+  $("title").textContent = label(works.length + " 个应用，打开即用。", works.length + " apps. No install.");
   $("line").textContent = label(
     "可以在线试用，也可以下载一个 HTML 文件离线使用。应用在你的浏览器里处理文件和输入。",
-    "Try them here or keep a single HTML file. All tools run locally and have Chinese interfaces.",
+    "Try them here or keep a single HTML file. All apps run locally and have Chinese interfaces.",
   );
   document.querySelectorAll("[data-n]").forEach((a, i) => {
     a.hidden = Math.floor(selected / 4) !== Math.floor(i / 4);
@@ -598,7 +663,7 @@ function render() {
   $("browse").replaceChildren(new Option(label("全部项目", "All projects"), ""));
   works.forEach((v) => $("browse").add(new Option(v[0] + " · " + v[k][0], v[0])));
   $("browse").value = n;
-  $("search").placeholder = label("搜索全部工具", "Search all tools");
+  $("search").placeholder = label("搜索全部应用", "Search all apps");
   $("search").setAttribute("aria-label", $("search").placeholder);
   $("matches").hidden = true;
   $("search").value = "";
