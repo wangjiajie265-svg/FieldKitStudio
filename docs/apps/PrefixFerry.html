@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PrefixFerry · 提示词缓存排程</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --black: #171c22;
+  --border: #d8dcdc;
+  --white: #fff;
+  --accent: #c3ff61;
+  --gray: #606975;
+}
+body {
+  background: #edf0ef;
+  margin: 0;
+  color: var(--black);
+  font:
+    14px "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+}
+main {
+  width: min(1280px, 94%);
+  margin: auto;
+}
+header,
+nav,
+.brand,
+.big,
+.top,
+.legend,
+.label,
+footer,
+#objective,
+.settings {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  height: 85px;
+}
+.brand {
+  font:
+    bold 29px Arial,
+    sans-serif;
+  letter-spacing: -1.5px;
+}
+header > span {
+  margin-left: 13px;
+  padding-left: 19px;
+  border-left: 1px solid #b6babe;
+}
+nav {
+  margin-left: auto;
+}
+button,
+select {
+  font: inherit;
+  font-weight: 550;
+  background: white;
+  cursor: pointer;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+button:hover,
+select:hover {
+  border-color: #758799;
+}
+button.action,
+#plan {
+  background: var(--black);
+  color: white;
+}
+button.action:hover,
+#plan:hover {
+  color: var(--accent);
+}
+#intro {
+  border-color: transparent;
+  background: transparent;
+}
+.report {
+  display: grid;
+  grid-template-columns: 1.5fr 0.95fr 1.12fr 0.85fr;
+  background: var(--black);
+  color: white;
+  padding: 26px 0;
+  border-radius: 14px;
+}
+.report > div {
+  padding: 0 27px;
+  border-left: 1px solid #3c4144;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: space-between;
+}
+.report > div:first-child {
+  border: none;
+}
+.report span {
+  font-size: 13px;
+  color: #bdc4cd;
+}
+.report strong,
+.big {
+  font:
+    bold 34px Arial,
+    sans-serif;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.big {
+  font-size: 40px;
+}
+.big i {
+  font: 400 25px Arial;
+}
+.big del {
+  font-size: 29px;
+  color: #99a0ae;
+  text-decoration-thickness: 1px;
+}
+.big b,
+#gain {
+  color: var(--accent);
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 18px;
+  margin-top: 18px;
+}
+section,
+aside {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 21px 24px;
+}
+.top {
+  margin-bottom: 18px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-size: 20px;
+}
+.top > span {
+  color: var(--gray);
+  font-size: 13px;
+}
+.top button {
+  margin-left: auto;
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.legend {
+  gap: 0;
+  margin-bottom: 7px;
+  padding: 7px 0;
+  border-block: 1px solid #e4e6e5;
+  font-size: 12px;
+  color: var(--gray);
+}
+.legend > span:first-child {
+  padding-left: 4%;
+  width: 33%;
+}
+.legend > span:nth-child(2) {
+  width: 14%;
+}
+.legend i {
+  display: inline-block;
+  width: 13px;
+  height: 9px;
+  margin-right: 4px;
+  background: #d7ead9;
+}
+.legend i + i {
+  background: #1e2731;
+  margin-left: 10px;
+}
+#scroll {
+  max-height: 545px;
+  overflow: auto;
+}
+#flow {
+  display: block;
+  width: 100%;
+}
+#flow > g {
+  cursor: pointer;
+}
+#flow text {
+  font:
+    600 14px Consolas,
+    monospace;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+#flow .num {
+  fill: #808793;
+  font-weight: 400;
+  font-size: 12px;
+}
+#flow .count {
+  fill: #242d34;
+}
+#flow:has(.selected) > g:not(.selected) > path {
+  opacity: 0.36;
+}
+#flow .selected > path {
+  opacity: 1;
+  stroke-width: 9px;
+}
+#detail {
+  margin-top: 14px;
+  min-height: 42px;
+  overflow-wrap: anywhere;
+  background: #f0f4f1;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+aside .top {
+  justify-content: space-between;
+}
+aside .top span {
+  font:
+    600 11px Consolas,
+    monospace;
+  letter-spacing: 1.4px;
+}
+#objective {
+  background: #edf0ef;
+  padding: 4px;
+  border-radius: 9px;
+  gap: 0;
+  margin-bottom: 22px;
+}
+#objective button {
+  background: none;
+  flex: 1;
+  padding: 9px 4px;
+  font-size: 13px;
+  border: none;
+}
+#objective [aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 2px 4px #172d1614;
+}
+label {
+  font-weight: 550;
+}
+output {
+  float: right;
+  font-weight: bold;
+  color: #136e5a;
+}
+#d {
+  display: block;
+  width: 100%;
+  margin: 13px 0 20px;
+  accent-color: #147861;
+  cursor: pointer;
+}
+.settings {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 21px;
+}
+.settings label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  font:
+    600 14px Consolas,
+    monospace;
+}
+h3 {
+  font-size: 16px;
+  margin-top: 20px;
+}
+.label {
+  justify-content: space-between;
+  color: var(--gray);
+  font-size: 12px;
+  margin: 12px 0 7px;
+}
+#frontier button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 38px 1fr 66px;
+  gap: 7px;
+  border-radius: 6px;
+  border: none;
+  width: 100%;
+  padding: 9px 7px 9px 6px;
+  text-align: left;
+  font:
+    14px Consolas,
+    monospace;
+}
+#frontier b {
+  text-align: right;
+}
+#frontier i {
+  height: 10px;
+  background: #bdc7cc;
+  display: block;
+  border-radius: 2px;
+}
+#frontier [aria-pressed="true"] {
+  background: #e2f4eb;
+  color: #115749;
+}
+#frontier button:hover i,
+#frontier [aria-pressed="true"] i {
+  background: #148168;
+}
+#explain {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--gray);
+  margin: 13px 0;
+  min-height: 42px;
+}
+#plan {
+  width: 100%;
+}
+footer {
+  font-size: 12px;
+  justify-content: space-between;
+  color: var(--gray);
+  padding: 20px 0;
+}
+footer b {
+  font:
+    12px Consolas,
+    monospace;
+  letter-spacing: 1px;
+}
+dialog {
+  padding: 24px;
+  border: none;
+  border-radius: 15px;
+  max-width: min(94vw, 570px);
+  line-height: 1.7;
+  color: var(--black);
+}
+dialog form {
+  float: right;
+}
+dialog form button {
+  padding: 5px 11px;
+}
+dialog::backdrop {
+  background: #101824aa;
+}
+dialog p {
+  margin: 14px 0;
+}
+pre {
+  padding: 14px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: var(--black);
+  color: var(--accent);
+  border-radius: 7px;
+}
+#notice:not(:empty) {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  color: white;
+  background: #27324a;
+  border-radius: 9px;
+}
+@media (max-width: 1140px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 304px;
+    gap: 12px;
+  }
+  section,
+  aside {
+    padding: 18px;
+  }
+  .report > div {
+    padding: 0 19px;
+  }
+  .report strong {
+    font-size: 29px;
+  }
+  .big {
+    font-size: 33px;
+  }
+  .big del {
+    font-size: 23px;
+  }
+  #scroll {
+    max-height: 535px;
+  }
+  .big i {
+    font-size: 17px;
+  }
+  header > span {
+    display: none;
+  }
+}
+@media (max-width: 930px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 25px;
+  }
+  aside .top,
+  #objective,
+  .settings,
+  #plan,
+  aside > label,
+  #d {
+    grid-column: 1;
+  }
+  h3,
+  .label,
+  #frontier,
+  #explain {
+    grid-column: 2;
+  }
+  h3 {
+    grid-row: 1;
+    margin: 0;
+  }
+  .label {
+    grid-row: 2;
+    margin: 0;
+  }
+  #frontier {
+    grid-row: 3/6;
+  }
+  #explain {
+    grid-row: 6;
+    margin: 0;
+  }
+  #objective {
+    margin: 0;
+  }
+  .settings {
+    border: none;
+  }
+  .report strong {
+    font-size: 25px;
+  }
+  .big {
+    font-size: 29px;
+  }
+  .big del {
+    font-size: 20px;
+  }
+  .report > div {
+    padding: 0 11px;
+  }
+  .report span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 740px) {
+  header {
+    flex-wrap: wrap;
+    justify-content: center;
+    height: auto;
+    padding: 14px 0;
+  }
+  nav {
+    margin: 0;
+    justify-content: space-between;
+    width: 100%;
+    gap: 4px;
+  }
+  nav button {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .brand svg {
+    width: 32px;
+  }
+  .report {
+    grid-template-columns: 1.25fr 1fr;
+    row-gap: 16px;
+    padding: 16px 3px;
+  }
+  .report > div:nth-child(3) {
+    border: none;
+  }
+  .report > div {
+    gap: 3px;
+  }
+  .report strong,
+  .big {
+    font-size: 23px;
+  }
+  .big {
+    gap: 5px;
+  }
+  .big del {
+    font-size: 17px;
+  }
+  .big i {
+    font-size: 13px;
+  }
+  .report span {
+    font-size: 11px;
+  }
+  .layout {
+    margin-top: 12px;
+  }
+  h1,
+  h2 {
+    font-size: 18px;
+  }
+  aside {
+    display: block;
+  }
+  .map {
+    padding: 14px 10px;
+  }
+  #scroll {
+    max-height: 500px;
+  }
+  .map .top {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .map .top > span {
+    font-size: 11px;
+  }
+  .map .top button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #objective {
+    margin-bottom: 18px;
+  }
+  .settings {
+    padding-bottom: 16px;
+  }
+  .label {
+    margin: 9px 0;
+  }
+  #explain {
+    margin-top: 10px;
+  }
+  footer b {
+    display: none;
+  }
+  #detail {
+    font-size: 12px;
+  }
+  #flow text {
+    font-size: 12px;
+  }
+  .legend span:nth-child(2) {
+    width: 18%;
+  }
+}
+@media (max-width: 375px) {
+  .report strong,
+  .big {
+    font-size: 19px;
+  }
+  .big del {
+    font-size: 14px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 9px;
+  }
+  #intro {
+    padding-left: 4px;
+  }
+  .report > div {
+    padding: 0 8px;
+  }
+  .map .top {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 585px) {
+  .legend > span:nth-child(2) {
+    width: 24%;
+  }
+  .report {
+    overflow-wrap: anywhere;
+  }
+  .big {
+    flex-wrap: wrap;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 42 42" width="39">
+            <rect width="42" height="42" rx="10" fill="#171c22" />
+            <path d="M7 10h28l-6 6H7ZM7 20h23l-6 6H7ZM7 30h11l-4 5H7Z" fill="#c3ff61" /></svg
+          >PrefixFerry
+        </div>
+        <span>提示词缓存排程</span>
+        <nav>
+          <button id="intro">输入格式</button><button id="open">载入 JSONL</button
+          ><input type="file" hidden id="file" accept=".jsonl,.ndjson" />
+          <button class="action" id="save">导出新队列 ↓</button>
+        </nav>
+      </header>
+      <div class="report">
+        <div>
+          <span>新计算的输入 token</span>
+          <div class="big"><del id="was"></del><i>→</i><b id="fresh"></b></div>
+        </div>
+        <div><span>相比原队列少算</span><strong id="gain"></strong></div>
+        <div><span>因果注意力计算对数</span><strong id="pairs"></strong></div>
+        <div><span>排程后前缀复用率</span><strong id="rate"></strong></div>
+      </div>
+      <div class="layout">
+        <section class="map">
+          <div class="top">
+            <h1>请求流向</h1>
+            <span id="batch"></span><button id="demo">恢复示例</button>
+          </div>
+          <div class="legend">
+            <span>原队列</span><span>新队列</span><span><i></i>复用 <i></i>新算</span>
+          </div>
+          <div id="scroll"><svg id="flow" role="group" aria-label="请求重排与新计算量"></svg></div>
+          <div id="detail"></div>
+        </section>
+        <aside>
+          <div class="top">
+            <h2>排程规则</h2>
+            <span>SINGLE SLOT</span>
+          </div>
+          <div id="objective">
+            <button id="tokens">少算 token</button><button id="work">少算注意力对</button>
+          </div>
+          <label for="d">单条最多移动 <output id="val"></output></label>
+          <input type="range" id="d" min="0" max="5" value="5" step="1" />
+          <div class="settings">
+            <label
+              >缓存前缀上限
+              <select id="cap">
+                <option>128</option>
+                <option>256</option>
+                <option>512</option>
+                <option>1024</option>
+                <option selected>2048</option>
+                <option>4096</option>
+                <option>8192</option>
+                <option>65536</option>
+              </select></label
+            >
+            <label
+              >缓存块长度<select id="size">
+                <option>1</option>
+                <option>8</option>
+                <option>16</option>
+                <option selected>32</option>
+                <option>64</option>
+                <option>128</option>
+                <option>256</option>
+              </select></label
+            >
+          </div>
+          <h3>放宽排队限制的收益</h3>
+          <div class="label">允许移动<span>需新算的 token</span></div>
+          <div id="frontier"></div>
+          <p id="explain"></p>
+          <button id="plan">下载还原索引与统计 ↓</button>
+        </aside>
+      </div>
+      <footer>
+        <span>仅比较上一条请求的完整块前缀。按序号限制位移，实际时间取决于推理引擎。</span
+        ><b>OFFLINE　/　KV CACHE</b>
+      </footer>
+      <dialog id="help">
+        <form method="dialog"><button>关闭 ×</button></form>
+        <h2>准备你的批次</h2>
+        <p>
+          每行一个 JSON 对象。先用实际模型的分词器及对话模板得到完整输入 ID。最多 256 行、合计 100 万个
+          token。
+        </p>
+        <pre>
+{"id":"a1","input_ids":[1,2,3,5],"stream":"A"}
+{"id":"b1","input_ids":[1,4,6],"fixed":true}
+{"id":"a2","input_ids":[1,2,3,7],"stream":"A"}</pre
+        >
+        <p>
+          <b>id</b> 为唯一字符串。相同非空 <b>stream</b> 的请求保持先后顺序。<b>fixed</b> 为 true
+          时原位不动。只有上一条与当前条的 <b>scope</b> 完全相同才计入复用。请用 scope
+          标记不同模型、适配器、上下文或不能共享的任务，省略时共用默认范围。
+        </p>
+        <p>
+          模型假设离线批次逐条执行，仅保留上一条输入开头的一段
+          KV，命中长度向下取整到完整块，且当前输入至少重算最后一个
+          token。假定分词、模型与位置处理一致，不计生成阶段、并发、缓存拷贝或网络开销。
+        </p>
+        <p>
+          下载的新队列保留每行原文及额外字段。按原顺序取结果时，第 i 条对应新结果数组的 restore[i]
+          项，索引从 0 开始。只重排相互独立或已明确先后关系的请求。
+        </p>
+        <button id="example">下载示例 JSONL</button>
+      </dialog>
+      <p id="notice" role="status"></p>
+    </main>
+    <script>
+      "use strict";
+const Ferry = (() => {
+  const series = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
+  const triangle = (k) => (k * (k + 1)) / 2;
+  function example() {
+    return series(16, (i) => {
+      const family = i % 4,
+        pass = i >> 2;
+      const shared = series(128, (k) => k + 1);
+      const doc = series([1536, 1152, 1792, 1344][family], (k) => 300 + family * 2048 + k);
+      const query = series(80 + ((i * 31) % 76), (k) => 9200 + i * 170 + k);
+      return {
+        id: "ABCD"[family] + (pass + 1),
+        stream: "ABCD"[family],
+        input_ids: [...shared, ...doc, ...query],
+      };
+    });
+  }
+  function validate(rows) {
+    if (!Array.isArray(rows) || !rows.length || rows.length > 256) throw Error("需要 1 到 256 条请求");
+    let size = 0;
+    const seen = new Set();
+    for (const r of rows) {
+      if (!r || typeof r.id !== "string" || !r.id.length || r.id.length > 80 || seen.has(r.id))
+        throw Error("每行都需要唯一的字符串 id");
+      seen.add(r.id);
+      if (
+        !Array.isArray(r.input_ids) ||
+        !r.input_ids.length ||
+        r.input_ids.length > 65536 ||
+        r.input_ids.some((i) => !Number.isSafeInteger(i) || i < 0 || i > 2147483647)
+      )
+        throw Error("input_ids 需要 1 至 65,536 个非负整数");
+      size += r.input_ids.length;
+      if (r.stream !== undefined && (typeof r.stream !== "string" || r.stream.length > 100))
+        throw Error("stream 必须是字符串");
+      if (r.fixed !== undefined && typeof r.fixed !== "boolean") throw Error("fixed 必须为布尔值");
+      if (r.scope !== undefined && (typeof r.scope !== "string" || r.scope.length > 100))
+        throw Error("scope 必须为字符串");
+    }
+    if (size > 1e6) throw Error("每批最多 100 万个 token");
+    return rows;
+  }
+  function parse(text) {
+    const lines = text
+      .trim()
+      .split(/\r?\n/)
+      .filter((l) => l.trim());
+    const rows = lines.map((l, i) => {
+      try {
+        return JSON.parse(l);
+      } catch {
+        throw Error(`第 ${i + 1} 行不是完整 JSON`);
+      }
+    });
+    validate(rows);
+    return { lines, rows };
+  }
+  function common(a, b) {
+    if (!a || a.scope !== b.scope) return 0;
+    const x = a.input_ids,
+      y = b.input_ids,
+      n = Math.min(x.length, y.length - 1);
+    let k = 0;
+    while (k < n && x[k] === y[k]) k++;
+    return k;
+  }
+  function analyze(rows, config = {}) {
+    validate(rows);
+    const n = rows.length;
+    const { block = 32, capacity = 2048, objective = "tokens" } = config;
+    if (
+      !Number.isInteger(block) ||
+      block < 1 ||
+      !Number.isInteger(capacity) ||
+      capacity < 0 ||
+      !["tokens", "pairs"].includes(objective)
+    )
+      throw Error("缓存配置不正确");
+    const previous = new Map(),
+      depends = [];
+    for (const [i, row] of rows.entries()) {
+      depends.push(row.stream ? (previous.get(row.stream) ?? -1) : -1);
+      if (row.stream) previous.set(row.stream, i);
+    }
+    const lengths = rows.map((r) => r.input_ids.length);
+    const total = lengths.reduce((a, b) => a + b, 0),
+      pairs = lengths.reduce((a, b) => a + triangle(b), 0);
+    const pref = series(n, () => new Int32Array(n));
+    for (let i = 0; i < n; i++)
+      for (let j = Math.max(0, i - 11); j <= Math.min(n - 1, i + 11); j++)
+        if (j !== i) {
+          pref[i][j] = Math.floor(Math.min(capacity, common(rows[i], rows[j])) / block) * block;
+        }
+    function metrics(order) {
+      const entries = order.map((i, t) => {
+        const prev = t ? order[t - 1] : -1;
+        const hit = prev < 0 ? 0 : pref[prev][i];
+        return { i, prev, t, move: t - i, hit, fresh: lengths[i] - hit };
+      });
+      const saved = entries.reduce((s, x) => s + x.hit, 0),
+        skipped = entries.reduce((s, x) => s + triangle(x.hit), 0);
+      return {
+        order,
+        entries,
+        total,
+        pairs,
+        saved,
+        skipped,
+        fresh: total - saved,
+        work: pairs - skipped,
+        movement: entries.reduce((s, x) => s + Math.abs(x.move), 0),
+      };
+    }
+    // The window starts at t-d. Past the left edge everything is already processed.
+    // Equal states have the same admissible suffixes and immediate cache costs.
+    function plan(d) {
+      if (!Number.isInteger(d) || d < 0 || d > 5) throw Error("最大位移为 0 至 5");
+      const start = { last: -1, mask: (1 << d) - 1, x: 0, y: 0, m: 0, prev: null };
+      let layer = new Map([[0, start]]),
+        visits = 0;
+      for (let t = 0; t < n; t++) {
+        const next = new Map(),
+          left = t - d;
+        for (const s of layer.values()) {
+          for (let j = Math.max(0, left); j <= Math.min(n - 1, t + d); j++) {
+            const bit = 1 << (j - left);
+            if (s.mask & bit || !(1 & (s.mask | bit))) continue;
+            if (j !== t && (rows[j].fixed || rows[t].fixed)) continue;
+            if (depends[j] >= Math.max(0, left) && !(s.mask & (1 << (depends[j] - left)))) continue;
+            visits++;
+            const mask = (s.mask | bit) >> 1,
+              key = mask * 256 + j;
+            const hit = s.last < 0 ? 0 : pref[s.last][j];
+            const x = s.x + (objective === "tokens" ? hit : triangle(hit));
+            const y = s.y + (objective === "tokens" ? triangle(hit) : hit);
+            const m = s.m + Math.abs(j - t);
+            const v = next.get(key);
+            if (!v || x > v.x || (x === v.x && (y > v.y || (y === v.y && m < v.m))))
+              next.set(key, { mask, last: j, x, y, m, prev: s });
+          }
+        }
+        layer = next;
+      }
+      let best = null;
+      for (const v of layer.values())
+        if (!best || v.x > best.x || (v.x === best.x && (v.y > best.y || (v.y === best.y && v.m < best.m))))
+          best = v;
+      const order = [];
+      for (let s = best; s.prev; s = s.prev) order.push(s.last);
+      return { ...metrics(order.reverse()), visits, d };
+    }
+    return { plan, original: metrics(series(n, (i) => i)), lengths };
+  }
+  function schedule(text, opts) {
+    const { lines, rows } = parse(text);
+    const model = analyze(rows, opts),
+      plan = model.plan(opts.d);
+    return {
+      plan,
+      original: model.original,
+      lines: plan.order.map((i) => lines[i]).join("\n") + "\n",
+      restore: rows.map((_, i) => plan.order.indexOf(i)),
+    };
+  }
+  return { example, parse, validate, analyze, schedule, common, triangle };
+})();
+if (typeof module !== "undefined") module.exports = Ferry;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  F = Ferry;
+const fmt = (n) => n.toLocaleString("en-US"),
+  pct = (a, b) => ((100 * a) / b).toFixed(1) + "%";
+const colors = ["#4269e4", "#d44e75", "#07856d", "#c4780e", "#7345d8", "#0e718d"];
+let input,
+  model,
+  plans,
+  obj = "tokens",
+  plan,
+  picked = 0,
+  title = "",
+  noticeTimer;
+const sample =
+  F.example()
+    .map((r) => JSON.stringify(r))
+    .join("\n") + "\n";
+const opts = () => ({
+  block: +$("size").value,
+  d: +$("d").value,
+  capacity: +$("cap").value,
+  objective: obj,
+});
+const xml = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+function message(t) {
+  clearTimeout(noticeTimer);
+  $("notice").textContent = t;
+  noticeTimer = setTimeout(() => ($("notice").textContent = ""), 4500);
+}
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([text], { type: name.endsWith("jsonl") ? "application/x-ndjson" : "application/json" }),
+  );
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function loadQueue(text, isDemo = false) {
+  const data = F.parse(text);
+  input = data;
+  title = (isDemo ? "内置示例" : "本地批次") + "　/　" + input.rows.length + " 条";
+  picked = 0;
+  $("scroll").scrollTop = 0;
+  compute();
+}
+function compute() {
+  model = F.analyze(input.rows, opts());
+  plans = Array.from({ length: 6 }, (_, i) => model.plan(i));
+  draw();
+}
+function present(i) {
+  const row = input.rows[i],
+    e = plan.entries[plan.order.indexOf(i)];
+  const box = $("detail");
+  box.textContent = "";
+  const id = document.createElement("b");
+  id.textContent = row.id;
+  box.append(id);
+  const before = e.prev < 0 ? "首条请求" : "上一条 " + input.rows[e.prev].id;
+  box.append(
+    `　${i + 1} → ${e.t + 1}　·　${before}　·　命中 ${fmt(e.hit)}　·　新算 ${fmt(e.fresh)}${row.fixed ? "　已锁定" : ""}`,
+  );
+  for (const el of $("flow").children) el.classList.toggle("selected", +el.dataset.row === i);
+}
+function diagram() {
+  const compact = $("scroll").clientWidth < 550,
+    n = input.rows.length;
+  const w = compact ? 360 : 800,
+    lh = compact ? 32 : 30,
+    h = lh * n + 4;
+  const box = compact ? 48 : 97,
+    graph = compact ? 172 : 366,
+    first = compact ? 22 : 30,
+    end = graph - box - 6;
+  const limit = Math.max(...model.lengths),
+    width = compact ? 116 : 344;
+  const groups = new Map();
+  const color = input.rows.map((row, i) => {
+    const value = row.stream || row.scope || i;
+    if (!groups.has(value)) groups.set(value, groups.size);
+    return colors[groups.get(value) % colors.length];
+  });
+  const lines = plan.entries.map(({ t, i, hit, fresh }) => {
+    const x0 = first + box,
+      x1 = end,
+      y0 = (i + 0.5) * lh + 2,
+      y1 = (t + 0.5) * lh + 2;
+    const label = input.rows[i].id;
+    const text = xml(label.slice(0, /[^ -~]/.test(label) ? (compact ? 3 : 6) : compact ? 5 : 10));
+    const c = color[i];
+    const bar = graph + 8;
+    return `<g data-row="${i}" role="button" tabindex="0" aria-label="第 ${i + 1} 条到第 ${t + 1} 位">
+ <path d="M${x0} ${y0} C${x0 + (x1 - x0) * 0.53} ${y0}, ${x1 - (x1 - x0) * 0.53} ${y1}, ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="${compact ? 4 : 6}" opacity=".5"/>
+ <g transform="translate(0 ${y0})"><text x="${first - 5}" text-anchor="end" class="num">${i + 1}</text><rect x="${first}" y="-11" width="${box}" height="22" rx="4" fill="${c}" opacity=".12"/><text x="${first + box / 2}" text-anchor="middle" fill="${c}">${text}</text></g>
+ <g transform="translate(0 ${y1})"><rect x="${end}" y="-11" width="${box}" height="22" rx="4" fill="${c}"/><text x="${end + box / 2}" text-anchor="middle" fill="white">${text}</text>
+ <rect x="${bar}" y="-7" width="${(width * (hit + fresh)) / limit}" height="14" fill="#d7ead9"/>
+ <rect x="${bar + (width * hit) / limit}" y="-7" width="${(width * fresh) / limit}" height="14" fill="#1e2731"/>
+ <text class="count" x="${w - 6}" text-anchor="end">${fmt(fresh)}</text>
+ </g></g>`;
+  });
+  const svg = $("flow");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.innerHTML = lines.join("");
+  for (const g of svg.children) {
+    const i = +g.dataset.row;
+    g.onmouseenter = g.onfocus = () => present(i);
+    g.onclick = () => {
+      picked = i;
+      present(i);
+    };
+    g.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        picked = i;
+        present(i);
+      }
+    };
+  }
+  svg.onmouseleave = () => present(picked);
+  present(picked);
+}
+function draw() {
+  const d = +$("d").value;
+  plan = plans[d];
+  $("batch").textContent = title;
+  $("tokens").setAttribute("aria-pressed", String(obj === "tokens"));
+  $("work").setAttribute("aria-pressed", String(obj === "pairs"));
+  $("was").textContent = fmt(model.original.fresh);
+  $("fresh").textContent = fmt(plan.fresh);
+  $("gain").textContent = pct(model.original.fresh - plan.fresh, model.original.fresh);
+  $("rate").textContent = pct(plan.saved, plan.total);
+  $("pairs").textContent = fmt(plan.work);
+  $("val").textContent = `± ${d} 位`;
+  $("frontier").innerHTML = plans
+    .map(
+      (p, i) =>
+        `<button data-shift="${i}" aria-pressed="${i === d}"><span>${i ? "± " + i : "原序"}</span><div><i style="width:${pct(p.fresh, Math.max(...plans.map((q) => q.fresh)))}"></i></div><b>${fmt(p.fresh)}</b></button>`,
+    )
+    .join("");
+  const min = plans.findIndex((p) => p.fresh === plan.fresh && p.work === plan.work);
+  $("explain").textContent =
+    min < d
+      ? `位移上限降到 ${min} 位，两个计算指标仍相同。`
+      : `${fmt(plan.visits)} 次候选转移，所有请求累计移动 ${plan.movement} 位。`;
+  diagram();
+}
+$("frontier").onclick = (e) => {
+  const b = e.target.closest("[data-shift]");
+  if (b) {
+    $("d").value = b.dataset.shift;
+    draw();
+  }
+};
+$("d").oninput = draw;
+$("size").onchange = $("cap").onchange = compute;
+$("tokens").onclick = () => {
+  obj = "tokens";
+  compute();
+};
+$("work").onclick = () => {
+  obj = "pairs";
+  compute();
+};
+$("intro").onclick = () => $("help").showModal();
+$("open").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 24e6) throw Error("文件超过 24 MB");
+    loadQueue(await f.text());
+  } catch (err) {
+    message(err.message);
+  }
+};
+$("save").onclick = () =>
+  download("ordered.jsonl", plan.order.map((i) => input.lines[i]).join("\n") + "\n");
+$("plan").onclick = () =>
+  download(
+    "plan.json",
+    JSON.stringify(
+      {
+        opts: opts(),
+        restore: input.rows.map((_, i) => plan.order.indexOf(i)),
+        plan,
+        original: model.original,
+      },
+      null,
+      2,
+    ),
+  );
+$("example").onclick = () => download("demo.jsonl", sample);
+$("demo").onclick = () => {
+  obj = "tokens";
+  $("d").value = 5;
+  $("cap").value = "2048";
+  $("size").value = "32";
+  loadQueue(sample, true);
+};
+window.addEventListener("resize", diagram);
+$("demo").click();
+
+    </script>
+  </body>
+</html>

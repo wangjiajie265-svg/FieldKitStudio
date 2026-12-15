@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "PrefixFerry",
+    "#192524",
+    "#c9fb78",
+    [
+      "提示词缓存排程",
+      "LLM",
+      "在队列位移限制下复用提示词前缀，查看每条命中情况，导出 JSONL 和还原顺序。",
+      "先把最大位移调到零，再逐步放宽，比较省下的前缀计算量。",
+    ],
+    [
+      "Prompt queue optimizer",
+      "LLM",
+      "Reorder requests within a displacement limit for a single prefix cache and export the permutation.",
+      "Start with zero movement, then relax the limit and compare the number of reused prefix tokens.",
+    ],
+  ],
+  [
+    "IndigoHours",
+    "#123d61",
+    "#f4db99",
+    [
+      "蓝晒花时",
+      "PUZZLE",
+      "在钟盘上叠加植物影子，解开十六页原创蓝晒图案，自制短码谜题和明信片。",
+      "试着转动钟盘上的植物，让影子拼出目标花纹，再导出蓝晒明信片。",
+    ],
+    [
+      "Cyanotype puzzles",
+      "PUZZLE",
+      "Layer botanical silhouettes around a clock in 16 original puzzles. Share a custom puzzle or a print.",
+      "Match the target by placing stems around the dial, then save a cyanotype postcard.",
+    ],
+  ],
+  [
+    "CupLattice",
+    "#8c331e",
+    "#ffe1b4",
+    [
+      "盲评复核台",
+      "DATA",
+      "评分卡杯号被遮住时，复核两杯分差，导出可达的完整评分表，并挑选下一张需核对的卡。",
+      "点一张杯号残缺的卡，查看分差两端对应的评分表，再选择下一张复核卡。",
+    ],
+    [
+      "Blind tasting review",
+      "DATA",
+      "Bound the score gap with partially illegible cup labels and choose which scorecard to check next.",
+      "Inspect a damaged label and export both complete tables that attain the extreme score differences.",
+    ],
+  ],
+  [
+    "BandDuet",
+    "#123634",
+    "#6debcf",
+    [
+      "双模式 FIR 设计",
+      "FPGA",
+      "设计共用系数的低通滤波器，检查连续频带最坏误差，导出 Verilog 与自检测试台。",
+      "在 0 组和 3 组切换之间比较两条曲线，导出电路和自检测试台。",
+    ],
+    [
+      "Dual-mode FIR design",
+      "FPGA",
+      "Co-design two low-pass responses with shared coefficients and export Verilog with a self-checking bench.",
+      "Compare zero and three switchable lanes, check the worst amplitude error and export both HDL files.",
+    ],
+  ],
+  [
     "ShoalCrank",
     "#15324c",
     "#85e0cb",

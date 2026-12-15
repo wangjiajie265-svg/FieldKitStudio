@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CupLattice · 盲评复核台</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #f5eee3;
+  --black: #35271e;
+  --red: #963b27;
+  --green: #24544a;
+  --line: #e2d7c7;
+  --text: #78695e;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--black);
+  font:
+    14px "Segoe UI",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+}
+main {
+  width: min(1270px, 94%);
+  margin: auto;
+}
+header,
+nav,
+.kicker,
+.versus,
+.downloads,
+.sub,
+.panel,
+.ticket,
+.branch,
+footer,
+#options {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 21px 0;
+}
+header b {
+  font:
+    700 31px Georgia,
+    serif;
+  letter-spacing: -1.8px;
+}
+header > span {
+  border-left: 1px solid #c5b8a5;
+  margin-left: 10px;
+  padding-left: 16px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+nav {
+  margin-left: auto;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  padding: 10px 15px;
+  border: 1px solid var(--line);
+  background: #fffaf3;
+  border-radius: 8px;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover,
+select:hover {
+  border-color: #bb775b;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#guide {
+  border-color: transparent;
+  background: none;
+}
+.solid {
+  background: var(--red);
+  color: white;
+  border-color: var(--red);
+}
+.mast,
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(365px, 1fr);
+  gap: 17px;
+}
+.body {
+  margin-top: 17px;
+}
+section,
+aside,
+dialog {
+  background: #fffcf6;
+  border-radius: 16px;
+  padding: 25px;
+  border: 1px solid #e3d9c9;
+}
+.kicker {
+  font:
+    bold 12px Georgia,
+    serif;
+  letter-spacing: 1.8px;
+  justify-content: space-between;
+  color: var(--red);
+}
+.kicker span + span {
+  font: 12px system-ui;
+  letter-spacing: 0;
+  color: #7f6a57;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 28px;
+  margin-top: 11px;
+}
+h2 {
+  font-size: 21px;
+}
+#cups {
+  display: flex;
+  margin: 12px 0;
+  gap: 9px;
+  justify-content: space-around;
+}
+#cups button {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 2px 9px;
+  display: grid;
+  justify-items: center;
+  background: none;
+  border: 1px solid transparent;
+  gap: 4px;
+}
+#cups .left {
+  background: #f9ebe1;
+  border-color: #c38267;
+  color: var(--red);
+}
+#cups .right {
+  background: #e5ede6;
+  border-color: #81a494;
+  color: #235245;
+}
+#cups svg {
+  width: 100%;
+  max-width: 105px;
+  display: block;
+}
+#cups button > div {
+  min-width: 0;
+}
+#cups button:hover {
+  border-color: #bc856c;
+}
+#cups b {
+  font:
+    bold 21px Georgia,
+    serif;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+}
+#cups span {
+  font:
+    13px Consolas,
+    monospace;
+  color: #635345;
+}
+#leader,
+p,
+footer {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.mast aside {
+  background: #39281e;
+  color: #fff3dd;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.mast aside .kicker {
+  color: #f5b682;
+}
+.versus {
+  flex-wrap: wrap;
+}
+.versus select {
+  background: #4b3629;
+  color: #fff8e9;
+  border-color: #8b6e58;
+  font:
+    bold 18px Consolas,
+    monospace;
+  padding: 8px;
+  max-width: 35%;
+}
+em {
+  font:
+    italic 17px Georgia,
+    serif;
+  color: #ceae98;
+}
+#verdict {
+  margin-left: auto;
+  padding: 7px 10px;
+  color: #f9d698;
+  background: #67452e;
+  border-radius: 22px;
+  font-size: 13px;
+}
+#interval {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+#interval b {
+  font:
+    36px Georgia,
+    serif;
+  letter-spacing: -1px;
+}
+#interval em {
+  font-size: 14px;
+}
+#scale {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-radius: 7px;
+  background: #63493a;
+}
+#scale:after {
+  position: absolute;
+  content: "";
+  height: 20px;
+  border-right: 2px solid white;
+  left: 50%;
+  top: -6px;
+}
+#segment {
+  position: absolute;
+  height: 8px;
+  min-width: 3px;
+  background: #ffb989;
+  border-radius: 5px;
+}
+#report {
+  color: #dbc4ab;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.downloads {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mast .downloads button {
+  background: transparent;
+  color: #ffebcb;
+  border-color: #886d56;
+  font-size: 13px;
+  flex: 1;
+  padding: 10px 3px;
+}
+.mast .downloads button:hover {
+  background: #624635;
+}
+.sub {
+  margin-bottom: 8px;
+}
+.sub button,
+.sub select {
+  margin-left: auto;
+  font-size: 13px;
+  padding: 7px 11px;
+}
+.sub span {
+  color: var(--text);
+  font-size: 12px;
+}
+#cards {
+  margin-top: 14px;
+}
+.panel {
+  padding: 10px 0;
+  border-top: 1px dashed var(--line);
+}
+.judge {
+  width: 53px;
+  text-align: center;
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.judge strong {
+  font:
+    700 20px Georgia,
+    serif;
+}
+.judge span {
+  font-size: 12px;
+  color: var(--text);
+}
+.row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.slip {
+  position: relative;
+  background: linear-gradient(125deg, #faf4e9, #fffdf9);
+  border: 1px solid var(--line);
+  display: grid;
+  padding: 8px 10px;
+  text-align: left;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 2px #42190008;
+}
+.slip small {
+  font:
+    12px Consolas,
+    monospace;
+  color: #7f705e;
+}
+.slip b {
+  font:
+    600 19px Consolas,
+    monospace;
+  margin-top: 2px;
+}
+.slip span {
+  font:
+    14px Georgia,
+    serif;
+  justify-self: end;
+  color: #856548;
+}
+.slip:before {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  border: 1px solid #e4d6c2;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f5eee3;
+}
+.slip.focus {
+  background: #ffe3b9;
+  border: 1px solid #cd742b;
+  color: #8d361f;
+}
+.slip.ok {
+  background: #e9f0e9;
+  color: #215548;
+  border-color: #8eac9f;
+}
+.advice .sub {
+  margin-top: 14px;
+}
+.ticket {
+  justify-content: space-between;
+  padding: 21px 18px;
+  background:
+    radial-gradient(circle at 0 50%, #fffcf6 7px, transparent 8px),
+    radial-gradient(circle at 100% 50%, #fffcf6 7px, transparent 8px), #ffe3b9;
+  border-radius: 5px;
+  margin: 20px 0;
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+.ticket strong,
+#decision > strong {
+  font:
+    700 32px Georgia,
+    serif;
+}
+.ticket div {
+  border-left: 1px dashed #b99565;
+  padding-left: 23px;
+  white-space: nowrap;
+}
+.ticket b {
+  font:
+    700 20px Consolas,
+    monospace;
+}
+#decision p {
+  margin-top: 14px;
+}
+#decision > strong {
+  display: block;
+  margin-top: 40px;
+  color: var(--green);
+  font-size: 24px;
+}
+.prompt {
+  margin: 26px 0 11px;
+}
+.branch {
+  width: 100%;
+  margin-bottom: 9px;
+  text-align: left;
+  background: white;
+}
+.branch b {
+  font:
+    bold 19px Consolas,
+    monospace;
+  letter-spacing: 1px;
+}
+.branch span {
+  margin-left: auto;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.branch i {
+  font-style: normal;
+  color: var(--red);
+  margin-left: 7px;
+}
+footer {
+  justify-content: space-between;
+  padding: 18px 0;
+  font-size: 12px;
+}
+dialog {
+  width: min(94vw, 510px);
+  color: inherit;
+}
+dialog::backdrop {
+  background: #1d1208a6;
+}
+dialog p {
+  margin: 13px 0;
+}
+form {
+  float: right;
+}
+dialog form button {
+  padding: 7px 10px;
+}
+textarea,
+input {
+  width: 100%;
+  font:
+    14px/1.55 Consolas,
+    monospace;
+}
+textarea {
+  margin-bottom: 15px;
+  resize: vertical;
+}
+#options {
+  flex-wrap: wrap;
+}
+#conflict,
+#error {
+  color: var(--red);
+}
+#conflict {
+  background: #fff7e6;
+  padding: 26px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1150px) {
+  .mast,
+  .body {
+    grid-template-columns: minmax(0, 1.62fr) 340px;
+    gap: 13px;
+  }
+  section,
+  aside {
+    padding: 17px;
+  }
+  .slip {
+    padding: 8px;
+  }
+  .judge {
+    width: 39px;
+  }
+  .row {
+    gap: 5px;
+  }
+  #cups {
+    gap: 4px;
+  }
+  #cups span {
+    font-size: 11px;
+  }
+  .slip b {
+    font-size: 17px;
+  }
+  #interval b {
+    font-size: 31px;
+  }
+  .ticket strong {
+    font-size: 27px;
+  }
+  #cups b {
+    font-size: 18px;
+  }
+}
+@media (max-width: 960px) {
+  .mast,
+  .body {
+    grid-template-columns: 1fr;
+  }
+  .mast aside {
+    gap: 18px;
+  }
+  .body aside {
+    grid-row: 1;
+  }
+  #cups span {
+    font-size: 13px;
+  }
+  #interval {
+    justify-content: center;
+    gap: 35px;
+  }
+  .ticket {
+    margin: 12px 0;
+    padding: 12px 20px;
+  }
+  .prompt {
+    margin-top: 13px;
+  }
+  .advice .sub {
+    margin-top: 8px;
+  }
+  header span {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  header {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 12px 0;
+  }
+  header b {
+    font-size: 26px;
+  }
+  header svg {
+    width: 36px;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  button {
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  #cups {
+    flex-wrap: wrap;
+  }
+  #cups button {
+    min-width: 26%;
+    max-width: 45%;
+  }
+  #cups svg {
+    width: 72px;
+  }
+  #cups span {
+    font-size: 11px;
+  }
+  .panel {
+    display: block;
+  }
+  .judge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding-bottom: 6px;
+  }
+  .judge strong {
+    font-size: 16px;
+  }
+  .row {
+    grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+  }
+  .slip {
+    padding: 7px;
+  }
+  .slip b {
+    font-size: 16px;
+  }
+  .slip span {
+    font-size: 12px;
+  }
+  .kicker {
+    font-size: 10px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  .mast aside {
+    gap: 14px;
+  }
+  #interval {
+    gap: 16px;
+  }
+  #interval b {
+    font-size: 28px;
+  }
+  .versus select {
+    font-size: 15px;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+  .ticket strong {
+    font-size: 23px;
+  }
+  .ticket div {
+    padding-left: 12px;
+  }
+  .sub button {
+    padding: 7px;
+  }
+}
+@media (max-width: 370px) {
+  nav button {
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  .mast .downloads button {
+    font-size: 11px;
+  }
+  .row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .versus {
+    gap: 4px;
+  }
+  #verdict {
+    font-size: 11px;
+    padding: 6px;
+  }
+  section,
+  aside {
+    padding: 13px;
+  }
+  .sub {
+    gap: 7px;
+  }
+  #interval b {
+    font-size: 24px;
+  }
+}
+
+@media (min-width: 371px) and (max-width: 680px) {
+  .row {
+    grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+    gap: 4px;
+  }
+  .slip {
+    padding: 6px;
+  }
+  .slip b {
+    font-size: 15px;
+  }
+  .slip:before {
+    top: 4px;
+    right: 4px;
+    width: 4px;
+    height: 4px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg width="44" viewBox="0 0 46 46" aria-hidden="true">
+          <rect x="1" y="1" width="44" height="44" rx="14" fill="#983b26" />
+          <path
+            fill="#ffedcf"
+            d="M8 25C8 10 24 5 33 13Q23 14 21 24Q18 31 10 31ZM36 18C41 34 22 43 13 35Q23 34 25 24Q27 17 36 17Z"
+          /></svg
+        ><b>CupLattice</b><span>盲评复核台</span>
+        <nav>
+          <button id="guide">规则</button><button id="edit">编辑评分表</button
+          ><button id="save" class="solid">留存复核记录 ↓</button>
+        </nav>
+      </header>
+      <div id="conflict" hidden></div>
+      <div id="valid">
+        <div class="mast">
+          <section>
+            <div class="kicker"><span>01　/　FLIGHT</span><span id="badge"></span></div>
+            <h1>哪一杯能确定领先？</h1>
+            <div id="cups"></div>
+            <div class="summary" id="leader"></div>
+          </section>
+          <aside>
+            <div class="kicker">02　/　HEAD TO HEAD</div>
+            <div class="versus">
+              <select id="a" aria-label="左杯"></select
+              ><em>vs.</em
+              ><select id="b" aria-label="右杯"></select
+              ><span id="verdict"></span>
+            </div>
+            <div id="interval"></div>
+            <div id="scale"><div id="segment"></div></div>
+            <div id="report"></div>
+            <div class="downloads">
+              <button id="low">导出最低分差 CSV</button><button id="high">最高分差 CSV</button>
+            </div>
+          </aside>
+        </div>
+        <div class="body">
+          <section class="slips">
+            <div class="sub">
+              <h2>盲评卡</h2>
+              <span id="ways"></span><button id="undo">↶ 撤销</button>
+            </div>
+            <p>点卡片核实杯号。问号是模糊的数字，带星号的杯号由其他卡片推得。</p>
+            <div id="cards"></div>
+          </section>
+          <aside class="advice">
+            <div class="kicker">03　/　RECHECK</div>
+            <div class="sub">
+              <h2>先核对哪张？</h2>
+              <select id="budget" aria-label="复核预算">
+                <option value="1">查 1 张</option>
+                <option value="2" selected>查 2 张</option>
+              </select>
+            </div>
+            <div id="decision"></div>
+          </aside>
+        </div>
+      </div>
+      <footer>
+        感官评审　/　等权算术平均<span>离线计算 · 分差按精确总分判断，均分显示至三位小数。</span>
+      </footer>
+      <dialog id="rules">
+        <form method="dialog"><button>关闭 ×</button></form>
+        <h2>如何复核</h2>
+        <p>
+          每位评审给每杯打一次分。有些评分卡上的杯号被遮住了，比如 3?1
+          只知道首尾两位。系统仅考虑杯号相符、同一评审没有重复杯号的分配。全场没有合法分配时，会列出冲突的卡片和杯号。
+        </p>
+        <p>
+          杯子下方是每杯独立的均分范围。任选两杯，工具会计算同一套合法分配下的最低和最高分差。两个 CSV
+          各给出一套能实现该端点的完整评分表。可行表数只表示组合数量，不代表真实概率。
+        </p>
+        <p>
+          「查 2 张」会穷举先查一张、再根据读数选择下一张的方案。已确定领先、落后或必然相等的分支记为
+          0，否则取剩余分差区间宽度。工具最小化最坏分支的数值，平手时优先少查。按建议核对第一张后，预算自动减为一张。
+        </p>
+        <p>
+          只在拿到原件后确认杯号。若原表连已知数字也抄错了，请直接编辑评分表。程序不推测被遮住的分数。示例为虚构，未采用特定竞赛的加权或去极值规则。
+        </p>
+      </dialog>
+      <dialog id="entry">
+        <form method="dialog"><button>取消 ×</button></form>
+        <h2>编辑评分表</h2>
+        <p>2 至 7 个等长数字杯号，用逗号分隔。杯号保留前导零。</p>
+        <p>导入复核 JSON 会直接还原卡片与已确认杯号。修改 CSV 并重新开始将清空上次确认。</p>
+        <input id="ids" aria-label="杯号列表" />
+        <p>
+          最多 12 位评审，每张卡号全场唯一。仅用字母、数字或中文开头，可包含点、横杠和下划线。评分 0 至
+          100，最多两位小数。简单四列 CSV，无引号或内嵌逗号。
+        </p>
+        <textarea id="raw" rows="11" aria-label="评分 CSV" spellcheck="false"></textarea>
+        <div class="downloads">
+          <button id="example">填入示例</button><button id="read">CSV 或 JSON</button
+          ><input hidden type="file" accept=".csv,text/csv,.json,application/json" id="file" /><button
+            id="apply"
+            class="solid"
+          >
+            开始复核
+          </button>
+        </div>
+        <p id="error" role="status"></p>
+      </dialog>
+      <dialog id="answer">
+        <form method="dialog"><button>关闭 ×</button></form>
+        <h2 id="which"></h2>
+        <p>请按原始卡片上确认的杯号选择。未看清时可关闭窗口。</p>
+        <div id="options"></div>
+      </dialog>
+    </main>
+    <script>
+      "use strict";
+const Cup = (() => {
+  const demo = `judge,card,code,score
+A,A1,317,88.75
+A,A2,3?1,90.25
+A,A3,3?1,84.50
+A,A4,5?1,82.25
+A,A5,5?1,86.50
+B,B1,3??,91.00
+B,B2,??1,86.25
+B,B3,3??,85.00
+B,B4,581,80.50
+B,B5,571,83.00
+C,C1,?71,90.50
+C,C2,?71,84.75
+C,C3,317,88.00
+C,C4,?81,81.25
+C,C5,?81,84.25
+D,D1,317,89.50
+D,D2,371,89.00
+D,D3,381,86.75
+D,D4,581,82.00
+D,D5,571,83.00`;
+  const demoCups = "317,371,381,581,571";
+  const matches = (code, cup) =>
+    code.length === cup.length && [...code].every((v, i) => v === "?" || v === cup[i]);
+  function parse(raw, ids) {
+    const cups = ids.trim().split(/[\s,，]+/);
+    if (
+      cups.length < 2 ||
+      cups.length > 7 ||
+      cups.some((v) => !new RegExp("^[0-9]{" + cups[0].length + "}$").test(v)) ||
+      cups[0].length > 8 ||
+      new Set(cups).size !== cups.length
+    )
+      throw Error("请提供 2 至 7 个等长且不重复的数字杯号，最多 8 位。");
+    const lines = raw
+      .trim()
+      .split(/\r?\n/)
+      .filter((x) => x.trim());
+    if (lines.shift()?.trim() !== "judge,card,code,score") throw Error("第一行应为 judge,card,code,score");
+    const seen = new Set(),
+      panels = new Map();
+    for (const [i, line] of lines.entries()) {
+      const fields = line.split(",").map((x) => x.trim());
+      const [name, id, pattern, value] = fields;
+      if (
+        fields.length !== 4 ||
+        ![name, id].every((x) => /^[\p{L}0-9][\p{L}0-9._-]{0,17}$/u.test(x)) ||
+        seen.has(id)
+      )
+        throw Error(`第 ${i + 2} 行的评审或卡号无效，卡号须全场唯一。`);
+      if (!/^[0-9?]+$/.test(pattern) || pattern.length !== cups[0].length)
+        throw Error(`${id} 的杯号长度或字符无效。`);
+      if (!/^\d{1,3}(\.\d{1,2})?$/.test(value) || Number(value) > 100)
+        throw Error(`${id} 需要 0 到 100 分，最多两位小数。`);
+      if (!panels.has(name)) panels.set(name, []);
+      panels.get(name).push({ id, pattern, score: Math.round(100 * Number(value)) });
+      seen.add(id);
+    }
+    if (!panels.size || panels.size > 12) throw Error("需要 1 至 12 位评审。");
+    const judges = [];
+    for (const [name, cards] of panels) {
+      if (cards.length !== cups.length) throw Error(`评审 ${name} 需要恰好 ${cups.length} 张卡。`);
+      judges.push({ name, cards });
+    }
+    return { cups, judges };
+  }
+  function enumerate(doc, answers = {}) {
+    const { cups, judges } = doc;
+    const panels = [];
+    for (const { cards, name } of judges) {
+      const domains = cards.map(({ id, pattern }) =>
+        cups.reduce(
+          (m, c, i) =>
+            m | (matches(pattern, c) && (!Object.hasOwn(answers, id) || answers[id] === c) ? 1 << i : 0),
+          0,
+        ),
+      );
+      const solutions = [],
+        slots = [],
+        values = [];
+      function loop(i, used) {
+        if (i === cups.length) {
+          solutions.push({ slots: slots.slice(), values: values.slice() });
+          return;
+        }
+        for (let bits = domains[i] & (127 ^ used); bits; bits &= bits - 1) {
+          const k = bits & -bits,
+            j = 31 - Math.clz32(k);
+          slots[i] = j;
+          values[j] = cards[i].score;
+          loop(i + 1, used | k);
+        }
+      }
+      loop(0, 0);
+      if (!solutions.length) {
+        // The smallest deficient subset is a checkable Hall obstruction.
+        let best = null;
+        for (let m = 1; m < 1 << cards.length; m++) {
+          const conflict = [],
+            pool = new Set();
+          cards.forEach((card, j) => {
+            if (m & (1 << j)) {
+              conflict.push(card.id);
+              cups.forEach((c, k) => {
+                if (domains[j] & (1 << k)) pool.add(c);
+              });
+            }
+          });
+          if (pool.size < conflict.length && (!best || conflict.length < best.cards.length))
+            best = { name, cards: conflict, cups: [...pool] };
+        }
+        return { conflict: best };
+      }
+      panels.push({ name, cards, solutions });
+    }
+    return { panels };
+  }
+  function span(solutions, a, b) {
+    let lo = Infinity,
+      hi = -Infinity,
+      low,
+      high;
+    for (const r of solutions) {
+      const gap = r.values[a] - (b < 0 ? 0 : r.values[b]);
+      if (gap < lo) {
+        lo = gap;
+        low = r;
+      }
+      if (gap > hi) {
+        hi = gap;
+        high = r;
+      }
+    }
+    return { lo, hi, low, high };
+  }
+  function combine(parts) {
+    return { lo: parts.reduce((s, p) => s + p.lo, 0), hi: parts.reduce((s, p) => s + p.hi, 0) };
+  }
+  function group(panel, i) {
+    const branches = new Map();
+    for (const r of panel.solutions) {
+      const j = r.slots[i];
+      if (!branches.has(j)) branches.set(j, []);
+      branches.get(j).push(r);
+    }
+    return [...branches].sort((a, b) => a[0] - b[0]);
+  }
+  function resolved({ lo, hi }) {
+    return lo > 0 || hi < 0 || (lo === 0 && hi === 0);
+  }
+  // Minimize worst remaining comparison width. A resolved sign has zero loss.
+
+  function policy(panels, a, b, depth) {
+    // Reuse results for a panel across question paths. Cache summaries, never a joint product.
+
+    function stats(panel) {
+      const range = span(panel.solutions, a, b);
+      const actions = [];
+      if (range.lo !== range.hi)
+        for (const [i, c] of panel.cards.entries()) {
+          const groups = group(panel, i);
+          if (groups.length === 1) continue;
+          const branches = groups.map(([k, solutions]) => {
+            const { lo, hi } = span(solutions, a, b);
+            return { k, lo, hi, solutions };
+          });
+          actions.push({ i, id: c.id, branches });
+        }
+      return { ...range, actions };
+    }
+    function search(active, remaining) {
+      const now = combine(active);
+      if (resolved(now)) return { ...now, loss: 0, cost: 0, action: null };
+      let best = { ...now, loss: now.hi - now.lo, cost: 0, action: null };
+      if (!remaining) return best;
+      for (const [j, p] of active.entries())
+        for (const { i, id, branches } of p.actions) {
+          let loss = 0,
+            cost = 0;
+          const answers = [];
+          for (const { k, lo, hi, solutions } of branches) {
+            let result;
+            if (remaining === 1) {
+              const r = { lo: now.lo - p.lo + lo, hi: now.hi - p.hi + hi };
+              result = { ...r, loss: resolved(r) ? 0 : r.hi - r.lo, cost: 0, action: null };
+            } else {
+              const next = active.slice();
+              next[j] = stats({ cards: panels[j].cards, solutions });
+              result = search(next, remaining - 1);
+            }
+            answers.push({ k, ...result });
+            loss = Math.max(loss, result.loss);
+            cost = Math.max(cost, result.cost + 1);
+            if (loss > best.loss) break;
+          }
+          if (loss < best.loss || (loss === best.loss && cost < best.cost))
+            best = { ...now, loss, cost, action: { id, j, i, answers } };
+        }
+      return best;
+    }
+    return search(panels.map(stats), depth);
+  }
+  function audit(doc, answers, a, b, depth = 2) {
+    if (!Number.isInteger(depth) || depth < 0 || depth > 2 || !doc.cups[a] || !doc.cups[b] || a === b)
+      throw Error("请选择两只不同的杯号。");
+    const found = enumerate(doc, answers);
+    if (found.conflict) return found;
+    const { panels } = found;
+    const count = panels.reduce((s, p) => s * BigInt(p.solutions.length), 1n);
+    const ranges = doc.cups.map((cup, i) => ({
+      cup,
+      ...combine(panels.map((p) => span(p.solutions, i, -1))),
+    }));
+    const detail = panels.map((p) => span(p.solutions, a, b));
+    const pairs = doc.cups.map((_, i) =>
+      doc.cups.map((_, j) => combine(panels.map((p) => span(p.solutions, i, j)))),
+    );
+    const leader = doc.cups.find((_, i) => pairs[i].every((r, j) => i === j || r.lo > 0)) || null;
+    const query = policy(panels, a, b, depth);
+    return { panels, ranges, count: count.toString(), query, leader, pairs, detail };
+  }
+  function exportText(doc, result, which) {
+    const rows = ["judge,card,code,score"];
+    doc.judges.forEach(({ name, cards }, j) =>
+      cards.forEach((c, i) => {
+        rows.push(
+          [name, c.id, doc.cups[result.detail[j][which].slots[i]], (c.score / 100).toFixed(2)].join(","),
+        );
+      }),
+    );
+    return rows.join("\n") + "\n";
+  }
+  return { demo, demoCups, parse, matches, enumerate, span, group, resolved, policy, audit, exportText };
+})();
+if (typeof module !== "undefined") module.exports = Cup;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  C = Cup;
+let doc,
+  result,
+  marks = {},
+  undo = [],
+  left = 0,
+  right = 1;
+const shades = ["#b05b2f", "#632d20", "#8a4828", "#c67335", "#3d1d14", "#ad6031", "#8c4618"];
+const avg = (n) => (n / (100 * doc.judges.length)).toFixed(3);
+const gap = (n) => (n > 0 ? "+" : "") + avg(n);
+const label = ({ lo, hi }) =>
+  lo > 0
+    ? doc.cups[left] + " 领先"
+    : hi < 0
+      ? doc.cups[right] + " 领先"
+      : lo === 0 && hi === 0
+        ? "始终平分"
+        : lo === 0 || hi === 0
+          ? "可能平分"
+          : "领先可逆转";
+function cup(i) {
+  const n = i + 1;
+  return `<svg viewBox="0 0 112 107" aria-hidden="true">
+ <defs><radialGradient id="coffee${n}" cx=".4" cy=".33" r=".61"><stop stop-color="${shades[i]}"/><stop offset=".88" stop-color="#491c10"/><stop offset="1" stop-color="#140b07"/></radialGradient>
+ <linearGradient id="ware${n}" x2=".7" y2="1"><stop stop-color="#fffefa"/><stop offset=".4" stop-color="#f4e5d4"/><stop offset="1" stop-color="#ad8b6f"/></linearGradient>
+ <radialGradient id="shadow${n}"><stop stop-color="#4e2d0e" stop-opacity=".6"/><stop offset="1" stop-color="#6e4d32" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="59" cy="59" rx="53" ry="47" fill="url(#shadow${n})"/>
+ <circle cx="54" cy="50" r="44" fill="url(#ware${n})"/><circle cx="54" cy="48" r="40.5" fill="#fffdf4"/>
+ <circle cx="54" cy="48" r="36.5" fill="url(#coffee${n})"/>
+ <g transform="rotate(${i * 42} 54 48)" fill="#f6bf74">${Array.from({ length: 56 }, (_, j) => {
+   const t = Math.sin(j * 82.1) * 0.87 + 0.12 + (j % 3) * 2.035,
+     r = 32 - (6 * (1 + Math.sin(j * 125.3))) / 2;
+   return `<circle cx="${54 + r * Math.cos(t)}" cy="${48 + r * Math.sin(t)}" r="${1.4 + 1.1 * Math.sin(j * 7)}" opacity=".55"/>`;
+ }).join("")}</g>
+ <path d="M25 40Q31 18 56 19" stroke="#ffecd0" opacity=".46" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M29 43Q31 33 37 30" stroke="#ffecd0" opacity=".42" stroke-width="1.7" fill="none"/>
+ </svg>`;
+}
+function load(data, answers = {}) {
+  const preview = C.audit(data, answers, 0, 1, +$("budget").value);
+  doc = data;
+  left = 0;
+  right = 1;
+  marks = answers;
+  undo = [];
+  for (const id of ["a", "b"])
+    $(id).innerHTML = doc.cups.map((c, i) => `<option value="${i}">${c}</option>`).join("");
+  render(preview);
+}
+function keep() {
+  undo.push({ marks: { ...marks }, budget: $("budget").value, left, right });
+}
+function confirmCard(id, k) {
+  keep();
+  if (k < 0) delete marks[id];
+  else {
+    marks[id] = doc.cups[k];
+    if (result.query.action?.id === id && $("budget").value === "2") $("budget").value = "1";
+  }
+  $("answer").close();
+  render();
+}
+function choices(id) {
+  const j = doc.judges.findIndex((p) => p.cards.some((c) => c.id === id)),
+    i = doc.judges[j].cards.findIndex((c) => c.id === id);
+  const card = doc.judges[j].cards[i],
+    other = { ...marks };
+  delete other[id];
+  const group = C.group(C.enumerate(doc, other).panels[j], i);
+  $("which").textContent = `${id}　/　${card.pattern}　·　${(card.score / 100).toFixed(2)} 分`;
+  $("options").innerHTML =
+    group.map(([k]) => `<button data-cup="${k}">${doc.cups[k]}</button>`).join("") +
+    (Object.hasOwn(marks, id) ? '<button data-cup="-1">撤销这次确认</button>' : "");
+  $("options").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (b) confirmCard(id, +b.dataset.cup);
+  };
+  $("answer").showModal();
+}
+function render(precomputed) {
+  result = precomputed || C.audit(doc, marks, left, right, +$("budget").value);
+  const { conflict, query: q } = result;
+  $("valid").hidden = !!conflict;
+  $("conflict").hidden = !conflict;
+  if (conflict) {
+    $("conflict").textContent =
+      `评审 ${conflict.name} 的 ${conflict.cards.length} 张卡（${conflict.cards.join("、")}）只有 ${conflict.cups.length} 个可能杯号（${conflict.cups.join("、") || "无"}）。请编辑评分表核实原件。`;
+    $("save").disabled = true;
+    return;
+  }
+  $("save").disabled = false;
+  $("a").value = left;
+  $("b").value = right;
+  $("undo").disabled = undo.length === 0;
+  $("badge").textContent = `${doc.judges.length} 位评审　/　${doc.cups.length} 杯`;
+  $("cups").innerHTML = result.ranges
+    .map(
+      ({ cup: id, lo, hi }, i) =>
+        `<button class="${i === left ? "left" : i === right ? "right" : ""}" title="用 ${id} 替换左杯"><div>${cup(i)}</div><b>${id}</b><span>${avg(lo)}${lo === hi ? "" : " – " + avg(hi)}</span></button>`,
+    )
+    .join("");
+  for (const [i, b] of [...$("cups").children].entries())
+    b.onclick = () => {
+      if (i === right) right = left;
+      left = i;
+      render();
+    };
+  $("leader").textContent = result.leader
+    ? `杯号 ${result.leader} 在所有合法分配中都严格领先。`
+    : "尚无确定的单独第一名。选两杯复核真实可达的分差。";
+  $("verdict").textContent = label(q);
+  $("interval").innerHTML = `<b>${gap(q.lo)}</b><em>至</em><b>${gap(q.hi)}</b>`;
+  const m = Math.max(1, Math.abs(q.lo), Math.abs(q.hi)) * 1.12;
+  $("segment").style.left = 50 + (q.lo * 50) / m + "%";
+  $("segment").style.width = ((q.hi - q.lo) * 50) / m + "%";
+  $("report").textContent =
+    `${doc.cups[left]} 减 ${doc.cups[right]} 的平均分差　·　共 ${result.count} 种合法表`;
+  $("ways").textContent = Object.keys(marks).length + " 张已核实";
+  $("cards").innerHTML = result.panels
+    .map(
+      ({ name, cards, solutions }, j) =>
+        `<div class="panel"><div class="judge"><strong>${name}</strong><span>${solutions.length} 解</span></div><div class="row" style="--n:${cards.length}">${cards
+          .map(({ id, pattern, score }, i) => {
+            const group = C.group(result.panels[j], i);
+            const verified = Object.hasOwn(marks, id),
+              deduced = !verified && group.length === 1 && pattern.includes("?");
+            const code = verified ? marks[id] : deduced ? doc.cups[group[0][0]] + "*" : pattern;
+            return `<button class="slip ${id === q.action?.id ? "focus" : ""} ${verified ? "ok" : ""}" data-card="${id}"><small>${id}${verified ? " ✓" : ""}</small><b>${code}</b><span>${(score / 100).toFixed(2)}</span></button>`;
+          })
+          .join("")}</div></div>`,
+    )
+    .join("");
+  const box = $("decision");
+  if (C.resolved(q)) {
+    box.innerHTML = `<strong>${label(q)}</strong><p>每张合法表的比较结果都相同，不必为这两杯再查原件。可以切换杯号复核其他对比。</p>`;
+  } else if (!q.action) {
+    box.innerHTML =
+      "<strong>暂时无法缩小范围</strong><p>当前预算下无法保证改善最坏结果。可以改查两张，或根据原件逐一核实下方卡片。</p>";
+  } else {
+    const { action } = q,
+      c = doc.judges[action.j].cards[action.i];
+    box.innerHTML = `<div class="ticket"><strong>${action.id}</strong><div><b>${c.pattern}</b>　${(c.score / 100).toFixed(2)} 分</div></div>
+ <p>核实后，最坏情况下未定的分差宽度从 <b>${avg(q.hi - q.lo)}</b> 缩至 <b>${avg(q.loss)}</b> 分。已分出结果的情况计为 0。</p>
+ <div class="prompt">请按原件上的杯号确认</div>
+ ${action.answers.map((r) => `<button class="branch" data-key="${r.k}"><b>${doc.cups[r.k]}</b><span>${r.action ? "再看 " + r.action.id : label(r)}</span><i>→</i></button>`).join("")}`;
+  }
+}
+$("decision").onclick = (e) => {
+  const b = e.target.closest(".branch");
+  if (b) confirmCard(result.query.action.id, +b.dataset.key);
+};
+$("cards").onclick = (e) => {
+  const b = e.target.closest(".slip");
+  if (b) choices(b.dataset.card);
+};
+$("undo").onclick = () => {
+  if (!undo.length) return;
+  const s = undo.pop();
+  left = s.left;
+  right = s.right;
+  marks = s.marks;
+  $("budget").value = s.budget;
+  render();
+};
+$("a").onchange = (e) => {
+  if (+e.target.value === right) right = left;
+  left = +e.target.value;
+  render();
+};
+$("b").onchange = (e) => {
+  if (+e.target.value === left) left = right;
+  right = +e.target.value;
+  render();
+};
+$("budget").onchange = () => render();
+function download(name, text, type = "text/csv") {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("low").onclick = () => download("CupLattice-low.csv", C.exportText(doc, result, "low"));
+$("high").onclick = () => download("CupLattice-high.csv", C.exportText(doc, result, "high"));
+function source() {
+  return [
+    "judge,card,code,score",
+    ...doc.judges.flatMap((j) =>
+      j.cards.map((c) => [j.name, c.id, c.pattern, (c.score / 100).toFixed(2)].join(",")),
+    ),
+  ].join("\n");
+}
+$("save").onclick = () =>
+  download(
+    "CupLattice-review.json",
+    JSON.stringify(
+      {
+        cups: doc.cups,
+        raw: source(),
+        confirmed: marks,
+        comparison: [doc.cups[left], doc.cups[right]],
+        budget: +$("budget").value,
+        legalTables: result.count,
+        totalHundredths: result.query,
+        pairBounds: result.pairs,
+      },
+      null,
+      2,
+    ),
+    "application/json",
+  );
+$("guide").onclick = () => $("rules").showModal();
+$("edit").onclick = () => {
+  $("raw").value = source();
+  $("ids").value = doc.cups.join(",");
+  $("error").textContent = "";
+  $("entry").showModal();
+};
+$("read").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  if (f.size > 50000) {
+    $("error").textContent = "表格过大";
+    return;
+  }
+  const text = await f.text();
+  if (!f.name.toLowerCase().endsWith(".json") && !text.trimStart().startsWith("{")) {
+    $("raw").value = text;
+    return;
+  }
+  try {
+    const obj = JSON.parse(text);
+    if (!Array.isArray(obj.cups) || !obj.cups.every((c) => typeof c === "string" && /^\d+$/.test(c)))
+      throw Error();
+    const data = C.parse(obj.raw, obj.cups.join(","));
+    const a = data.cups.indexOf(obj.comparison[0]),
+      b = data.cups.indexOf(obj.comparison[1]);
+    const valid = new Set(data.judges.flatMap((j) => j.cards.map((c) => c.id)));
+    if (
+      ![1, 2].includes(obj.budget) ||
+      typeof obj.confirmed !== "object" ||
+      Array.isArray(obj.confirmed) ||
+      !Object.entries(obj.confirmed).every(([i, v]) => valid.has(i) && data.cups.includes(v))
+    )
+      throw Error();
+    const check = C.audit(data, obj.confirmed, a, b, obj.budget);
+    if (check.conflict) throw Error();
+    $("budget").value = obj.budget;
+    load(data, obj.confirmed);
+    left = a;
+    right = b;
+    render(check);
+    $("entry").close();
+  } catch {
+    $("error").textContent = "复核记录格式或确认结果有误。请检查 JSON。";
+  }
+};
+$("example").onclick = () => {
+  $("raw").value = C.demo;
+  $("ids").value = C.demoCups;
+};
+$("apply").onclick = () => {
+  try {
+    load(C.parse($("raw").value, $("ids").value));
+    $("entry").close();
+  } catch (e) {
+    $("error").textContent = e.message;
+  }
+};
+load(C.parse(C.demo, C.demoCups));
+
+    </script>
+  </body>
+</html>

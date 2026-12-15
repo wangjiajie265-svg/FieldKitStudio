@@ -1,5 +1,33 @@
 [
   {
+    "name": "PrefixFerry",
+    "version": "0.1.0",
+    "revision": "7ced36b9fab2e05887634ebf749196fe7474adcb",
+    "sha256": "92480762a599ed4138a105252484040e51d1ce038ee1bdf68840358d041fcb7f",
+    "preview": "20e0bdd01109edbb04a6c9073d18098dd321e7a9f2aca73051ce8ebbe749a420"
+  },
+  {
+    "name": "IndigoHours",
+    "version": "0.1.0",
+    "revision": "81e147342f68acf1ae6b0da7f42c109373ff02d4",
+    "sha256": "1a6205767b2c84678c65f8e24660907538a22aa0a364566fe89aebf7cdcd72b1",
+    "preview": "65b32c76451ef4404c1409e72e1d9e9831bfdc2e9bee62b1ef70d573aa0fc41c"
+  },
+  {
+    "name": "CupLattice",
+    "version": "0.1.0",
+    "revision": "a23ad34a19a44086186f5b20ebf60e283488d008",
+    "sha256": "e93e41ede4b41db64545d9314b531a48ee484afed029dabd70fec4b4076cb23b",
+    "preview": "99d91f763d9487aadfc7f44e6c61993854a0bfbb44aa8e2883a773bff7e86d3a"
+  },
+  {
+    "name": "BandDuet",
+    "version": "0.1.0",
+    "revision": "7ed4b00aada3dc081f8fce3725397e7ff8db65e7",
+    "sha256": "184b01e317a275e9f010e4505e0c87785a9cc3bdfc6dce865ecbd509d6acdb44",
+    "preview": "59272b6d1e26996ce3e5edf337eea9b10bbf1a0991bc934c7a8c78f0b8891543"
+  },
+  {
     "name": "ShoalCrank",
     "version": "0.1.0",
     "revision": "fc6a797e860138e8d2f190982fb4817b9fa79aa9",

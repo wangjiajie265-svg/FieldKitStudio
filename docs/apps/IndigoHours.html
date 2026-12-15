@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>IndigoHours · 蓝晒花时</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --blue: #113d68;
+  --line: #cbc5ac;
+  --paper: #f7f2e2;
+  --ochre: #aa752b;
+  --kai: "STKaiti", "KaiTi", "Songti SC", serif;
+}
+body {
+  margin: 0;
+  color: var(--blue);
+  font:
+    15px "Microsoft YaHei",
+    sans-serif;
+  background:
+    radial-gradient(#9b916a16 0.8px, transparent 0.9px) 0 0/5px 5px,
+    linear-gradient(155deg, #faf6eb, #ede7d4);
+  min-height: 100vh;
+}
+main {
+  width: min(1120px, 93%);
+  margin: auto;
+}
+header,
+nav,
+.spread,
+.nails,
+.tools,
+.serial,
+.print div,
+.result,
+#done,
+footer {
+  display: flex;
+  align-items: center;
+}
+header {
+  height: 90px;
+  border-bottom: 1px solid var(--line);
+  gap: 9px;
+}
+.logo {
+  width: 45px;
+}
+.wordmark {
+  font: 700 34px var(--kai);
+  letter-spacing: 3px;
+}
+.wordmark em {
+  font:
+    italic 21px Georgia,
+    serif;
+  letter-spacing: 0;
+  margin-left: 5px;
+}
+nav {
+  margin-left: auto;
+  gap: 8px;
+}
+button {
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  padding: 9px 14px;
+  border-radius: 5px;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+button:hover {
+  color: #8a5b22;
+  background: #ddc89235;
+}
+button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+.book {
+  border-color: #758896;
+  font-weight: 600;
+}
+.book span {
+  font:
+    15px Georgia,
+    serif;
+}
+.spread {
+  justify-content: space-between;
+  padding: 27px 0 20px;
+  gap: 46px;
+}
+#desk {
+  width: 60%;
+  position: relative;
+  background:
+    radial-gradient(#ffffff08 1px, transparent 1px) center/4px 4px,
+    radial-gradient(ellipse, #22496c, #102e4d 85%);
+  border: 6px solid #16314b;
+  color: #ede2c6;
+  padding: 16px 25px 14px;
+  border-radius: 15px;
+  box-shadow:
+    inset 0 0 0 1px #ab9b74,
+    0 6px 0 #102a41,
+    0 12px 30px #56391029;
+}
+.nails {
+  justify-content: space-between;
+  margin: 0 -7px;
+}
+.nails b {
+  font:
+    12px Georgia,
+    serif;
+  color: #d0bc8b;
+  letter-spacing: 3px;
+}
+.nails i {
+  font: 16px/18px Georgia;
+  text-align: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 100%;
+  background: radial-gradient(circle at 30% 35%, #ead4a5, #a08243);
+  color: #725125;
+  box-shadow: 1px 2px 4px #0005;
+  transform: rotate(25deg);
+}
+.face {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  margin: 0 auto;
+  isolation: isolate;
+}
+#live {
+  position: absolute;
+  inset: 11%;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #d0b174,
+    0 0 0 8px #122740,
+    0 0 23px #0005;
+}
+#marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#hours button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  width: 7.2%;
+  height: 7.2%;
+  padding: 0;
+  font:
+    clamp(16px, 2vw, 24px) Georgia,
+    serif;
+  border: 1px solid #ae996b;
+  border-radius: 50%;
+  background: #163856;
+  color: #f8eccb;
+}
+#hours button:hover,
+#hours button:focus-visible {
+  background: #335e76;
+  outline: 2px solid #e8c687;
+}
+#hours [aria-pressed="true"],
+#hours [aria-pressed="true"]:hover {
+  color: #1e3449;
+  background: linear-gradient(150deg, #fff2b9, #dfb067);
+  box-shadow:
+    0 0 12px #ffd57044,
+    0 3px 5px #0a2238;
+  font-weight: bold;
+}
+#hours .suggested {
+  outline: 2px dashed #fff;
+  outline-offset: 4px;
+}
+.won #live {
+  animation: glow 1.5s ease-out;
+}
+@keyframes glow {
+  0% {
+    filter: brightness(1.8);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+.tip {
+  text-align: center;
+  font-size: 14px;
+  min-height: 21px;
+  color: #f0dcae;
+  letter-spacing: 1px;
+  margin: 1px 0 14px;
+}
+.tools {
+  gap: 9px;
+  justify-content: center;
+}
+.tools button {
+  border-color: #77899a;
+  padding: 9px 18px;
+  font-size: 14px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.tools button:hover,
+.tools [aria-pressed="true"] {
+  color: #ffdf99;
+  border-color: #ead19e;
+}
+#hint {
+  color: #f3d08a;
+}
+article {
+  flex: 1;
+  padding: 0 10px;
+  min-width: 0;
+}
+.serial {
+  gap: 16px;
+  color: #8d622d;
+  font:
+    12px Georgia,
+    serif;
+  letter-spacing: 1.7px;
+}
+.serial i {
+  height: 1px;
+  flex: 1;
+  background: #c9af80;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font: normal 43px var(--kai);
+  letter-spacing: 5px;
+  margin: 15px 0 28px;
+}
+.print {
+  position: relative;
+  width: 94%;
+  background: #fdfbf1;
+  box-shadow:
+    1px 3px 6px #2d211426,
+    4px 13px 20px #46330813;
+  transform: rotate(2deg);
+  padding: 14px 14px 0;
+  margin: auto;
+}
+#goal {
+  display: block;
+  width: 100%;
+}
+.print div {
+  padding: 12px 0;
+  gap: 5px;
+  font:
+    16px Georgia,
+    serif;
+}
+.print span {
+  margin-left: auto;
+  font: 19px var(--kai);
+  letter-spacing: 2px;
+}
+.print .tape {
+  display: block;
+  padding: 0;
+  position: absolute;
+  width: 35%;
+  height: 35px;
+  top: -18px;
+  left: 34%;
+  transform: rotate(-6deg);
+  background: repeating-linear-gradient(91deg, #d7bd7530 0 2px, transparent 2px 5px), #e4ce99ac;
+  border-inline: 2px dashed #e9d6a0aa;
+}
+#caption {
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 4px;
+  margin: 24px 0;
+  color: #755a34;
+}
+.result {
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 600;
+}
+#meter {
+  height: 5px;
+  border-radius: 3px;
+  background: #d9d3bc;
+  margin-top: 12px;
+  overflow: hidden;
+}
+#meter i {
+  display: block;
+  height: 100%;
+  background: #be8a39;
+  transition: width 0.4s;
+}
+#task {
+  margin-top: 17px;
+  line-height: 1.8;
+  color: #44576a;
+  min-height: 54px;
+}
+#done {
+  margin-top: 20px;
+  justify-content: space-between;
+}
+#done button,
+#pages button {
+  border-color: var(--line);
+}
+#next {
+  background: var(--blue);
+  color: white;
+}
+[hidden] {
+  display: none !important;
+}
+footer {
+  justify-content: center;
+  gap: 16px;
+  padding: 20px 0 25px;
+  color: #88744a;
+  font:
+    12px Georgia,
+    serif;
+  letter-spacing: 2px;
+}
+dialog {
+  background: var(--paper);
+  border: none;
+  color: var(--blue);
+  width: min(94vw, 540px);
+  border-radius: 9px;
+  padding: 27px;
+}
+dialog::backdrop {
+  background: #051b34ae;
+  backdrop-filter: blur(5px);
+}
+dialog form {
+  float: right;
+}
+dialog h2 {
+  font: 28px var(--kai);
+}
+dialog p {
+  line-height: 1.8;
+  margin-top: 16px;
+  font-size: 14px;
+}
+#pages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 14px;
+}
+#pages button {
+  text-align: left;
+  font: 18px var(--kai);
+  padding: 12px 8px;
+}
+#pages span {
+  font:
+    14px Georgia,
+    serif;
+  color: var(--ochre);
+  margin-right: 10px;
+}
+#pages .finished {
+  background: #e1e7d9;
+}
+#pages b {
+  float: right;
+  color: #94631a;
+}
+@media (max-width: 1020px) {
+  .spread {
+    gap: 26px;
+  }
+  #desk {
+    padding: 15px 17px 18px;
+    width: 57%;
+  }
+  article {
+    padding: 0;
+  }
+  .tools button {
+    padding: 8px 12px;
+  }
+  h1 {
+    font-size: 36px;
+  }
+  .print span {
+    font-size: 16px;
+  }
+}
+@media (max-width: 800px) {
+  .spread {
+    gap: 20px;
+  }
+  #desk {
+    width: 55%;
+    padding: 13px 10px;
+  }
+  .wordmark em {
+    display: none;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .tools button {
+    padding: 8px 9px;
+    font-size: 13px;
+  }
+  .tip {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .serial {
+    font-size: 10px;
+  }
+  .nails {
+    margin: 0 4px;
+  }
+  #caption {
+    margin: 20px 0 10px;
+  }
+  #task {
+    font-size: 13px;
+  }
+  .result {
+    font-size: 14px;
+  }
+  .print div {
+    font-size: 14px;
+  }
+  .print span {
+    font-size: 14px;
+  }
+  .print {
+    padding: 9px 9px 0;
+  }
+  .print .tape {
+    height: 24px;
+    top: -12px;
+  }
+}
+@media (max-width: 680px) {
+  header {
+    height: auto;
+    padding: 10px 0;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  header .logo {
+    width: 30px;
+  }
+  .wordmark {
+    font-size: 25px;
+    letter-spacing: 1px;
+  }
+  nav {
+    gap: 2px;
+  }
+  nav button {
+    padding: 6px 7px;
+    font-size: 12px;
+  }
+  .book span {
+    font-size: 12px;
+  }
+  .spread {
+    flex-direction: column;
+    gap: 23px;
+    padding: 14px 0;
+  }
+  #desk {
+    width: 100%;
+    padding: 11px 7px 15px;
+  }
+  .face {
+    max-width: 445px;
+  }
+  #hours button {
+    width: 8.3%;
+    height: 8.3%;
+    font-size: 17px;
+  }
+  .nails b {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  .tip {
+    margin: 6px 0 9px;
+  }
+  .tools button {
+    padding: 7px 12px;
+  }
+  article {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1.23fr;
+    gap: 6px 14px;
+    align-items: center;
+  }
+  .print {
+    grid-area: 1/1/6/2;
+    width: 100%;
+    padding: 6px 6px 0;
+    transform: rotate(-2deg);
+  }
+  .print div {
+    font-size: 10px;
+    padding: 6px 0;
+  }
+  .print span {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .print .tape {
+    height: 15px;
+    top: -8px;
+  }
+  #caption {
+    display: none;
+  }
+  .serial {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    gap: 4px;
+  }
+  h1 {
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin: 2px 0 3px;
+  }
+  .result {
+    font-size: 12px;
+  }
+  #meter {
+    margin-top: 1px;
+  }
+  #task {
+    font-size: 12px;
+    margin-top: 4px;
+    line-height: 1.6;
+  }
+  #done {
+    margin-top: 6px;
+    gap: 3px;
+  }
+  #done button {
+    font-size: 12px;
+    padding: 7px 5px;
+  }
+  footer {
+    font-size: 9px;
+    letter-spacing: 1px;
+    gap: 7px;
+  }
+  #pages button {
+    font-size: 14px;
+  }
+  dialog {
+    padding: 17px;
+  }
+}
+@media (max-width: 380px) {
+  nav button {
+    font-size: 11px;
+    padding: 5px 4px;
+  }
+  .wordmark {
+    font-size: 20px;
+  }
+  .tools button {
+    padding: 6px 8px;
+  }
+  .serial {
+    font-size: 8px;
+  }
+  #hours button {
+    font-size: 14px;
+  }
+  .print span {
+    font-size: 10px;
+  }
+  #pages button {
+    font-size: 13px;
+  }
+  .result {
+    font-size: 11px;
+  }
+  #done {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+#custom {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 14px;
+}
+#custom button,
+#custom input,
+#try {
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+#custom input {
+  min-width: 0;
+  flex: 1;
+  font:
+    15px Consolas,
+    monospace;
+}
+#invalid {
+  color: #9c2f28;
+}
+#invalid:empty {
+  display: none;
+}
+#delivery {
+  display: block;
+  padding: 23px;
+  text-align: center;
+  font: 600 36px Georgia;
+  color: var(--blue);
+  user-select: all;
+}
+#try {
+  display: block;
+  margin: auto;
+}
+@media (max-width: 380px) {
+  #custom button,
+  #custom input {
+    font-size: 12px;
+    padding: 7px 5px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg class="logo" viewBox="0 0 60 70" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 66Q36 40 32 15M27 47Q33 23 51 17M26 52L11 31" />
+            <circle cx="29" cy="30" r="26" stroke-dasharray="1 4" />
+          </g>
+          <g fill="currentColor">
+            <path
+              d="M28 47Q26 16 6 11Q6 35 28 47M32 27Q22 8 35 0Q40 16 32 27M33 39Q40 20 55 27Q48 38 33 39M27 52Q40 35 50 45Q37 56 27 52"
+            />
+            <circle cx="51" cy="16" r="5" />
+          </g>
+        </svg>
+        <div class="wordmark">蓝晒花时 <em>Indigo Hours</em></div>
+        <nav>
+          <button id="audio">♪　琴声关</button><button id="rules">玩法</button
+          ><button class="book" id="album">图鉴　<span id="score"></span></button>
+        </nav>
+      </header>
+      <div class="spread">
+        <section id="desk">
+          <div class="nails"><i>+</i><b>EXPOSURE CLOCK</b><i>+</i></div>
+          <div class="face" id="dial">
+            <canvas id="live" width="640" height="640" aria-label="当前蓝晒图案"></canvas>
+            <svg id="marks" viewBox="0 0 600 600" aria-hidden="true"></svg>
+            <div id="hours"></div>
+          </div>
+          <div class="tip" id="status" role="status"></div>
+          <div class="tools">
+            <button id="back">↶ 撤销</button><button id="reset">重晒</button
+            ><button id="diff" aria-pressed="false">看差异</button><button id="hint">✧ 提示</button>
+          </div>
+        </section>
+        <article>
+          <div class="serial"><span id="no"></span><i></i><span>BOTANICAL STUDY</span></div>
+          <h1 id="title"></h1>
+          <div class="print">
+            <div class="tape"></div>
+            <canvas id="goal" width="640" height="640" aria-label="目标蓝晒图案"></canvas>
+            <div><i>Fig.</i> <b id="fig"></b><span id="specimen"></span></div>
+          </div>
+          <div id="caption">目标底片</div>
+          <div class="result"><span id="progress"></span><span id="match"></span></div>
+          <div id="meter"><i></i></div>
+          <p id="task"></p>
+          <div id="done" hidden>
+            <button id="save">收藏明信片 ↓</button><button id="next">下一页 →</button>
+          </div>
+        </article>
+      </div>
+      <footer>THE SUN PRINT COLLECTION<span>•</span>卷 一　/　光影植物志</footer>
+      <dialog id="manual">
+        <form method="dialog"><button>关闭 ×</button></form>
+        <h2>从时钟里采一束花</h2>
+        <p>
+          点钟盘上的数字，晒下这个时刻的植物影子。再点一次可以取走。每种植物都会随钟点转动，金色是尚未晒下的预览。
+        </p>
+        <p>
+          试着用指定的次数拼出目标底片。不同植株在同一个时刻重叠只计一层，跨时刻叠加会更亮。选择的先后顺序不影响结果。
+        </p>
+        <p>
+          点击「看差异」，黄色表示缺少的影子，珊瑚色表示多出的影子。提示会指出一个该放入或取走的钟点。通关后可以保存明信片。
+        </p>
+        <p>
+          键盘方向键移动，回车键选择。进度保存在当前浏览器，若本地存储不可用则只在本次打开期间保留。游戏采用艺术化叠色规则。
+        </p>
+      </dialog>
+      <dialog id="shelf">
+        <form method="dialog"><button>关闭 ×</button></form>
+        <h2>光影植物志</h2>
+        <p>选一页蓝晒作品，完成后会留下印记。</p>
+        <div id="custom">
+          <button id="compose">自制谜题</button
+          ><input id="code" maxlength="8" aria-label="谜题短码" placeholder="IH-XXXXX" /><button id="enter">
+            打开短码
+          </button>
+        </div>
+        <p id="invalid" role="alert"></p>
+        <div id="pages"></div>
+      </dialog>
+      <dialog id="share">
+        <form method="dialog"><button>关闭 ×</button></form>
+        <h2>送出一页花影</h2>
+        <p>把短码交给朋友，对方在图鉴里输入就可以玩。</p>
+        <strong id="delivery"></strong><button id="try">自己试解</button>
+      </dialog>
+    </main>
+    <script>
+      "use strict";
+const Indigo = (() => {
+  const levels = [
+    [
+      "蕨影初生",
+      [
+        ["fern", 1, 0, 1],
+        ["ginkgo", -1, 4, 0.74],
+      ],
+      [1, 5, 8],
+      [1, 5],
+    ],
+    [
+      "麦芒与星",
+      [
+        ["wheat", 1, 1, 0.98],
+        ["cosmos", 2, 9, 0.81],
+      ],
+      [0, 3],
+      [],
+    ],
+    [
+      "三月风",
+      [
+        ["spray", -1, 4, 0.97],
+        ["fern", 1, 7, 0.72],
+      ],
+      [2, 6, 11],
+      [6],
+    ],
+    [
+      "夜航",
+      [
+        ["ginkgo", 1, 0, 0.93],
+        ["cosmos", -2, 5, 0.89],
+      ],
+      [1, 5, 9],
+      [],
+    ],
+    [
+      "双生叶",
+      [
+        ["fern", 1, 1, 0.94],
+        ["fern", -1, 6, 0.83],
+      ],
+      [0, 4, 10],
+      [],
+    ],
+    [
+      "小满",
+      [
+        ["wheat", 2, 0, 0.95],
+        ["wheat", -1, 2, 1],
+        ["spray", 1, 4, 0.64],
+      ],
+      [1, 6, 8],
+      [],
+    ],
+    [
+      "薄荷雨",
+      [
+        ["spray", -1, 4, 0.94],
+        ["ginkgo", 3, 5, 0.8],
+        ["cosmos", 2, 1, 0.67],
+      ],
+      [2, 4, 5, 9],
+      [2],
+    ],
+    [
+      "麦田钟声",
+      [
+        ["fern", 1, 6, 0.77],
+        ["wheat", -2, 10, 0.98],
+      ],
+      [3, 4, 7, 11],
+      [],
+    ],
+    [
+      "日落以前",
+      [
+        ["cosmos", 1, 1, 1],
+        ["cosmos", -1, 8, 0.74],
+      ],
+      [0, 1, 5, 8],
+      [],
+    ],
+    [
+      "星穹",
+      [
+        ["spray", 3, 5, 0.99],
+        ["wheat", 2, 2, 1],
+        ["fern", -1, 4, 0.78],
+      ],
+      [2, 6, 7, 10],
+      [],
+    ],
+    [
+      "海风信笺",
+      [
+        ["ginkgo", 2, 0, 0.94],
+        ["ginkgo", -1, 3, 0.69],
+        ["wheat", -3, 2, 0.92],
+      ],
+      [0, 2, 5, 11],
+      [],
+    ],
+    [
+      "迟来的夏天",
+      [
+        ["cosmos", 1, 1, 0.96],
+        ["spray", -1, 6, 0.72],
+        ["wheat", 3, 10, 0.91],
+      ],
+      [1, 5, 7, 9],
+      [],
+    ],
+    [
+      "深林拾光",
+      [
+        ["fern", 2, 2, 1],
+        ["spray", -1, 3, 0.69],
+      ],
+      [1, 2, 4, 8, 9],
+      [4],
+    ],
+    [
+      "满月",
+      [
+        ["ginkgo", -2, 0, 0.91],
+        ["cosmos", 1, 2, 0.76],
+        ["wheat", -3, 0, 1],
+      ],
+      [0, 4, 5, 6, 9],
+      [],
+    ],
+    [
+      "十二封信",
+      [
+        ["wheat", -2, 5, 0.95],
+        ["cosmos", -3, 8, 0.67],
+        ["fern", 1, 7, 0.94],
+      ],
+      [2, 3, 8, 9, 11],
+      [],
+    ],
+    [
+      "花时长明",
+      [
+        ["fern", 2, 6, 0.98],
+        ["ginkgo", -3, 0, 0.74],
+        ["cosmos", 1, 1, 0.89],
+      ],
+      [0, 1, 5, 7, 10],
+      [],
+    ],
+  ];
+  const mask = (hours) => hours.reduce((m, i) => m | (1 << i), 0);
+  const bits = Array.from({ length: 4096 }, (_, x) => x.toString(2).replaceAll("0", "").length);
+  const list = (m) => Array.from({ length: 12 }, (_, i) => i).filter((i) => m & (1 << i));
+  function group(layers) {
+    if (layers.length !== 12 || layers.some((a) => a.length !== layers[0].length))
+      throw Error("Twelve equal masks required");
+    const freq = new Uint32Array(4096);
+    for (let k = 0; k < layers[0].length; k++) {
+      let code = 0;
+      for (let h = 0; h < 12; h++) if (layers[h][k]) code |= 1 << h;
+      freq[code]++;
+    }
+    return Array.from(freq, (n, code) => ({ n, code })).filter((x) => x.code && x.n);
+  }
+  function puzzle(groups, target) {
+    const size = bits[target];
+    function score(state) {
+      let mismatch = 0,
+        mass = 0;
+      for (const { n, code } of groups) {
+        const a = bits[code & state],
+          b = bits[code & target];
+        mismatch += n * Math.abs(a - b);
+        mass += n * (a + b);
+      }
+      const won = !mismatch && bits[state] === size;
+      return {
+        won,
+        mismatch,
+        percent: won ? 100 : Math.min(99, Math.floor(100 * (1 - mismatch / (mass || 1)))),
+      };
+    }
+    const solutions = [];
+    for (let i = 0; i < 4096; i++) if (bits[i] === size && score(i).won) solutions.push(i);
+    function hint(state) {
+      if (score(state).won) return null;
+      const near = solutions.reduce((a, b) => (bits[b ^ state] < bits[a ^ state] ? b : a));
+      const erase = state & (4095 ^ near);
+      const next = list(erase || near & (4095 ^ state));
+      return { hour: next[0], remove: !!erase };
+    }
+    return { size, score, solutions, hint };
+  }
+  function toggle(state, h, limit) {
+    if (!Number.isInteger(h) || h < 0 || h > 11) return state;
+    const next = state ^ (1 << h);
+    return bits[next] > limit ? state : next;
+  }
+  return { levels, mask, bits, list, group, puzzle, toggle };
+})();
+if (typeof module !== "undefined") module.exports = Indigo;
+
+const Challenge = (() => {
+  function encode(i, m) {
+    if (
+      !Number.isInteger(i) ||
+      i < 0 ||
+      i > 15 ||
+      !Number.isInteger(m) ||
+      m < 1 ||
+      m >= 4096 ||
+      Indigo.bits[m] < 2 ||
+      Indigo.bits[m] > 5
+    )
+      throw Error("请选 2 至 5 个时刻");
+    const n = i * 4096 + m;
+    return (
+      "IH-" + ((n * 31 + ((n * 173 + 81) % 31)) ^ 0x168352).toString(36).toUpperCase().padStart(5, "0")
+    );
+  }
+  function decode(code) {
+    const text = code.trim().toUpperCase();
+    if (!/^IH-[0-9A-Z]{5}$/.test(text)) throw Error("短码格式不正确");
+    const raw = parseInt(text.slice(3), 36) ^ 0x168352,
+      n = Math.floor(raw / 31),
+      i = n >> 12,
+      m = n & 4095;
+    if (encode(i, m) !== text) throw Error("请检查短码");
+    return { i, m };
+  }
+  return { encode, decode };
+})();
+if (typeof module !== "undefined") module.exports.Challenge = Challenge;
+
+    </script>
+    <script>
+      "use strict";
+const Press = (() => {
+  const pi = Math.PI,
+    tau = 2 * pi;
+  function plant(ctx, name) {
+    function line(x, y, u, v, w = 1) {
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(u, v);
+      ctx.stroke();
+    }
+    function local(x, y, a, fn) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      fn();
+      ctx.restore();
+    }
+    function dot(x, y, r) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, tau);
+      ctx.fill();
+    }
+    function leaf(x, y, a, len, r) {
+      local(x, y, a, () => {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-r * 0.96, -len * 0.21, -r, -len * 0.5, 0, -len);
+        ctx.bezierCurveTo(r * 0.53, -len * 0.69, r * 1.29, -len * 0.22, 0, 0);
+        if (r > 7) {
+          ctx.moveTo(0, -2);
+          ctx.quadraticCurveTo(-1.15, -len * 0.43, 0, -len * 0.83);
+          ctx.quadraticCurveTo(1.15, -len * 0.35, 0, -2);
+        }
+        ctx.fill("evenodd");
+      });
+    }
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (name === "fern") {
+      let prev = [0, 0];
+      for (let i = 1; i <= 32; i++) {
+        const f = i / 33,
+          x = 16 * Math.sin(4 * f) - 9 * f,
+          y = -i * 6.25;
+        line(...prev, x, y, 3.3 - 2 * f);
+        prev = [x, y];
+        if (i < 4) continue;
+        const side = i % 2 ? 1 : -1,
+          len = 9 + 53 * Math.sin((f - 0.03) * pi) ** 0.88;
+        const a = side * (1.3 - 0.55 * f) - 0.14;
+        local(x, y, a, () => {
+          leaf(0, 0, 0, len, 4);
+          for (let k = 0; k < 8; k++) {
+            const v = k / 9;
+            leaf(0, -len * v, k % 2 ? 0.56 : -0.56, len * (0.43 - 0.31 * v), 2.7 + len * 0.02);
+          }
+        });
+      }
+      leaf(...prev, -0.2, 19, 4);
+    }
+    if (name === "ginkgo") {
+      const fan = (x, y, a, r) =>
+        local(x, y, a, () => {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          for (let i = 0; i <= 100; i++) {
+            const t = i / 100,
+              ang = -1 + 2 * t,
+              dist =
+                r *
+                (1 -
+                  0.23 * Math.exp(-Math.abs(t - 0.55) * 52) -
+                  0.03 * Math.cos(95 * t) +
+                  0.018 * Math.sin(137 * t));
+            ctx.lineTo(Math.sin(ang) * dist, -Math.cos(ang) * dist);
+          }
+          ctx.closePath();
+          for (let i = -9; i <= 9; i++) {
+            const a = i * 0.097,
+              dist = r * (i % 3 === 0 ? 0.79 : 0.94);
+            ctx.moveTo(0, -1);
+            ctx.lineTo(Math.sin(a - 0.009) * dist, -Math.cos(a - 0.009) * dist);
+            ctx.lineTo(Math.sin(a + 0.009) * dist, -Math.cos(a + 0.009) * dist);
+            ctx.closePath();
+          }
+          ctx.fill("evenodd");
+        });
+      line(0, 0, 6, -163, 2.8);
+      fan(6, -158, 0.06, 61);
+      line(1, -54, -43, -106, 2);
+      fan(-43, -106, -0.85, 49);
+      line(3, -76, 48, -120, 1.9);
+      fan(48, -120, 0.83, 46);
+    }
+    if (name === "wheat") {
+      line(0, 0, 3, -193, 2.6);
+      for (let i = 0; i < 18; i++) {
+        const side = i % 2 ? 1 : -1,
+          y = -78 - i * 6.2;
+        leaf(2, y, side * 0.49, 25, 6);
+        line(2 + side * 10, y - 18, 2 + side * 17, y - 40, 0.9);
+      }
+      leaf(3, -180, 0.03, 29, 7);
+      line(3, -200, 3, -225, 0.9);
+      ctx.beginPath();
+      ctx.moveTo(0, -33);
+      ctx.quadraticCurveTo(-44, -62, -32, -125);
+      ctx.quadraticCurveTo(-26, -75, 0, -33);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, -60);
+      ctx.quadraticCurveTo(36, -117, 46, -114);
+      ctx.quadraticCurveTo(17, -100, 0, -60);
+      ctx.fill();
+    }
+    if (name === "cosmos") {
+      line(0, 0, -4, -145, 2.6);
+      for (let i = 0; i < 12; i++) leaf(-4, -145, (i * tau) / 12, 57 + Math.sin(8 * i) * 6, 16);
+      dot(-4, -145, 9);
+      for (let j = 0; j < 21; j++) dot(-4 + Math.cos(j * 2.4) * 12, -145 + Math.sin(j * 2.4) * 12, 1.5);
+      for (const k of [-1, 1])
+        local(-1, -44 + k * 12, k * 0.87, () => {
+          line(0, 0, 0, -61, 2.2);
+          for (let j = 0; j < 7; j++) leaf(0, -8 * j, j % 2 ? 0.8 : -0.8, 20 - j, 5.1);
+          leaf(0, -50, 0, 23, 6);
+        });
+    }
+    if (name === "spray") {
+      line(0, 0, 0, -155, 2.4);
+      for (let k = 0; k < 5; k++) {
+        const a = [0, -0.58, 0.68, -1, 0.94][k],
+          y = [-100, -67, -84, -42, -36][k];
+        local(0, y, a, () => {
+          const len = 82 - k * 8;
+          line(0, 0, 0, -len, 1.8);
+          for (let j = 0; j < 13; j++) {
+            const theta = -1 + j / 6;
+            const dx = (23 + 5 * Math.sin(71 * j)) * Math.sin(theta),
+              dy = -len - (26 + 4 * Math.cos(5 * j)) * Math.cos(theta);
+            line(0, -len, dx, dy, 0.9);
+            for (let i = 0; i < 6; i++)
+              dot(dx + 3.7 * Math.cos(i * 1.06), dy + 3.7 * Math.sin(i * 1.06), 1.85);
+          }
+          leaf(0, -len * 0.43, -0.46, 28, 5.3);
+        });
+      }
+    }
+  }
+  function plate(parts, h, n) {
+    const c = document.createElement("canvas");
+    c.width = c.height = n;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.translate(n / 2, n / 2);
+    g.scale(n / 470, n / 470);
+    for (const [name, gear, offset, len] of parts) {
+      g.save();
+      g.rotate(((gear * h + offset) * pi) / 6);
+      g.scale(len, len);
+      plant(g, name);
+      g.restore();
+    }
+    const data = g.getImageData(0, 0, n, n).data,
+      mask = new Uint8Array(n * n);
+    for (let i = 0; i < mask.length; i++) mask[i] = data[4 * i + 3] >= 120 ? 1 : 0;
+    return mask;
+  }
+  // Cache the blue wash and paper fibres separately from the exposed silhouettes.
+  function paper(n, seed) {
+    let state = 32219 + seed * 33;
+    const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const pixels = new Uint8ClampedArray(4 * n * n);
+    for (let j = 0; j < n; j++)
+      for (let i = 0; i < n; i++) {
+        const x = i / n,
+          y = j / n,
+          offset = (j * n + i) * 4;
+        const edge = Math.min(x, 1 - x, y, 1 - y);
+        const f = (random() - 0.5) * 22 + (random() - 0.5) * 15;
+        const wash =
+          Math.sin(x * 9 + y * 7) * 4 +
+          Math.cos(y * 19 + x * 12) * 3 +
+          Math.sin(5 * x - 4 * y) * 9 +
+          Math.sin(134 * x + Math.sin(32 * y)) * 1.5;
+        const tide = Math.max(0, 1 - edge * 19) * 29;
+        const fade = edge < 0.007 + 0.002 * Math.cos(94 * x + 73 * y) + random() ** 5 * 0.01;
+        pixels.set(
+          fade
+            ? [246 + f, 241 + f, 221 + f, 255]
+            : [
+                15 + f * 0.56 + wash * 0.4 + tide,
+                54 + f * 0.83 + wash + tide,
+                111 + wash * 1.3 + f + tide,
+                255,
+              ],
+          offset,
+        );
+      }
+    for (let k = 0; k < n * 1.9; k++) {
+      const a = 4 * Math.floor(random() * n * n),
+        t = 30 + random() * 110;
+      for (let q = 0; q < 3; q++) pixels[a + q] += t;
+    }
+    return pixels;
+  }
+  function prepare(parts, seed, n = 640) {
+    const masks = Array.from({ length: 12 }, (_, i) => plate(parts, i, n)),
+      base = paper(n, seed);
+    return { n, masks, base };
+  }
+  function print(g, board, state, count, preview = -1, compare = null) {
+    const { n, base, masks } = board,
+      screen = g.createImageData(n, n),
+      dst = screen.data;
+    const hours = Indigo.list(state),
+      target = compare === null ? null : Indigo.list(compare);
+    const a = hours.map((i) => masks[i]),
+      b = target?.map((i) => masks[i]);
+    for (let k = 0; k < n * n; k++) {
+      let m = 0;
+      for (const src of a) m += src[k];
+      let truth = 0;
+      if (b) for (const src of b) truth += src[k];
+      const f = m === 0 ? 0 : count === 2 ? [0, 0.71, 1][m] : 0.56 + ((m - 1) * 0.44) / (count - 1);
+      const j = k * 4,
+        noise = base[j + 1] * 0.23 - 13;
+      dst[j] = base[j] * (1 - f) + (254 + noise) * f;
+      dst[j + 1] = base[j + 1] * (1 - f) + (249 + noise) * f;
+      dst[j + 2] = base[j + 2] * (1 - f) + (220 + noise) * f;
+      if (preview >= 0 && masks[preview][k]) {
+        dst[j] = 241 + noise;
+        dst[j + 1] = 182 + noise;
+        dst[j + 2] = 78 + noise;
+      }
+      if (b && m !== truth) {
+        dst[j] = 242;
+        dst[j + 1] = m > truth ? 116 : 201;
+        dst[j + 2] = m > truth ? 100 : 66;
+      }
+      dst[j + 3] = 255;
+    }
+    g.putImageData(screen, 0, 0);
+  }
+  return { prepare, print };
+})();
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  G = Indigo,
+  ctx = (id) => $(id).getContext("2d");
+const types = { wheat: "麦穗", fern: "蕨叶", cosmos: "秋英", spray: "繁星", ginkgo: "银杏" };
+const numeral = (i) => String(i + 1).padStart(2, "0");
+let current = 0,
+  board,
+  target,
+  state,
+  puzzle,
+  done = false,
+  historyList = [],
+  diff = false,
+  hover = -1,
+  tip = null,
+  audio = null,
+  sounds = false;
+let custom = null,
+  editing = false;
+let collected = 0;
+try {
+  collected = Number(localStorage.getItem("IndigoHours-v1")) & 65535;
+} catch {}
+const display = (h) => (h === 0 ? 12 : h);
+function chime(h) {
+  if (!sounds) return;
+  try {
+    audio ||= new AudioContext();
+    audio.resume().catch(() => {});
+    const t = audio.currentTime;
+    for (const k of [1, 2, 3]) {
+      const tone = audio.createOscillator(),
+        gain = audio.createGain();
+      tone.frequency.value = k * 220 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26][h] / 12);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.085 / k, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.45 / k);
+      tone.connect(gain);
+      gain.connect(audio.destination);
+      tone.start(t);
+      tone.stop(t + 1.6);
+    }
+  } catch {
+    sounds = false;
+    $("audio").textContent = "声音不可用";
+  }
+}
+function drawHours() {
+  $("marks").innerHTML =
+    `<circle cx="300" cy="300" r="246" stroke="#eedfae" fill="none" opacity=".9"/><circle cx="300" cy="300" r="285" fill="none" stroke="#e7d492" opacity=".4"/>` +
+    Array.from(
+      { length: 120 },
+      (_, i) =>
+        `<path transform="rotate(${i * 3} 300 300)" d="M300 54v${i % 5 === 0 ? 12 : 6}" stroke="#f7edc8" stroke-opacity="${i % 5 === 0 ? 0.98 : 0.55}" stroke-width="${i % 5 === 0 ? 1.8 : 1}"/>`,
+    ).join("");
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6,
+      b = document.createElement("button");
+    b.id = "hr" + i;
+    b.textContent = display(i);
+    b.style.left = 50 + 44.6 * Math.sin(a) + "%";
+    b.style.top = 50 - 44.6 * Math.cos(a) + "%";
+    b.setAttribute("aria-label", display(i) + " 点");
+    b.onclick = () => pick(i);
+    b.onpointerenter = (e) => {
+      if (e.pointerType === "mouse") {
+        hover = i;
+        paint();
+      }
+    };
+    b.onpointerleave = () => {
+      hover = -1;
+      paint();
+    };
+    b.onfocus = () => {
+      if (b.matches(":focus-visible")) {
+        hover = i;
+        paint();
+      }
+    };
+    b.onblur = () => {
+      hover = -1;
+      paint();
+    };
+    b.onkeydown = (e) => {
+      const delta = { ArrowLeft: 11, ArrowRight: 1, ArrowUp: 11, ArrowDown: 1 }[e.key];
+      if (delta) {
+        e.preventDefault();
+        $("hr" + ((i + delta) % 12)).focus();
+      }
+    };
+    $("hours").append(b);
+  }
+}
+function load(index, special = null) {
+  custom = special;
+  editing = special === "edit";
+  current = index;
+  const [title, parts, goal, start] = G.levels[index];
+  board = Press.prepare(parts, index);
+  target = typeof custom === "number" ? custom : G.mask(goal);
+  state = custom ? 0 : G.mask(start);
+  puzzle = G.puzzle(G.group(board.masks), target);
+  historyList = [];
+  hover = -1;
+  tip = null;
+  diff = false;
+  $("title").textContent = editing ? "自由蓝晒" : custom ? "花影来信" : title;
+  $("specimen").textContent = [...new Set(parts.map(([n]) => types[n]))].join(" · ");
+  $("fig").textContent = numeral(index);
+  $("no").textContent = `${numeral(index)}　/　16`;
+  Press.print(ctx("goal"), board, target, puzzle.size);
+  $("caption").textContent = editing ? "原版底片参考" : "目标底片";
+  $("next").textContent = editing
+    ? "生成短码"
+    : custom
+      ? "回到图鉴"
+      : index === 15
+        ? "回到图鉴 →"
+        : "下一页 →";
+  update();
+}
+function paint() {
+  const pending = hover !== -1 && !(state & (1 << hover)) && !done && !diff;
+  Press.print(
+    ctx("live"),
+    board,
+    state,
+    editing ? Math.max(2, G.bits[state]) : puzzle.size,
+    pending ? hover : -1,
+    diff ? target : null,
+  );
+}
+function update() {
+  const { won, percent } = puzzle.score(state);
+  done = !editing && won;
+  if (done) {
+    diff = false;
+    tip = null;
+  }
+  if (done && !custom) {
+    collected |= 1 << current;
+    try {
+      localStorage.setItem("IndigoHours-v1", String(collected));
+    } catch {}
+    diff = false;
+    tip = null;
+  }
+  $("score").textContent =
+    String(collected.toString(2).replaceAll("0", "").length).padStart(2, "0") + "/16";
+  for (let i = 0; i < 12; i++) {
+    const b = $("hr" + i);
+    b.setAttribute("aria-pressed", String(!!(state & (1 << i))));
+    b.classList.toggle("suggested", i === tip?.hour);
+  }
+  $("status").textContent = editing
+    ? "自由选择 2 至 5 个钟点，生成一张自己的底片。"
+    : done && custom
+      ? "来信已解开。"
+      : done
+        ? "花影相合，已收入图鉴。"
+        : tip
+          ? `${tip.remove ? "取走" : "试试"} ${display(tip.hour)} 点的影子`
+          : diff
+            ? "金黄处缺少影子，珊瑚色处影子多了。"
+            : "点钟面选择时刻，再点一次可以取走。";
+  $("diff").setAttribute("aria-pressed", String(diff));
+  $("progress").textContent = `曝光 ${G.bits[state]} / ${puzzle.size} 次`;
+  $("match").textContent = "吻合度 " + percent + "%";
+  $("meter").firstElementChild.style.width = percent + "%";
+  $("task").textContent = editing
+    ? "以当前关卡的植物为素材。挑选时刻，随后生成短码。"
+    : !custom && current === 0 && G.bits[state] === 2 && state === 34
+      ? "已有两次曝光，再选一个时刻，让左边的蕨叶和银杏拼成目标底片。"
+      : "选出 " + puzzle.size + " 个不同的时刻，拼出目标底片。跨时刻重叠的地方会更亮。";
+  if (editing) {
+    $("progress").textContent = "已选 " + G.bits[state] + " 个时刻";
+    $("match").textContent = "自制谜题";
+    $("meter").firstElementChild.style.width = 20 * G.bits[state] + "%";
+  }
+  const canSave = done || (editing && G.bits[state] >= 2);
+  $("task").hidden = canSave;
+  $("done").hidden = !canSave;
+  $("hint").disabled = done || editing;
+  $("diff").disabled = done || editing;
+  $("back").disabled = !historyList.length;
+  $("dial").classList.toggle("won", done);
+  paint();
+}
+function pick(i) {
+  const next = G.toggle(state, i, editing ? 5 : puzzle.size);
+  if (next === state) {
+    $("status").textContent = "次数已满，请先取走一个选中的时刻。";
+    return;
+  }
+  historyList.push(state);
+  state = next;
+  hover = -1;
+  tip = null;
+  update();
+  chime(i);
+  if (done) {
+    for (const [j, h] of [4, 7, 9].entries()) setTimeout(() => chime(h), 150 * (j + 1));
+    $("next").focus({ preventScroll: true });
+  }
+}
+$("back").onclick = () => {
+  if (historyList.length) {
+    state = historyList.pop();
+    tip = null;
+    update();
+  }
+};
+$("reset").onclick = () => load(current, custom);
+$("hint").onclick = () => {
+  diff = false;
+  tip = puzzle.hint(state);
+  update();
+};
+$("diff").onclick = () => {
+  tip = null;
+  diff = !diff;
+  update();
+};
+$("next").onclick = () => {
+  if (editing) {
+    const r = G.puzzle(G.group(board.masks), state);
+    if (r.solutions.length !== 1) {
+      $("status").textContent = "这个图案有多种解，换一个时刻试试。";
+      return;
+    }
+    $("delivery").textContent = Challenge.encode(current, state);
+    $("share").showModal();
+  } else if (custom || current === 15) showShelf();
+  else load(current + 1);
+};
+$("compose").onclick = () => {
+  $("shelf").close();
+  load(current, "edit");
+};
+$("try").onclick = () => {
+  $("share").close();
+  load(current, state);
+};
+$("enter").onclick = () => {
+  try {
+    const { i, m } = Challenge.decode($("code").value);
+    $("shelf").close();
+    load(i, m);
+  } catch {
+    $("invalid").textContent = "无效短码，请检查后再试。";
+  }
+};
+$("code").onkeydown = (e) => {
+  if (e.key === "Enter") $("enter").click();
+};
+$("rules").onclick = () => $("manual").showModal();
+$("audio").onclick = () => {
+  sounds = !sounds;
+  $("audio").textContent = sounds ? "♪　琴声开" : "♪　琴声关";
+  chime(3);
+};
+function showShelf() {
+  $("invalid").textContent = "";
+  $("pages").innerHTML = G.levels
+    .map(
+      ([name], i) =>
+        `<button data-page="${i}" class="${collected & (1 << i) ? "finished" : ""}"><span>${numeral(i)}</span>${name}<b>${collected & (1 << i) ? "✿" : ""}</b></button>`,
+    )
+    .join("");
+  $("shelf").showModal();
+}
+$("album").onclick = showShelf;
+$("pages").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  $("shelf").close();
+  load(+b.dataset.page);
+};
+$("save").onclick = () => {
+  if (!done && !(editing && G.bits[state] >= 2)) return;
+  const card = document.createElement("canvas");
+  card.width = 1600;
+  card.height = 1900;
+  const g = card.getContext("2d");
+  g.fillStyle = "#f7f2e5";
+  g.fillRect(0, 0, 1600, 1900);
+  const tmp = document.createElement("canvas");
+  tmp.width = tmp.height = 1440;
+  Press.print(
+    tmp.getContext("2d"),
+    Press.prepare(G.levels[current][1], current, 1440),
+    state,
+    editing ? G.bits[state] : puzzle.size,
+  );
+  g.drawImage(tmp, 80, 80);
+  g.fillStyle = "#17395c";
+  g.textAlign = "center";
+  g.font = '82px "STKaiti",KaiTi,serif';
+  g.fillText(custom ? "花影来信" : G.levels[current][0], 800, 1660);
+  g.font = "italic 43px Georgia,serif";
+  g.fillText("Indigo Hours   ·   Fig. " + numeral(current), 800, 1755);
+  g.font = "28px Georgia,serif";
+  g.fillText(G.list(state).map(display).join("   /   "), 800, 1822);
+  card.toBlob((blob) => {
+    const a = document.createElement("a");
+    a.download = "IndigoHours-" + numeral(current) + ".png";
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }, "image/png");
+};
+drawHours();
+load(0);
+
+    </script>
+  </body>
+</html>

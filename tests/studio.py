@@ -42,12 +42,13 @@ with sync_playwright() as pw:
     page.locator("#matches p").wait_for()
     search.press("Escape")
     assert page.locator("#matches").is_hidden()
-    for keyword,project in [("手摇","ShoalCrank"),("竖版","ReelWeft"),("比色","LampSieve"),("扫描补拍","OrbitPatch"),("透明还原","MattePrism"),("报表","CountQuill"),("漂流邮局","SlipPost"),("跑分","BenchTandem"),("晨鸣","DawnRoster"),("投影","MuralDock"),("clock order","SkewAtlas"),("拼豆","BeadReserve"),("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
+    for keyword,project in [("缓存排程","PrefixFerry"),("蓝晒","IndigoHours"),("盲评","CupLattice"),("双模式 FIR","BandDuet"),("手摇","ShoalCrank"),("竖版","ReelWeft"),("比色","LampSieve"),("扫描补拍","OrbitPatch"),("透明还原","MattePrism"),("报表","CountQuill"),("漂流邮局","SlipPost"),("跑分","BenchTandem"),("晨鸣","DawnRoster"),("投影","MuralDock"),("clock order","SkewAtlas"),("拼豆","BeadReserve"),("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
         search.fill(keyword)
         page.locator("#matches a[href='#"+project+"']").wait_for()
         search.press("Enter")
         page.locator('#download[download="'+project+'.html"]').wait_for()
-    for name,ready in [("ShoalCrank","#bar01"),("ReelWeft","#marks [data-del='1']"),("LampSieve","#table [data-id='B1']"),("OrbitPatch","#shots button:first-child"),
+    for name,ready in [("PrefixFerry","#flow g[data-row='0']"),("IndigoHours","#hr8"),("CupLattice","#cards [data-card='A2']"),("BandDuet","#matrix .lane:first-child"),
+                       ("ShoalCrank","#bar01"),("ReelWeft","#marks [data-del='1']"),("LampSieve","#table [data-id='B1']"),("OrbitPatch","#shots button:first-child"),
                        ("MattePrism","#stats .row:first-child"),("CountQuill","#ticket"),("SlipPost","#sea"),("BenchTandem","#metric"),
                        ("DawnRoster","#plot .lane:first-of-type"),("MuralDock","#dims"),("SkewAtlas","#answer"),("BeadReserve","#suggest"),
                        ("SeekShelter","#band"),("FolioRoom","#arrivals"),("TineOrbit","#board"),("SillSky","#sky"),
