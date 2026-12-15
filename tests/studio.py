@@ -31,7 +31,18 @@ with sync_playwright() as pw:
         for lang in range(2):
             page.locator("#lang").click()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    for name,ready in [("MoireRail","#aInfo"),("WrapTreaty","#matrix button.active"),
+    search=page.locator("#search")
+    search.fill("没有这样的项目 867")
+    page.locator("#matches p").wait_for()
+    search.press("Escape")
+    assert page.locator("#matches").is_hidden()
+    for keyword,project in [("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
+        search.fill(keyword)
+        page.locator("#matches a[href='#"+project+"']").wait_for()
+        search.press("Enter")
+        page.locator('#download[download="'+project+'.html"]').wait_for()
+    for name,ready in [("CellTuck","#solution"),("TwinTreat","#moved"),("PhaseParcel","#regions .row.on"),("RiseLedger","#lower"),
+                       ("MoireRail","#aInfo"),("WrapTreaty","#matrix button.active"),
                        ("PlaidSpare","#length"),("ArcWitness","#diameter"),("TapLoom","#sure"),("HemAgain","#headline"),
                        ("HoldoutCut","#list .choice.selected"),("BarHinge","#pages .card.on"),("UmbraTile","#stl:enabled"),("SortStitch","#table table"),
                        ("RoomSlate","#waves:has(path)"),("AislePact","#trips .trip.active"),("FoldGap","#export:enabled"),("DriftSplice","#export:enabled"),

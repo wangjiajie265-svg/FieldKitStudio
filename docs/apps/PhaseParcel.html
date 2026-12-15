@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#e7e6e0" />
+    <title>PhaseParcel · 单声道补偿台</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #171d1f;
+  --soft: #59605e;
+  --body: #e6e5df;
+  --line: #c8c9c3;
+  --orange: #ff6937;
+  --mono: Consolas, Menlo, monospace;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.55 "Microsoft YaHei UI",
+    system-ui,
+    sans-serif;
+  background: linear-gradient(125deg, #efeee9, transparent), var(--body);
+  color: var(--ink);
+}
+main,
+header {
+  width: min(94%, 1350px);
+  margin: auto;
+}
+header,
+.brand,
+nav,
+.top,
+.strip,
+.transport,
+#sources,
+.line,
+.controls,
+.save,
+.options,
+footer,
+.level,
+.options label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  padding: 20px 0;
+}
+.brand {
+  font: 800 25px/1 system-ui;
+  letter-spacing: -1px;
+}
+.brand svg {
+  width: 39px;
+}
+em {
+  font: 500 14px/1.25 system-ui;
+  letter-spacing: 0.08em;
+  border-left: 1px solid #acafa9;
+  padding-left: 17px;
+  margin-left: 9px;
+  color: #4d5351;
+}
+button,
+select {
+  font:
+    600 13px/20px "Microsoft YaHei UI",
+    system-ui,
+    sans-serif;
+  color: inherit;
+  border: 1px solid #bfc0b9;
+  border-radius: 6px;
+  padding: 8px 13px;
+  cursor: pointer;
+  background: linear-gradient(#fffefa, #f1f1ed);
+  box-shadow: 0 2px 1px #33392d2a;
+}
+button:disabled {
+  opacity: 0.53;
+  cursor: default;
+}
+button:hover:enabled,
+select:hover {
+  border-color: #3c4a49;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #3276cd;
+  outline-offset: 3px;
+}
+button:active:enabled {
+  box-shadow: 0 0 0;
+  transform: translateY(1px);
+}
+button.black {
+  background: linear-gradient(#333a3d, #171d1e);
+  color: white;
+  border-color: #131817;
+}
+button.accent {
+  background: linear-gradient(#ff8353, #ff622b);
+  border-color: #d95c2d;
+  color: #271811;
+}
+#about,
+#close,
+#report {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.ruler {
+  height: 8px;
+  background: repeating-linear-gradient(90deg, #929793 0 1px, transparent 1px 8px);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font: 750 clamp(24px, 2.5vw, 34px) / 1.4 system-ui;
+  margin-top: 4px;
+  letter-spacing: -0.025em;
+}
+h2 {
+  font-size: 17px;
+}
+small,
+footer,
+.strip,
+#track,
+#head {
+  font: 12px/1.5 var(--mono);
+  color: var(--soft);
+  letter-spacing: 0.07em;
+}
+.top {
+  margin: 23px 0 19px;
+  align-items: end;
+}
+#track {
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #f6f6f280;
+  padding: 7px 12px;
+  border: 1px solid #c8c8c2;
+  border-radius: 5px;
+}
+#status {
+  color: #8c3f20;
+  margin: 8px 0;
+}
+#status:empty {
+  display: none;
+}
+section {
+  border-radius: 13px;
+  background: #f6f5ef;
+  box-shadow:
+    0 2px 2px #353d3824,
+    inset 0 1px #fff;
+  border: 1px solid #c2c3bc;
+  min-width: 0;
+  padding: 18px 22px;
+}
+.console {
+  background: linear-gradient(#dcdfda, #e0dfda);
+  padding: 11px;
+}
+.screen {
+  background: #101b21;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 2px solid #050d12;
+  box-shadow: 0 1px 0 #ffffffc9;
+  overflow: hidden;
+}
+.strip {
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: #bdcccf;
+}
+.lamp {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: #73d1ed;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.lamp.orange {
+  background: #ff9b46;
+  margin-left: 18px;
+}
+#clock {
+  color: #ff935d;
+  font: 700 22px/1.35 var(--mono);
+  letter-spacing: 0.04em;
+}
+.plot {
+  position: relative;
+  margin: 8px 0;
+}
+#spectrum {
+  width: 100%;
+  height: clamp(220px, 18vw, 325px);
+  display: block;
+  cursor: pointer;
+}
+#cursor {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  bottom: 21px;
+  width: 1px;
+  background: #fff4dc;
+  box-shadow: 0 0 5px #000;
+}
+#cursor:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -4px;
+  border: 5px solid transparent;
+  border-top: 7px solid #fff4dc;
+}
+.strip.foot {
+  font-size: 11px;
+  color: #9eafb6;
+}
+.transport {
+  padding: 16px 6px 6px;
+}
+#play {
+  width: 109px;
+}
+#sources {
+  gap: 5px;
+}
+#sources button[aria-pressed="true"] {
+  background: #35464b;
+  color: #e6f6fa;
+  border-color: #161e1f;
+  box-shadow: inset 0 3px 6px #050d1259;
+}
+.level {
+  margin-left: auto;
+  font-size: 13px;
+}
+input {
+  accent-color: #e96132;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0 5px 0 0;
+  vertical-align: middle;
+}
+input[type="range"] {
+  width: 112px;
+}
+.lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(375px, 1fr);
+  gap: 15px;
+  margin-top: 15px;
+  align-items: start;
+}
+aside {
+  display: grid;
+  gap: 15px;
+}
+#count {
+  display: inline-block;
+  background: #e5e6df;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font: 14px var(--mono);
+}
+.controls {
+  font-size: 13px;
+}
+#toggle {
+  padding: 5px 12px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 10% 25% 25% 20% 20%;
+  align-items: center;
+  text-align: center;
+}
+#head {
+  margin: 16px 0 3px;
+  font-size: 12px;
+}
+#regions {
+  max-height: 315px;
+  overflow: auto;
+}
+#regions:empty:after {
+  content: "没有满足当前阈值的持续抵消。";
+  display: block;
+  color: var(--soft);
+  padding: 35px 0;
+  text-align: center;
+}
+#regions .row {
+  border-top: 1px solid #dddcd7;
+  font: 15px/1.5 var(--mono);
+  padding: 11px 0;
+  cursor: pointer;
+}
+#regions .row.on {
+  background: #ffebdc;
+  border-left: 4px solid var(--orange);
+  border-radius: 5px;
+  border-top-color: transparent;
+}
+#regions button {
+  font: inherit;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#regions button:hover {
+  text-decoration: underline;
+}
+#regions strong {
+  color: #ba4618;
+}
+#regions b {
+  color: #186a60;
+}
+p {
+  font-size: 13px;
+  color: var(--soft);
+}
+#detail {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 9px;
+}
+.options {
+  margin: 14px 0;
+  font-size: 13px;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.options label {
+  gap: 6px;
+}
+select {
+  padding: 5px 6px;
+  font: 14px var(--mono);
+}
+.save {
+  justify-content: flex-start;
+  margin-top: 13px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.save button {
+  padding: 8px 10px;
+}
+#meter {
+  height: 11px;
+  margin: 12px 0 8px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, #f6f5ef 6px 9px),
+    linear-gradient(90deg, #348678 var(--percent), #e86431 var(--percent));
+}
+#report {
+  margin-top: 10px;
+  padding: 3px 0;
+  color: #31635e;
+}
+footer {
+  padding: 18px 0 35px;
+}
+dialog {
+  width: min(92%, 505px);
+  border: none;
+  border-radius: 10px;
+  color: var(--ink);
+  padding: 23px;
+  background: #f7f6ef;
+}
+dialog::backdrop {
+  background: #101517aa;
+}
+dialog p {
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 11px;
+}
+#close {
+  float: right;
+}
+@media (max-width: 1040px) {
+  .lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .transport {
+    flex-wrap: wrap;
+  }
+  .transport button {
+    padding: 7px 9px;
+  }
+  input[type="range"] {
+    width: 76px;
+  }
+}
+@media (max-width: 760px) {
+  .brand em {
+    display: none;
+  }
+  aside {
+    grid-template-columns: 1fr;
+  }
+  #sources {
+    order: 5;
+    width: 100%;
+  }
+  #sources button {
+    flex: 1;
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  .top {
+    align-items: start;
+    flex-direction: column;
+    margin: 14px 0;
+  }
+  #track {
+    max-width: 100%;
+  }
+}
+@media (max-width: 580px) {
+  header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 0;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .brand em {
+    display: inline;
+    font-size: 12px;
+    padding-left: 8px;
+    margin-left: 0;
+  }
+  .brand svg {
+    width: 34px;
+  }
+  nav {
+    width: 100%;
+  }
+  section {
+    padding: 14px 12px;
+  }
+  .console {
+    padding: 6px;
+  }
+  .screen {
+    padding: 9px 7px;
+  }
+  .strip {
+    font-size: 9px;
+    letter-spacing: 0;
+    gap: 5px;
+  }
+  .strip.foot {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .strip.foot span:last-child {
+    display: none;
+  }
+  .lamp {
+    width: 6px;
+    height: 6px;
+    margin-right: 3px;
+  }
+  .lamp.orange {
+    margin-left: 4px;
+  }
+  #clock {
+    font-size: 14px;
+  }
+  #play {
+    width: 75px;
+  }
+  .transport {
+    padding: 10px 2px;
+    gap: 7px;
+  }
+  .transport button {
+    padding: 6px;
+  }
+  .controls {
+    gap: 7px;
+    font-size: 12px;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  #regions .row {
+    font-size: 11px;
+  }
+  .row {
+    grid-template-columns: 10% 26% 26% 19% 19%;
+  }
+  #head {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  #toggle {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .options label {
+    font-size: 12px;
+  }
+  small {
+    font-size: 10px;
+  }
+  footer {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 370px) {
+  #sources button {
+    font-size: 11px;
+    padding: 5px 2px;
+  }
+  #head {
+    font-size: 9px;
+  }
+  #regions .row {
+    font-size: 10px;
+  }
+  .row {
+    grid-template-columns: 9% 28% 27% 18% 18%;
+  }
+  #regions button {
+    white-space: normal;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 42" fill="none" aria-hidden="true">
+          <rect width="42" height="42" rx="8" fill="#fe602e" />
+          <path
+            stroke="#151a1a"
+            stroke-width="3.5"
+            d="M6 17V25M12 11V31M18 6V36M24 14V28M30 11V31M36 17V25"
+          />
+        </svg>
+        PhaseParcel <em>单声道补偿台</em>
+      </div>
+      <nav>
+        <button id="about">原理</button><button id="example">载入示例</button
+        ><button id="open" class="black">导入立体声 ↑</button
+        ><input type="file" accept="audio/*,.wav,.flac,.m4a" id="file" hidden />
+      </nav>
+    </header>
+    <main>
+      <div class="ruler"></div>
+      <div class="top">
+        <div>
+          <small>01　/　MONO CHECK</small>
+          <h1>合成单声道，哪些声音消失了？</h1>
+        </div>
+        <div id="track"></div>
+      </div>
+      <div id="status" role="status">正在本机分析…</div>
+      <div id="dashboard" hidden>
+        <section class="console">
+          <div class="screen">
+            <div class="strip">
+              <div><i class="lamp"></i>STEREO POWER <i class="lamp orange"></i>单声道抵消</div>
+              <div id="clock">00:00.00</div>
+            </div>
+            <div class="plot">
+              <canvas id="spectrum" aria-label="时间频率图。点击跳转，橙色表示单声道抵消区域"></canvas>
+              <div id="cursor"></div>
+            </div>
+            <div class="strip foot"><span id="info"></span><span id="duration"></span></div>
+          </div>
+          <div class="transport">
+            <button id="play" class="accent">▶　播放</button
+            ><button id="rewind" aria-label="回到开头">|◀</button>
+            <div id="sources">
+              <button data-mode="stereo">原立体声</button><button data-mode="mid">普通单声道</button
+              ><button data-mode="after">补偿后</button><button data-mode="patch">单听补偿</button>
+            </div>
+            <label class="level"
+              >音量<input
+                id="volume"
+                aria-label="试听音量"
+                type="range"
+                min="0"
+                max="1"
+                step=".02"
+                value=".5"
+            /></label>
+          </div>
+        </section>
+        <div class="lower">
+          <section class="editor">
+            <div class="line">
+              <h2>抵消片段 <b id="count"></b></h2>
+              <div class="controls">
+                <label><input type="checkbox" id="loop" />循环选段</label
+                ><button id="toggle">全部取消</button>
+              </div>
+            </div>
+            <div id="head" class="row">
+              <span>补偿</span><span>时间 / s</span><span>频带 / Hz</span><span>原始 dB</span
+              ><span>补偿后</span>
+            </div>
+            <div id="regions"></div>
+            <p id="detail"></p>
+          </section>
+          <aside>
+            <section>
+              <div class="line">
+                <h2>检测设置</h2>
+                <small>02　/　GATE</small>
+              </div>
+              <div class="options">
+                <label
+                  >衰减至少<select id="threshold">
+                    <option>6</option>
+                    <option>9</option>
+                    <option selected>12</option>
+                    <option>18</option>
+                    <option>24</option>
+                  </select>
+                  dB</label
+                ><label
+                  >频带底限<select id="gate">
+                    <option>-44</option>
+                    <option selected>-56</option>
+                    <option>-68</option>
+                    <option>-80</option>
+                  </select>
+                  dBFS</label
+                >
+              </div>
+              <p>更改阈值会重新检测并选中全部片段。先试听，再保留需要的部分。</p>
+            </section>
+            <section>
+              <div class="line">
+                <h2>导出单声道</h2>
+                <small>48 kHz　/　16 BIT</small>
+              </div>
+              <div id="meter"></div>
+              <p id="gain"></p>
+              <div class="save">
+                <button id="mix" class="black">补偿后 WAV ↓</button><button id="stem">补偿轨 ↓</button
+                ><button id="dry">普通轨 ↓</button>
+              </div>
+              <button id="report">保存测量记录 ↓</button>
+            </section>
+          </aside>
+        </div>
+      </div>
+      <footer><span>PhaseParcel　/　0.1.0</span><span>文件在本机解码　·　最长 60 秒</span></footer>
+    </main>
+    <dialog id="guide">
+      <button id="close">关闭</button><small>LISTENING NOTES</small>
+      <h2>怎样试听</h2>
+      <p>
+        切换普通单声道和补偿后版本，留意示例里变轻的高音旋律。点击列表中的时间可以定位并循环试听那一段，取消勾选可撤掉对应补偿。
+      </p>
+      <p>
+        左右声道的平均值形成普通单声道。若两边波形接近相反，合并时能量会明显下降。这里将每个时频格的单声道能量与原左右声道平均能量比较，只列出持续至少
+        5 帧、达到设定底限和损失阈值的相连区域，最多保留能量最高的 64 段。
+      </p>
+      <p>
+        每个区域加入部分左右差分信号，以原双声道平均能量的一半为目标。合成后重新测量波形，表格单位为相对输入平均功率的
+        dB。区域以外也可能出现少量变化。
+      </p>
+      <p>
+        这是一种单声道试听方案。空间效果、混响或有意做宽的声音也可能被检出。重建结果不等于原始分轨。三个导出文件使用同一增益，普通轨与补偿轨从起点对齐叠加即可得到合成结果，量化会产生微小差异。
+      </p>
+      <p>
+        音频由本机浏览器解码到 48 kHz。支持浏览器能解码的双声道文件，最大 64 MiB。记录 JSON
+        不含音频样本。试听音量不影响导出。
+      </p>
+    </dialog>
+    <script id="engine">
+      "use strict";
+const Parcel = (() => {
+  const N = 2048,
+    H = 512,
+    NB = 46,
+    rate = 48000,
+    K = N / 2,
+    floorHz = rate / N;
+  const window = Float64Array.from({ length: N }, (_, i) => Math.sin((Math.PI * (i + 0.5)) / N));
+  const cos = Float64Array.from({ length: K }, (_, k) => Math.cos((Math.PI * k) / K));
+  const sin = Float64Array.from({ length: K }, (_, k) => Math.sin((Math.PI * k) / K));
+  const db = (x) => 10 * Math.log10(Math.max(1e-12, x));
+  const bound = (i) => (i <= 6 ? i + 1 : Math.round(7 * 2 ** ((i - 6) / 5.5)));
+  const low = (b) => Math.max(1, bound(b));
+  const high = (b) => (b === NB - 1 ? K + 1 : Math.min(K + 1, bound(b + 1)));
+  const band = new Int32Array(K + 1);
+  for (let b = 0; b < NB; b++) for (let k = low(b); k < high(b); k++) band[k] = b;
+  // One complex FFT carries the real mono average and difference signals.
+  function fft(a, b, inv = false) {
+    for (let i = 1, j = 0; i < N; i++) {
+      let h = K;
+      for (; j & h; h >>= 1) j ^= h;
+      j ^= h;
+      if (i < j) {
+        const x = a[j],
+          y = b[j];
+        a[j] = a[i];
+        b[j] = b[i];
+        a[i] = x;
+        b[i] = y;
+      }
+    }
+    for (let n = 2; n <= N; n *= 2) {
+      const delta = N / n;
+      for (let base = 0; base < N; base += n) {
+        for (let j = base, k = 0; j < base + n / 2; j++, k += delta) {
+          const p = j + n / 2,
+            re = cos[k],
+            im = inv ? sin[k] : -sin[k];
+          const xr = a[p] * re - b[p] * im,
+            xi = a[p] * im + b[p] * re;
+          a[p] = a[j] - xr;
+          b[p] = b[j] - xi;
+          a[j] += xr;
+          b[j] += xi;
+        }
+      }
+    }
+    if (inv)
+      for (let i = 0; i < N; i++) {
+        a[i] /= N;
+        b[i] /= N;
+      }
+  }
+  const frameStart = (t) => t * H - (N - H);
+  function transform(a, b, mid, side, t) {
+    const start = frameStart(t);
+    for (let j = 0; j < N; j++) {
+      const i = start + j;
+      a[j] = (mid[i] ?? 0) * window[j];
+      b[j] = (side[i] ?? 0) * window[j];
+    }
+    fft(a, b);
+  }
+  function analyze(left, right) {
+    const len = left.length;
+    if (len !== right.length || !len || len > 60 * rate) throw Error("请使用 60 秒以内的双声道音频。");
+    const mid = new Float32Array(len),
+      side = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      if (
+        !Number.isFinite(left[i]) ||
+        !Number.isFinite(right[i]) ||
+        Math.abs(left[i]) > 32 ||
+        Math.abs(right[i]) > 32
+      )
+        throw Error("音频幅度无效。");
+      mid[i] = (left[i] + right[i]) * 0.5;
+      side[i] = (left[i] - right[i]) * 0.5;
+    }
+    const frames = Math.ceil(len / H) + 3,
+      size = frames * NB;
+    const a = new Float64Array(N),
+      b = new Float64Array(N);
+    const M = new Float64Array(size),
+      S = new Float64Array(size),
+      C = new Float64Array(size);
+    for (let t = 0; t < frames; t++) {
+      transform(a, b, mid, side, t);
+      for (let k = 1; k <= K; k++) {
+        const mR = (a[k] + a[N - k]) * 0.5,
+          mI = (b[k] - b[N - k]) * 0.5;
+        const sR = (b[k] + b[N - k]) * 0.5,
+          sI = (a[N - k] - a[k]) * 0.5;
+        const id = t * NB + band[k],
+          factor = (k === K ? 2 : 4) / (N * N);
+        M[id] += (mR * mR + mI * mI) * factor;
+        S[id] += (sR * sR + sI * sI) * factor;
+        C[id] += (mR * sR + mI * sI) * factor;
+      }
+    }
+    return { mid, side, M, S, C, frames, len };
+  }
+  function detect(a, loss = 12, gate = -56) {
+    if (
+      !Number.isFinite(loss) ||
+      loss < 6 ||
+      loss > 40 ||
+      !Number.isFinite(gate) ||
+      gate > 0 ||
+      gate < -100
+    )
+      throw Error("检测阈值超出范围。");
+    const { M, S, C, frames, len } = a;
+    const peak = 10 ** (-loss / 10),
+      min = 10 ** (gate / 10);
+    const state = new Int32Array(M.length),
+      queue = new Int32Array(M.length);
+    for (let i = 0; i < M.length; i++) {
+      const total = M[i] + S[i];
+      if (total >= min && M[i] <= peak * total) state[i] = -1;
+    }
+    const found = [];
+    for (let i = 0; i < state.length; i++) {
+      if (state[i] !== -1) continue;
+      const id = found.length + 1;
+      state[i] = id;
+      queue[0] = i;
+      let n = 1,
+        f0 = frames,
+        f1 = 0,
+        b0 = NB,
+        b1 = 0,
+        mm = 0,
+        ss = 0,
+        mc = 0;
+      for (let j = 0; j < n; j++) {
+        const v = queue[j],
+          f = Math.floor(v / NB),
+          b = v % NB;
+        mm += M[v];
+        ss += S[v];
+        mc += C[v];
+        if (f < f0) f0 = f;
+        if (f > f1) f1 = f;
+        if (b < b0) b0 = b;
+        if (b > b1) b1 = b;
+        for (let dt = -1; dt <= 1; dt++)
+          for (let shift = -1; shift <= 1; shift++) {
+            const bandIndex = b + shift,
+              idx = v + dt * NB + shift;
+            if (bandIndex >= 0 && bandIndex < NB && state[idx] === -1) {
+              state[idx] = id;
+              queue[n++] = idx;
+            }
+          }
+      }
+      if (f1 - f0 < 4) {
+        for (let j = 0; j < n; j++) state[queue[j]] = 0;
+        continue;
+      }
+      // Keep a single side polarity. Take the positive root of ||M+g S||² = (||M||²+||S||²)/2.
+      const extra = (ss - mm) * 0.5,
+        gain = extra / (Math.sqrt(mc * mc + ss * extra) + mc);
+      found.push({
+        id,
+        f0,
+        f1,
+        b0,
+        b1,
+        start: Math.max(0, frameStart(f0) / rate),
+        end: Math.min(len, frameStart(f1) + N) / rate,
+        low: low(b0) * floorHz,
+        high: (high(b1) - 1) * floorHz,
+        energy: mm + ss,
+        before: db(mm / (mm + ss)),
+        gain,
+        count: n,
+      });
+    }
+    // Keep the strongest 64 components for a bounded review list.
+    const list = found
+      .slice()
+      .sort((a, b) => b.energy - a.energy)
+      .slice(0, 64)
+      .sort((a, b) => a.f0 - b.f0);
+    const included = new Set(list.map((v) => v.id));
+    for (let i = 0; i < state.length; i++) if (!included.has(state[i])) state[i] = 0;
+    return { list, state, threshold: loss, gate, omitted: found.length - list.length };
+  }
+  function peak(...tracks) {
+    let v = 0;
+    for (const data of tracks) for (let i = 0; i < data.length; i++) v = Math.max(v, Math.abs(data[i]));
+    return v;
+  }
+  function render(a, d, ids) {
+    const { frames, len, mid, side, M, S } = a;
+    const bins = new Float64Array(M.length);
+    const on = new Map(d.list.filter((t) => ids.includes(t.id)).map((q) => [q.id, q.gain]));
+    for (let i = 0; i < bins.length; i++) bins[i] = on.get(d.state[i]) || 0;
+    const patch = new Float32Array(len),
+      after = new Float32Array(len);
+    const x = new Float64Array(N),
+      y = new Float64Array(N);
+    for (let t = 0; t < frames; t++) {
+      let touched = false;
+      for (let b = 0; b < NB; b++)
+        if (bins[t * NB + b]) {
+          touched = true;
+          break;
+        }
+      if (!touched) continue;
+      const start = frameStart(t);
+      for (let j = 0; j < N; j++) {
+        x[j] = (side[start + j] ?? 0) * window[j];
+        y[j] = 0;
+      }
+      fft(x, y);
+      x[0] = y[0] = 0;
+      for (let k = 1; k <= K; k++) {
+        const g = bins[t * NB + band[k]];
+        x[k] *= g;
+        y[k] *= g;
+        if (k !== K) {
+          x[N - k] *= g;
+          y[N - k] *= g;
+        }
+      }
+      fft(x, y, true);
+      for (let j = 0; j < N; j++) {
+        const i = start + j;
+        if (i >= 0 && i < len) patch[i] += (x[j] * window[j]) / 2;
+      }
+    }
+    for (let i = 0; i < len; i++) after[i] = mid[i] + patch[i];
+    const scale = Math.min(1, 0.97 / Math.max(1e-12, peak(mid, patch, after)));
+    const measured = new Map(d.list.map((q) => [q.id, 0]));
+    let leak = 0,
+      inside = 0;
+    // Reanalyze the synthesized waveform and the patch, not the mask.
+    for (let f = 0; f < frames && on.size; f++) {
+      transform(x, y, after, patch, f);
+      for (let k = 1; k <= K; k++) {
+        const factor = (k === K ? 2 : 4) / (N * N),
+          id = d.state[f * NB + band[k]];
+        const pr = (y[k] + y[N - k]) * 0.5,
+          pi = (x[N - k] - x[k]) * 0.5;
+        const power = (pr * pr + pi * pi) * factor;
+        if (on.has(id)) inside += power;
+        else leak += power;
+        if (id) {
+          const mr = (x[k] + x[N - k]) * 0.5,
+            mi = (y[k] - y[N - k]) * 0.5;
+          measured.set(id, measured.get(id) + (mr * mr + mi * mi) * factor);
+        }
+      }
+    }
+    const summary = d.list.map((v) => ({
+      ...v,
+      applied: on.has(v.id),
+      after: on.size ? db(measured.get(v.id) / v.energy) : v.before,
+    }));
+    return { patch, after, scale, summary, outside: leak / Math.max(1e-30, leak + inside) };
+  }
+  function wav(track, scale = 1) {
+    const bytes = new ArrayBuffer(44 + track.length * 2),
+      view = new DataView(bytes);
+    function tag(i, s) {
+      for (let j = 0; j < s.length; j++) view.setUint8(i + j, s.charCodeAt(j));
+    }
+    const short = (i, x) => view.setUint16(i, x, true),
+      word = (i, x) => view.setUint32(i, x, true);
+    tag(0, "RIFF");
+    word(4, bytes.byteLength - 8);
+    tag(8, "WAVEfmt ");
+    word(16, 16);
+    short(20, 1);
+    short(22, 1);
+    word(24, rate);
+    word(28, 2 * rate);
+    short(32, 2);
+    short(34, 16);
+    tag(36, "data");
+    word(40, track.length * 2);
+    for (let i = 0; i < track.length; i++)
+      view.setInt16(44 + 2 * i, Math.round(Math.max(-1, Math.min(1, track[i] * scale)) * 32767), true);
+    return bytes;
+  }
+  return { analyze, detect, render, wav, fft, rate, N, H, NB, low, high, db };
+})();
+if (typeof module !== "undefined") module.exports = Parcel;
+
+    </script>
+    <script>
+      "use strict";
+// An original 12-second stereo test loop. Five short parts have opposite polarity.
+function example() {
+  const rate = 48000,
+    L = new Float32Array(rate * 12),
+    R = new Float32Array(rate * 12);
+  const tau = 2 * Math.PI;
+  function note(t0, duration, hz, amplitude, pan = 0, polarity = 1, decay = 1.8) {
+    const start = Math.round(rate * t0),
+      length = Math.round(rate * duration);
+    for (let i = 0; i < length && i + start < L.length; i++) {
+      const t = i / rate,
+        x = t / duration;
+      const env = Math.min(1, t * 83, (1 - x) * 18) * Math.exp(-x * decay);
+      const y = amplitude * Math.sin(tau * hz * t) * env;
+      L[start + i] += y * (1 - pan);
+      R[start + i] += y * (1 + pan) * polarity;
+    }
+  }
+  const chords = [
+    [220, 277.183, 329.628],
+    [196, 246.942, 293.665],
+    [174.614, 220, 261.626],
+    [164.814, 207.652, 246.942],
+  ];
+  for (let i = 0; i < 8; i++) {
+    const [root, third, fifth] = chords[i % 4];
+    note(1.5 * i, 1.43, root / 2, 0.125, 0, 1, 1.2);
+    for (const [n, h] of [root, third, fifth, third].entries()) {
+      note(1.5 * i + 0.375 * n, 0.48, h, 0.09, ((n % 2) - 0.5) * 0.42);
+      note(1.5 * i + 0.375 * n, 0.36, h * 2, 0.013, ((n % 2) - 0.5) * 0.34);
+    }
+  }
+  for (const t of [1.1, 5.6, 9.4]) note(t, 1.15, 880, 0.135, 0, -1, 1.45);
+  for (const t of [3.3, 7.5]) note(t, 0.95, 1567.98, 0.09, 0.095, -1, 1.6);
+  return [L, R];
+}
+if (typeof module !== "undefined") module.exports = example;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const fmt = (t) => {
+  const n = Math.round(t * 100);
+  return (
+    String(Math.floor(n / 6000)).padStart(2, "0") + ":" + ((n % 6000) / 100).toFixed(2).padStart(5, "0")
+  );
+};
+let pending = null,
+  data = null,
+  analysis = null,
+  regions = null,
+  mix = null,
+  checked = [],
+  selected = -1,
+  mode = "mid",
+  busy = false;
+let audio = null,
+  node = null,
+  gain = null,
+  start = 0,
+  offset = 0,
+  pos = 0,
+  end = 0,
+  playing = false,
+  plotLeft = 50;
+let worker;
+const rate = Parcel.rate;
+function job() {
+  let a, d;
+  self.onmessage = (e) => {
+    const oldA = a,
+      oldD = d;
+    try {
+      const v = e.data,
+        res = {};
+      if (v.left) {
+        a = Parcel.analyze(v.left, v.right);
+        res.analysis = { M: a.M, S: a.S, mid: a.mid, frames: a.frames };
+      }
+      if (v.loss != null) {
+        d = Parcel.detect(a, v.loss, v.gate);
+        res.d = d;
+      }
+      const ids = v.ids || d.list.map((q) => q.id);
+      res.render = Parcel.render(a, d, ids);
+      res.ids = ids;
+      self.postMessage(res);
+    } catch (e) {
+      a = oldA;
+      d = oldD;
+      self.postMessage({ error: e.message });
+    }
+  };
+}
+function block(on) {
+  busy = on;
+  for (const b of document.querySelectorAll("button:not(#about,#close),select,#regions input"))
+    b.disabled = on;
+  $("status").textContent = on ? "正在本机处理…" : "";
+}
+function prepare() {
+  const code = $("engine").textContent + "\n(" + job.toString() + ")()";
+  const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+  worker = new Worker(url);
+  URL.revokeObjectURL(url);
+  worker.onerror = () => {
+    block(false);
+    $("status").textContent = "无法启动后台分析，请将单文件下载到本机后打开。";
+  };
+  worker.onmessage = (e) => {
+    block(false);
+    if (e.data.error) {
+      pending = null;
+      $("status").textContent = e.data.error;
+      return;
+    }
+    if (e.data.analysis) {
+      data = pending;
+      pending = null;
+      analysis = e.data.analysis;
+      $("dashboard").hidden = false;
+      pos = 0;
+      mode = "mid";
+    }
+    if (e.data.d) {
+      regions = e.data.d;
+      selected = regions.list.length ? 0 : -1;
+    }
+    checked = e.data.ids;
+    mix = e.data.render;
+    $("track").textContent = data.name;
+    render();
+  };
+}
+function send(msg) {
+  stop();
+  block(true);
+  worker.postMessage(msg);
+}
+function thresholds() {
+  return { loss: +$("threshold").value, gate: +$("gate").value };
+}
+function load(left, right, name) {
+  if (!left.length || left.length !== right.length || left.length > rate * 60)
+    throw Error("请使用 60 秒以内的双声道录音。");
+  pending = { left, right, name, duration: left.length / rate };
+  $("loop").checked = false;
+  send({ left, right, ...thresholds() });
+}
+function demo() {
+  load(...example(), "GLASS STEPS　/　内置示例　·　12.00 s");
+}
+function position() {
+  if (playing) {
+    pos = Math.min(end, offset + audio.currentTime - start);
+  }
+  return pos;
+}
+function stop() {
+  position();
+  if (node) {
+    node.onended = null;
+    node.stop();
+    node.disconnect();
+    node = null;
+  }
+  playing = false;
+  $("play").textContent = "▶　播放";
+}
+function interval() {
+  const q = regions?.list[selected];
+  return $("loop").checked && q
+    ? [Math.max(0, q.start - 0.12), Math.min(data.duration, q.end + 0.12)]
+    : [0, data.duration];
+}
+function play() {
+  if (busy || !mix) return;
+  stop();
+  if (!audio) {
+    audio = new AudioContext({ sampleRate: rate });
+    gain = audio.createGain();
+    gain.connect(audio.destination);
+  }
+  audio.resume();
+  const [lo, hi] = interval();
+  if (pos < lo || pos >= hi - 0.001) pos = lo;
+  const tracks = mode === "stereo" ? [data.left, data.right] : [mode === "mid" ? analysis.mid : mix[mode]];
+  const buffer = audio.createBuffer(tracks.length, tracks[0].length, rate);
+  tracks.forEach((v, i) => buffer.copyToChannel(v, i));
+  gain.gain.value = +$("volume").value * (mode === "stereo" ? 1 : mix.scale);
+  node = audio.createBufferSource();
+  node.buffer = buffer;
+  node.connect(gain);
+  start = audio.currentTime;
+  offset = pos;
+  end = hi;
+  playing = true;
+  node.onended = () => {
+    playing = false;
+    node.disconnect();
+    node = null;
+    if ($("loop").checked && selected >= 0) {
+      pos = interval()[0];
+      play();
+    } else {
+      pos = end;
+      $("play").textContent = "▶　播放";
+      cursor();
+    }
+  };
+  node.start(0, pos, hi - pos);
+  $("play").textContent = "Ⅱ　暂停";
+  animate();
+}
+function seek(to) {
+  const active = playing;
+  stop();
+  pos = to;
+  cursor();
+  if (active) play();
+}
+let raf;
+function animate() {
+  cancelAnimationFrame(raf);
+  cursor();
+  if (playing) raf = requestAnimationFrame(animate);
+}
+function cursor() {
+  if (!data) return;
+  $("clock").textContent = fmt(position());
+  $("cursor").style.left =
+    plotLeft + (Math.max(0, $("spectrum").clientWidth - plotLeft) * pos) / data.duration + "px";
+}
+function plot() {
+  if (!mix || !analysis || $("dashboard").hidden) return;
+  const c = $("spectrum"),
+    g = c.getContext("2d"),
+    w = c.clientWidth,
+    h = c.clientHeight;
+  const D = Math.max(1, window.devicePixelRatio || 1);
+  c.width = Math.round(w * D);
+  c.height = Math.round(h * D);
+  g.scale(D, D);
+  const rows = Parcel.NB;
+  const { M, S, frames } = analysis;
+  const active = new Set(checked),
+    selectedId = regions.list[selected]?.id;
+  plotLeft = w < 600 ? 35 : 48;
+  const W = w - plotLeft,
+    H = h - 21;
+  const pic = document.createElement("canvas");
+  pic.width = frames;
+  pic.height = rows;
+  const pg = pic.getContext("2d"),
+    pixels = pg.createImageData(frames, rows);
+  for (let t = 0; t < frames; t++)
+    for (let b = 0; b < rows; b++) {
+      const id = t * rows + b,
+        r = regions.state[id];
+      const val = Math.min(1, Math.max(0, (Parcel.db(M[id] + S[id]) + 84) / 66));
+      const j = 4 * ((rows - 1 - b) * frames + t);
+      const rgb = r
+        ? active.has(r)
+          ? [225 + 30 * val, 70 + 122 * val, 35 + 36 * val]
+          : [177, 124, 101]
+        : [8 + 93 * val ** 2, 20 + 191 * val, 29 + 214 * val];
+      pixels.data[j] = rgb[0];
+      pixels.data[j + 1] = rgb[1];
+      pixels.data[j + 2] = rgb[2];
+      pixels.data[j + 3] = 255;
+    }
+  pg.putImageData(pixels, 0, 0);
+  const hop = (Parcel.H / (rate * data.duration)) * W;
+  g.imageSmoothingEnabled = false;
+  g.save();
+  g.beginPath();
+  g.rect(plotLeft, 0, W, H);
+  g.clip();
+  g.drawImage(pic, plotLeft - 1.5 * hop, 0, frames * hop, H);
+  g.restore();
+  g.font = "11px Consolas,monospace";
+  g.fillStyle = "#a8bec8";
+  for (const b of [3, 11, 19, 27, 35, 43]) {
+    const hz = (Parcel.low(b) * rate) / Parcel.N,
+      y = ((rows - b) * H) / rows;
+    g.fillText(hz < 1000 ? Math.round(hz) : (hz / 1000).toFixed(1) + "k", 0, y);
+    g.fillStyle = "#94c1d52b";
+    g.fillRect(plotLeft, y, W, 1);
+    g.fillStyle = "#a8bec8";
+  }
+  const marks = w > 670 ? 10 : 5;
+  for (let j = 0; j <= marks; j++) {
+    const x = plotLeft + (W * j) / marks;
+    g.fillStyle = "#94c1d51c";
+    g.fillRect(x, 0, 1, H);
+    g.fillStyle = "#a8bec8";
+    g.textAlign = j === marks ? "right" : j === 0 ? "left" : "center";
+    g.fillText(((data.duration * j) / marks).toFixed(1) + "s", x, h - 4);
+  }
+  if (selectedId) {
+    const q = regions.list[selected],
+      x = plotLeft + (q.f0 - 1.5) * hop,
+      y = ((rows - 1 - q.b1) * H) / rows;
+    g.lineWidth = 1.5;
+    g.strokeStyle = "#fff1c1";
+    g.strokeRect(x - 3, y - 4, (q.f1 - q.f0 + 1) * hop + 6, ((q.b1 - q.b0 + 1) * H) / rows + 8);
+  }
+  cursor();
+}
+function summarize() {
+  const v = mix.summary[selected];
+  $("detail").textContent = v
+    ? `片段 ${selected + 1}　·　${v.applied ? "补偿系数 " + v.gain.toFixed(3) : "已取消补偿"}　·　实测 ${v.before.toFixed(2)} dB → ${v.after.toFixed(2)} dB。`
+    : "当前未选中片段，普通单声道和补偿后波形一致。";
+  $("regions")
+    .querySelectorAll(".row")
+    .forEach((el, i) => el.classList.toggle("on", i === selected));
+}
+function sourceButtons() {
+  for (const el of document.querySelectorAll("[data-mode]"))
+    el.setAttribute("aria-pressed", mode === el.dataset.mode);
+}
+function render() {
+  const list = mix.summary;
+  $("count").textContent = list.length;
+  $("toggle").disabled = $("loop").disabled = !list.length;
+  if (!list.length) $("loop").checked = false;
+  $("toggle").textContent = checked.length ? "全部取消" : "全部补偿";
+  $("info").textContent =
+    "48 kHz　·　2048 FFT　/　已选 " +
+    checked.length +
+    " 段" +
+    (regions.omitted ? "　另有 " + regions.omitted + " 段未列出" : "");
+  $("duration").textContent = "DURATION　" + fmt(data.duration);
+  $("regions").innerHTML = list
+    .map(
+      (v, i) =>
+        `<div class="row" data-index="${i}"><span><input type="checkbox" aria-label="补偿第 ${i + 1} 段" ${v.applied ? "checked" : ""}></span><button>${v.start.toFixed(2)}–${v.end.toFixed(2)}</button><span>${Math.round(v.low)}–${Math.round(v.high)}</span><strong>${v.before.toFixed(1)}</strong><b>${v.after.toFixed(1)}</b></div>`,
+    )
+    .join("");
+  $("meter").style.setProperty("--percent", 100 * (1 - mix.outside) + "%");
+  $("gain").textContent =
+    `公共增益 ${(20 * Math.log10(mix.scale)).toFixed(2)} dB。` +
+    (checked.length
+      ? `补偿轨时频能量有 ${(100 * mix.outside).toFixed(2)}% 落在所选区域之外。`
+      : "没有启用补偿。");
+  sourceButtons();
+  summarize();
+  plot();
+}
+$("regions").onclick = (e) => {
+  if (busy) return;
+  const el = e.target.closest("[data-index]");
+  if (!el) return;
+  selected = +el.dataset.index;
+  const q = regions.list[selected];
+  if (e.target.tagName === "INPUT") {
+    const ids = new Set(checked);
+    if (e.target.checked) ids.add(q.id);
+    else ids.delete(q.id);
+    send({ ids: [...ids] });
+  } else {
+    $("loop").checked = true;
+    seek(interval()[0]);
+    summarize();
+    plot();
+  }
+};
+$("toggle").onclick = () => send({ ids: checked.length ? [] : regions.list.map((q) => q.id) });
+$("loop").onchange = () => seek(interval()[0]);
+$("play").onclick = () => (playing ? stop() : play());
+$("rewind").onclick = () => seek(interval()[0]);
+$("volume").oninput = () => {
+  if (gain) gain.gain.value = +$("volume").value * (mode === "stereo" ? 1 : mix.scale);
+};
+$("sources").onclick = (e) => {
+  const next = e.target.dataset.mode;
+  if (!next) return;
+  mode = next;
+  sourceButtons();
+  if (playing) play();
+};
+$("spectrum").onclick = (e) => {
+  if (busy) return;
+  $("loop").checked = false;
+  const c = $("spectrum"),
+    x = e.clientX - c.getBoundingClientRect().left;
+  seek(Math.max(0, Math.min(1, (x - plotLeft) / (c.clientWidth - plotLeft))) * data.duration);
+};
+$("threshold").onchange = $("gate").onchange = () => {
+  $("loop").checked = false;
+  send(thresholds());
+};
+function download(suffix, blob) {
+  const el = document.createElement("a");
+  el.href = URL.createObjectURL(blob);
+  el.download = "PhaseParcel-" + suffix;
+  el.click();
+  setTimeout(() => URL.revokeObjectURL(el.href), 6000);
+}
+function wav(name, track) {
+  download(name + ".wav", new Blob([Parcel.wav(track, mix.scale)], { type: "audio/wav" }));
+}
+$("mix").onclick = () => wav("mix", mix.after);
+$("dry").onclick = () => wav("mono", analysis.mid);
+$("stem").onclick = () => wav("patch", mix.patch);
+$("report").onclick = () =>
+  download(
+    "report.json",
+    new Blob(
+      [
+        JSON.stringify(
+          {
+            version: 1,
+            rate,
+            samples: data.left.length,
+            ...thresholds(),
+            scale: mix.scale,
+            outside: mix.outside,
+            omitted: regions.omitted,
+            regions: mix.summary,
+          },
+          null,
+          2,
+        ),
+      ],
+      { type: "application/json" },
+    ),
+  );
+$("open").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const item = e.target.files[0];
+  if (!item) return;
+  stop();
+  block(true);
+  try {
+    if (item.size > 64 * 1024 * 1024) throw Error("音频文件不能超过 64 MiB。");
+    const decoder = new OfflineAudioContext(2, 1, rate);
+    const input = await decoder.decodeAudioData(await item.arrayBuffer());
+    if (input.numberOfChannels !== 2 || input.length > 60 * rate)
+      throw Error("仅支持双声道音频，时长不超过 60 秒。");
+    load(input.getChannelData(0), input.getChannelData(1), item.name);
+  } catch (err) {
+    block(false);
+    $("status").textContent = "导入失败，保留上一份结果。" + err.message;
+  } finally {
+    e.target.value = "";
+  }
+};
+$("example").onclick = demo;
+$("about").onclick = () => $("guide").showModal();
+$("close").onclick = () => $("guide").close();
+new ResizeObserver(plot).observe($("spectrum"));
+prepare();
+demo();
+
+    </script>
+  </body>
+</html>

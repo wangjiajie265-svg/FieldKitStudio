@@ -1,5 +1,33 @@
 [
   {
+    "name": "CellTuck",
+    "version": "0.1.0",
+    "revision": "825d33819e05bb0de4f9cb6cc68d9d6ae7c8556b",
+    "sha256": "f5b0c2e9b9efe5d6041c3e0dd54a888936347ed2213b574d06f14292768a46e6",
+    "preview": "5c14dfd550f1d1e45779696a6251a58c2f07f5a48d332d8d11789a3e7f0994fc"
+  },
+  {
+    "name": "TwinTreat",
+    "version": "0.1.0",
+    "revision": "54425013407d9a3d239ff08719d3eeabe474f8ba",
+    "sha256": "90ccf4d5b391d581670f967c611e7bd4347be41b7e55e5f5686c6b5efe9757bb",
+    "preview": "10598faa95f63dd7fa8f9ffca490d554e2c6dbc07465d2b1699154befff8edac"
+  },
+  {
+    "name": "PhaseParcel",
+    "version": "0.1.0",
+    "revision": "aadd09fc38477446b537c3624c0b568aa350d7f3",
+    "sha256": "9ec368e14bb533758845d8c2fc2b1bd23f817fe223c9112742ce01d9d012a370",
+    "preview": "d7f88cfc066db254e7511248f1172712e16ef61eaf98fbd7b7c238eeb86b5a99"
+  },
+  {
+    "name": "RiseLedger",
+    "version": "0.1.0",
+    "revision": "a6683415492a544d9039cba952d9e6e61286ae8a",
+    "sha256": "8e74911c32c37947a94d54141226321b813eb6ee5d9102aaaba22c0cc70e1c9e",
+    "preview": "35a7b6f50fd5a4ecf5aec723753d296c9e649138dec2a393d9ba93cba13cc34d"
+  },
+  {
     "name": "MoireRail",
     "version": "0.1.0",
     "revision": "cead9ab02d41cf484cd7aea7d2ed6ad7a2c7184a",

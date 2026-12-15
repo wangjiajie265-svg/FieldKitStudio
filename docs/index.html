@@ -13,7 +13,7 @@
     />
     <link rel="icon" href="data:," />
     <title>FieldKit Studio · 开源工具展</title>
-    <link rel="stylesheet" href="studio.css?v=6" />
+    <link rel="stylesheet" href="studio.css?v=7" />
   </head>
   <body>
     <header>
@@ -31,8 +31,8 @@
     <main>
       <div class="intro">
         <div>
-          <small id="volume">OPEN SOURCE COLLECTION　 /　 06</small>
-          <h1 id="title">16 件工具，打开即用。</h1>
+          <small id="volume">OPEN SOURCE COLLECTION　 /　 07</small>
+          <h1 id="title">20 件工具，打开即用。</h1>
         </div>
         <p id="line">
           可在线试用，也可下载一个 HTML 文件离线使用。<br />应用在你的浏览器里处理文件和输入。
@@ -40,16 +40,67 @@
       </div>
       <div class="navline">
         <nav id="editions" aria-label="Editions"></nav>
-        <select id="browse" aria-label="All projects"></select>
+        <div class="lookup">
+          <div class="finder">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="10" cy="10" r="6.8" />
+              <path d="M15 15l6 6" /></svg
+            ><input
+              type="search"
+              id="search"
+              aria-label="搜索工具"
+              aria-controls="matches"
+              autocomplete="off"
+            />
+            <div id="matches" hidden></div>
+          </div>
+          <select id="browse" aria-label="All projects"></select>
+        </div>
       </div>
       <div class="picks" aria-label="Tools">
-        <a href="#MoireRail" data-n="0"
+        <a href="#CellTuck" data-n="0"
+          ><svg viewBox="0 0 40 40">
+            <path
+              fill="currentColor"
+              d="M2 4H14V9H7V31H14V36H2ZM38 4H26V9H33V31H26V36H38ZM11 14H21L28 20L21 26H11L17 20Z"
+            /></svg
+          ><span>CellTuck<b>笔记本重排</b></span
+          ><i>01</i></a
+        >
+        <a href="#TwinTreat" data-n="1"
+          ><svg viewBox="0 0 40 40">
+            <path
+              fill="currentColor"
+              d="M1 25a9 9 0 1 0 18 0a9 9 0 1 0-18 0M22 25a8 8 0 1 0 16 0a8 8 0 1 0-16 0M8 17Q9 3 29 3Q35 3 38 9L26 8Q32 12 32 17H28Q26 1 12 17Z"
+            /></svg
+          ><span>TwinTreat<b>双份甜点</b></span
+          ><i>02</i></a
+        >
+        <a href="#PhaseParcel" data-n="2"
+          ><svg viewBox="0 0 40 40">
+            <path
+              fill="currentColor"
+              d="M2 15h5v10H2zM10 8h5v24h-5zM18 2h5v36h-5zM26 11h5v18h-5zM34 16h5v8h-5z"
+            /></svg
+          ><span>PhaseParcel<b>单声道补偿台</b></span
+          ><i>03</i></a
+        >
+        <a href="#RiseLedger" data-n="3"
+          ><svg viewBox="0 0 40 40">
+            <path
+              fill="currentColor"
+              d="M1 30L14 6l8 10 6-8 11 22h-6L27 18l-5 8-7-10L7 30zM8 33h24v4H8z"
+            /></svg
+          ><span>RiseLedger<b>累计爬升复核</b></span
+          ><i>04</i></a
+        >
+        <a href="#MoireRail" data-n="4"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M2 5h36v5H2zM6 14h28v5H6zM10 23h20v5H10zM14 32h12v5H14z" /></svg
           ><span>MoireRail<b>LED 屏机位预演</b></span
           ><i>01</i></a
         >
-        <a href="#WrapTreaty" data-n="1"
+        <a href="#WrapTreaty" data-n="5"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -58,13 +109,13 @@
           ><span>WrapTreaty<b>网页换行校准</b></span
           ><i>02</i></a
         >
-        <a href="#PlaidSpare" data-n="2"
+        <a href="#PlaidSpare" data-n="6"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M7 2h6v36H7zM27 2h6v36h-6zM2 8h36v6H2zM2 26h36v6H2z" /></svg
           ><span>PlaidSpare<b>格纹余地</b></span
           ><i>03</i></a
         >
-        <a href="#ArcWitness" data-n="3"
+        <a href="#ArcWitness" data-n="7"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -73,13 +124,13 @@
           ><span>ArcWitness<b>陶片口径比对</b></span
           ><i>04</i></a
         >
-        <a href="#TapLoom" data-n="4"
+        <a href="#TapLoom" data-n="8"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M1 24h6V8h11v20h5V14h16v5H28v14H13V13h-1v16H1z" /></svg
           ><span>TapLoom<b>逻辑探针规划</b></span
           ><i>01</i></a
         >
-        <a href="#HemAgain" data-n="5"
+        <a href="#HemAgain" data-n="9"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -88,24 +139,24 @@
           ><span>HemAgain<b>双面绣续针</b></span
           ><i>02</i></a
         >
-        <a href="#HoldoutCut" data-n="6"
+        <a href="#HoldoutCut" data-n="10"
           ><svg viewBox="0 0 40 40"><path fill="currentColor" d="M1 2h37L21 19H1zM39 38H2l17-17h20z" /></svg
           ><span>HoldoutCut<b>图像划分审查</b></span
           ><i>03</i></a
         >
-        <a href="#BarHinge" data-n="7"
+        <a href="#BarHinge" data-n="11"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M1 5h7v30H1zm10 0h7v30h-7zm10 0h7v30h-7zm10 0h7v30h-7z" /></svg
           ><span>BarHinge<b>钢琴翻页规划</b></span
           ><i>04</i></a
         >
-        <a href="#UmbraTile" data-n="8"
+        <a href="#UmbraTile" data-n="12"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M3 32V17l9-4v19zm13 0V4l9 6v22zm13 0V15l8 5v12z" /></svg
           ><span>UmbraTile<b>双影浮雕</b></span
           ><i>01</i></a
         >
-        <a href="#SortStitch" data-n="9"
+        <a href="#SortStitch" data-n="13"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -114,25 +165,25 @@
           ><span>SortStitch<b>错列复原</b></span
           ><i>02</i></a
         >
-        <a href="#RoomSlate" data-n="10"
+        <a href="#RoomSlate" data-n="14"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M2 10h5v20H2zm8-7h5v34h-5zm12 10h5v14h-5zm8-6h5v26h-5z" /></svg
           ><span>RoomSlate<b>断录对齐</b></span
           ><i>03</i></a
         >
-        <a href="#AislePact" data-n="11"
+        <a href="#AislePact" data-n="15"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M1 35 19 3l19 32H22l-4-6h10L19 15 8 35z" /></svg
           ><span>AislePact<b>拣货预案</b></span
           ><i>04</i></a
         >
-        <a href="#FoldGap" data-n="12"
+        <a href="#FoldGap" data-n="16"
           ><svg viewBox="0 0 40 40">
             <g fill="currentColor"><path d="M2 2h16v36H2zM22 2h16v16H22zM22 22h11v11H22z" /></g></svg
           ><span>FoldGap<b>海报避缝</b></span
           ><i>05</i></a
         >
-        <a href="#DriftSplice" data-n="13"
+        <a href="#DriftSplice" data-n="17"
           ><svg viewBox="0 0 40 40">
             <path
               stroke="currentColor"
@@ -143,12 +194,12 @@
           ><span>DriftSplice<b>定长循环</b></span
           ><i>06</i></a
         >
-        <a href="#CourtPatch" data-n="14"
+        <a href="#CourtPatch" data-n="18"
           ><svg viewBox="0 0 40 40"><path fill="currentColor" d="M10 5h29l-8 13H3ZM8 23h27l-8 13H1Z" /></svg
           ><span>CourtPatch<b>球局补位</b></span
           ><i>07</i></a
         >
-        <a href="#OhmPair" data-n="15"
+        <a href="#OhmPair" data-n="19"
           ><svg viewBox="0 0 40 40">
             <path
               stroke="currentColor"
@@ -175,17 +226,19 @@
             <p id="detail"></p>
           </div>
           <div class="actions">
-            <a class="run" href="apps/MoireRail.html" id="go"></a
-            ><a id="download" href="apps/MoireRail.html" download>离线下载 ↓</a>
+            <a class="run" href="apps/CellTuck.html" id="go"></a
+            ><a id="download" href="apps/CellTuck.html" download>离线下载 ↓</a>
           </div>
-          <a class="source" id="repo" href="https://github.com/wangjiajie265-svg/MoireRail">查看源码 ↗</a>
+          <a class="source" id="repo" href="https://github.com/wangjiajie265-svg/CellTuck">查看源码 ↗</a>
         </div>
-        <a class="preview" id="view" href="apps/MoireRail.html"
-          ><img id="shot" src="images/MoireRail.png" alt="MoireRail"
+        <a class="preview" id="view" href="apps/CellTuck.html"
+          ><img id="shot" src="images/CellTuck.png" alt="CellTuck"
         /></a>
       </section>
       <noscript
         ><p>
+          <a href="apps/CellTuck.html">CellTuck</a> · <a href="apps/TwinTreat.html">TwinTreat</a> ·
+          <a href="apps/PhaseParcel.html">PhaseParcel</a> · <a href="apps/RiseLedger.html">RiseLedger</a> ·
           <a href="apps/MoireRail.html">MoireRail</a> · <a href="apps/WrapTreaty.html">WrapTreaty</a> ·
           <a href="apps/PlaidSpare.html">PlaidSpare</a> · <a href="apps/ArcWitness.html">ArcWitness</a> ·
           <a href="apps/TapLoom.html">TapLoom</a> · <a href="apps/HemAgain.html">HemAgain</a> ·
@@ -201,6 +254,6 @@
       <span id="note"></span
       ><a href="https://github.com/wangjiajie265-svg/FieldKitStudio/blob/main/releases.json">SHA-256 ↗</a>
     </footer>
-    <script src="studio.js?v=6"></script>
+    <script src="studio.js?v=7"></script>
   </body>
 </html>

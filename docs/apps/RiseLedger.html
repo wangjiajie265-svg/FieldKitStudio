@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f6f0" />
+    <title>RiseLedger · 累计爬升复核</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #203a33;
+  --green: #15513d;
+  --dim: #66776d;
+  --lime: #d7ef94;
+  --rule: #d9ded2;
+  --orange: #b8501e;
+  --paper: #f5f6f0;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  font:
+    14px/1.6 "Microsoft YaHei UI",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+main,
+header {
+  width: min(94%, 1310px);
+  margin: auto;
+}
+header,
+.brand,
+nav,
+.heading,
+.line,
+.key,
+.metric,
+.scrub,
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  font:
+    700 28px Georgia,
+    serif;
+  letter-spacing: -1.4px;
+  color: var(--green);
+}
+.brand svg {
+  width: 42px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+button,
+select {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+  padding: 8px 13px;
+}
+button.primary {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+  font-weight: bold;
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+button:hover:enabled,
+select:hover {
+  border-color: var(--green);
+  box-shadow: 0 2px 3px #11261016;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #e78556;
+  outline-offset: 2px;
+}
+#close,
+#help,
+#reset {
+  background: none;
+  border-color: transparent;
+}
+small,
+#source,
+footer {
+  font:
+    12px/1.45 Consolas,
+    monospace;
+  letter-spacing: 0.07em;
+  color: var(--dim);
+}
+.heading {
+  padding: 25px 0 20px;
+  align-items: end;
+}
+#source {
+  text-align: right;
+  letter-spacing: 0;
+  max-width: 38%;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font: 700 clamp(25px, 2.7vw, 37px) / 1.45 system-ui;
+  letter-spacing: -0.035em;
+  margin-top: 5px;
+}
+h2 {
+  font-size: 17px;
+}
+p {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.75;
+}
+#error:not(:empty) {
+  padding: 12px;
+  background: #ffeee0;
+  color: var(--orange);
+  margin: 10px 0;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 17px;
+  align-items: start;
+}
+aside {
+  display: grid;
+  gap: 15px;
+}
+section,
+dialog {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 15px;
+  padding: 20px 24px;
+  box-shadow: 0 3px 5px #33432e05;
+  min-width: 0;
+}
+.sheet {
+  padding: 17px 20px;
+}
+.key {
+  margin: 6px 0 10px;
+  justify-content: flex-start;
+  font-size: 12px;
+  color: var(--dim);
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.key i {
+  display: inline-block;
+  width: 13px;
+  height: 3px;
+  background: #889f94;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.key span:nth-child(2) i {
+  background: #12583e;
+}
+.key span:nth-child(3) i {
+  background: #ed9359;
+  height: 9px;
+}
+#reset {
+  margin-left: auto;
+  padding: 5px;
+  color: var(--orange);
+}
+select {
+  max-width: 55%;
+  background: #f7f9f5;
+}
+#plot {
+  display: block;
+  width: 100%;
+  height: 365px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.scrub {
+  margin: 12px 0;
+  font:
+    13px Consolas,
+    monospace;
+}
+.scrub input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+#cursor {
+  color: var(--orange);
+}
+#probe {
+  background: #fbf2e4;
+  color: #80451e;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 9px;
+}
+.result {
+  border-color: #184835;
+  color: white;
+  background: radial-gradient(ellipse at 100% 10%, #317059, transparent 65%), #134532;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.result:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -34%;
+  top: -22%;
+  width: 78%;
+  aspect-ratio: 1;
+  background: repeating-radial-gradient(ellipse closest-side, #d2f8a530 0 1px, transparent 2px 13px);
+  border-radius: 50%;
+  transform: rotate(-32deg) scaleY(0.7);
+}
+.result small {
+  color: #c2dbd0;
+}
+.result h2 {
+  margin: 8px 0 2px;
+}
+.value {
+  margin: 5px 0 12px;
+  overflow-wrap: anywhere;
+  color: var(--lime);
+}
+.value strong {
+  font:
+    normal clamp(38px, 4.7vw, 64px) / 1.12 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.value em {
+  font: italic 24px Georgia;
+}
+.metric {
+  border-top: 1px solid #e0ffe52b;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.metric b {
+  font:
+    15px Consolas,
+    monospace;
+}
+.result p {
+  color: #c9dfd4;
+  margin-top: 7px;
+  font-size: 12px;
+}
+.settings label {
+  font-size: 13px;
+  margin-top: 10px;
+}
+input[type="number"] {
+  font:
+    15px Consolas,
+    monospace;
+  padding: 7px 6px;
+  width: 84px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  cursor: text;
+  background: #f8faf5;
+  text-align: right;
+}
+#tune {
+  margin: 10px 0 0;
+  width: 100%;
+}
+.settings p,
+.evidence p,
+.sensitivity p {
+  margin-top: 10px;
+}
+.lower {
+  margin-top: 17px;
+}
+.labels,
+.pair {
+  display: grid;
+  grid-template-columns: 18% 32% 25% 25%;
+  align-items: center;
+  text-align: left;
+}
+.labels {
+  padding: 10px 12px 6px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.labels span:nth-child(n + 3),
+.pair span:nth-child(n + 3) {
+  text-align: right;
+}
+.pair {
+  border: 0;
+  border-top: 1px solid #e6eae1;
+  border-radius: 0;
+  padding: 11px 12px;
+  font:
+    15px Consolas,
+    monospace;
+  width: 100%;
+}
+.pair.on,
+.pair:hover:enabled {
+  background: #e4f0dd;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.pair span:last-child {
+  font-weight: bold;
+  color: var(--green);
+}
+.paging {
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 11px;
+}
+.paging button {
+  padding: 5px 9px;
+}
+#curve {
+  margin-top: 10px;
+}
+#curve button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 49px 1fr 88px;
+  align-items: center;
+  border: 0;
+  font:
+    14px Consolas,
+    monospace;
+  text-align: left;
+  padding: 10px 0;
+}
+#curve button:hover {
+  box-shadow: none;
+  background: #f1f6ec;
+}
+#curve span {
+  text-align: right;
+}
+#curve b {
+  display: block;
+  height: 11px;
+  background: #69a58b;
+  border-radius: 0 2px 2px 0;
+}
+#curve button.on b {
+  background: #195942;
+}
+#curve button.on {
+  font-weight: bold;
+}
+.privacy {
+  margin: 13px 0;
+}
+footer {
+  padding: 12px 0 38px;
+  border-top: 1px solid var(--rule);
+}
+dialog {
+  width: min(92%, 520px);
+  color: inherit;
+}
+#close {
+  float: right;
+}
+dialog::backdrop {
+  background: #1627209e;
+}
+dialog p {
+  margin-top: 10px;
+  color: var(--ink);
+}
+@media (max-width: 1050px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 305px;
+  }
+  .key {
+    gap: 7px;
+  }
+  section {
+    padding: 16px;
+  }
+  .sheet {
+    padding: 16px;
+  }
+  #plot {
+    height: 340px;
+  }
+  .value strong {
+    font-size: 46px;
+  }
+}
+@media (max-width: 840px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    grid-template-columns: 1fr 1fr;
+  }
+  #plot {
+    height: 320px;
+  }
+  #source {
+    max-width: 45%;
+  }
+}
+@media (max-width: 610px) {
+  header {
+    padding: 13px 0;
+    flex-wrap: wrap;
+  }
+  nav {
+    width: 100%;
+    gap: 4px;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .brand svg {
+    width: 34px;
+  }
+  .heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 0;
+  }
+  #source {
+    max-width: 100%;
+    text-align: left;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  aside {
+    grid-template-columns: 1fr;
+  }
+  section,
+  .sheet {
+    padding: 14px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .key {
+    font-size: 11px;
+  }
+  .key i {
+    width: 9px;
+    margin-right: 3px;
+  }
+  #reset {
+    font-size: 12px;
+  }
+  #plot {
+    height: 300px;
+  }
+  .labels,
+  .pair {
+    padding: 9px 3px;
+    font-size: 11px;
+    grid-template-columns: 12% 35% 26% 27%;
+  }
+  #proof {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  footer {
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+  .result {
+    display: flex;
+    flex-direction: column;
+  }
+  .scrub {
+    font-size: 11px;
+  }
+  #probe {
+    font-size: 12px;
+  }
+  .line {
+    flex-wrap: wrap;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="23" fill="#154d3c" />
+          <path fill="#d4ee91" d="M6 31l14-19 6 8 4-6 12 17h-6l-6-9-4 6-6-8-8 11z" />
+          <path d="M14 35h20" stroke="#fffef6" stroke-width="3" /></svg
+        >RiseLedger
+      </div>
+      <nav>
+        <button id="help">计算原理</button><button id="demo">载入示例</button
+        ><button class="primary" id="open">导入 GPX ↑</button
+        ><input type="file" hidden id="file" accept=".gpx,.xml" />
+      </nav>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <small>ELEVATION STUDY　/　01</small>
+          <h1>这条轨迹，至少爬升了多少？</h1>
+        </div>
+        <div id="source"></div>
+      </div>
+      <p id="error" role="alert"></p>
+      <div class="layout">
+        <section class="sheet">
+          <div class="line">
+            <h2>海拔剖面</h2>
+            <select id="segment" aria-label="轨迹分段"></select>
+          </div>
+          <div class="key">
+            <span><i></i>记录海拔</span><span><i></i>最低爬升方案</span><span><i></i>可疑窗口</span
+            ><button id="reset">定位最大影响</button>
+          </div>
+          <canvas
+            id="plot"
+            aria-label="沿海拔读数顺序展示记录值、最低爬升方案和各个忽略窗口的影响"
+          ></canvas>
+          <div class="scrub">
+            <input id="window" type="range" min="1" max="1" step="1" aria-label="忽略窗口起点" /><span
+              id="cursor"
+            ></span>
+          </div>
+          <div id="probe" aria-live="polite"></div>
+        </section>
+        <aside>
+          <section class="result">
+            <small>GUARANTEED ASCENT</small>
+            <h2>累计爬升下界</h2>
+            <div class="value"><strong id="lower"></strong><em> m</em></div>
+            <div class="metric"><span>直接累加正高差</span><b id="raw"></b></div>
+            <div class="metric"><span>只考虑读数误差</span><b id="full"></b></div>
+            <div class="metric"><span>再允许一段失真</span><b id="delta"></b></div>
+            <p id="summary"></p>
+          </section>
+          <section class="settings">
+            <h2>误差假设</h2>
+            <label class="line"
+              >每点海拔误差
+              <span>± <input id="e" type="number" min="0" max="1000" step=".5" value="3" /> m</span></label
+            >
+            <input type="range" id="tune" aria-label="单点误差" min="0" max="20" step=".5" value="3" />
+            <label class="line"
+              >连续失真最多
+              <span><input id="k" type="number" min="0" max="100000" step="1" value="7" /> 点</span></label
+            >
+            <p>最多忽略一段内部高程。保留每段首尾。填 0 即保留全部读数。</p>
+          </section>
+        </aside>
+      </div>
+      <div class="layout lower">
+        <section class="evidence">
+          <div class="line">
+            <h2>下界来自哪些爬升段？</h2>
+            <button id="proof" class="primary">导出核验记录 ↓</button>
+          </div>
+          <p id="detail"></p>
+          <div class="labels">
+            <span>轨迹段</span><span>起止读数</span><span>记录高差</span><span>可确认爬升</span>
+          </div>
+          <div id="pairs"></div>
+          <div class="line paging">
+            <button id="back">← 上页</button><span id="page"></span><button id="next">下页 →</button>
+          </div>
+        </section>
+        <section class="sensitivity">
+          <div class="line">
+            <h2>误差敏感度</h2>
+            <small>± m</small>
+          </div>
+          <p>保持失真窗口长度不变，比较各误差假设下的全程下界。</p>
+          <div id="curve"></div>
+        </section>
+      </div>
+      <p class="privacy" id="privacy"></p>
+      <footer><span>RiseLedger　/　0.1.0</span><span>在本机计算　·　不导出经纬度和时间</span></footer>
+    </main>
+    <dialog id="guide">
+      <button id="close">关闭</button><small>FIELD NOTES</small>
+      <h2>如何解读这个数字</h2>
+      <p>
+        原始爬升是相邻读数的正高差之和。给每个记录海拔上下各留一段误差，程序寻找满足所有区间的最低爬升值。误差由你指定，结果是有条件的数学下界，实际爬升可能更高。
+      </p>
+      <p>
+        如果担心有一小段高程失真，允许忽略一个连续的内部窗口。程序逐一检查每个分段里的窗口，选择令全程下界下降最多的一处。请自行复核是否确有异常，尖峰也可能是真实地形。
+      </p>
+      <p>
+        绿色曲线是一条能达到下界的取值方案，虚线表示跨过忽略窗口的连接。列表中的各段互不重复计入。因为起点可能更高、终点可能更低，每段记录高差要减去两倍误差。
+      </p>
+      <p>
+        横轴按本段有效海拔读数排序，计数从 1 开始。各 GPX 轨迹段分开计算，段间不累计。文件仅读取轨迹点中的
+        ele 字段，跳过缺少高程的点，四舍五入到毫米。报告包含海拔序列，可能反映路线特征，分享前请检查。
+      </p>
+      <p>
+        示例是合成的 801 点剖面，含一处连续 7
+        点的抬高。导出记录包括全程最小值、所选窗口、构造曲线与独立爬升区间，可用仓库内的 Python
+        脚本核验。浏览其他窗口只影响图表。
+      </p>
+    </dialog>
+    <script>
+      "use strict";
+const Rise = (() => {
+  // Heights, lower bounds and path costs are all integer millimetres.
+  function validate(records, e, k) {
+    if (!Number.isSafeInteger(e) || e < 0 || e > 1000000) throw Error("误差半径应在 0 到 1000 米之间。");
+    if (!Number.isInteger(k) || k < 0 || k > 100000)
+      throw Error("忽略窗口必须是非负整数，最多 100000 个点。");
+    if (!Array.isArray(records) || !records.length || records.length > 2000)
+      throw Error("请使用 1 到 2000 个轨迹分段。");
+    let total = 0;
+    for (const h of records) {
+      if (!Array.isArray(h) || !h.length || h.some((v) => !Number.isInteger(v) || Math.abs(v) > 1e8))
+        throw Error("海拔值无效。");
+      total += h.length;
+    }
+    if (total < 2 || total > 200000) throw Error("需要 2–200000 个有效海拔读数。");
+  }
+  const step = (x, g, e) => Math.max(g - e, Math.min(g + e, x));
+  function minimum(h, e) {
+    let x = h[0] + e,
+      sum = 0;
+    for (let i = 1; i < h.length; i++) {
+      const y = step(x, h[i], e);
+      sum += Math.max(0, y - x);
+      x = y;
+    }
+    return sum;
+  }
+  // Evaluate every candidate omission by joining two one-sided cost functions.
+  // prefix[i](z) = cost[i] + max(0,z-level[i]); suffix has the opposite sign.
+  function profile(h, e, k) {
+    const n = h.length,
+      span = Math.max(0, Math.min(k, n - 2));
+    const cost = new Float64Array(n),
+      level = new Float64Array(n);
+    let raw = 0;
+    level[0] = h[0] + e;
+    for (let i = 1; i < n; i++) {
+      level[i] = step(level[i - 1], h[i], e);
+      cost[i] = cost[i - 1] + Math.max(0, level[i] - level[i - 1]);
+      raw += Math.max(0, h[i] - h[i - 1]);
+    }
+    const full = cost[n - 1],
+      savings = new Float64Array(n);
+    let best = -1,
+      drop = 0,
+      tail = 0,
+      y = h[n - 1] - e,
+      tested = 0;
+    if (span)
+      for (let j = n - 1; j >= span + 1; j--) {
+        const i = j - span - 1;
+        const joined = cost[i] + tail + Math.max(0, y - level[i]);
+        const delta = full - joined;
+        savings[i + 1] = delta;
+        if (delta >= drop) {
+          best = i + 1;
+          drop = delta;
+        }
+        const next = step(y, h[j - 1], e);
+        tail += Math.max(0, y - next);
+        y = next;
+        tested++;
+      }
+    return { raw, full, savings, span, best, drop, tested };
+  }
+  // Primal feasible profile and matching dual set of disjoint climb intervals.
+  function proof(h, e, from = -1, span = 0) {
+    const z = Array(h.length).fill(null),
+      pairs = [];
+    let x = h[0] + e,
+      cost = 0,
+      opt = 0,
+      buy = h[0] + e,
+      opening = 0,
+      history = null,
+      prefix = null;
+    z[0] = x;
+    for (let i = 1; i < h.length; i++) {
+      if (i >= from && i < from + span) continue;
+      const y = step(x, h[i], e);
+      cost += Math.max(0, y - x);
+      x = y;
+      z[i] = x;
+      if (h[i] - e - buy > opt) {
+        opt = h[i] - e - buy;
+        history = { start: opening, end: i, prev: prefix };
+      }
+      if (h[i] + e - opt < buy) {
+        buy = h[i] + e - opt;
+        opening = i;
+        prefix = history;
+      }
+    }
+    if (opt !== cost) throw Error("上下界不一致。");
+    for (let p = history; p; p = p.prev) pairs.push([p.start, p.end, h[p.end] - h[p.start] - 2 * e]);
+    pairs.reverse();
+    return { z, cost, pairs };
+  }
+  function scan(records, e, k) {
+    validate(records, e, k);
+    const tracks = records.map((h) => profile(h, e, k));
+    let target = -1,
+      raw = 0,
+      full = 0,
+      drop = 0,
+      tested = 0;
+    tracks.forEach((p, t) => {
+      raw += p.raw;
+      full += p.full;
+      tested += p.tested;
+      if (p.best >= 0 && p.drop > drop) {
+        drop = p.drop;
+        target = t;
+      }
+    });
+    return { tracks, raw, full, drop, tested, target, lower: full - drop };
+  }
+  function report(records, e, k) {
+    const { tracks, raw, full, lower, drop, target, tested } = scan(records, e, k);
+    const segments = records.map((h, t) => {
+      const p = tracks[t],
+        omit = t === target ? [p.best, p.span] : null;
+      const witness = proof(h, e, ...(omit || []));
+      return { heights: h, omit, full: p.full, ...witness };
+    });
+    if (segments.reduce((v, s) => v + s.cost, 0) !== lower) throw Error("分段求和校验失败。");
+    return { version: 1, units: "mm", error: e, maxOmitted: k, raw, full, lower, drop, tested, segments };
+  }
+  return { scan, proof, minimum, profile, report, validate };
+})();
+if (typeof module !== "undefined") module.exports = Rise;
+
+    </script>
+    <script>
+      "use strict";
+const GPX = (() => {
+  function parse(text) {
+    if (typeof text !== "string" || text.length > 32 * 1024 * 1024 || /<!DOCTYPE|<!ENTITY/i.test(text))
+      throw Error("请使用 32 MiB 以内、不带文档类型声明的 GPX 文件。");
+    const root = new DOMParser().parseFromString(text, "application/xml").documentElement;
+    if (root.localName !== "gpx" || root.getElementsByTagName("parsererror").length)
+      throw Error("XML 格式无效或缺少 GPX 根节点。");
+    const children = (p, key) =>
+      Array.from(p.children).filter((v) => v.localName === key && v.namespaceURI === root.namespaceURI);
+    const tracks = children(root, "trk").flatMap((t) => children(t, "trkseg"));
+    const records = [];
+    let missing = 0,
+      empty = 0;
+    for (const seg of tracks) {
+      const h = [];
+      for (const p of children(seg, "trkpt")) {
+        const v = children(p, "ele")[0]?.textContent?.trim();
+        if (!v) {
+          missing++;
+          continue;
+        }
+        if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v) || !Number.isFinite(Number(v)))
+          throw Error("发现非十进制海拔值。请检查 GPX 文件。");
+        h.push(Math.round(Number(v) * 1000));
+      }
+      if (h.length) records.push(h);
+      else empty++;
+    }
+    if (!records.length) throw Error("没有找到带海拔的 trk / trkseg / trkpt 轨迹点。");
+    Rise.validate(records, 0, 0);
+    return { records, missing, empty };
+  }
+  function sample() {
+    let seed = 7237;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const nodes = [
+      [0, 315],
+      [54, 369],
+      [96, 341],
+      [148, 443],
+      [174, 416],
+      [277, 594],
+      [304, 566],
+      [353, 638],
+      [391, 603],
+      [458, 701],
+      [504, 624],
+      [543, 652],
+      [622, 485],
+      [671, 510],
+      [759, 365],
+      [800, 390],
+    ];
+    const h = [];
+    let j = 0;
+    for (let i = 0; i <= 800; i++) {
+      if (i > nodes[j + 1][0]) j++;
+      const [x, v] = nodes[j],
+        [b, y] = nodes[j + 1];
+      const base = v + ((y - v) * (i - x)) / (b - x) + Math.sin(i * 0.154) * 4 + Math.cos(i * 0.4) * 2;
+      const glitch = i >= 202 && i <= 208 ? 116 - (i % 3) * 8 : 0;
+      h.push(Math.round((base + glitch + 4 * (rnd() - 0.5)) * 1000));
+    }
+    return { records: [h], missing: 0, empty: 0 };
+  }
+  return { parse, sample };
+})();
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+let dataset,
+  doc,
+  profile,
+  segment = 0,
+  windowStart = 0,
+  picked = null,
+  pairs = [],
+  page = 0,
+  title = "";
+const num = (n) => (n / 1000).toFixed(3).replace(/\.?0+$/, "");
+const approx = (n) => (n === 0 ? "0" : (Math.floor(n / 100) / 10).toFixed(1));
+const meters = (n) => num(n) + " m";
+const size = 5;
+function cursorAt(start) {
+  windowStart = Math.max(0, Math.min(start, profile[segment].savings.length - profile[segment].span - 1));
+  $("window").value = windowStart;
+  const p = profile[segment],
+    s = doc.segments[segment];
+  if (!p.span) {
+    $("cursor").textContent = "无窗口";
+    $("probe").textContent = "当前分段没有可忽略的内部窗口。图中的深绿色是全程下界所采用的取值方案。";
+  } else {
+    const delta = p.savings[windowStart];
+    $("cursor").textContent = "第 " + (windowStart + 1) + "–" + (windowStart + p.span) + " 点";
+    $("probe").textContent =
+      `假设只忽略此窗口，全程下界为 ${meters(doc.full - delta)}，比保留全部读数少 ${meters(delta)}。深绿线与导出报告始终采用全程最不利情形。`;
+  }
+  draw();
+}
+function switchSegment(id) {
+  segment = id;
+  $("segment").value = String(id);
+  picked = null;
+  const p = profile[id];
+  $("window").disabled = p.span === 0;
+  $("window").max = Math.max(1, p.savings.length - p.span - 1);
+  cursorAt(p.best >= 1 ? p.best : 1);
+}
+function worst() {
+  const t = doc.segments.findIndex((s) => s.omit);
+  switchSegment(t === -1 ? 0 : t);
+  page = 0;
+  showPairs();
+}
+function calc() {
+  const e = Math.round(+$("e").value * 1000),
+    k = +$("k").value;
+  if (!$("e").value || !$("k").value) throw Error("请输入误差和窗口长度。");
+  const records = dataset.records;
+  doc = Rise.report(records, e, k);
+  profile = Rise.scan(records, e, k).tracks;
+  $("tune").value = Math.min(20, e / 1000);
+  $("error").textContent = "";
+  $("lower").textContent = approx(doc.lower);
+  $("raw").textContent = meters(doc.raw);
+  $("full").textContent = meters(doc.full);
+  $("delta").textContent = "−" + meters(doc.drop);
+  const index = doc.segments.findIndex((s) => s.omit);
+  const omit = doc.segments[index]?.omit;
+  $("summary").textContent =
+    `共检查 ${doc.tested.toLocaleString()} 个窗口。` +
+    (omit
+      ? `影响最大的是第 ${index + 1} 段的第 ${omit[0] + 1}–${omit[0] + omit[1]} 个读数。`
+      : "忽略窗口无法进一步降低下界。");
+  const n = records.reduce((a, h) => a + h.length, 0);
+  $("source").textContent = title + "　/　" + n.toLocaleString() + " 点　·　" + records.length + " 段";
+  $("segment").replaceChildren(
+    ...records.map((h, i) => new Option(`第 ${i + 1} 段 · ${h.length} 点`, String(i))),
+  );
+  pairs = doc.segments
+    .flatMap((s, t) => s.pairs.map(([a, b, c]) => ({ a, b, c, t, d: s.heights[b] - s.heights[a] })))
+    .sort((a, b) => b.c - a.c);
+  $("detail").textContent =
+    `${pairs.length.toLocaleString()} 个区间的可确认爬升合计 ${meters(doc.lower)}。每段扣除 ${meters(2 * e)} 端点误差。点击一行可定位到图中。`;
+  $("privacy").textContent =
+    `跳过 ${dataset.missing} 个缺少海拔的轨迹点、${dataset.empty} 个空段。主数值向下保留 0.1 米。这里是在指定假设下成立的下界，无法判断某段记录是否真的失真。`;
+  const settings = [...new Set([0, 1000, 3000, 5000, 10000, 20000, e])].sort((a, b) => a - b);
+  $("curve").innerHTML = settings
+    .map((v) => {
+      const value = v === doc.error ? doc.lower : Rise.scan(records, v, k).lower;
+      return `<button class="${v === e ? "on" : ""}" data-e="${v}">${num(v)} m<b style="width:${doc.raw ? (100 * value) / doc.raw : 0}%"></b><span>${approx(value)} m</span></button>`;
+    })
+    .join("");
+  worst();
+}
+function showPairs() {
+  const rows = pairs.slice(page * size, page * size + size);
+  $("pairs").innerHTML =
+    rows
+      .map(
+        (p, i) =>
+          `<button data-key="${page * size + i}" class="pair ${p === picked ? "on" : ""}"><span>${p.t + 1}</span><span>${p.a + 1} → ${p.b + 1}</span><span>${meters(p.d)}</span><span>${meters(p.c)}</span></button>`,
+      )
+      .join("") || "<p>在当前假设下，可以构造一条没有上升的曲线。</p>";
+  $("page").textContent = `${page + 1} / ${Math.max(1, Math.ceil(pairs.length / size))}`;
+  $("back").disabled = page === 0;
+  $("next").disabled = (page + 1) * size >= pairs.length;
+}
+function draw() {
+  const c = $("plot"),
+    g = c.getContext("2d"),
+    w = c.clientWidth,
+    h = c.clientHeight;
+  if (!w || !doc) return;
+  const factor = Math.min(3, Math.max(2, devicePixelRatio || 1));
+  c.width = Math.round(w * factor);
+  c.height = Math.round(h * factor);
+  g.scale(factor, factor);
+  const s = doc.segments[segment],
+    p = profile[segment],
+    n = s.heights.length;
+  const x0 = 44,
+    x1 = w - 10,
+    y0 = 23,
+    y1 = h - 106,
+    W = x1 - x0,
+    H = y1 - y0;
+  const x = (i) => (n === 1 ? x0 + W * 0.5 : x0 + (W * i) / (n - 1));
+  let lo = Infinity,
+    hi = -Infinity;
+  for (const v of s.heights) {
+    lo = Math.min(lo, v - doc.error);
+    hi = Math.max(hi, v + doc.error);
+  }
+  const padding = Math.max((hi - lo) * 0.09, 500);
+  lo -= padding;
+  hi += padding;
+  const y = (v) => y1 - (H * (v - lo)) / (hi - lo);
+  g.font = "11px Consolas,monospace";
+  g.textBaseline = "middle";
+  function line(xa, ya, xb, yb, color, weight = 1) {
+    g.beginPath();
+    g.moveTo(xa, ya);
+    g.lineTo(xb, yb);
+    g.strokeStyle = color;
+    g.lineWidth = weight;
+    g.stroke();
+  }
+  function tag(label, X, Y, fill, align = "left") {
+    g.textAlign = align;
+    g.fillStyle = fill;
+    g.fillText(label, X, Y);
+  }
+  tag("m", 1, 7, "#647871");
+  for (let i = 0; i <= 4; i++) {
+    const Y = y0 + (H * i) / 4;
+    line(x0, Y, x1, Y, "#dbe3dd");
+    tag(
+      ((hi - ((hi - lo) * i) / 4) / 1000).toFixed(hi - lo < 10000 ? 1 : 0),
+      x0 - 6,
+      Y,
+      "#687b6e",
+      "right",
+    );
+  }
+  const steps = w < 400 ? 3 : 6;
+  for (let j = 0; j <= steps; j++) {
+    const X = x0 + (W * j) / steps;
+    line(X, y0, X, y1, "#edf1ea");
+    tag(
+      Math.round(1 + ((n - 1) * j) / steps),
+      X,
+      y1 + 14,
+      "#687b6e",
+      j === steps ? "right" : j ? "center" : "left",
+    );
+  }
+  const path = (arr, fill, stroke, width) => {
+    g.beginPath();
+    g.moveTo(x(0), y(arr[0]));
+    if (n === 1) g.lineTo(x(0) + 1, y(arr[0]));
+    const step = Math.max(1, Math.floor(n / (W * 2)));
+    for (let a = 0; a < n; a += step) {
+      let left = -1,
+        right = -1;
+      for (let j = a; j < Math.min(n, a + step); j++) {
+        if (arr[j] === null) continue;
+        if (left === -1 || arr[j] < arr[left]) left = j;
+        if (right === -1 || arr[j] > arr[right]) right = j;
+      }
+      if (left < 0) continue;
+      if (left > right) [left, right] = [right, left];
+      g.lineTo(x(left), y(arr[left]));
+      if (left !== right) g.lineTo(x(right), y(arr[right]));
+    }
+    g.lineTo(x(n - 1), y(arr[n - 1]));
+    g.strokeStyle = stroke;
+    g.lineWidth = width;
+    g.lineJoin = "round";
+    g.stroke();
+    if (fill) {
+      g.lineTo(x(n - 1), y1);
+      g.lineTo(x(0), y1);
+      g.closePath();
+      g.fillStyle = fill;
+      g.fill();
+    }
+  };
+  const gradient = g.createLinearGradient(0, y0, 0, y1);
+  gradient.addColorStop(0, "#80b688dc");
+  gradient.addColorStop(0.65, "#b3d5acbb");
+  gradient.addColorStop(1, "#dfedc855");
+  path(s.heights, "#93aaa32e", "#829b90", 1);
+  path(s.z, gradient, "#165d46", 2);
+  if (s.omit) {
+    const a = s.omit[0] - 1,
+      b = a + s.omit[1] + 1;
+    line(x(a), y(s.z[a]), x(b), y(s.z[b]), "#fff", 3);
+    g.setLineDash([3, 2]);
+    line(x(a), y(s.z[a]), x(b), y(s.z[b]), "#145840", 2);
+    g.setLineDash([]);
+  }
+  if (picked && picked.t === segment) {
+    const { a, b, c } = picked;
+    line(x(a), y(s.z[a]), x(b), y(s.z[b]), "#294a36", 1.6);
+    for (const j of [a, b]) {
+      g.fillStyle = "#144e39";
+      g.beginPath();
+      g.arc(x(j), y(s.z[j]), 5, 0, 2 * Math.PI);
+      g.fill();
+      g.strokeStyle = "white";
+      g.stroke();
+    }
+    tag("+" + meters(c), Math.min(x1 - 38, Math.max(x0 + 38, (x(a) + x(b)) / 2)), 10, "#164635", "center");
+  }
+  const base = h - 8,
+    high = h - 56;
+  line(x0, base, x1, base, "#bcc7bb");
+  tag("忽略窗口后可减少的爬升", x0, h - 72, "#647469");
+  if (p.span) {
+    g.fillStyle = "#c15524";
+    for (let i = 1; i < n - p.span; i++) {
+      const dy = ((base - high) * p.savings[i]) / Math.max(1, p.drop);
+      if (dy) g.fillRect(x(i), base - dy, Math.max(0.85, W / n), dy);
+    }
+    const a = x(windowStart),
+      b = x(windowStart + p.span);
+    g.fillStyle = "#e881392a";
+    g.fillRect(a, y0, Math.max(b - a, 2), H);
+    line(a, y0, a, y1, "#c15524", 1);
+    line(a, high, a, base, "#903811", 1.5);
+    tag("−" + approx(p.savings[windowStart]) + " m", x1, h - 72, "#af4919", "right");
+  }
+}
+function update() {
+  try {
+    calc();
+    $("proof").disabled = false;
+  } catch (e) {
+    $("error").textContent = e.message + " 已保留上次有效结果。";
+    $("proof").disabled = true;
+  }
+}
+function init(data, name) {
+  dataset = data;
+  title = name;
+  $("e").value = 3;
+  $("k").value = 7;
+  update();
+}
+$("tune").oninput = (e) => {
+  $("e").value = e.target.value;
+  update();
+};
+$("e").onchange = $("k").onchange = update;
+$("segment").onchange = (e) => {
+  switchSegment(+e.target.value);
+  showPairs();
+};
+$("window").oninput = (e) => cursorAt(+e.target.value);
+$("plot").onclick = (e) => {
+  const p = profile[segment];
+  if (p.span)
+    cursorAt(
+      Math.max(1, Math.round(((e.offsetX - 44) / ($("plot").clientWidth - 54)) * (p.savings.length - 1))),
+    );
+};
+$("reset").onclick = worst;
+$("curve").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) {
+    $("e").value = +b.dataset.e / 1000;
+    update();
+  }
+};
+$("pairs").onclick = (e) => {
+  const b = e.target.closest("[data-key]");
+  if (!b) return;
+  const q = pairs[+b.dataset.key];
+  if (q.t !== segment) switchSegment(q.t);
+  picked = q;
+  showPairs();
+  draw();
+};
+$("back").onclick = () => {
+  page--;
+  showPairs();
+};
+$("next").onclick = () => {
+  page++;
+  showPairs();
+};
+$("proof").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(doc)], { type: "application/json" }));
+  a.download = "RiseLedger-proof.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$("open").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    if (f.size > 32 * 1024 * 1024) throw Error("文件超过 32 MiB。");
+    init(GPX.parse(await f.text()), f.name);
+  } catch (err) {
+    $("error").textContent = err.message + " 已保留原轨迹。";
+  } finally {
+    e.target.value = "";
+  }
+};
+$("help").onclick = () => $("guide").showModal();
+$("close").onclick = () => $("guide").close();
+$("demo").onclick = () => init(GPX.sample(), "合成示例 · 松岭环线");
+$("demo").click();
+new ResizeObserver(draw).observe($("plot"));
+
+    </script>
+  </body>
+</html>

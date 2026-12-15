@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "CellTuck",
+    "#5148d8",
+    "#e7e5ff",
+    [
+      "笔记本重排",
+      "PYTHON",
+      "比较 Jupyter 文档顺序和执行编号，找出读取了不同赋值的变量，导出交换次数最少的副本。",
+      "点击第 5 格看票价来源，在两种最优顺序之间切换。固定第 3 格，查看为何无法重排。",
+    ],
+    [
+      "Notebook order",
+      "PYTHON",
+      "Review explicit Python variable bindings and choose a minimum-swap Jupyter cell order without running the notebook.",
+      "Inspect the price read in cell five. Switch between two optimal orders and try pinning cell three.",
+    ],
+  ],
+  [
+    "TwinTreat",
+    "#a72947",
+    "#fce4e5",
+    [
+      "双份甜点",
+      "FOOD",
+      "按人数给蛋糕分块，每盘搭配两块，平衡两种水果的数量，尽量少挪动水果。",
+      "比较三种方案，再点 A 盘看它分到哪两块、需要补哪颗水果。",
+    ],
+    [
+      "Paired cake slices",
+      "FOOD",
+      "Assign two equal wedges per guest. Balance two kinds of whole berries and minimize topping transfers.",
+      "Compare all three layouts and select plate A to see which two slices and extra berry it gets.",
+    ],
+  ],
+  [
+    "PhaseParcel",
+    "#29576c",
+    "#d9e4e8",
+    [
+      "单声道补偿台",
+      "AUDIO",
+      "定位双声道合并时被抵消的声音，分段试听，导出独立补偿轨和合成后的 WAV。",
+      "点选第二段并播放，在普通单声道与补偿版之间切换，再单独听补偿轨。",
+    ],
+    [
+      "Mono audition",
+      "AUDIO",
+      "Find time-frequency regions that vanish in mono. Audition each one and export an additive WAV stem.",
+      "Loop region two, compare the ordinary mono mix with the corrected one and listen to the patch on its own.",
+    ],
+  ],
+  [
+    "RiseLedger",
+    "#15513d",
+    "#dcecc9",
+    [
+      "累计爬升复核",
+      "GPX",
+      "设置海拔误差，定位影响最大的连续失真窗口，计算 GPX 全程爬升下界并导出核验记录。",
+      "把连续失真点数从 7 改为 0，比较检测出的尖峰对全程爬升下界的影响。",
+    ],
+    [
+      "Ascent bounds",
+      "GPX",
+      "Test GPS elevation gain against measurement error and one suspect window. Export a checkable GPX ascent certificate.",
+      "Change the suspect window from seven readings to zero and inspect the change in the total lower bound.",
+    ],
+  ],
+  [
     "MoireRail",
     "#184d55",
     "#bde9e8",
@@ -317,6 +385,16 @@ function render() {
   $("browse").replaceChildren(new Option(label("全部项目", "All projects"), ""));
   works.forEach((v) => $("browse").add(new Option(v[0] + " · " + v[k][0], v[0])));
   $("browse").value = n;
+  $("search").placeholder = label("搜索全部工具", "Search all tools");
+  $("search").setAttribute("aria-label", $("search").placeholder);
+  $("matches").hidden = true;
+  $("search").value = "";
+  const selectedEdition = $("editions").querySelector('[aria-current="true"]');
+  if (selectedEdition) {
+    const box = selectedEdition.getBoundingClientRect(),
+      outer = $("editions").getBoundingClientRect();
+    if (box.right > outer.right || box.left < outer.left) $("editions").scrollLeft += box.left - outer.left;
+  }
   const section = document.querySelector("section");
   section.style.setProperty("--ink", ink);
   section.style.setProperty("--paper", paper);
@@ -348,3 +426,67 @@ $("lang").onclick = () => {
   render();
 };
 render();
+
+const input = $("search"),
+  matches = $("matches");
+const normalize = (value) => value.normalize("NFKC").toLowerCase().trim();
+function lookup() {
+  const key = normalize(input.value);
+  matches.replaceChildren();
+  matches.hidden = !key;
+  if (!key) return;
+  const parts = key.split(/\s+/u);
+  for (const w of works) {
+    const text = normalize([w[0], ...w[3], ...w[4]].join(" "));
+    if (!parts.every((p) => text.includes(p))) continue;
+    const a = document.createElement("a");
+    a.href = "#" + w[0];
+    a.textContent = w[0];
+    const title = document.createElement("span");
+    title.textContent = w[en ? 4 : 3][0];
+    a.append(title);
+    matches.append(a);
+  }
+  if (!matches.childElementCount) {
+    const empty = document.createElement("p");
+    empty.textContent = label("没有匹配结果，试试其他关键词。", "No matches. Try another word.");
+    matches.append(empty);
+  }
+}
+input.oninput = input.onfocus = lookup;
+document.querySelector(".finder").addEventListener("keydown", (e) => {
+  if (e.isComposing) return;
+  if (e.key === "Escape") {
+    input.value = "";
+    matches.hidden = true;
+    input.focus();
+    return;
+  }
+  const links = [...matches.querySelectorAll("a")];
+  if (matches.hidden || !links.length) return;
+  if (e.key === "Enter" && e.target === input) {
+    e.preventDefault();
+    links[0].click();
+  }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const i = links.indexOf(e.target);
+    if (e.key === "ArrowUp" && i <= 0) {
+      input.focus();
+      return;
+    }
+    links[(i + (e.key === "ArrowDown" ? 1 : -1)) % links.length].focus();
+  }
+});
+matches.onclick = (e) => {
+  if (e.target.closest("a")) {
+    input.value = "";
+    matches.hidden = true;
+  }
+};
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest(".finder")) matches.hidden = true;
+});
+document.addEventListener("focusin", (e) => {
+  if (!e.target.closest(".finder")) matches.hidden = true;
+});

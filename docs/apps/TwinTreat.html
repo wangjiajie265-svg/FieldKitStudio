@@ -1,0 +1,1550 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fef9f3" />
+    <title>TwinTreat · 双份甜点</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #fffaf4;
+  --ink: #422831;
+  --wine: #a72947;
+  --edge: #e9dcd7;
+  --muted: #866f70;
+  --pink: #fae6e8;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  font:
+    14px/1.6 "Microsoft YaHei UI",
+    "PingFang SC",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+header,
+main {
+  width: min(1300px, 94%);
+  margin: auto;
+}
+header,
+.brand,
+nav,
+.title,
+.people,
+.edit,
+.tabs,
+.editing,
+.sliders,
+.notes,
+.total,
+.line,
+#modes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.brand {
+  font:
+    700 italic 32px Georgia,
+    serif;
+  letter-spacing: -1px;
+  color: var(--wine);
+  gap: 7px;
+}
+.brand svg {
+  width: 42px;
+}
+button {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  font:
+    500 13px/1.5 system-ui,
+    sans-serif;
+  padding: 9px 15px;
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:hover:enabled {
+  border-color: var(--wine);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ffb845;
+  outline-offset: 2px;
+}
+button.primary {
+  background: var(--wine);
+  color: white;
+  border-color: var(--wine);
+}
+nav button:not(.primary),
+#clear,
+#undo,
+#all,
+#close {
+  background: none;
+  border: 0;
+  color: var(--wine);
+  padding: 8px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font:
+    700 clamp(29px, 3vw, 41px) / 1.45 "Songti SC",
+    SimSun,
+    serif;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: 18px;
+}
+.title {
+  padding: 25px 0 21px;
+}
+.title p {
+  color: var(--muted);
+  margin-top: 3px;
+}
+.people {
+  flex: none;
+  gap: 13px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 9px 11px 9px 18px;
+}
+.people span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.people strong {
+  font: 700 26px Georgia;
+  color: var(--wine);
+}
+.people button {
+  width: 33px;
+  height: 33px;
+  padding: 0;
+  background: #ffeff1;
+  color: var(--wine);
+  font-size: 18px;
+  border: none;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(390px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+section,
+dialog {
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 6px 20px #602f2b05;
+}
+.edit {
+  padding: 13px 15px;
+}
+.tabs {
+  background: #f8f3f0;
+  border-radius: 30px;
+  gap: 0;
+  padding: 4px;
+}
+.tabs button {
+  background: none;
+  border-color: transparent;
+  padding: 6px 13px;
+}
+.tabs button[aria-pressed="true"],
+#align[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 2px 7px #51271e11;
+  border-color: var(--edge);
+  color: var(--wine);
+  font-weight: bold;
+}
+#undo {
+  margin-left: auto;
+}
+.red,
+.blue {
+  display: inline-block;
+  vertical-align: middle;
+  width: 13px;
+  height: 13px;
+  margin: -2px 6px 0 0;
+  border-radius: 50%;
+  background: #e04153;
+  box-shadow: inset -2px -2px 1px #70233638;
+}
+.blue {
+  background: #5865ac;
+}
+.worktop {
+  position: relative;
+  height: clamp(490px, 45vw, 640px);
+  background:
+    linear-gradient(90deg, #e4acc633 50%, transparent 50%) 0 0/34px 34px,
+    linear-gradient(#e4acc633 50%, transparent 50%) 0 0/34px 34px,
+    #fcf1ef;
+  border-block: 1px solid var(--edge);
+}
+#cake {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+#hintAngle,
+.sticker {
+  position: absolute;
+  pointer-events: none;
+  color: var(--wine);
+  display: grid;
+  text-align: center;
+  align-content: center;
+}
+#hintAngle {
+  left: 15px;
+  top: 14px;
+  background: #fffaf5e8;
+  border: 1px solid white;
+  border-radius: 10px;
+  padding: 5px 13px;
+  font-size: 12px;
+}
+#hintAngle b,
+.sticker span {
+  font:
+    bold italic 24px Georgia,
+    serif;
+}
+.sticker {
+  right: 20px;
+  bottom: 19px;
+  width: 81px;
+  height: 81px;
+  transform: rotate(9deg);
+  background: #fff9ed;
+  border: 3px double #c36376;
+  border-radius: 50%;
+}
+.sticker small {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.editing,
+.sliders,
+#photobar {
+  font-size: 13px;
+  padding: 10px 18px;
+  color: var(--muted);
+}
+.sliders {
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--edge);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sliders label:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sliders input {
+  accent-color: var(--wine);
+  width: clamp(80px, 8vw, 122px);
+}
+output {
+  color: var(--wine);
+  min-width: 47px;
+}
+#photobar button {
+  margin-right: 10px;
+}
+aside {
+  display: grid;
+  gap: 16px;
+}
+.bill {
+  background: var(--wine);
+  color: white;
+  padding: 22px 25px;
+  border: none;
+}
+small,
+.notes {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.bill small {
+  font: 700 12px Georgia;
+  letter-spacing: 0.18em;
+  color: #ffe0c0;
+}
+.total {
+  margin: 0 0 14px;
+}
+.total b#moved {
+  font: italic 66px/1 Georgia;
+  color: #fff1c4;
+}
+.total span {
+  font-size: 17px;
+}
+.inventory {
+  display: grid;
+  gap: 6px;
+}
+.inventory span {
+  font-size: 13px;
+}
+.inventory i {
+  border: 1px solid white;
+}
+#modes {
+  gap: 8px;
+}
+#modes button {
+  flex: 1;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 9px 4px;
+  color: #fff1f0;
+  border-color: #ffe8ed59;
+  background: #ffffff09;
+  font-size: 13px;
+}
+#modes b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+#modes button[aria-pressed="true"] {
+  background: #fff4dc;
+  color: #86213b;
+}
+#compare {
+  font-size: 13px;
+  color: #ffdfdf;
+  margin-top: 13px;
+}
+.card {
+  padding: 20px 22px;
+}
+.key,
+.pair {
+  display: grid;
+  grid-template-columns: 14% 31% 33% 22%;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+}
+.key {
+  padding: 11px 12px 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pair {
+  border: 1px solid transparent;
+  border-top-color: #f0e6e2;
+  padding: 10px 12px;
+  border-radius: 0;
+  font-size: 14px;
+}
+.pair strong {
+  font:
+    600 15px Consolas,
+    monospace;
+}
+.pair[aria-pressed="true"] {
+  border-color: #ef98a9;
+  background: #fff3f5;
+  border-radius: 12px;
+}
+.pair b {
+  font: 700 17px Georgia;
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+}
+.pair em {
+  font-size: 12px;
+  color: var(--wine);
+  font-style: normal;
+}
+#transfer {
+  margin: 11px 0 14px;
+  padding: 12px 15px;
+  background: #fff4d4;
+  border-radius: 12px;
+  color: #81552a;
+  font-size: 13px;
+  max-height: 150px;
+  overflow: auto;
+}
+#report {
+  width: 100%;
+  border-radius: 12px;
+  color: var(--wine);
+}
+.notes {
+  color: var(--muted);
+  margin: 18px 0 30px;
+}
+dialog {
+  padding: 26px;
+  width: min(92%, 545px);
+  max-height: 85vh;
+  overflow: auto;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #39203080;
+}
+dialog h2 {
+  margin: 6px 0;
+}
+dialog p {
+  margin: 10px 0 0;
+}
+#close {
+  float: right;
+}
+@media (max-width: 1030px) {
+  .edit {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .edit button {
+    padding: 7px 10px;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 345px;
+    gap: 14px;
+  }
+  .bill,
+  .card {
+    padding: 16px;
+  }
+  .sliders {
+    gap: 6px;
+  }
+  .sticker {
+    display: none;
+  }
+  #hintAngle {
+    top: 5px;
+    left: 5px;
+    padding: 4px 6px;
+  }
+  .inventory span {
+    font-size: 12px;
+  }
+  .pair,
+  .key {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 860px) {
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .worktop {
+    height: 79vw;
+    max-height: 560px;
+  }
+  .title {
+    flex-wrap: wrap;
+  }
+  .bill,
+  .card {
+    padding: 20px;
+  }
+  .edit {
+    justify-content: start;
+  }
+  .notes {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 600px) {
+  header {
+    padding: 13px 0;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-size: 27px;
+  }
+  .brand svg {
+    width: 34px;
+  }
+  nav {
+    width: 100%;
+    gap: 2px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  .title {
+    padding: 15px 0;
+  }
+  .title p {
+    font-size: 13px;
+  }
+  .people {
+    padding: 6px 12px;
+    gap: 10px;
+  }
+  .edit {
+    padding: 9px 10px;
+  }
+  .tabs {
+    width: 100%;
+  }
+  .tabs button {
+    flex: 1;
+    font-size: 12px;
+    padding: 6px;
+  }
+  .worktop {
+    height: 108vw;
+  }
+  #hintAngle {
+    display: flex;
+    align-items: center;
+    top: 7px;
+    left: 9px;
+    gap: 3px;
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  #hintAngle b {
+    font-size: 14px;
+  }
+  .editing,
+  .sliders {
+    padding: 9px 11px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  #clear {
+    padding: 4px;
+  }
+  .sliders label:not([hidden]) {
+    width: 100%;
+  }
+  .sliders input {
+    flex: 1;
+  }
+  .bill,
+  .card {
+    padding: 16px;
+  }
+  .notes {
+    font-size: 11px;
+  }
+  .pair strong {
+    font-size: 13px;
+  }
+  .pair i {
+    margin-right: 4px;
+  }
+  #modes button {
+    font-size: 12px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 50 50" aria-hidden="true">
+          <path
+            fill="#64906a"
+            d="M15 29Q10 1 36 3Q49 2 50 10Q35 17 32 6Q15 9 18 29M30 8Q41 12 38 31L34 31Q38 13 29 10"
+          />
+          <circle cx="14" cy="34" r="13" fill="#ca3555" />
+          <circle cx="36" cy="30" r="12" fill="#e54f60" />
+          <path
+            d="M6 34Q6 29 11 28M29 30Q29 25 33 24"
+            stroke="white"
+            stroke-width="3"
+            stroke-linecap="round"
+            fill="none"
+          /></svg
+        >TwinTreat
+      </div>
+      <nav>
+        <button id="guide">分配规则</button><button id="restore">恢复示例</button
+        ><button class="primary" id="png">保存分盘图 ↓</button>
+      </nav>
+    </header>
+    <main>
+      <div class="title">
+        <div>
+          <h1>一人两块，水果也平分。</h1>
+          <p>调整角度和配对，让每种水果的数量、每盘的水果总数都相差最多一颗。</p>
+        </div>
+        <div class="people">
+          <span>用餐人数</span><button id="less" aria-label="减少人数">−</button><strong id="n"></strong
+          ><button id="more" aria-label="增加人数">＋</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="stage">
+          <div class="edit">
+            <div id="tools" class="tabs">
+              <button data-tool="move">查看</button><button data-tool="red"><i class="red"></i>草莓</button
+              ><button data-tool="blue"><i class="blue"></i>蓝莓</button
+              ><button data-tool="del">删除</button>
+            </div>
+            <button id="undo">↶ 撤回</button><button id="photo">本机照片 ↑</button
+            ><input type="file" accept="image/jpeg,image/png,image/webp" id="upload" hidden />
+          </div>
+          <div class="worktop">
+            <div id="hintAngle"></div>
+            <canvas
+              id="cake"
+              aria-label="等分圆形蛋糕的俯视图。点选扇形查看归属，按住水果可移动。"
+            ></canvas>
+            <div class="sticker"><span id="amount"></span><small>等大扇形</small></div>
+          </div>
+          <div class="editing"><span id="tip"></span><button id="clear">清空标记</button></div>
+          <div class="sliders">
+            <label
+              >角度余量 <input id="tolerance" type="range" min="0" max="5" step="0.25" /><output
+                id="deg"
+              ></output></label
+            ><label id="radiusLabel"
+              >标记半径 <input id="radius" type="range" min="2" max="16" step=".5" value="9" /><output
+                id="size"
+              ></output></label
+            ><label id="zoomLabel" hidden
+              >照片缩放 <input id="zoom" type="range" min=".55" max="3" step=".01" value="1"
+            /></label>
+          </div>
+          <div id="photobar" hidden>
+            <button id="align">平移照片</button
+            ><span>拖动对准外圈，缩放后再标水果。修改照片位置会清空标记。</span>
+          </div>
+        </section>
+        <aside>
+          <section class="bill">
+            <small>YOUR SERVING PLAN</small>
+            <div class="total">
+              <div><span>提前取下 </span><b id="moved"></b><span> 颗</span></div>
+              <div class="inventory">
+                <span><i class="red"></i><b id="reds"></b> 草莓</span
+                ><span><i class="blue"></i><b id="blues"></b> 蓝莓</span>
+              </div>
+            </div>
+            <div id="modes">
+              <button data-mode="classic">对面配对<b></b></button
+              ><button data-mode="fixed">只改配对<b></b></button
+              ><button data-mode="best">角度与配对<b></b></button>
+            </div>
+            <p id="compare"></p>
+          </section>
+          <section class="card">
+            <div class="line">
+              <h2>分盘清单</h2>
+              <button id="all">显示全部</button>
+            </div>
+            <div class="key">
+              <span>盘号</span><span>扇形编号</span><span>最终水果</span><span>需补</span>
+            </div>
+            <div id="pairs"></div>
+            <div id="transfer" aria-live="polite"></div>
+            <button id="report">下载配对记录　↓</button>
+          </section>
+        </aside>
+      </div>
+      <div class="notes"><span id="stats"></span><span>TwinTreat　/　0.1.0　·　本机计算</span></div>
+    </main>
+    <dialog id="how">
+      <button id="close">关闭</button><small>SERVING NOTES</small>
+      <h2>分配规则</h2>
+      <p>
+        俯拍圆形蛋糕，把圆心对准画面中央，缩放到边缘刚好贴合虚线。切换草莓或蓝莓标记，在每颗水果中心点一下，调整半径覆盖它的完整外形。两种标记也可以代表其他两种配料。
+      </p>
+      <p>
+        从正上方开始顺时针读角度。蛋糕等分为人数的两倍，每盘拿两个编号。先把图中带黄圈和盘号的水果取下，再分块装盘，最后按黄圈内的字母补到对应盘里。
+      </p>
+      <p>
+        每种水果按颗计数，每盘同种水果、所有水果的数量差都不超过
+        1。容许每条边界在角度余量内偏转，凡是可能压到边界的水果都会提前取下。其余只在平衡数量所需时移动。
+      </p>
+      <p>
+        对面配对从 0° 开始，把相对的两块装一盘。只改配对保留
+        0°。角度与配对一起调整时，优先少挪水果，再选可用角度范围更宽的方案。只比较标记圆与扇形的关系。结果取决于标记精度，未估算重量或成分。
+      </p>
+      <p>照片仅在本机使用。保存的分盘图包含当前蛋糕画面，配对记录只包含几何数据、盘号和候选方案。</p>
+    </dialog>
+    <script>
+      "use strict";
+const Treat = (() => {
+  const deg = 180 / Math.PI;
+  const mod = (x, w) => ((x % w) + w) % w;
+  // Coordinates are fractions of cake radius. Zero degrees points up.
+  function fruit(x, y, r, t) {
+    return { x, y, r, t, a: mod(Math.atan2(x, -y) * deg, 360), d: Math.hypot(x, y) };
+  }
+  function normalize(raw) {
+    const { people: P, tolerance, berries } = raw;
+    if (
+      !Number.isInteger(P) ||
+      P < 2 ||
+      P > 8 ||
+      !Number.isFinite(tolerance) ||
+      tolerance < 0 ||
+      tolerance > 5
+    )
+      throw Error("请选择 2–8 人，角度余量 0–5°。");
+    if (!Array.isArray(berries) || berries.length > 56) throw Error("最多标记 56 颗水果。");
+    const pitch = 180 / P,
+      n = 2 * P,
+      totals = [0, 0];
+    const fruits = berries.map((b, id) => {
+      const { x, y, r, t } = b;
+      if (![x, y, r].every(Number.isFinite) || r <= 0 || r > 0.35 || (t !== 0 && t !== 1))
+        throw Error("水果位置或尺寸无效。");
+      const f = fruit(x, y, r, t);
+      if (f.d + f.r > 1 + 1e-8) throw Error("请把水果圆放在蛋糕范围内。");
+      const half = f.d <= r ? 180 : Math.asin(r / f.d) * deg + tolerance;
+      totals[t]++;
+      return { ...f, id, half };
+    });
+    const floor = totals.map((v) => Math.floor(v / P)),
+      need = totals.map((v) => v % P);
+    return { P, n, pitch, totals, need, floor, fruits, tolerance };
+  }
+  // A disk is either lifted or wholly inside a wedge. Only disk tangencies
+  // change that classification up to cyclic relabeling of wedge numbers.
+  function intervals(m) {
+    const ends = [];
+    for (const f of m.fruits) {
+      if (f.half * 2 >= m.pitch) continue;
+      ends.push(mod(f.a - f.half, m.pitch), mod(f.a + f.half, m.pitch));
+    }
+    if (!ends.length) return [{ angle: 0, margin: m.pitch / 2 }];
+    ends.sort((a, b) => a - b);
+    const windows = [];
+    for (let i = 0; i < ends.length; i++) {
+      const a = ends[i],
+        b = i + 1 < ends.length ? ends[i + 1] : ends[0] + m.pitch;
+      if (b - a > 1e-9) windows.push({ angle: mod((a + b) / 2, m.pitch), margin: (b - a) / 2 });
+    }
+    return windows;
+  }
+  function classify(m, angle) {
+    const slots = Array.from({ length: m.n }, () => [[], []]),
+      lift = [];
+    for (const f of m.fruits) {
+      const delta = mod(f.a - angle, 360),
+        index = Math.min(m.n - 1, Math.floor(delta / m.pitch));
+      const edge = Math.min(delta - index * m.pitch, (index + 1) * m.pitch - delta);
+      if (edge <= f.half + 1e-10) lift.push(f.id);
+      else slots[index][f.t].push(f.id);
+    }
+    return { slots, lift };
+  }
+  // Build one reusable directed acyclic graph of pair choices and target quotas.
+  // State = unassigned wedges and unallocated high portions for the two fruits.
+  function graph(m, opposite = false) {
+    const { n, P, need } = m,
+      states = [],
+      ids = new Map(),
+      all = (1 << n) - 1;
+    const totalHigh = need[0] + need[1];
+    function visit(mask, p, a, b) {
+      if (mask === 0) return 0;
+      const key = mask * 100 + 10 * a + b;
+      if (ids.has(key)) return ids.get(key);
+      const first = mask & -mask,
+        i = 31 - Math.clz32(first),
+        edges = [];
+      for (let bits = mask ^ first; bits; bits &= bits - 1) {
+        const second = bits & -bits,
+          j = 31 - Math.clz32(second);
+        if (opposite && j !== i + P) continue;
+        for (let x = 0; x <= 1; x++)
+          for (let y = 0; y <= 1; y++) {
+            if (x > a || y > b || a - x >= p || b - y >= p) continue;
+            if ((totalHigh <= P && x + y > 1) || (totalHigh >= P && x + y < 1)) continue;
+            if ((totalHigh <= P && a + b - x - y > p - 1) || (totalHigh >= P && a + b - x - y < p - 1))
+              continue;
+            const to = visit(mask ^ first ^ second, p - 1, a - x, b - y);
+            edges.push([4 * (n * i + j) + 2 * x + y, to]);
+          }
+      }
+      if (!edges.length) throw Error("配对状态错误");
+      states.push(edges);
+      ids.set(key, states.length);
+      return states.length;
+    }
+    const root = visit(all, P, ...need),
+      offsets = [0, 0],
+      transitions = [];
+    for (const row of states) {
+      for (const [v, to] of row) transitions.push(v, to);
+      offsets.push(transitions.length);
+    }
+    const off = new Int32Array(offsets),
+      edges = new Int32Array(transitions);
+    const best = new Int16Array(root + 1),
+      chosen = new Int32Array(root + 1),
+      scores = new Int16Array(4 * n * n);
+    function evaluate(slots) {
+      for (let i = 0; i < n; i++)
+        for (let j = i + 1; j < n; j++) {
+          const a = slots[i][0].length + slots[j][0].length;
+          const b = slots[i][1].length + slots[j][1].length;
+          for (let k = 0; k < 4; k++)
+            scores[4 * (n * i + j) + k] =
+              Math.min(a, m.floor[0] + (k >> 1)) + Math.min(b, m.floor[1] + (k & 1));
+        }
+      for (let id = 1; id <= root; id++) {
+        let value = -1;
+        for (let e = off[id]; e < off[id + 1]; e += 2) {
+          const s = scores[edges[e]] + best[edges[e + 1]];
+          if (s > value) {
+            value = s;
+            chosen[id] = e;
+          }
+        }
+        best[id] = value;
+      }
+      const pairs = [];
+      for (let id = root; id; ) {
+        const e = chosen[id],
+          v = edges[e],
+          code = v >> 2,
+          i = Math.floor(code / n),
+          j = code % n;
+        const target = [m.floor[0] + ((v >> 1) & 1), m.floor[1] + (v & 1)];
+        pairs.push({ slices: [i, j], target });
+        id = edges[e + 1];
+      }
+      return { pairs, moved: m.fruits.length - best[root] };
+    }
+    return { evaluate, states: root };
+  }
+  function assign(m, window, evaluate) {
+    const { angle, margin } = window;
+    const { slots, lift } = classify(m, angle);
+    const { pairs, moved } = evaluate(slots);
+    const owner = Array(m.n),
+      pool = [[], []],
+      moves = [];
+    for (const id of lift) pool[m.fruits[id].t].push({ id, reason: "edge" });
+    pairs.forEach((p, index) => {
+      const [a, b] = p.slices;
+      owner[a] = owner[b] = index;
+      p.kept = [[], []];
+      p.add = [[], []];
+      for (const t of [0, 1]) {
+        const all = slots[a][t].concat(slots[b][t]);
+        p.kept[t] = all.slice(0, p.target[t]);
+        for (const id of all.slice(p.target[t])) pool[t].push({ id, reason: "extra" });
+      }
+    });
+    pairs.forEach((p, to) => {
+      for (const t of [0, 1]) {
+        while (p.add[t].length + p.kept[t].length < p.target[t]) {
+          const q = pool[t].shift();
+          p.add[t].push(q.id);
+          moves.push({ ...q, to });
+        }
+      }
+    });
+    if (moves.length !== moved || pool[0].length || pool[1].length) throw Error("数量校验失败");
+    let clearance = null;
+    for (const { kept } of pairs)
+      for (const id of kept.flat()) {
+        const f = m.fruits[id];
+        const delta = mod(f.a - angle, m.pitch);
+        const free = Math.min(delta, m.pitch - delta) - f.half;
+        clearance = clearance === null ? free : Math.min(clearance, free);
+      }
+    let digits = 2;
+    while (
+      clearance !== null &&
+      digits < 12 &&
+      Math.abs(angle - Number(angle.toFixed(digits))) >= clearance * 0.1
+    )
+      digits++;
+    return {
+      angle,
+      label: angle.toFixed(digits),
+      margin,
+      clearance,
+      pairs,
+      moved,
+      moves,
+      owner,
+      edge: lift.length,
+    };
+  }
+  function solve(raw) {
+    const model = normalize(raw),
+      full = graph(model),
+      opposite = graph(model, true);
+    const windows = intervals(model);
+    const zero = { angle: 0, margin: 0 };
+    const classic = assign(model, zero, opposite.evaluate),
+      fixed = assign(model, zero, full.evaluate);
+    let best = null;
+    const series = [];
+    for (const w of windows) {
+      const plan = assign(model, w, full.evaluate);
+      series.push({ ...w, moved: plan.moved, edge: plan.edge });
+      if (
+        !best ||
+        plan.moved < best.moved ||
+        (plan.moved === best.moved &&
+          (plan.margin > best.margin + 1e-9 ||
+            (Math.abs(plan.margin - best.margin) <= 1e-9 && plan.angle < best.angle)))
+      )
+        best = plan;
+    }
+    return { model, classic, fixed, best, series, states: full.states };
+  }
+  return { fruit, normalize, intervals, classify, graph, assign, solve };
+})();
+if (typeof module !== "undefined") module.exports = Treat;
+
+    </script>
+    <script>
+      "use strict";
+const Tart = (() => {
+  const tau = Math.PI * 2,
+    rad = tau / 360;
+  const colors = ["#ffc1bc", "#c6e4ff", "#f5d892", "#c6e3bc", "#dac9fa", "#ffaeba", "#a6ddd9", "#f5ceb0"];
+  const label = (i) => String.fromCharCode(65 + i);
+  const two = (i) => String(i + 1).padStart(2, "0");
+  function paint(g, s, m, plan, focus, photo, align, drag, writing = false) {
+    const circle = (x, y, r, c) => {
+      g.beginPath();
+      g.arc(x, y, r, 0, tau);
+      if (c) {
+        g.fillStyle = c;
+        g.fill();
+      }
+    };
+    function ring(x, y, r, w, c) {
+      circle(x, y, r);
+      g.lineWidth = w;
+      g.strokeStyle = c;
+      g.stroke();
+    }
+    function grad(x, y, r, colors) {
+      const v = g.createRadialGradient(x - r * 0.3, y - r * 0.45, 0, x, y, r);
+      colors.forEach((c, i) => v.addColorStop(i / (colors.length - 1), c));
+      return v;
+    }
+    function polar(a, r) {
+      return [Math.sin(a * rad) * r, -Math.cos(a * rad) * r];
+    }
+    function ink(text, x, y, size, c = "#422831", font = "Arial") {
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = c;
+      g.font = "bold " + size + "px " + font;
+      g.fillText(text, x, y + 1);
+    }
+    function berry(f) {
+      g.save();
+      const x = f.x * 500,
+        y = f.y * 500,
+        r = f.r * 500;
+      g.translate(x, y);
+      if (photo) {
+        ring(0, 0, r, 4, "#3f131e");
+        ring(0, 0, r, 2, f.t ? "#b7e5ff" : "#ffaba6");
+        circle(0, 0, 7, f.t ? "#6777d5" : "#e34858");
+        g.restore();
+        return;
+      }
+      g.rotate(f.id * 2.657);
+      g.scale(r / 50, r / 50);
+      if (f.t === 1) {
+        circle(3, 5, 51, "#51304065");
+        circle(0, 0, 50, grad(0, 0, 50, ["#a1aec9", "#707ea1", "#454e7b", "#242340"]));
+        g.strokeStyle = "#d9f1ff99";
+        g.lineWidth = 3;
+        g.beginPath();
+        g.arc(-2, -4, 38, 3.3, 4.7);
+        g.stroke();
+        circle(6, 2, 17, "#595a83");
+        g.fillStyle = "#262038";
+        g.beginPath();
+        for (let i = 0; i <= 10; i++)
+          g.lineTo(
+            6 + Math.cos((tau * i) / 10) * (i % 2 ? 8 : 18),
+            2 + Math.sin((tau * i) / 10) * (i % 2 ? 8 : 18),
+          );
+        g.fill();
+      } else {
+        g.beginPath();
+        g.moveTo(0, 48);
+        g.bezierCurveTo(-20, 45, -63, -1, -36, -34);
+        g.bezierCurveTo(-22, -49, 20, -47, 34, -32);
+        g.bezierCurveTo(62, -1, 21, 44, 0, 48);
+        g.fillStyle = grad(0, 0, 50, ["#ff8881", "#f7444c", "#cd122e", "#790922"]);
+        g.shadowColor = "#52223580";
+        g.shadowBlur = 7;
+        g.shadowOffsetY = 4;
+        g.fill();
+        g.shadowColor = "transparent";
+        for (let j = 0; j < 6; j++) {
+          const count = [5, 6, 6, 5, 4, 2][j];
+          for (let i = 0; i < count; i++) {
+            const px = (i - (count - 1) / 2) * 12.5 + (j % 2 ? 2 : -2),
+              py = j * 11.5 - 26;
+            g.fillStyle = "#8b0c225e";
+            g.beginPath();
+            g.ellipse(px, py, 2.8, 4, -px * 0.009, 0, tau);
+            g.fill();
+            g.fillStyle = "#ffeeb3";
+            g.beginPath();
+            g.ellipse(px - 0.2, py + 1, 1.3, 2.35, -px * 0.009, 0, tau);
+            g.fill();
+          }
+        }
+        for (let j = -2; j <= 2; j++) {
+          g.save();
+          g.translate(0, -36);
+          g.rotate(j * 1.1);
+          g.fillStyle = j % 2 ? "#38704b" : "#65904c";
+          g.beginPath();
+          g.moveTo(0, 3);
+          g.quadraticCurveTo(-9, -4, 0, -16);
+          g.quadraticCurveTo(7, -5, 0, 3);
+          g.fill();
+          g.restore();
+        }
+      }
+      g.restore();
+    }
+    g.save();
+    g.translate(s.cx, s.cy);
+    g.scale(s.r / 500, s.r / 500);
+    g.shadowColor = "#69383138";
+    g.shadowBlur = 22;
+    g.shadowOffsetY = 10;
+    circle(0, 0, 586, "#fffefd");
+    g.shadowColor = "transparent";
+    ring(0, 0, 577, 2, "#d8c1aa");
+    ring(0, 0, 571, 1, "#eedbc8");
+    if (photo) {
+      const im = photo.img;
+      g.save();
+      if (!align) {
+        circle(0, 0, 500);
+        g.clip();
+      }
+      const factor = (1000 * photo.z) / Math.min(im.width, im.height);
+      const w = im.width * factor,
+        h = im.height * factor;
+      g.drawImage(im, photo.x * 500 - w / 2, photo.y * 500 - h / 2, w, h);
+      g.restore();
+      if (align) {
+        g.setLineDash([14, 8]);
+        ring(0, 0, 500, 8, "#672f39");
+        ring(0, 0, 500, 4, "#fff6da");
+        g.setLineDash([]);
+        circle(0, 0, 8, "#fff6da");
+        g.restore();
+        return;
+      }
+    } else {
+      circle(0, 4, 503, grad(0, 4, 503, ["#fff7e5", "#dfa762", "#d19855", "#9f5029"]));
+      circle(0, 0, 487, grad(0, 0, 487, ["#fff8e8", "#fff3d8", "#ffedc9", "#e8caa3"]));
+      for (let k = 0; k < 46; k++) {
+        const angle = (k * tau) / 46;
+        g.save();
+        g.rotate(angle);
+        g.translate(0, -457);
+        circle(3, 5, 35, "#b9773240");
+        for (let j = 0; j < 7; j++) {
+          g.rotate(tau / 7);
+          g.beginPath();
+          g.ellipse(4, -15, 14, 21, 0.55, 0, tau);
+          g.fillStyle = grad(4, -15, 24, ["#fffef7", "#fff9e7", "#efdab8"]);
+          g.fill();
+        }
+        circle(0, 0, 13, grad(0, 0, 13, ["#fff", "#fff7e3"]));
+        g.restore();
+      }
+      let seed = 1589;
+      function random() {
+        return (seed = (seed * 16807) % 2147483647) / 2147483647;
+      }
+      for (let i = 0; i < 1100; i++) {
+        const [x, y] = polar(360 * random(), 412 * Math.sqrt(random()));
+        circle(x, y, 0.6 + 2.3 * random(), i % 7 ? "#cf793435" : "#a14d2454");
+      }
+    }
+    if (!drag) {
+      for (let k = 0; k < m.n; k++) {
+        const deg = plan.angle + k * m.pitch,
+          a = deg * rad - Math.PI / 2;
+        if (focus >= 0) {
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.arc(0, 0, 500, a, a + m.pitch * rad);
+          g.closePath();
+          g.fillStyle = plan.owner[k] === focus ? colors[focus] + "55" : "#29172c4d";
+          g.fill();
+        }
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(...polar(deg, 502));
+        g.strokeStyle = photo ? "#ffffffdd" : "#fffcf5";
+        g.lineWidth = 8;
+        g.stroke();
+        g.strokeStyle = k === 0 ? "#a92946" : "#602735b0";
+        g.lineWidth = k === 0 ? 5 : 3;
+        if (k) g.setLineDash([10, 8]);
+        g.stroke();
+        g.setLineDash([]);
+        const [x, y] = polar(deg + m.pitch / 2, 539);
+        circle(x, y, 33, colors[plan.owner[k]]);
+        if (focus === plan.owner[k]) ring(x, y, 33, 4, "#6d3353");
+        ink(k + 1, x, y, 31);
+      }
+    }
+    const marks = drag ? drag : m.fruits;
+    for (const f of marks) berry(f);
+    if (!drag) {
+      for (const { id, to } of plan.moves) {
+        const f = m.fruits[id],
+          x = 500 * f.x,
+          y = 500 * f.y;
+        if (focus !== -1 && focus !== to) {
+          ring(x, y, f.r * 500 + 7, 4, "#ffffffbb");
+          continue;
+        }
+        ring(x, y, f.r * 500 + 6, 11, "#733622");
+        ring(x, y, f.r * 500 + 6, 7, "#ffcf49");
+        circle(x, y, 22, "#ffdd66");
+        ink(label(to), x, y, 30);
+      }
+      circle(0, 0, 8, "#822638");
+    }
+    g.restore();
+  }
+  function frame(c) {
+    const w = c.clientWidth,
+      h = c.clientHeight;
+    return { cx: w / 2, cy: h / 2, r: Math.min(w / 2.48, h / 2.46) };
+  }
+  function draw(c, ...args) {
+    const size = frame(c),
+      d = Math.max(2, Math.min(3, devicePixelRatio || 1));
+    c.width = Math.round(c.clientWidth * d);
+    c.height = Math.round(c.clientHeight * d);
+    const g = c.getContext("2d");
+    g.scale(d, d);
+    paint(g, size, ...args);
+    return size;
+  }
+  function card(m, plan, photo) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1960;
+    canvas.height = 1440;
+    const g = canvas.getContext("2d");
+    g.fillStyle = "#fff8ee";
+    g.fillRect(0, 0, 1960, 1440);
+    g.fillStyle = "#9c2d41";
+    g.font = "bold italic 64px Georgia";
+    g.fillText("TwinTreat", 65, 98);
+    g.font = "34px system-ui";
+    g.fillText(m.P + " 人　/　" + m.n + " 等份　/　从 12 点方向顺时针 " + plan.label + "°", 480, 91);
+    paint(g, { cx: 650, cy: 742, r: 505 }, m, plan, -1, photo, false, null, true);
+    g.fillStyle = "#422831";
+    g.font = "bold 40px system-ui";
+    g.fillText("先取下黄圈内 " + plan.moved + " 颗，按字母分盘", 1260, 256);
+    g.font = "31px system-ui";
+    g.fillText("盘号　 扇形编号　　草莓　  蓝莓", 1260, 358);
+    plan.pairs.forEach((p, i) => {
+      const y = 430 + i * 105;
+      g.fillStyle = colors[i];
+      g.fillRect(1260, y - 37, 62, 54);
+      g.fillStyle = "#422831";
+      g.font = "bold 34px Arial";
+      g.fillText(label(i), 1279, y + 2);
+      g.font = "35px Consolas,monospace";
+      g.fillText(p.slices.map(two).join(" + "), 1380, y);
+      g.fillText(p.target[0], 1623, y);
+      g.fillText(p.target[1], 1760, y);
+    });
+    g.font = "26px system-ui";
+    g.fillStyle = "#846456";
+    g.fillText("每人两块　·　表中为补齐后的总数　·　角度余量 " + m.tolerance + "°", 1240, 1360);
+    return canvas;
+  }
+  return { draw, label, colors, card, two };
+})();
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const demo = {
+  people: 5,
+  tolerance: 1,
+  berries: [
+    { x: -0.2037, y: 0.547, r: 0.091, t: 0 },
+    { x: -0.4893, y: 0.2557, r: 0.091, t: 0 },
+    { x: -0.6988, y: -0.4261, r: 0.091, t: 0 },
+    { x: -0.1138, y: -0.7308, r: 0.091, t: 0 },
+    { x: 0.8157, y: 0.1139, r: 0.091, t: 0 },
+    { x: 0.6163, y: -0.0035, r: 0.091, t: 0 },
+    { x: 0.5863, y: -0.4948, r: 0.091, t: 0 },
+    { x: 0.3985, y: 0.6944, r: 0.091, t: 0 },
+    { x: -0.812, y: 0.0692, r: 0.091, t: 0 },
+    { x: 0.3578, y: 0.0734, r: 0.048, t: 1 },
+    { x: 0.1125, y: 0.407, r: 0.048, t: 1 },
+    { x: -0.4448, y: -0.2961, r: 0.048, t: 1 },
+    { x: 0.2584, y: 0.1901, r: 0.048, t: 1 },
+    { x: -0.1167, y: -0.35, r: 0.048, t: 1 },
+    { x: -0.2328, y: 0.2864, r: 0.048, t: 1 },
+    { x: -0.2979, y: -0.2844, r: 0.048, t: 1 },
+    { x: 0.4287, y: -0.6958, r: 0.048, t: 1 },
+    { x: 0.4197, y: 0.3171, r: 0.048, t: 1 },
+    { x: -0.4176, y: -0.0915, r: 0.048, t: 1 },
+  ],
+};
+const cake = $("cake");
+let raw = structuredClone(demo),
+  out,
+  frame,
+  photo = null,
+  tool = "move",
+  mode = "best",
+  focus = -1,
+  drag = null;
+const stack = [];
+const redBlue = (t) => (t === 0 ? "草莓" : "蓝莓");
+const fit = () => out[mode];
+function remember() {
+  stack.push({ raw: structuredClone(raw), offset: photo ? [photo.x, photo.y, photo.z] : null });
+  if (stack.length > 40) stack.shift();
+}
+function draw() {
+  frame = Tart.draw(cake, out.model, fit(), focus, photo, tool === "align", drag?.items);
+}
+function solve() {
+  drag = null;
+  out = Treat.solve(raw);
+  focus = -1;
+  update();
+}
+function update() {
+  const m = out.model,
+    p = fit(),
+    adjust = tool === "align";
+  $("n").textContent = m.P;
+  $("less").disabled = m.P === 2;
+  $("more").disabled = m.P === 8;
+  $("reds").textContent = m.totals[0];
+  $("blues").textContent = m.totals[1];
+  $("amount").textContent = m.n + " 块";
+  $("moved").textContent = p.moved;
+  $("hintAngle").innerHTML = `从 12 点顺转<b>${p.label}°</b>`;
+  $("undo").disabled = !stack.length;
+  $("png").disabled = $("report").disabled = adjust;
+  $("photobar").hidden = $("zoomLabel").hidden = !photo;
+  $("align").setAttribute("aria-pressed", adjust);
+  $("align").textContent = adjust ? "确认位置" : "平移照片";
+  $("radiusLabel").hidden = adjust;
+  $("size").textContent = $("radius").value + "%";
+  $("deg").textContent = m.tolerance + "°";
+  $("tolerance").value = m.tolerance;
+  if (photo) $("zoom").value = photo.z;
+  $("clear").disabled = !m.fruits.length;
+  for (const b of document.querySelectorAll("[data-tool]"))
+    b.setAttribute("aria-pressed", tool === b.dataset.tool);
+  for (const b of document.querySelectorAll("[data-mode]")) {
+    b.setAttribute("aria-pressed", mode === b.dataset.mode);
+    b.querySelector("b").textContent = out[b.dataset.mode].moved + " 颗";
+  }
+  $("compare").textContent = adjust
+    ? "先将照片中的蛋糕对准圆形边界。"
+    : `${p.edge} 颗靠近分界，${p.moved - p.edge} 颗用于平衡数量。` +
+      (mode === "best" ? `比对面配对少挪 ${out.classic.moved - p.moved} 颗。` : "从 12 点方向开始等分。");
+  if (!adjust && p.clearance !== null)
+    $("compare").textContent +=
+      p.clearance < 0.1
+        ? "余量不足 0.1°，请提高角度余量再计算。"
+        : "设置的余量之外，还可偏转 " + (Math.floor(p.clearance * 100) / 100).toFixed(2) + "°。";
+  $("pairs").innerHTML = p.pairs
+    .map((v, i) => {
+      const n = v.add[0].length + v.add[1].length;
+      return `<button class="pair" data-pair="${i}" aria-pressed="${i === focus}"><b style="background:${Tart.colors[i]}">${Tart.label(i)}</b><strong>${v.slices.map(Tart.two).join(" + ")}</strong><span><i class="red"></i>${v.target[0]}　<i class="blue"></i>${v.target[1]}</span><em>${n ? "＋" + n + " 颗" : "齐了"}</em></button>`;
+    })
+    .join("");
+  const list = p.pairs
+    .map((v, i) => {
+      if (focus >= 0 && focus !== i) return "";
+      const items = v.add.map((a, t) => (a.length ? a.length + " 颗" + redBlue(t) : "")).filter(Boolean);
+      return items.length ? Tart.label(i) + " 盘补 " + items.join("、") : "";
+    })
+    .filter(Boolean);
+  $("transfer").textContent = adjust
+    ? "标记前先对齐照片。"
+    : list.length
+      ? "先取下黄圈内的水果。" + list.join("。") + "。"
+      : m.fruits.length
+        ? "这" + (focus < 0 ? "些盘" : "一盘") + "不需要补水果。"
+        : "请先在画面上标记水果。";
+  $("tip").textContent = adjust
+    ? "把蛋糕中心拖到圆心，调节照片缩放。"
+    : tool === "move"
+      ? "点扇形看分盘，拖动水果可换位置。黄圈内字母是补入盘号。"
+      : tool === "del"
+        ? "点一下要移除的水果。"
+        : "点击添加" +
+          (tool === "red" ? "草莓" : "蓝莓") +
+          "，拖动已有标记可调整位置。半径按蛋糕半径百分比计。";
+  $("stats").textContent =
+    `遍历 ${out.series.length} 个角度区间　·　每块 ${m.pitch.toFixed(2)}°　·　按整颗计数`;
+  draw();
+}
+function setTool(t) {
+  tool = t;
+  drag = null;
+  focus = -1;
+  if (t === "red" || t === "blue") $("radius").value = t === "red" ? 9 : 5;
+  update();
+}
+function people(delta) {
+  remember();
+  raw.people += delta;
+  solve();
+}
+$("more").onclick = () => people(1);
+$("less").onclick = () => people(-1);
+$("tolerance").onchange = (e) => {
+  remember();
+  raw.tolerance = +e.target.value;
+  solve();
+};
+$("tolerance").oninput = (e) => ($("deg").textContent = e.target.value + "°");
+$("radius").oninput = (e) => ($("size").textContent = e.target.value + "%");
+$("tools").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) setTool(b.dataset.tool);
+};
+$("modes").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  mode = b.dataset.mode;
+  focus = -1;
+  update();
+};
+function highlight(i) {
+  focus = focus === i ? -1 : i;
+  update();
+}
+$("pairs").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) highlight(+b.dataset.pair);
+};
+$("all").onclick = () => highlight(-1);
+$("clear").onclick = () => {
+  remember();
+  raw.berries = [];
+  solve();
+};
+$("restore").onclick = () => {
+  photo?.img.close();
+  photo = null;
+  stack.length = 0;
+  raw = structuredClone(demo);
+  tool = "move";
+  mode = "best";
+  solve();
+};
+$("undo").onclick = () => {
+  if (!stack.length) return;
+  const q = stack.pop();
+  raw = q.raw;
+  if (q.offset && photo) [photo.x, photo.y, photo.z] = q.offset;
+  tool = "move";
+  solve();
+};
+function coords(e) {
+  const rect = cake.getBoundingClientRect();
+  return [(e.clientX - rect.left - frame.cx) / frame.r, (e.clientY - rect.top - frame.cy) / frame.r];
+}
+function limit(x, y, r) {
+  const factor = Math.max(1, Math.hypot(x, y) / (1 - r));
+  return { x: x / factor, y: y / factor };
+}
+function target(x, y) {
+  const a = ((Math.atan2(x, -y) * 180) / Math.PI - fit().angle + 360) % 360;
+  return fit().owner[Math.floor(a / out.model.pitch)];
+}
+cake.onpointerdown = (e) => {
+  if (e.button || drag) return;
+  const [x, y] = coords(e);
+  if (tool === "align") {
+    remember();
+    drag = { id: e.pointerId, x, y, bx: photo.x, by: photo.y };
+    raw.berries = [];
+  } else {
+    if (Math.hypot(x, y) > 1.13) return;
+    const hit = out.model.fruits.findLastIndex(
+      (b) => Math.hypot(x - b.x, y - b.y) <= Math.max(b.r, 8 / frame.r),
+    );
+    if (tool === "del") {
+      if (hit >= 0) {
+        remember();
+        raw.berries.splice(hit, 1);
+        solve();
+      }
+      return;
+    }
+    if (hit >= 0) {
+      drag = { id: e.pointerId, x, y, hit, changed: false, seed: raw.berries[hit] };
+    } else if (tool === "red" || tool === "blue") {
+      const r = +$("radius").value / 100;
+      if (raw.berries.length >= 56) {
+        $("tip").textContent = "最多标记 56 颗水果。";
+        return;
+      }
+      if (Math.hypot(x, y) > 1) return;
+      remember();
+      raw.berries.push({ ...limit(x, y, r), r, t: tool === "red" ? 0 : 1 });
+      solve();
+      return;
+    } else {
+      highlight(target(x, y));
+      return;
+    }
+  }
+  cake.setPointerCapture(e.pointerId);
+};
+cake.onpointermove = (e) => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const [x, y] = coords(e);
+  if (tool === "align") {
+    photo.x = drag.bx + x - drag.x;
+    photo.y = drag.by + y - drag.y;
+  } else {
+    if (Math.hypot(x - drag.x, y - drag.y) * frame.r < 3 && !drag.changed) return;
+    drag.changed = true;
+    drag.items = out.model.fruits.slice();
+    const f = drag.seed;
+    drag.items[drag.hit] = { ...f, ...limit(f.x + x - drag.x, f.y + y - drag.y, f.r), id: drag.hit };
+  }
+  draw();
+};
+cake.onpointerup =
+  cake.onpointercancel =
+  cake.onlostpointercapture =
+    (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      if (tool !== "align") {
+        if (!drag.changed) {
+          const dest = fit().moves.find((q) => q.id === drag.hit)?.to ?? target(drag.x, drag.y);
+          drag = null;
+          highlight(dest);
+          return;
+        }
+        remember();
+        const { x, y, r, t } = drag.items[drag.hit];
+        raw.berries[drag.hit] = { x, y, r, t };
+      }
+      solve();
+    };
+$("photo").onclick = () => $("upload").click();
+$("upload").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 25 * 1024 * 1024)
+      throw Error();
+    const img = await createImageBitmap(file);
+    if (img.width * img.height > 45000000) {
+      img.close();
+      throw Error();
+    }
+    photo?.img.close();
+    stack.length = 0;
+    photo = { img, z: 1, x: 0, y: 0 };
+    raw.berries = [];
+    tool = "align";
+    solve();
+  } catch {
+    $("tip").textContent = "请选择 25 MiB、4500 万像素以内的 PNG、JPEG 或 WebP 图片。";
+  } finally {
+    e.target.value = "";
+  }
+};
+$("align").onclick = () => setTool(tool === "align" ? "red" : "align");
+$("zoom").onchange = (e) => {
+  remember();
+  photo.z = +e.target.value;
+  raw.berries = [];
+  tool = "align";
+  solve();
+};
+$("guide").onclick = () => $("how").showModal();
+$("close").onclick = () => $("how").close();
+function save(blob, file) {
+  const el = document.createElement("a");
+  el.href = URL.createObjectURL(blob);
+  el.download = file;
+  el.click();
+  setTimeout(() => URL.revokeObjectURL(el.href), 5000);
+}
+$("png").onclick = () => Tart.card(out.model, fit(), photo).toBlob((b) => save(b, "TwinTreat.png"));
+$("report").onclick = () =>
+  save(
+    new Blob(
+      [JSON.stringify({ version: 1, mode, input: raw, selected: fit(), series: out.series }, null, 2)],
+      { type: "application/json" },
+    ),
+    "TwinTreat.json",
+  );
+solve();
+new ResizeObserver(draw).observe(cake);
+
+    </script>
+  </body>
+</html>
