@@ -2,10 +2,14 @@
 
 [**Open the collection · 打开在线工具展**](https://wangjiajie265-svg.github.io/FieldKitStudio/)
 
-A small bilingual gallery of twenty offline-first tools. Search in English or Chinese across titles, categories, summaries and example instructions. Use the arrow keys to browse results, Enter to open a project and Escape to clear a query. Each Chinese-language app runs in a browser tab or as a single downloaded file. All twenty include a built-in example. No build step, CDN, application backend or analytics script.
+A small bilingual gallery of twenty-four offline-first tools. Search in English or Chinese across titles, categories, summaries and example instructions. Use the arrow keys to browse results, Enter to open a project and Escape to clear a query. Each Chinese-language app runs in a browser tab or as a single downloaded file. All twenty-four include a built-in example. No build step, CDN, application backend or analytics script.
 
 | 在线试用 · Live demo | What to try | Source and reproducible tests |
 |---|---|---|
+| [图集分层工坊 · MipHarbor](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/MipHarbor.html) | Switch from L3 to L2 to check the layer count, then inspect Sail at L3. | [MipHarbor](https://github.com/wangjiajie265-svg/MipHarbor) |
+| [双曲线取数 · TraceFork](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/TraceFork.html) | Inspect the raw chart and mark A above in run six. Check how many ambiguous columns remain. | [TraceFork](https://github.com/wangjiajie265-svg/TraceFork) |
+| [双版漏印 · InkRejoin](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/InkRejoin.html) | Inspect the worst offset on the cat, then select the center cell to bring both sheets into register. | [InkRejoin](https://github.com/wangjiajie265-svg/InkRejoin) |
+| [微批次规划 · StepQuilt](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/StepQuilt.html) | Compare the lowest peak and minimum total plans, then select an image to trace its new group. | [StepQuilt](https://github.com/wangjiajie265-svg/StepQuilt) |
 | [笔记本重排 · CellTuck](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/CellTuck.html) | Inspect the price read in cell five. Switch between two optimal orders and try pinning cell three. | [CellTuck](https://github.com/wangjiajie265-svg/CellTuck) |
 | [双份甜点 · TwinTreat](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/TwinTreat.html) | Compare all three layouts and select plate A to see which two slices and extra berry it gets. | [TwinTreat](https://github.com/wangjiajie265-svg/TwinTreat) |
 | [单声道补偿台 · PhaseParcel](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/PhaseParcel.html) | Loop region two, compare the ordinary mono mix with the corrected one and listen to the patch on its own. | [PhaseParcel](https://github.com/wangjiajie265-svg/PhaseParcel) |
@@ -29,7 +33,7 @@ A small bilingual gallery of twenty offline-first tools. Search in English or Ch
 
 打开工具展，选择项目后点击「立即使用」。点击「离线下载」保存完整的 HTML，双击即可运行。页面不向服务器发送导入的文件、名单或测量值。访问在线版时浏览器仍会向 GitHub Pages 请求静态页面和图片。示例只用于说明各工具的适用范围，各仓库含模型假设和对照实验。
 
-[第 07 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.5.0/FieldKit-07.zip) · [第 06 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.4.0/FieldKit-06.zip) · [第 05 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.3.0/FieldKit-05.zip) · [第 04 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.2.0/FieldKit-04.zip) · [第 03 辑](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/tag/v0.1.0)
+[第 08 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.6.0/FieldKit-08.zip) · [第 07 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.5.0/FieldKit-07.zip) · [第 06 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.4.0/FieldKit-06.zip) · [第 05 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.3.0/FieldKit-05.zip) · [第 04 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.2.0/FieldKit-04.zip) · [第 03 辑](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/tag/v0.1.0)
 
 ## Integrity
 
@@ -44,6 +48,6 @@ python tests/studio.py
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-The browser test also accepts a deployed base URL with a trailing slash via `--url`. It checks both gallery languages, five viewport sizes, all twenty downloads, launches and back navigation.
+The browser test also accepts a deployed base URL with a trailing slash via `--url`. It checks both gallery languages, five viewport sizes, all twenty-four downloads, launches and back navigation.
 
 [MIT License](LICENSE)

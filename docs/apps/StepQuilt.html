@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>StepQuilt · 图像微批次规划器</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --ink: #f1f2ec;
+  --lime: #c0f57c;
+  --iris: #b497ff;
+  --line: #32353e;
+  --muted: #a0a6b2;
+  --mono: Consolas, "SFMono-Regular", monospace;
+  --stripe: repeating-linear-gradient(135deg, #262a31 0 4px, #373a42 4px 5.5px);
+}
+body {
+  margin: 0;
+  background: #111317;
+  color: var(--ink);
+  font:
+    14px/1.6 system-ui,
+    "Microsoft YaHei",
+    sans-serif;
+}
+button,
+select,
+textarea,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+input[type="number"] {
+  background: #20232a;
+  border: 1px solid #404450;
+  border-radius: 7px;
+  min-height: 37px;
+  padding: 0 13px;
+}
+button,
+select,
+input[type="range"] {
+  cursor: pointer;
+}
+button {
+  font-weight: 600;
+}
+button.go {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #17220d;
+}
+button:hover:enabled,
+select:hover {
+  border-color: var(--lime);
+}
+button.go:hover {
+  background: #d4ffa4;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+header,
+main {
+  width: min(1320px, 94%);
+  margin: auto;
+}
+header,
+.brand,
+.hero,
+.exports,
+.row,
+.shortcuts,
+.number,
+.head,
+.browse,
+.legend,
+.line,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font:
+    700 28px/1 Arial,
+    sans-serif;
+  letter-spacing: -1.3px;
+}
+.tag {
+  border-left: 1px solid var(--line);
+  padding-left: 15px;
+  color: var(--muted);
+}
+#demo {
+  margin-left: auto;
+  background: none;
+  border-color: transparent;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+.hero,
+.head,
+.row,
+.shortcuts,
+.line,
+footer {
+  justify-content: space-between;
+}
+.hero {
+  margin: 29px 0 24px;
+  flex-wrap: wrap;
+}
+.kicker,
+.label,
+footer {
+  font: 600 12px var(--mono);
+  letter-spacing: 1px;
+  color: var(--iris);
+}
+.kicker {
+  color: var(--lime);
+}
+h1 {
+  font-size: clamp(30px, 3vw, 43px);
+  line-height: 1.3;
+  letter-spacing: -1.3px;
+  margin: 8px 0;
+}
+h1 span {
+  color: var(--lime);
+}
+p,
+small,
+footer {
+  color: var(--muted);
+}
+.exports button {
+  min-height: 43px;
+  padding: 0 18px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 16px;
+}
+section,
+dialog {
+  border: 1px solid var(--line);
+  background: #1a1d23;
+  border-radius: 14px;
+  min-width: 0;
+}
+.config {
+  padding: 23px 20px;
+}
+h2 {
+  font-size: 20px;
+  margin: 10px 0 15px;
+}
+.row {
+  margin-top: 14px;
+}
+.row b,
+.row select {
+  font: 600 15px var(--mono);
+}
+.row select {
+  width: 76px;
+}
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: 22px 0;
+}
+.number {
+  margin-top: 10px;
+  background: #111419;
+  border: 1px solid #3b3e48;
+  border-radius: 8px;
+  gap: 4px;
+  padding: 4px 11px;
+}
+.number input {
+  min-width: 0;
+  width: 100%;
+  font: 600 20px var(--mono);
+  background: none;
+  border: none;
+  padding: 0;
+}
+.number span {
+  font: 14px var(--mono);
+  color: var(--muted);
+}
+#range {
+  accent-color: var(--lime);
+  width: 100%;
+  margin: 19px 0 15px;
+}
+.shortcuts {
+  gap: 8px;
+}
+.shortcuts button {
+  flex: 1;
+  font-size: 13px;
+  padding: 0 6px;
+}
+#bound {
+  font-size: 13px;
+  margin-top: 14px;
+  color: var(--muted);
+}
+#badge {
+  background: #253727;
+  color: var(--lime);
+  padding: 10px 14px;
+  font-size: 13px;
+  border-radius: 8px;
+  margin-top: 25px;
+}
+.content {
+  min-width: 0;
+}
+.summary {
+  padding: 21px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.summary div {
+  padding-left: clamp(14px, 1.8vw, 28px);
+}
+.summary div + div {
+  border-left: 1px solid var(--line);
+}
+.summary span,
+.legend {
+  color: #c2c6d1;
+  font-size: 13px;
+}
+.summary b {
+  display: block;
+  font: 600 clamp(24px, 2.2vw, 34px) / 1.25 var(--mono);
+  letter-spacing: -1.5px;
+  margin: 4px 0;
+}
+.summary div:first-child b {
+  color: var(--lime);
+}
+.summary small {
+  font-size: 12px;
+}
+.chart {
+  margin-top: 14px;
+  padding: 20px 24px 14px;
+}
+.browse {
+  gap: 10px;
+}
+.browse button {
+  min-height: 29px;
+  padding: 0;
+  width: 29px;
+  font: 18px system-ui;
+}
+.browse span,
+.line span {
+  font: 14px var(--mono);
+  color: var(--muted);
+}
+.legend {
+  gap: 7px;
+}
+.legend i {
+  display: inline-block;
+  width: 16px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--iris);
+}
+.legend i + i {
+  background: var(--stripe);
+  border: 1px solid #575b68;
+  margin-left: 10px;
+}
+#compare {
+  border-block: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+.line {
+  margin: 16px 0 10px;
+  min-height: 31px;
+}
+.line select {
+  font-size: 13px;
+  min-height: 32px;
+  padding: 0 8px;
+}
+.line strong {
+  color: var(--lime);
+  font-size: 15px;
+}
+.batches {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 12px;
+}
+.batch {
+  min-width: 0;
+  background: #12151a;
+  padding: 11px 11px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.chips {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 6px;
+  height: 98px;
+}
+.chip {
+  position: relative;
+  align-self: stretch;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  background: var(--stripe);
+  border: 1px solid #464954;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: var(--color);
+  opacity: 0.9;
+}
+.chip em {
+  position: absolute;
+  font: 700 12px var(--mono);
+  left: 3px;
+  top: 4px;
+  background: #14191d;
+  color: white;
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+.chip[aria-pressed="true"] {
+  border: 2px solid white;
+}
+.chip[aria-pressed="true"] .fill {
+  opacity: 1;
+}
+.chip[aria-pressed="true"] em {
+  color: #161819;
+  background: white;
+}
+.desc {
+  font: 13px var(--mono);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 9px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.desc span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.batch.high {
+  border-color: #e99d72;
+}
+#sample {
+  padding: 13px 0 0;
+  color: #c3c8d5;
+  font: 14px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+#sample b {
+  color: var(--lime);
+}
+#message:not(:empty),
+#err:not(:empty) {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: #432e23;
+  color: #ffd6a4;
+  border-radius: 7px;
+}
+details {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  margin-top: 5px;
+}
+summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+details p {
+  margin: 12px 0;
+  max-width: 85ch;
+  line-height: 1.8;
+}
+footer {
+  padding: 18px 0;
+}
+dialog {
+  width: min(580px, 94%);
+  padding: 23px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #010308bb;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+  background: #11151a;
+  color: var(--lime);
+  padding: 14px;
+  border: 1px solid #50515f;
+  min-height: min(44vh, 380px);
+  border-radius: 8px;
+  margin: 15px 0;
+  font: 14px/1.6 var(--mono);
+}
+@media (max-width: 1190px) {
+  .layout {
+    grid-template-columns: 225px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .config,
+  .chart {
+    padding: 16px;
+  }
+  .batches {
+    gap: 7px;
+  }
+  .batch {
+    padding: 7px;
+  }
+  .chips {
+    gap: 4px;
+  }
+  .desc {
+    font-size: 12px;
+  }
+  .chip em {
+    font-size: 11px;
+    padding: 1px 2px;
+  }
+}
+@media (max-width: 1050px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .config {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 17px;
+    align-items: center;
+  }
+  .config .label,
+  .config h2,
+  .divider,
+  .config .row:nth-last-child(-n + 3) {
+    display: none;
+  }
+  .row,
+  #badge,
+  .number,
+  #range,
+  #bound {
+    margin: 0;
+  }
+  .config > label,
+  .number {
+    grid-column: 1;
+  }
+  .config > label {
+    grid-row: 2;
+  }
+  .number {
+    grid-row: 3;
+  }
+  .shortcuts {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  #range {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  #bound {
+    grid-column: 2/-1;
+    grid-row: 2;
+  }
+  #badge {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .tag {
+    display: none;
+  }
+  .batches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .summary {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px 0;
+  }
+  .summary div:nth-child(3) {
+    border-left: 0;
+  }
+  .config {
+    grid-template-columns: 1fr 1fr;
+  }
+  .config .row:nth-child(5) {
+    grid-column: span 2;
+  }
+  .config > label {
+    grid-row: 3;
+  }
+  .number {
+    grid-row: 4;
+  }
+  #range {
+    grid-row: 4;
+    grid-column: 2;
+  }
+  .shortcuts {
+    grid-row: 5;
+    grid-column: 1/-1;
+  }
+  #bound {
+    grid-row: 3;
+    grid-column: 2;
+    font-size: 11px;
+  }
+  .row select {
+    width: 60px;
+    padding: 0 7px;
+  }
+  .hero {
+    margin-top: 20px;
+  }
+  .head {
+    flex-wrap: wrap;
+  }
+  .chips {
+    height: 76px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .config {
+    gap: 8px 15px;
+  }
+  .batch {
+    padding: 6px;
+  }
+  .chart {
+    padding: 13px;
+  }
+}
+@media (max-width: 520px) {
+  header {
+    gap: 5px;
+    padding: 12px 0;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 7px;
+  }
+  .brand svg {
+    width: 28px;
+    height: 28px;
+  }
+  header button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .exports {
+    width: 100%;
+    gap: 8px;
+  }
+  .exports button {
+    flex: 1;
+    padding: 0 5px;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  .kicker,
+  .label,
+  footer {
+    font-size: 10px;
+  }
+  .hero {
+    margin-bottom: 16px;
+  }
+  .row {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .row select {
+    font-size: 13px;
+    width: 52px;
+  }
+  .config {
+    padding: 13px;
+  }
+  .number input {
+    font-size: 17px;
+  }
+  .legend {
+    font-size: 11px;
+  }
+  .head {
+    gap: 6px;
+  }
+  .desc {
+    font-size: 11px;
+  }
+  .desc span {
+    font-size: 10px;
+  }
+  .line span,
+  #sample {
+    font-size: 12px;
+  }
+  .line select {
+    font-size: 12px;
+  }
+  .browse span {
+    font-size: 11px;
+  }
+  .summary small {
+    font-size: 11px;
+  }
+  .summary b {
+    font-size: 22px;
+  }
+  .summary div {
+    padding-left: 11px;
+  }
+  .chips {
+    gap: 3px;
+  }
+  .chip em {
+    left: 1px;
+  }
+  .summary {
+    padding: 15px 0;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+          <path fill="#c0f57c" d="M0 0H16V16H0ZM20 20H36V36H20Z" />
+          <path fill="#b497ff" d="M20 16V0H36ZM0 36V20H16Z" /></svg
+        >StepQuilt
+      </div>
+      <span class="tag">图像微批次规划器</span><button id="demo">示例数据</button>
+      <button id="edit">编辑尺寸表</button>
+    </header>
+    <main>
+      <div class="hero">
+        <div>
+          <div class="kicker">VISION　/　GRADIENT ACCUMULATION</div>
+          <h1>少填一些，<span>每步样本不变。</span></h1>
+          <p>按图像宽高重新分组。只在一次参数更新内移动样本，减少无效填充。</p>
+        </div>
+        <div class="exports">
+          <button id="helper">Python 读取器</button><button class="go" id="export">导出计划 ↓</button>
+        </div>
+      </div>
+      <div id="message" role="status"></div>
+      <div class="layout">
+        <section class="config">
+          <div class="label">01　/　CONSTRAINTS</div>
+          <h2>分组条件</h2>
+          <div class="row">
+            <label for="k">每批图片</label
+            ><select id="k">
+              <option>2</option>
+              <option>3</option>
+              <option selected>4</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="steps">梯度累积次数</label
+            ><select id="steps"></select>
+          </div>
+          <div class="row">
+            <label for="align">宽高对齐</label
+            ><select id="align">
+              <option>1</option>
+              <option>8</option>
+              <option>16</option>
+              <option>32</option>
+              <option selected>64</option>
+              <option>128</option>
+            </select>
+          </div>
+          <div class="divider"></div>
+          <label for="limit">每批像素上限</label>
+          <div class="number"><input type="number" id="limit" min="1" step="1" /><span>px</span></div>
+          <input type="range" id="range" step="1" aria-label="调整每批像素上限" />
+          <div class="shortcuts">
+            <button id="tight">压低峰值</button><button id="free">最小总量</button>
+          </div>
+          <p id="bound"></p>
+          <div class="divider"></div>
+          <div class="row"><span>图片总数</span><b id="images"></b></div>
+          <div class="row"><span>更新窗口</span><b id="windows"></b></div>
+          <div id="badge"></div>
+        </section>
+        <div class="content">
+          <section class="summary">
+            <div><span>总像素节省</span><b id="reduction"></b><small id="vs"></small></div>
+            <div><span>原顺序总量</span><b id="before"></b><small id="waste"></small></div>
+            <div><span>计划总量</span><b id="after"></b><small id="newWaste"></small></div>
+            <div><span>单批峰值</span><b id="peak"></b><small id="mem"></small></div>
+          </section>
+          <section class="chart">
+            <div class="head">
+              <div class="label">02　/　MICROBATCHES</div>
+              <div class="browse">
+                <button id="prev" aria-label="上一窗口">‹</button><span id="current"></span
+                ><button id="next" aria-label="下一窗口">›</button>
+              </div>
+            </div>
+            <div class="head">
+              <h2>更新窗口内对照</h2>
+              <div class="legend"><i></i>有效图像<i></i>填充</div>
+            </div>
+            <div id="compare">
+              <div class="line">
+                <select id="baseline" aria-label="比较基准">
+                  <option value="raw">原始顺序</option>
+                  <option value="ratio">按宽高比排序</option></select
+                ><span id="left"></span>
+              </div>
+              <div id="old" class="batches"></div>
+              <div class="line"><strong>优化计划</strong><span id="right"></span></div>
+              <div id="new" class="batches"></div>
+            </div>
+            <div id="sample" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+      <details>
+        <summary>输入格式、计算口径与训练注意事项</summary>
+        <p>
+          输入图片经过变换后的宽高，最多 128 张，每张宽高 1–16384
+          像素。总行数须是每批图片数的整数倍。最后一个窗口可以少于指定累积次数。每个窗口最多 16
+          张，原始顺序决定窗口成员。
+        </p>
+        <p>
+          每个微批次按最大宽、高分别向上对齐后再乘以图片数。程序先求可行的最低峰值，再在上限内最小化全部批次总像素数。对照区每个批次按自身尺寸缩放展示，斜线代表填充。总量单位
+          MP 为百万像素，RGB FP16 表示三通道半精度输入张量的理论存储量。
+        </p>
+        <p>
+          训练仍需正确处理掩码、损失权重、累积边界与不完整的末窗口。批归一化、随机增强、对比学习等可能因重分组而改变结果。计算不包含梯度、激活、模型和工作区，不能据此保证显存足够或训练等价。
+        </p>
+      </details>
+      <footer>STEPQUILT　 /　 V1<span>本地计算 · 不读取图片内容</span></footer>
+    </main>
+    <dialog id="editor">
+      <div class="head">
+        <h2>图像尺寸表</h2>
+        <button id="cancel">取消</button>
+      </div>
+      <p>按训练顺序填写编号、宽、高。编号不重复，使用英文逗号分隔，无引号。</p>
+      <textarea id="csv" aria-label="图片尺寸 CSV" spellcheck="false"></textarea>
+      <div id="err" role="alert"></div>
+      <div class="head">
+        <button id="open">载入 CSV</button><button class="go" id="apply">重新规划</button>
+      </div>
+      <input type="file" id="file" accept=".csv,.txt" hidden />
+    </dialog>
+    <script>
+      "use strict";
+const Quilt = (() => {
+  const align = (v, a) => Math.ceil(v / a) * a;
+  function parse(text) {
+    const rows = text
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .split(/\r?\n/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+    if (!/^id\s*,\s*width\s*,\s*height$/i.test(rows[0])) throw Error("第一行请使用 id,width,height。");
+    const seen = new Set();
+    if (rows.length < 2 || rows.length > 129) throw Error("支持 1–128 条图片记录。");
+    return rows.slice(1).map((row, i) => {
+      const cols = row.split(",").map((s) => s.trim());
+      const [id, w, h] = cols;
+      if (cols.length !== 3 || !id || id.length > 96 || /["\x00-\x1f]/.test(id) || seen.has(id))
+        throw Error(`第 ${i + 2} 行的编号无效或重复。`);
+      seen.add(id);
+      if (![w, h].every((k) => /^\d+$/.test(k) && Number(k) >= 1 && Number(k) <= 16384))
+        throw Error(`第 ${i + 2} 行宽高须为 1–16384 的整数。`);
+      return { id, w: +w, h: +h, index: i };
+    });
+  }
+  function batch(records, ids, alignment) {
+    const w = align(Math.max(...ids.map((i) => records[i].w)), alignment);
+    const h = align(Math.max(...ids.map((i) => records[i].h)), alignment);
+    return { ids, w, h, pixels: w * h * ids.length };
+  }
+  function metrics(batches) {
+    return {
+      total: batches.reduce((a, b) => a + b.pixels, 0),
+      peak: Math.max(...batches.map((b) => b.pixels)),
+      batches,
+    };
+  }
+  // Enumerate each k-subset once, indexed by its first sample. The lowest
+  // remaining bit must belong to one and only one of the next groups.
+  function prepare(records, k, alignment) {
+    const n = records.length,
+      all = (1 << n) - 1;
+    const groups = Array.from({ length: n }, () => []);
+    function build(start, mask, local) {
+      if (local.length === k) {
+        const ids = local.map((i) => records[i].index);
+        const w = align(Math.max(...local.map((i) => records[i].w)), alignment);
+        const h = align(Math.max(...local.map((i) => records[i].h)), alignment);
+        groups[local[0]].push({ mask, ids, w, h, pixels: w * h * k });
+        return;
+      }
+      for (let i = start; i <= n - (k - local.length); i++) build(i + 1, mask | (1 << i), [...local, i]);
+    }
+    build(0, 0, []);
+    const first = (mask) => 31 - Math.clz32(mask & -mask);
+    // The first pass measures the smallest attainable peak. A separate
+    // additive pass solves total pixels subject to a hard cap.
+    const memo = new Float64Array(all + 1).fill(-1);
+    memo[0] = 0;
+    function floor(mask) {
+      if (memo[mask] !== -1) return memo[mask];
+      let best = Infinity;
+      for (const b of groups[first(mask)])
+        if ((b.mask & mask) === b.mask && b.pixels < best) {
+          best = Math.min(best, Math.max(b.pixels, floor(mask ^ b.mask)));
+        }
+      return (memo[mask] = best);
+    }
+    const minPeak = floor(all);
+    function constrained(limit) {
+      if (limit < minPeak) throw Error("该上限无法容纳所有微批次。");
+      const sums = new Float64Array(all + 1).fill(-1),
+        peaks = new Float64Array(all + 1);
+      const pick = new Array(all + 1);
+      sums[0] = 0;
+      function visit(mask) {
+        if (sums[mask] !== -1) return sums[mask];
+        let sum = Infinity,
+          peak = Infinity;
+        for (const b of groups[first(mask)]) {
+          if ((b.mask & mask) !== b.mask || b.pixels > limit) continue;
+          const rest = mask ^ b.mask;
+          const s = b.pixels + visit(rest),
+            p = Math.max(b.pixels, peaks[rest]);
+          if (s < sum || (s === sum && p < peak)) {
+            sum = s;
+            peak = p;
+            pick[mask] = b;
+          }
+        }
+        peaks[mask] = peak;
+        return (sums[mask] = sum);
+      }
+      visit(all);
+      const list = [];
+      for (let mask = all; mask; ) {
+        const { mask: m, ...b } = pick[mask];
+        list.push(b);
+        mask ^= m;
+      }
+      return metrics(list);
+    }
+    return { minPeak, constrained };
+  }
+  function compile(records, k, steps, alignment) {
+    if (
+      ![2, 3, 4].includes(k) ||
+      !Number.isInteger(steps) ||
+      steps < 1 ||
+      k * steps > 16 ||
+      ![1, 8, 16, 32, 64, 128].includes(alignment)
+    )
+      throw Error("每个更新窗口最多 16 张，宽高分别对齐。");
+    if (!records.length || records.length % k) throw Error(`图片总数须为 ${k} 的倍数。不会丢弃尾部样本。`);
+    function chunks(ids) {
+      const out = [];
+      for (let i = 0; i < ids.length; i += k) out.push(batch(records, ids.slice(i, i + k), alignment));
+      return metrics(out);
+    }
+    const windows = [];
+    for (let i = 0; i < records.length; i += k * steps) {
+      const subset = records.slice(i, i + k * steps),
+        indices = subset.map((row) => row.index);
+      const raw = chunks(indices);
+      const ratio = chunks(
+        indices.slice().sort((i, j) => records[i].w / records[i].h - records[j].w / records[j].h),
+      );
+      const solver = prepare(subset, k, alignment);
+      const free = solver.constrained(Infinity);
+      windows.push({ raw, ratio, free, indices, solver });
+    }
+    const minPeak = Math.max(...windows.map((q) => q.solver.minPeak));
+    const freePeak = Math.max(...windows.map((q) => q.free.peak));
+    const rawPeak = Math.max(...windows.map((q) => q.raw.peak));
+    const upper = Math.max(freePeak, rawPeak);
+    function schedule(limit = upper) {
+      if (!Number.isSafeInteger(limit) || limit < minPeak)
+        throw Error(`可行上限至少需要 ${minPeak} 像素。`);
+      const groups = windows.map(({ raw, ratio, indices, solver, free }) => ({
+        raw,
+        ratio,
+        indices,
+        minPeak: solver.minPeak,
+        plan: free.peak <= limit ? free : solver.constrained(limit),
+      }));
+      const combine = (key) => metrics(groups.flatMap((w) => w[key].batches));
+      return {
+        version: 1,
+        k,
+        steps,
+        alignment,
+        limit,
+        minPeak,
+        freePeak,
+        records,
+        groups,
+        content: records.reduce((s, p) => s + p.w * p.h, 0),
+        raw: combine("raw"),
+        ratio: combine("ratio"),
+        plan: combine("plan"),
+      };
+    }
+    return { minPeak, freePeak, upper, schedule };
+  }
+  return { parse, batch, metrics, prepare, compile };
+})();
+if (typeof module !== "undefined") module.exports = Quilt;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (k) => document.getElementById(k);
+const say = (k, v) => ($(k).textContent = v);
+const mp = (v) => (v / 1e6).toFixed(2) + " MP";
+const pct = (v) => (v * 100).toFixed(1) + "%";
+const num = (n) => String(n).padStart(2, "0");
+const source = "\"\"\"Read a StepQuilt plan and check its batch geometry using only Python.\n\nUse list(iter_batches(plan)) as a single-rank DataLoader batch_sampler\nwhen the data set has exactly the exported record order. See README.md.\n\"\"\"\nfrom itertools import combinations\nfrom functools import lru_cache\nimport argparse\nimport json\nfrom pathlib import Path\n\n\ndef require(ok, description):\n    if not ok:\n        raise ValueError(description)\n\n\ndef pixels(records, indices, alignment):\n    def axis(key):\n        n = max(records[i][key] for i in indices)\n        return ((n + alignment - 1) // alignment) * alignment\n    w, h = axis(\"w\"), axis(\"h\")\n    return w, h, w * h * len(indices)\n\n\ndef optimum(records, indices, k, alignment, limit):\n    \"\"\"Straightforward independent recursion over tuples of sample indices.\"\"\"\n    @lru_cache(None)\n    def solve(left):\n        if not left:\n            return 0\n        best = float(\"inf\")\n        for extra in combinations(left[1:], k-1):\n            batch = (left[0],) + extra\n            cost = pixels(records, batch, alignment)[2]\n            if cost \u003c= limit:\n                tail = tuple(i for i in left if i not in batch)\n                best = min(best, cost + solve(tail))\n        return best\n    return solve(tuple(indices))\n\n\ndef verify(plan, exhaustive=False):\n    require(plan[\"version\"] == 1, \"unsupported version\")\n    rows, k, steps = plan[\"records\"], plan[\"k\"], plan[\"steps\"]\n    align, cap = plan[\"alignment\"], plan[\"limit\"]\n    require(k in (2,3,4) and type(steps) is int and 1 \u003c= steps \u003c= 16//k, \"window\")\n    require(align in (1,8,16,32,64,128) and type(cap) is int and cap > 0, \"constraints\")\n    require(1 \u003c= len(rows) \u003c= 128 and len(rows)%k == 0, \"record count\")\n    for i, row in enumerate(rows):\n        require(row[\"index\"] == i and all(type(row[a]) is int and 1 \u003c= row[a] \u003c= 16384\n                                          for a in (\"w\",\"h\")), \"record\")\n    require(len(plan[\"groups\"]) == (len(rows)+k*steps-1)//(k*steps), \"update count\")\n    flat = []\n    for j, group in enumerate(plan[\"groups\"]):\n        indices = list(range(j*k*steps, min(len(rows),(j+1)*k*steps)))\n        batches = group[\"plan\"][\"batches\"]\n        require(group[\"indices\"] == indices, \"window mismatch\")\n        require(sorted(i for b in batches for i in b[\"ids\"]) == indices, \"membership\")\n        for batch in batches:\n            require(len(batch[\"ids\"]) == k, \"microbatch size\")\n            dims = pixels(rows, batch[\"ids\"], align)\n            require(dims == (batch[\"w\"],batch[\"h\"],batch[\"pixels\"]), \"dimensions\")\n            require(dims[2] \u003c= cap, \"peak above cap\")\n        subtotal = sum(b[\"pixels\"] for b in batches)\n        require(subtotal == group[\"plan\"][\"total\"], \"subtotal\")\n        if exhaustive:\n            require(subtotal == optimum(rows,indices,k,align,cap), \"suboptimal under cap\")\n        flat.extend(batches)\n    require(flat == plan[\"plan\"][\"batches\"], \"flattened order\")\n    require(plan[\"plan\"][\"total\"] == sum(b[\"pixels\"] for b in flat), \"total\")\n    require(plan[\"plan\"][\"peak\"] == max(b[\"pixels\"] for b in flat), \"peak\")\n    return flat\n\n\ndef iter_batches(plan):\n    for batch in verify(plan):\n        yield batch[\"ids\"].copy()\n\n\nif __name__ == \"__main__\":\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"plan\", type=Path)\n    parser.add_argument(\"--exact\", action=\"store_true\")\n    args = parser.parse_args()\n    plan = json.loads(args.plan.read_text(encoding=\"utf8\"))\n    batches = verify(plan,args.exact)\n    print(\"Verified\",len(batches),\"microbatches.\",plan[\"plan\"][\"total\"],\"pixels.\")\n    for batch in batches:\n        print(batch[\"ids\"],batch[\"w\"],batch[\"h\"])\n";
+const example =
+  "id,width,height\n" +
+  [
+    [512, 512],
+    [128, 288],
+    [640, 1504],
+    [1248, 288],
+    [256, 640],
+    [1184, 1440],
+    [256, 1120],
+    [224, 512],
+    [1280, 576],
+    [256, 384],
+    [320, 1088],
+    [1024, 1504],
+    [1184, 736],
+    [896, 480],
+    [1408, 1376],
+    [288, 480],
+  ]
+    .map(([w, h], i) => `scan-${num(i + 1)},${w},${h}`)
+    .join("\n");
+const colors = ["#c0f57c", "#b497ff", "#63cbd9", "#ffa076", "#fa91b1", "#e8cd73"];
+let text,
+  compiled,
+  result,
+  index = 0,
+  selected = 0;
+function setSteps(n) {
+  const list = Array.from({ length: Math.floor(16 / +$("k").value) }, (_, i) => new Option(i + 1, i + 1));
+  $("steps").replaceChildren(...list);
+  $("steps").value = Math.min(n, list.length);
+}
+function compile() {
+  try {
+    const rows = Quilt.parse(text);
+    compiled = Quilt.compile(rows, +$("k").value, +$("steps").value, +$("align").value);
+    index = 0;
+    selected = 0;
+    $("range").min = compiled.minPeak;
+    $("range").max = compiled.upper;
+    $("range").disabled = compiled.minPeak === compiled.upper;
+    $("limit").value = compiled.freePeak;
+    say("images", rows.length);
+    say("windows", Math.ceil(rows.length / (+$("k").value * +$("steps").value)));
+    say("bound", `最低可行峰值 ${compiled.minPeak.toLocaleString("en-US")} px`);
+    for (const k of ["limit", "tight", "free"]) $(k).disabled = false;
+    schedule();
+  } catch (e) {
+    compiled = null;
+    result = null;
+    for (const k of ["limit", "range", "tight", "free", "export"]) $(k).disabled = true;
+    document.querySelector(".content").hidden = true;
+    for (const k of ["bound", "badge", "images", "windows"]) say(k, "—");
+    say("message", e.message + " 请修改尺寸表或分组条件。");
+  }
+}
+function schedule() {
+  const limit = $("limit").valueAsNumber;
+  try {
+    result = compiled.schedule(limit);
+    $("range").value = limit;
+    $("export").disabled = false;
+    document.querySelector(".content").hidden = false;
+    say("message", "");
+    say("badge", "✓　已求得上限内最小总量");
+    render();
+  } catch (e) {
+    $("export").disabled = true;
+    document.querySelector(".content").hidden = true;
+    say("badge", "上限不可用");
+    say("message", e.message);
+  }
+}
+function render() {
+  const baseline = $("baseline").value,
+    orig = result[baseline],
+    opt = result.plan,
+    content = result.content;
+  const same = opt.total === orig.total;
+  $("reduction").previousElementSibling.textContent = opt.total > orig.total ? "总像素增加" : "总像素节省";
+  say("reduction", pct(Math.abs(1 - opt.total / orig.total)));
+  say("vs", same ? "两种分组总量相同" : baseline === "raw" ? "相对原始顺序" : "相对宽高比排序");
+  say("before", mp(orig.total));
+  $("before").previousElementSibling.textContent = baseline === "raw" ? "原顺序总量" : "宽高比排序总量";
+  say("after", mp(opt.total));
+  say("peak", mp(opt.peak));
+  say("mem", "RGB FP16 · " + ((opt.peak * 6) / 2 ** 20).toFixed(1) + " MiB");
+  say("waste", "填充 " + pct(1 - content / orig.total));
+  say("newWaste", "填充 " + pct(1 - content / opt.total));
+  const g = result.groups[index];
+  say("current", `${num(index + 1)} / ${num(result.groups.length)}`);
+  $("prev").disabled = index === 0;
+  $("next").disabled = index === result.groups.length - 1;
+  say("left", mp(g[baseline].total) + (g[baseline].peak > result.limit ? " · 超上限" : ""));
+  say("right", mp(g.plan.total));
+  draw("old", g[baseline]);
+  draw("new", g.plan);
+  highlight();
+}
+function draw(id, group) {
+  const parent = $(id),
+    count = group.batches.length;
+  parent.style.setProperty("--cols", Math.min(4, count));
+  parent.replaceChildren(
+    ...group.batches.map((b) => {
+      const card = document.createElement("div");
+      card.className = "batch" + (b.pixels > result.limit ? " high" : "");
+      const chips = document.createElement("div");
+      chips.className = "chips";
+      chips.style.setProperty("--n", result.k);
+      let used = 0;
+      for (const i of b.ids) {
+        const sample = result.records[i],
+          button = document.createElement("button");
+        button.className = "chip";
+        button.dataset.i = i;
+        button.setAttribute("aria-label", `${sample.id}，${sample.w} × ${sample.h}`);
+        button.title = `${sample.id}  ${sample.w} × ${sample.h}`;
+        const box = document.createElement("div");
+        box.className = "fill";
+        box.style.width = (100 * sample.w) / b.w + "%";
+        box.style.height = (100 * sample.h) / b.h + "%";
+        box.style.setProperty("--color", colors[i % colors.length]);
+        const tag = document.createElement("em");
+        tag.textContent = num(i + 1);
+        button.append(box, tag);
+        button.onclick = () => {
+          selected = i;
+          highlight();
+        };
+        chips.append(button);
+        used += sample.w * sample.h;
+      }
+      const label = document.createElement("div");
+      label.className = "desc";
+      const extra = document.createElement("span");
+      extra.textContent = "填 " + pct(1 - used / b.pixels);
+      label.append(`${b.w}×${b.h}`, extra);
+      card.append(chips, label);
+      return card;
+    }),
+  );
+}
+function highlight() {
+  for (const b of document.querySelectorAll(".chip"))
+    b.setAttribute("aria-pressed", +b.dataset.i === selected);
+  const row = result.records[selected],
+    g = result.groups[index];
+  const find = (q) => q.batches.findIndex((b) => b.ids.includes(selected));
+  const a = find(g[$("baseline").value]),
+    b = find(g.plan),
+    p = g.plan.batches[b];
+  const label = document.createElement("b");
+  label.textContent = `${num(selected + 1)}　${row.id}`;
+  $("sample").replaceChildren(
+    label,
+    `　${row.w} × ${row.h}　/　微批次 ${a + 1} → ${b + 1}　/　计划补齐至 ${p.w} × ${p.h}`,
+  );
+}
+function cap(n) {
+  $("limit").value = n;
+  schedule();
+}
+$("limit").onchange = schedule;
+$("limit").oninput = () => {
+  $("export").disabled = true;
+  say("badge", "按回车应用上限");
+};
+$("range").oninput = (e) => cap(e.target.value);
+$("free").onclick = () => cap(compiled.freePeak);
+$("tight").onclick = () => cap(compiled.minPeak);
+$("k").onchange = () => {
+  setSteps(+$("steps").value);
+  compile();
+};
+$("steps").onchange = $("align").onchange = compile;
+$("baseline").onchange = render;
+function move(n) {
+  index += n;
+  selected = result.groups[index].indices[0];
+  render();
+}
+$("next").onclick = () => move(1);
+$("prev").onclick = () => move(-1);
+$("edit").onclick = () => {
+  $("csv").value = text;
+  say("err", "");
+  $("editor").showModal();
+};
+$("cancel").onclick = () => $("editor").close();
+$("apply").onclick = () => {
+  try {
+    Quilt.parse($("csv").value);
+  } catch (e) {
+    say("err", e.message);
+    return;
+  }
+  text = $("csv").value;
+  $("editor").close();
+  compile();
+};
+$("open").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 131072) throw Error("CSV 不超过 128 KiB。");
+    $("csv").value = await f.text();
+    say("err", "");
+  } catch (e) {
+    say("err", e.message);
+  }
+};
+function save(content, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type: "application/octet-stream" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("helper").onclick = () => save(source, "stepquilt.py");
+$("export").onclick = () => save(JSON.stringify(result, null, 2), "StepQuilt.json");
+function demo() {
+  $("k").value = 4;
+  setSteps(4);
+  $("align").value = 64;
+  $("baseline").value = "raw";
+  text = example;
+  compile();
+}
+$("demo").onclick = demo;
+demo();
+
+    </script>
+  </body>
+</html>

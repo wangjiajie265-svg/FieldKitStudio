@@ -1,5 +1,33 @@
 [
   {
+    "name": "MipHarbor",
+    "version": "0.1.0",
+    "revision": "ebd5f9897d55421d9bb8977664744ea903064927",
+    "sha256": "97ba047ff9076ee57f31ae17d937f77d3203ca14a4888e5d400c34f5c742795d",
+    "preview": "e2e88ffeb5194fe3b7e0c422f6027d7888a790f50b167decf1055424b844f868"
+  },
+  {
+    "name": "TraceFork",
+    "version": "0.1.0",
+    "revision": "9a0ca73d885c16ab918a18c15699c2ddc51090ef",
+    "sha256": "9d59982b098810d6cc7ecffe9c591de2f23cfce7552738753fd21da3d51810f4",
+    "preview": "1005d4ecb477fb9cb6569a3bd3e97c9e7d659254da4c51ae8aab4b0e3fa0d29b"
+  },
+  {
+    "name": "InkRejoin",
+    "version": "0.1.0",
+    "revision": "7278de2cd89f10775c1eeccc945a180511b71d38",
+    "sha256": "7f252601fa7ca94cd058dff1b5e46b82d775da383a2319c669267adb55a0eccf",
+    "preview": "bef606d0e2e68116f3bdf8b31c3fcdeabf353aa13ba1e09bc72222890af95aa1"
+  },
+  {
+    "name": "StepQuilt",
+    "version": "0.1.0",
+    "revision": "5095d6acdedb2ce5fb914485fa19ea7c3f9d272b",
+    "sha256": "34cbbf3b5d76b6217b5778294b85ff4b6098f1d899959ba25de62e9777815772",
+    "preview": "45e33c90f884b175cf6db23a42ae9d017e7d1f94a3d71093dad94e81bfbec543"
+  },
+  {
     "name": "CellTuck",
     "version": "0.1.0",
     "revision": "825d33819e05bb0de4f9cb6cc68d9d6ae7c8556b",

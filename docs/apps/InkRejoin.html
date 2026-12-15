@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>InkRejoin · 双版漏印实验室</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #f3f0e6;
+  --ink: #23251f;
+  --orange: #e84620;
+  --hair: #cfcdbf;
+  --mute: #626353;
+  --mono: Consolas, monospace;
+}
+body {
+  margin: 0 auto;
+  background: var(--paper);
+  width: min(1390px, 94%);
+  color: var(--ink);
+  font:
+    14px/1.6 system-ui,
+    "Microsoft YaHei",
+    sans-serif;
+}
+header,
+.brand,
+.spec,
+.scale,
+.artTop,
+#views,
+.gridTitle,
+.counts,
+.ramp,
+footer,
+.knobs label,
+.cards div > button:first-child {
+  display: flex;
+  align-items: center;
+}
+button,
+select {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 13px;
+  min-height: 38px;
+}
+button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+button.solid,
+button[aria-pressed="true"],
+button:enabled:hover {
+  background: var(--ink);
+  color: white;
+}
+button.solid:hover {
+  background: #aa341c;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #186dc7;
+  outline-offset: 2px;
+}
+header {
+  padding: 18px 0;
+  gap: 15px;
+  border-bottom: 2px solid var(--ink);
+}
+.brand {
+  font:
+    1000 29px/1 Arial,
+    sans-serif;
+  letter-spacing: -1.6px;
+  gap: 8px;
+}
+header span {
+  font-size: 15px;
+  font-weight: 600;
+}
+#demo {
+  margin-left: auto;
+  border-color: transparent;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(206px, 1fr) minmax(428px, 2.45fr) minmax(246px, 1.14fr);
+  margin: 25px 0;
+  gap: 2.2vw;
+}
+section {
+  min-width: 0;
+}
+.left,
+.right {
+  padding-top: 7px;
+}
+.tag,
+footer {
+  font: 700 12px var(--mono);
+  letter-spacing: 1px;
+  color: #8c341e;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(33px, 3.2vw, 51px);
+  line-height: 1.15;
+  letter-spacing: -2.2px;
+  margin: 20px 0;
+}
+h1 span {
+  color: var(--orange);
+}
+h2 {
+  font-size: 27px;
+  letter-spacing: -1px;
+  margin: 15px 0;
+}
+p {
+  font-size: 14px;
+  color: var(--mute);
+  line-height: 1.8;
+}
+.knobs,
+.separate {
+  border-top: 1px solid var(--ink);
+  margin-top: 21px;
+}
+.knobs label {
+  font-size: 14px;
+  font-weight: 650;
+  margin: 20px 0 10px;
+  justify-content: space-between;
+}
+output {
+  font: 600 15px var(--mono);
+  color: #983710;
+}
+.choices,
+.cards,
+.metrics {
+  display: flex;
+  gap: 8px;
+}
+.choices button {
+  flex: 1;
+  padding: 0 4px;
+  font: 700 15px var(--mono);
+  border-color: #aaa999;
+}
+input {
+  width: 100%;
+  margin: 5px 0 0;
+  accent-color: var(--orange);
+  cursor: pointer;
+}
+.scale,
+.spec,
+.artTop,
+.gridTitle,
+.counts,
+footer {
+  justify-content: space-between;
+  gap: 12px;
+}
+.scale {
+  margin-top: 20px;
+}
+.scale label {
+  margin: 0;
+}
+select {
+  font: 600 15px var(--mono);
+}
+.spec {
+  margin-top: 24px;
+  border-top: 1px solid var(--hair);
+  padding-top: 16px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.spec strong {
+  font: 600 14px var(--mono);
+}
+.work {
+  background: #dedacd;
+  border: 1px solid #bcb9ac;
+  padding: 16px;
+  align-self: start;
+}
+.artTop {
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.artTop > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.artTop strong {
+  font: 700 16px var(--mono);
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.artTop span {
+  font: 13px var(--mono);
+  color: var(--mute);
+}
+#views button {
+  border-radius: 0;
+  min-height: 34px;
+  margin-left: -1px;
+}
+.paper {
+  padding: 18px;
+  background-color: #c4bda9;
+  background-image: repeating-linear-gradient(-45deg, #fff2 0 1px, transparent 1px 5px);
+  display: grid;
+  place-items: center;
+  min-height: 250px;
+}
+.print {
+  box-shadow: 1px 4px 8px #593e2e33;
+  background: #fffdf1;
+  position: relative;
+  width: 100%;
+}
+canvas {
+  width: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+#key {
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #504b3f;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+#key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#key i {
+  width: 11px;
+  height: 11px;
+}
+.cards {
+  gap: 14px;
+}
+.cards div {
+  flex: 1;
+  min-width: 0;
+}
+.cards div > button:first-child {
+  background: #fffdf3;
+  justify-content: space-around;
+  width: 100%;
+  border: 2px solid transparent;
+  min-height: 95px;
+  border-radius: 0;
+  gap: 12px;
+  color: var(--ink);
+  padding: 4px;
+}
+.cards div > button[aria-pressed="true"],
+.cards div > button:first-child:hover {
+  border-color: var(--orange);
+}
+.cards canvas {
+  max-width: 53%;
+  height: 86px;
+  object-fit: contain;
+}
+.cards span {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cards b {
+  font: 700 25px var(--mono);
+  display: block;
+}
+.cards div > button:last-child {
+  min-height: 39px;
+  width: 100%;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.metrics {
+  margin: 14px 0;
+}
+.metrics div {
+  flex: 1;
+  background: #e4dfd1;
+  padding: 12px 15px;
+  font-size: 13px;
+  border-top: 2px solid var(--ink);
+}
+.metrics b {
+  font: 700 31px var(--mono);
+  display: block;
+}
+#method {
+  min-height: 52px;
+}
+.separate {
+  padding-top: 17px;
+}
+.gridTitle b {
+  font: 700 15px var(--mono);
+}
+#worst {
+  font-size: 13px;
+  background: none;
+  color: var(--orange);
+  border: 0;
+  min-height: 32px;
+  padding: 0 4px;
+}
+#worst:hover {
+  text-decoration: underline;
+}
+#matrix {
+  display: grid;
+  gap: 3px;
+  margin: 14px auto 8px;
+  max-width: 280px;
+  aspect-ratio: 1;
+}
+#matrix button {
+  border: 0;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border-radius: 2px;
+  background: var(--bg);
+  font: 700 12px var(--mono);
+  color: var(--fg);
+}
+#matrix button[aria-pressed="true"],
+#matrix button:hover {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+  z-index: 1;
+}
+#matrix button[data-zero="true"]:empty:after {
+  content: "•";
+}
+.ramp {
+  gap: 9px;
+  color: var(--mute);
+  font: 12px var(--mono);
+}
+.ramp span {
+  height: 6px;
+  flex: 1;
+  background: linear-gradient(90deg, #f5e9b7, #fdab40, #e6421c);
+}
+.counts {
+  margin: 15px 0 8px;
+}
+.counts b {
+  font: 700 19px var(--mono);
+}
+.separate p {
+  font-size: 13px;
+}
+#audit {
+  width: 100%;
+  margin: 18px 0 0;
+  min-height: 43px;
+}
+#notice:not(:empty) {
+  border-left: 4px solid var(--orange);
+  padding: 12px 18px;
+  background: #f9e6cb;
+  margin: 0 0 18px;
+}
+details {
+  border-block: 1px solid var(--hair);
+  padding: 18px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details p {
+  max-width: 86ch;
+  margin: 14px 0;
+}
+footer {
+  padding: 22px 0;
+  color: var(--mute);
+}
+@media (max-width: 1040px) {
+  main {
+    gap: 14px;
+    grid-template-columns: minmax(180px, 0.96fr) minmax(373px, 2.2fr) minmax(211px, 1.05fr);
+  }
+  .work {
+    padding: 11px;
+  }
+  .cards {
+    gap: 8px;
+  }
+  .paper {
+    padding: 10px;
+  }
+  .cards div > button:first-child {
+    gap: 3px;
+  }
+  .gridTitle {
+    gap: 2px;
+  }
+  .spec {
+    gap: 0;
+  }
+}
+@media (max-width: 890px) {
+  main {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 25px;
+  }
+  .work {
+    grid-row: 1;
+    grid-column: 1/-1;
+  }
+  .print {
+    max-width: 490px;
+  }
+  h1 {
+    font-size: 32px;
+  }
+  header span {
+    display: none;
+  }
+  .artTop {
+    gap: 8px;
+  }
+}
+@media (max-width: 560px) {
+  header {
+    padding: 13px 0;
+    gap: 6px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 30px;
+    height: 30px;
+  }
+  header button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    margin: 14px 0;
+    gap: 20px;
+  }
+  .work {
+    order: -1;
+    width: 100%;
+  }
+  .left,
+  .right {
+    border-top: 1px solid var(--ink);
+    padding-top: 15px;
+  }
+  .artTop strong {
+    font-size: 13px;
+  }
+  .artTop span {
+    font-size: 11px;
+  }
+  #views button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .paper {
+    padding: 8px;
+    min-height: 190px;
+  }
+  .cards div > button:last-child {
+    font-size: 12px;
+    padding: 0 2px;
+  }
+  .cards div > button:first-child {
+    min-height: 76px;
+  }
+  .cards canvas {
+    height: 61px;
+  }
+  .cards b {
+    font-size: 20px;
+  }
+  h1 br {
+    display: none;
+  }
+  h1 {
+    font-size: 28px;
+    margin: 12px 0;
+  }
+  footer {
+    font-size: 10px;
+  }
+  .ramp {
+    max-width: 280px;
+    margin: auto;
+  }
+  .spec {
+    margin-top: 14px;
+  }
+  .knobs label {
+    margin-top: 15px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 40" width="42" height="40" aria-hidden="true">
+          <circle cx="15" cy="19" r="14" fill="#f35026" />
+          <circle cx="27" cy="19" r="14" fill="#20221d" style="mix-blend-mode: multiply" />
+          <circle cx="21" cy="19" r="4" fill="#f8f4e8" /></svg
+        >InkRejoin
+      </div>
+      <span>双版漏印实验室</span>
+      <button id="demo">花猫示例</button><button id="open" class="solid">＋ 导入 PNG</button>
+      <input id="file" type="file" hidden accept=".png" />
+    </header>
+    <main>
+      <section class="left">
+        <div class="tag">01　/　ARTWORK</div>
+        <h1>两次套印，<br />补上<span>断笔。</span></h1>
+        <p>给孤立纸片留出连接条，再用第二张模板补印连接条挡住的部分。</p>
+        <div class="knobs">
+          <label for="width">连接条目标宽度</label>
+          <div class="choices" id="width"></div>
+          <label for="radius">套印偏移范围 <output id="range"></output></label>
+          <input id="radius" type="range" min="0" max="5" step="1" value="2" />
+          <label for="penalty">越界代价</label>
+          <div class="choices" id="penalty"></div>
+          <label for="threshold">深色阈值 <output id="tone"></output></label>
+          <input id="threshold" type="range" min="20" max="245" step="1" value="144" />
+          <div class="scale">
+            <label for="scale">每格毫米</label
+            ><select id="scale">
+              <option>0.5</option>
+              <option>0.75</option>
+              <option selected>1</option>
+              <option>1.25</option>
+              <option>1.5</option>
+              <option>2</option>
+            </select>
+          </div>
+        </div>
+        <div class="spec"><span>含对位标记</span><strong id="dims"></strong></div>
+      </section>
+      <section class="work">
+        <div class="artTop">
+          <div><strong id="name"></strong><span id="resolution"></span></div>
+          <div id="views">
+            <button id="source">原稿</button><button id="combined">套印</button
+            ><button id="drift">偏移</button>
+          </div>
+        </div>
+        <div class="paper">
+          <div class="print"><canvas id="art"></canvas></div>
+        </div>
+        <div id="key"></div>
+        <div class="cards">
+          <div>
+            <button id="first">
+              <canvas id="a"></canvas><span><b>01</b> 主版</span>
+            </button>
+            <button id="saveA">下载主版 SVG ↓</button>
+          </div>
+          <div>
+            <button id="second">
+              <canvas id="b"></canvas><span><b>02</b> 补版</span>
+            </button>
+            <button id="saveB">下载补版 SVG ↓</button>
+          </div>
+        </div>
+      </section>
+      <section class="right">
+        <div class="tag">02　/　REGISTRATION</div>
+        <h2>对位试验</h2>
+        <div class="metrics">
+          <div><b id="islands"></b>原稿孤岛</div>
+          <div><b id="tries"></b>有效方案</div>
+        </div>
+        <p id="method"></p>
+        <div class="separate">
+          <div class="gridTitle"><b id="shift"></b><button id="worst">最差偏移 ↗</button></div>
+          <div id="matrix" aria-label="各偏移位置的套印代价"></div>
+          <div class="ramp">低<span></span>高</div>
+          <div class="counts">
+            <span>漏印 <b id="miss"></b> 格</span><span>越界 <b id="spill"></b> 格</span>
+          </div>
+          <p>点方格移动补版，中心为精确对位。横向向右为正，纵向向下为正。</p>
+        </div>
+        <button id="audit" class="solid">保存试验记录 JSON ↓</button>
+      </section>
+    </main>
+    <div id="notice" role="status"></div>
+    <details>
+      <summary>制作步骤和适用范围</summary>
+      <p>
+        选择黑图白底或透明底的 PNG。最长边缩到最多 160 格，周围另加留白。每格默认 1 毫米。按相同尺寸输出两张
+        SVG，黑色区域为开孔，红色十字仅作对位参考。先用主版印一次，再把补版对齐，用相同的墨补印。图案本身没有孤岛时只需要主版。
+      </p>
+      <p>
+        程序在二值网格上检查纸面能否沿四个方向连到外框。连接条以目标宽度生成，边缘和狭窄处可能变细。这个检查不能保证真实纸张的强度。细缝、点接触、薄边、材料变形、渗墨和刀缝都需要人工检查。先做小样。
+      </p>
+      <p>
+        选择候选中最大代价最低的方案，代价等于漏印格数加越界格数乘以越界权重。只计算指定范围内补版的整数平移。未模拟旋转、斜切和墨层浓淡。偏移预览中红橙色表示已印到的位置，黄色表示漏印，蓝色表示越界。
+      </p>
+    </details>
+    <footer>INKREJOIN　/　PAPER STUDIES<span>仅本机处理　·　离线可用</span></footer>
+    <script>
+      "use strict";
+const Ink = (() => {
+  const sum = (mask) => mask.reduce((a, v) => a + v, 0);
+  function check(t, W, H) {
+    if (
+      !Number.isInteger(W) ||
+      !Number.isInteger(H) ||
+      W < 3 ||
+      H < 3 ||
+      Math.max(W, H) > 192 ||
+      t.length !== W * H
+    )
+      throw Error("网格尺寸无效。");
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] !== 0 && t[i] !== 1) throw Error("需要二值图案。");
+      if (t[i] && (i < W || i >= W * (H - 1) || i % W === 0 || i % W === W - 1))
+        throw Error("图案外围必须留白。");
+    }
+    if (!sum(t)) throw Error("没有找到深色区域。请调整阈值。");
+  }
+  // One means an aperture. Flood the retained paper, including its intact rim.
+  function paper(mask, W, H) {
+    const n = W * H,
+      label = new Int32Array(n).fill(-1),
+      queue = new Int32Array(n);
+    let count = 0;
+    for (let i = 0; i < n; i++) {
+      if (mask[i] || label[i] >= 0) continue;
+      let a = 0,
+        b = 0;
+      const visit = (j) => {
+        if (!mask[j] && label[j] < 0) {
+          queue[b++] = j;
+          label[j] = count;
+        }
+      };
+      visit(i);
+      while (a < b) {
+        const j = queue[a++],
+          x = j % W;
+        if (x > 0) visit(j - 1);
+        if (x < W - 1) visit(j + 1);
+        if (j >= W) visit(j - W);
+        if (j < n - W) visit(j + W);
+      }
+      count++;
+    }
+    return { count, label };
+  }
+  function pinch(t, W, H) {
+    let n = 0;
+    for (let y = 1; y < H; y++)
+      for (let x = 1; x < W; x++) {
+        const i = y * W + x;
+        if (t[i] === t[i - W - 1] && t[i - W] === t[i - 1] && t[i] !== t[i - 1]) n++;
+      }
+    return n;
+  }
+  function corridors(t, W, H, label) {
+    const edges = [];
+    for (let v = 0; v < 2; v++) {
+      const along = v ? H : W,
+        across = v ? W : H,
+        step = v ? W : 1;
+      for (let j = 1; j < across - 1; j++) {
+        const origin = j * (v ? 1 : W);
+        let p = 1;
+        while (p < along - 1) {
+          if (!t[origin + p * step]) {
+            p++;
+            continue;
+          }
+          const start = origin + p * step,
+            a = label[start - step];
+          let len = 0;
+          while (t[origin + p * step]) {
+            p++;
+            len++;
+          }
+          const b = label[start + len * step];
+          if (a !== b) edges.push({ a, b, start, len, step, v, j });
+        }
+      }
+    }
+    return edges;
+  }
+  function tree(t, W, H, components, edges, width, seed) {
+    const parent = Int32Array.from({ length: components }, (_, i) => i);
+    function root(i) {
+      while (parent[i] !== i) {
+        parent[i] = parent[parent[i]];
+        i = parent[i];
+      }
+      return i;
+    }
+    const b = new Uint8Array(t.length);
+    const scored = edges
+      .map((e) => {
+        const mix = Math.imul((e.start + 1) ^ Math.imul(seed + 17, 786433), 2654435761) >>> 0;
+        const favor = seed === 1 ? e.v : seed === 2 ? 1 - e.v : 0;
+        const jitter = seed < 3 ? 0 : (((mix ^ (mix >>> 13)) >>> 0) / 4294967296) * (2 + seed / 2);
+        const center = Math.abs(e.j - (e.v ? W : H) / 2);
+        return { e, weight: e.len + favor * 10 + jitter + center * 0.0001 };
+      })
+      .sort((a, b) => a.weight - b.weight);
+    const r = (width - 1) / 2;
+    for (const { e } of scored) {
+      const left = root(e.a),
+        right = root(e.b);
+      if (left === right) continue;
+      parent[left] = right;
+      for (let k = 0; k < e.len; k++)
+        for (let m = -r; m <= r; m++) {
+          const cross = e.j + m;
+          if (cross < 1 || cross >= (e.v ? W : H) - 1) continue;
+          const i = e.start + k * e.step + m * (e.v ? 1 : W);
+          b[i] = t[i];
+        }
+    }
+    return b;
+  }
+  // Chebyshev dilation clipped to the intended paint region.
+  function expand(b, t, W, H, r) {
+    const dst = new Uint8Array(t.length);
+    for (let i = 0; i < b.length; i++)
+      if (b[i]) {
+        const y = Math.floor(i / W),
+          x = i % W;
+        for (let j = Math.max(1, y - r); j <= Math.min(H - 2, y + r); j++)
+          for (let k = Math.max(1, x - r); k <= Math.min(W - 2, x + r); k++) {
+            const q = j * W + k;
+            dst[q] = t[q];
+          }
+      }
+    return dst;
+  }
+  function index(mask) {
+    const indices = [];
+    for (let i = 0; i < mask.length; i++) if (mask[i]) indices.push(i);
+    return indices;
+  }
+  // The first sheet stays fixed. A shifted second-sheet pixel outside the grid
+  // still counts as spill, even when the cropped preview cannot show it.
+  function offsets(t, bridge, patch, W, H, r, penalty) {
+    const pixels = index(patch),
+      holes = sum(bridge),
+      table = [];
+    let worst = null,
+      total = 0;
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        let missing = holes,
+          spill = 0;
+        const shift = dy * W + dx;
+        for (const i of pixels) {
+          const x = (i % W) + dx,
+            j = i + shift;
+          if (x < 0 || x >= W || j < 0 || j >= t.length || !t[j]) spill++;
+          else if (bridge[j]) missing--;
+        }
+        const score = missing + penalty * spill;
+        const entry = { dx, dy, missing, spill, score };
+        total += score;
+        if (!worst || score > worst.score || (score === worst.score && spill > worst.spill)) worst = entry;
+        table.push(entry);
+      }
+    return { table, worst, total };
+  }
+  function compare(a, b) {
+    return a.worst.score - b.worst.score || a.total - b.total || a.area - b.area || a.removed - b.removed;
+  }
+  // At a fixed translation each patch pixel maps to a distinct output cell.
+  // Its marginal score is therefore independent of the other patch pixels.
+  // Search local additions/removals, rechecking sheet connectivity on every
+  // accepted move. The move and work caps keep interaction predictable.
+  function refine(t, W, H, best, r, penalty) {
+    if (!r || best.method !== "tree") return null;
+    const { bridge, table } = best,
+      patch = best.patch.slice();
+    const zone = expand(bridge, t, W, H, r);
+    const optional = index(zone).filter((i) => !bridge[i]);
+    if (!optional.length || optional.length > 3000) return null;
+    const delta = optional.map((i) =>
+      Int8Array.from(table, ({ dx, dy }) => {
+        const x = (i % W) + dx,
+          j = i + dy * W + dx;
+        if (x < 0 || x >= W || j < 0 || j >= t.length || !t[j]) return penalty;
+        return -bridge[j];
+      }),
+    );
+    const scores = Int32Array.from(table, (p) => p.score);
+    let worst = best.worst.score,
+      total = best.total,
+      moves = 0;
+    const cap = Math.min(160, Math.max(1, Math.floor(6500000 / (optional.length * table.length))));
+    for (let round = 0; round < cap; round++) {
+      const possibilities = [];
+      for (let j = 0; j < optional.length; j++) {
+        const sign = patch[optional[j]] ? -1 : 1;
+        const cost = delta[j];
+        let high = 0,
+          all = 0;
+        for (let k = 0; k < scores.length; k++) {
+          const c = scores[k] + sign * cost[k];
+          if (c > high) high = c;
+          if (high > worst) break;
+          all += c;
+        }
+        if (high < worst || (high === worst && (all < total || (all === total && sign < 0))))
+          possibilities.push({ j, high, all, sign });
+      }
+      possibilities.sort((a, b) => a.high - b.high || a.all - b.all || a.sign - b.sign);
+      let found = false;
+      for (const { j, high, all, sign } of possibilities.slice(0, 14)) {
+        const p = optional[j];
+        patch[p] ^= 1;
+        if (paper(patch, W, H).count !== 1) {
+          patch[p] ^= 1;
+          continue;
+        }
+        for (let k = 0; k < scores.length; k++) scores[k] += sign * delta[j][k];
+        worst = high;
+        total = all;
+        moves++;
+        found = true;
+        break;
+      }
+      if (!found) break;
+    }
+    if (!moves) return null;
+    const stats = offsets(t, bridge, patch, W, H, r, penalty);
+    return {
+      ...best,
+      ...stats,
+      patch,
+      method: "refined",
+      area: sum(patch),
+      moves,
+      initial: best.worst.score,
+    };
+  }
+  function solve(t, W, H, width = 3, r = 2, penalty = 2) {
+    check(t, W, H);
+    if (
+      ![1, 3, 5, 7].includes(width) ||
+      !Number.isInteger(r) ||
+      r < 0 ||
+      r > 5 ||
+      ![1, 2, 4].includes(penalty)
+    )
+      throw Error("参数有误。");
+    const { label, count } = paper(t, W, H);
+    const edges = corridors(t, W, H, label);
+    const tried = [],
+      rank = [];
+    let best = null,
+      rejected = 0;
+    function attempt(bridge, method, pads) {
+      if (tried.some((prev) => prev.every((v, i) => v === bridge[i]))) return;
+      tried.push(bridge);
+      const first = t.map((v, i) => v - bridge[i]);
+      if (paper(first, W, H).count !== 1) {
+        rejected++;
+        return;
+      }
+      let previous = null;
+      for (const pad of pads) {
+        const patch = pad ? expand(bridge, t, W, H, pad) : bridge;
+        if (previous && patch.every((v, i) => v === previous[i])) continue;
+        previous = patch;
+        if (paper(patch, W, H).count !== 1) {
+          rejected++;
+          continue;
+        }
+        const stats = offsets(t, bridge, patch, W, H, r, penalty);
+        const candidate = {
+          method,
+          pad,
+          removed: sum(bridge),
+          area: sum(patch),
+          worst: stats.worst,
+          total: stats.total,
+        };
+        rank.push(candidate);
+        if (!best || compare(candidate, best) < 0)
+          best = { ...candidate, table: stats.table, bridge, first, patch };
+      }
+    }
+    if (count === 1) attempt(new Uint8Array(t.length), "single", [0]);
+    else {
+      const pads = Array.from({ length: r + 1 }, (_, i) => i);
+      for (let seed = 0; seed < 14; seed++) attempt(tree(t, W, H, count, edges, width, seed), "tree", pads);
+      // Try coarse alternating bands first, still subject to connectivity checks.
+      if (!best)
+        for (let v = 0; v < 2; v++)
+          for (let phase = 0; phase < 2; phase++) {
+            const b = t.map(
+              (p, i) => p * ((Math.floor((v ? i % W : Math.floor(i / W)) / width) + phase) % 2),
+            );
+            attempt(b, v ? "columns" : "rows", [0]);
+          }
+      // With width > 1 a band can enclose a small hole. One-row and one-column
+      // partitions always work and their effective width is disclosed.
+      if (!best)
+        for (let v = 0; v < 2; v++)
+          attempt(
+            t.map((p, i) => p * ((v ? i % W : Math.floor(i / W)) % 2)),
+            v ? "thin-columns" : "thin-rows",
+            [0],
+          );
+    }
+    if (!best) throw Error("无法找到纸面连通的方案。");
+    const improvement = refine(t, W, H, best, r, penalty);
+    if (improvement) {
+      const { first, patch, bridge, table, ...summary } = improvement;
+      rank.push(summary);
+      best = improvement;
+    }
+    return {
+      ...best,
+      candidates: rank.sort(compare),
+      islands: count - 1,
+      rejected,
+      pinches: pinch(best.first, W, H) + pinch(best.patch, W, H),
+    };
+  }
+  // Follow exposed unit edges, with paint on the right. At a diagonal touch
+  // prefer a right turn to keep the two point-touching openings separate.
+  function paths(mask, W, H) {
+    const stride = W + 1,
+      steps = [1, stride, -1, -stride],
+      edges = new Uint8Array(stride * (H + 1)),
+      out = [];
+    for (let i = 0; i < mask.length; i++)
+      if (mask[i]) {
+        const x = i % W,
+          y = Math.floor(i / W),
+          p = y * stride + x;
+        if (!y || !mask[i - W]) edges[p] |= 1;
+        if (x === W - 1 || !mask[i + 1]) edges[p + 1] |= 2;
+        if (y === H - 1 || !mask[i + W]) edges[p + 1 + stride] |= 4;
+        if (!x || !mask[i - 1]) edges[p + stride] |= 8;
+      }
+    for (let start = 0; start < edges.length; start++)
+      while (edges[start]) {
+        let p = start,
+          d = 0;
+        while (!(edges[p] & (1 << d))) d++;
+        const points = [];
+        do {
+          points.push([p % stride, Math.floor(p / stride)]);
+          for (;;) {
+            edges[p] ^= 1 << d;
+            p += steps[d];
+            if (p === start) break;
+            const next = [(d + 1) % 4, d, (d + 3) % 4].find((k) => edges[p] & (1 << k));
+            if (next === undefined) throw Error("轮廓未闭合。");
+            if (next !== d) {
+              d = next;
+              break;
+            }
+          }
+        } while (p !== start);
+        out.push(points);
+      }
+    return out;
+  }
+  function svg(mask, W, H, mm) {
+    if (!Number.isFinite(mm) || mm <= 0 || mm > 10) throw Error("尺寸无效。");
+    const path = paths(mask, W, H)
+      .map((p) => "M" + p.map((pt) => pt.join(" ")).join("L") + "Z")
+      .join("");
+    const marks = [
+      [0, 0],
+      [W, 0],
+      [0, H],
+      [W, H],
+    ]
+      .map(([x, y]) => `M${x - 1} ${y}h2M${x} ${y - 1}v2`)
+      .join("");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 ${W + 6} ${H + 6}" width="${((W + 6) * mm).toFixed(3)}mm" height="${((H + 6) * mm).toFixed(3)}mm">
+<path id="openings" d="${path}" fill="#141414" fill-rule="evenodd"/>
+<path id="registration-guides" d="${marks}" fill="none" stroke="#bb3639" stroke-width="0.22"/>
+</svg>`;
+  }
+  return { sum, check, paper, pinch, corridors, tree, expand, offsets, compare, solve, paths, svg };
+})();
+if (typeof module !== "undefined") module.exports = Ink;
+
+    </script>
+    <script>
+      "use strict";
+function luckyCat() {
+  const c = document.createElement("canvas");
+  c.width = 160;
+  c.height = 136;
+  const ctx = c.getContext("2d");
+  ctx.lineCap = ctx.lineJoin = "round";
+  function shape(d, fill = "black", weight = 0) {
+    const p = new Path2D(d);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill(p);
+    }
+    if (weight) {
+      ctx.strokeStyle = "black";
+      ctx.lineWidth = weight;
+      ctx.stroke(p);
+    }
+  }
+  function stroke(d, w = 4, color = "black") {
+    ctx.lineWidth = w;
+    ctx.strokeStyle = color;
+    ctx.stroke(new Path2D(d));
+  }
+  function star(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    shape("M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10");
+    ctx.restore();
+  }
+  function flower(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    for (let i = 0; i < 6; i++) {
+      shape("M0 1C-13 -13 12 -14 1 1Z");
+      ctx.rotate(Math.PI / 3);
+    }
+    shape("M-3 0A3 3 0 1 0 3 0A3 3 0 1 0 -3 0", "white");
+    ctx.restore();
+  }
+  shape("M0 0H160V136H0Z", "white");
+  star(24, 23, 1);
+  star(100, 18, 0.9);
+  star(143, 57, 0.8);
+  star(17, 78, 0.7);
+  flower(125, 29);
+  flower(23, 108);
+  flower(142, 110);
+  shape("M106 110C146 110 149 79 134 71C121 64 112 73 114 84C117 93 128 89 127 82C136 96 117 101 106 97Z");
+  stroke("M124 72L126 77M136 79L132 82M135 94L130 92", 2.6, "white");
+  shape("M48 81Q37 92 44 111Q35 113 37 121L109 121C132 121 126 74 91 67Z", "white", 5);
+  shape("M75 118Q76 96 93 95Q108 95 108 109L96 109Q87 110 89 119Z", "black");
+  stroke("M52 99V119M66 102V118", 4);
+  shape("M56 87L60 99L66 95L72 102L78 94L86 96L89 85Z");
+  shape(
+    "M38 49L39 24Q39 19 45 22L62 34Q73 31 84 34L101 24Q107 19 107 27L105 49C122 69 104 88 74 89C44 90 19 73 38 49Z",
+    "white",
+    5.5,
+  );
+  shape("M45 32L54 39L45 43ZM100 34L92 40L100 44Z");
+  shape("M56 36L61 48Q66 52 66 34L71 34L73 48Q78 51 80 34L85 34L83 45Q88 50 93 33Z");
+  stroke("M46 58Q52 65 59 58M83 58Q89 65 96 58", 4);
+  shape("M65 64Q71 62 77 64Q72 75 65 64");
+  stroke("M71 68Q68 77 61 73M71 68Q75 77 81 73", 3);
+  stroke("M24 60L42 65M24 72L42 70M100 65L119 60M100 70L117 74", 3);
+  return c;
+}
+const $ = (k) => document.getElementById(k);
+const say = (k, v) => ($(k).textContent = v);
+const red = "#ed4921",
+  gold = "#ffbb0e",
+  blue = "#2663cd",
+  coal = "#262620",
+  white = "#fffdf1";
+let image,
+  W,
+  H,
+  target,
+  plan,
+  method = "combined",
+  width = 3,
+  penalty = 2,
+  radius = 2,
+  point;
+function choices(id, values, initial, format, apply) {
+  const box = $(id);
+  for (const value of values) {
+    const button = document.createElement("button");
+    button.textContent = format(value);
+    button.setAttribute("aria-pressed", value === initial);
+    button.onclick = () => {
+      for (const b of box.children) b.setAttribute("aria-pressed", b === button);
+      apply(value);
+      solve();
+    };
+    box.append(button);
+  }
+}
+choices(
+  "width",
+  [1, 3, 5, 7],
+  3,
+  (n) => n + " 格",
+  (n) => (width = n),
+);
+choices(
+  "penalty",
+  [1, 2, 4],
+  2,
+  (n) => "× " + n,
+  (n) => (penalty = n),
+);
+function load(source, name) {
+  const c = document.createElement("canvas"),
+    ratio = Math.min(1, 160 / Math.max(source.width, source.height));
+  W = c.width = Math.max(1, Math.round(source.width * ratio)) + 16;
+  H = c.height = Math.max(1, Math.round(source.height * ratio)) + 16;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(source, 8, 8, W - 16, H - 16);
+  image = ctx.getImageData(0, 0, W, H).data;
+  say("name", name);
+  say("resolution", `${W} × ${H} grid`);
+  $("threshold").value = 144;
+  method = "combined";
+  solve();
+}
+function solve() {
+  const threshold = +$("threshold").value;
+  radius = +$("radius").value;
+  target = Uint8Array.from(
+    { length: W * H },
+    (_, i) => +(0.2126 * image[4 * i] + 0.7152 * image[4 * i + 1] + 0.0722 * image[4 * i + 2] < threshold),
+  );
+  say("range", "±" + radius + " 格");
+  say("tone", threshold);
+  say("notice", "");
+  try {
+    plan = Ink.solve(target, W, H, width, radius, penalty);
+  } catch (e) {
+    plan = null;
+    say("notice", e.message);
+  }
+  for (const id of ["audit", "saveA", "saveB", "first", "second", "combined", "drift", "worst"])
+    $(id).disabled = !plan;
+  say("islands", plan?.islands ?? "—");
+  say("tries", plan?.candidates.length ?? "—");
+  $("matrix").replaceChildren();
+  if (!plan) {
+    method = "source";
+    for (const id of ["method", "shift", "miss", "spill"]) say(id, "—");
+    for (const id of ["a", "b"]) paint(id, () => white);
+    draw();
+    return;
+  }
+  if (plan.method === "single") {
+    say("method", "原稿纸面已经连通。只需要主版。");
+    $("saveB").disabled = true;
+  } else {
+    const desc =
+      plan.method === "refined"
+        ? "补版微调 " + plan.moves + " 次，最差代价 " + plan.initial + " → " + plan.worst.score + "。"
+        : plan.method === "tree"
+          ? `主版留出 ${plan.removed} 格，补版向外扩 ${plan.pad} 格。`
+          : "采用交替条带，连接条目标宽度可能无法满足。";
+    say("method", desc + "两版纸面各自连通。");
+  }
+  if (plan.pinches) say("notice", `轮廓有 ${plan.pinches} 处对角点接触。请放大检查薄弱位置，再做纸样。`);
+  point = method === "drift" ? plan.worst : plan.table.find((q) => q.dx === 0 && q.dy === 0);
+  const grid = $("matrix"),
+    n = 2 * radius + 1;
+  grid.style.gridTemplateColumns = `repeat(${n},1fr)`;
+  for (const q of plan.table) {
+    const b = document.createElement("button"),
+      ratio = q.score / (plan.worst.score || 1);
+    b.title = `横移 ${q.dx}，纵移 ${q.dy}，漏印 ${q.missing}，越界 ${q.spill}，代价 ${q.score}`;
+    b.setAttribute("aria-label", b.title);
+    b.dataset.zero = q.dx === 0 && q.dy === 0;
+    if (n <= 5 && q.score < 10000) b.textContent = q.score;
+    b.style.setProperty(
+      "--bg",
+      `rgb(${Math.round(245 - 15 * ratio)} ${Math.round(233 - 167 * ratio)} ${Math.round(183 - 155 * ratio)})`,
+    );
+    b.style.setProperty("--fg", ratio > 0.75 ? "#2b100a" : "#372618");
+    b.onclick = () => {
+      point = q;
+      switchTo("drift");
+    };
+    grid.append(b);
+  }
+  paint("a", (i) => (plan.first[i] ? coal : white));
+  paint("b", (i) => (plan.patch[i] ? coal : white));
+  draw();
+}
+function paint(id, color) {
+  const c = $(id),
+    k = id === "art" ? 4 : 2,
+    pad = id === "art" ? 3 : 0;
+  c.width = k * (W + 2 * pad);
+  c.height = k * (H + 2 * pad);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = white;
+  ctx.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < W * H; i++) {
+    const fill = color(i);
+    if (fill === white) continue;
+    ctx.fillStyle = fill;
+    ctx.fillRect((pad + (i % W)) * k, (pad + Math.floor(i / W)) * k, k, k);
+  }
+  if (pad)
+    for (const [x, y] of [
+      [0, 0],
+      [W, 0],
+      [0, H],
+      [W, H],
+    ]) {
+      const u = (x + pad) * k,
+        v = (y + pad) * k;
+      ctx.fillStyle = "#756f5e";
+      ctx.fillRect(u - 9, v - 1, 18, 2);
+      ctx.fillRect(u - 1, v - 9, 2, 18);
+    }
+}
+function dimensions() {
+  const mm = +$("scale").value;
+  say("dims", `${(W + 6) * mm} × ${(H + 6) * mm} mm`);
+}
+function draw() {
+  for (const id of ["source", "combined", "first", "second", "drift"])
+    $(id).setAttribute("aria-pressed", method === id);
+  const isOffset = method === "drift";
+  $("art").parentNode.style.width = Math.min(100, (W / H) * 114) + "%";
+  dimensions();
+  const zero = plan?.table.find((q) => !q.dx && !q.dy);
+  const p = isOffset ? point : zero;
+  if (plan) {
+    say("shift", `X ${p.dx}　Y ${p.dy}`);
+    say("miss", p.missing);
+    say("spill", p.spill);
+    for (const [j, b] of Array.from($("matrix").children).entries())
+      b.setAttribute("aria-pressed", p === plan.table[j]);
+  }
+  paint("art", (i) => {
+    if (method === "source") return target[i] ? coal : white;
+    if (method === "first") return plan.first[i] ? coal : white;
+    if (method === "second") return plan.patch[i] ? coal : white;
+    const x = (i % W) - p.dx,
+      y = Math.floor(i / W) - p.dy;
+    const over = x >= 0 && x < W && y >= 0 && y < H && plan.patch[y * W + x];
+    if (target[i]) return over || plan.first[i] ? red : gold;
+    return over ? blue : white;
+  });
+  const legend = isOffset
+    ? [
+        [red, "覆盖"],
+        [gold, "漏印"],
+        [blue, "越界"],
+      ]
+    : method === "combined"
+      ? [[red, "精确套印 · 原图案完整覆盖"]]
+      : [
+          [
+            coal,
+            method === "source"
+              ? "原稿 · 目标墨迹"
+              : method === "first"
+                ? "主版 · 黑色为开孔"
+                : "补版 · 黑色为开孔",
+          ],
+        ];
+  $("key").replaceChildren(
+    ...legend.map(([color, label]) => {
+      const s = document.createElement("span"),
+        i = document.createElement("i");
+      i.style.background = color;
+      s.append(i, label);
+      return s;
+    }),
+  );
+}
+function switchTo(id) {
+  method = id;
+  draw();
+}
+for (const id of ["source", "combined", "first", "second", "drift"])
+  $(id).onclick = () => {
+    if (id === "drift" && !point.dx && !point.dy) point = plan.worst;
+    switchTo(id);
+  };
+$("worst").onclick = () => {
+  point = plan.worst;
+  switchTo("drift");
+};
+$("scale").onchange = dimensions;
+$("threshold").oninput = $("radius").oninput = solve;
+function download(s, name, mime) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([s], { type: mime }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("saveA").onclick = () =>
+  download(Ink.svg(plan.first, W, H, +$("scale").value), "InkRejoin-A.svg", "image/svg+xml");
+$("saveB").onclick = () =>
+  download(Ink.svg(plan.patch, W, H, +$("scale").value), "InkRejoin-B.svg", "image/svg+xml");
+$("audit").onclick = () => {
+  const { first, patch, bridge, ...metrics } = plan;
+  const rows = (t) => Array.from({ length: H }, (_, i) => t.slice(i * W, i * W + W).join(""));
+  download(
+    JSON.stringify(
+      {
+        version: 1,
+        W,
+        H,
+        width,
+        radius,
+        penalty,
+        threshold: +$("threshold").value,
+        mm: +$("scale").value,
+        target: rows(target),
+        first: rows(first),
+        patch: rows(patch),
+        ...metrics,
+      },
+      null,
+      2,
+    ),
+    "InkRejoin.json",
+    "application/json",
+  );
+};
+let serial = 0;
+$("open").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0],
+    ticket = ++serial;
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const header = new DataView(await f.slice(0, 24).arrayBuffer());
+    if (
+      header.byteLength < 24 ||
+      header.getUint32(0) !== 0x89504e47 ||
+      header.getUint32(4) !== 0x0d0a1a0a ||
+      header.getUint32(12) !== 0x49484452 ||
+      Math.max(header.getUint32(16), header.getUint32(20)) > 4096 ||
+      f.size > 20 * 1024 ** 2
+    )
+      throw Error("请选择每边不超过 4096 像素且小于 20 MiB 的 PNG。");
+    const bitmap = await createImageBitmap(f);
+    try {
+      if (ticket === serial) load(bitmap, f.name);
+    } finally {
+      bitmap.close();
+    }
+  } catch (e) {
+    if (ticket === serial) say("notice", e.message);
+  }
+};
+function demo() {
+  serial++;
+  load(luckyCat(), "Lucky Cat.png");
+}
+$("demo").onclick = demo;
+demo();
+
+    </script>
+  </body>
+</html>

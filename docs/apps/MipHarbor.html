@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MipHarbor · 图集分层工坊</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #14243e;
+  --base: #f3f5f9;
+  --line: #dce2ed;
+  --blue: #223fcc;
+  --muted: #606e84;
+  --coral: #ec5345;
+  --mint: #a3fde1;
+  --mono: "SFMono-Regular", Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: var(--base);
+  color: var(--ink);
+  font:
+    14px/1.5 "Segoe UI",
+    system-ui,
+    "Microsoft YaHei",
+    sans-serif;
+}
+button,
+select {
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 0 15px;
+  cursor: pointer;
+  font-weight: 600;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button:hover,
+select:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #28abf5;
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+header,
+main {
+  width: min(1310px, 94%);
+  margin: auto;
+}
+header,
+.brand,
+.headline,
+.exports,
+.bar,
+.legend,
+.nav,
+footer,
+.storage div,
+.level,
+#ticks {
+  display: flex;
+  align-items: center;
+}
+header {
+  padding: 18px 0;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 25px;
+  letter-spacing: -1.2px;
+  font-weight: 750;
+  gap: 11px;
+}
+.crumb {
+  color: var(--muted);
+}
+#reset {
+  margin-left: auto;
+  background: none;
+  border-color: transparent;
+}
+.headline {
+  justify-content: space-between;
+  margin: 31px auto 25px;
+  gap: 16px;
+}
+.label,
+footer {
+  font: 600 12px/1.4 var(--mono);
+  color: var(--blue);
+  letter-spacing: 1px;
+}
+h1 {
+  margin: 6px 0;
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.25;
+  letter-spacing: -1.6px;
+}
+h1 span {
+  color: var(--blue);
+}
+h2 {
+  font-size: 19px;
+  margin: 7px 0 14px;
+}
+p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.exports {
+  gap: 10px;
+}
+.exports button {
+  min-height: 46px;
+  padding: 0 20px;
+}
+.primary,
+.primary:hover {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.primary:hover {
+  background: #0c28b7;
+}
+#notice:not(:empty) {
+  background: #fff2d5;
+  padding: 11px 16px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  color: #723811;
+  overflow-wrap: anywhere;
+}
+.layout {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(225px, 0.88fr) minmax(390px, 2.2fr) minmax(276px, 1.14fr);
+}
+section {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: white;
+  box-shadow: 0 5px 10px #1d395304;
+  min-width: 0;
+  overflow: hidden;
+}
+.shelf,
+.stage {
+  display: flex;
+  flex-direction: column;
+}
+.shelf {
+  color: #fff;
+  background: #142946;
+  border-color: #142946;
+}
+.part,
+.inspect {
+  padding: 23px;
+}
+.shelf .label {
+  color: var(--mint);
+}
+.shelf p {
+  font-size: 13px;
+  color: #bed0e4;
+}
+.part + .part {
+  border-top: 1px solid #ffffff24;
+}
+.level {
+  justify-content: space-between;
+}
+#current {
+  font: 700 35px var(--mono);
+}
+#scale {
+  font: 600 14px var(--mono);
+  border-radius: 6px;
+  padding: 5px 9px;
+  color: var(--mint);
+  background: #224659;
+}
+#lod {
+  display: block;
+  width: 100%;
+  accent-color: var(--mint);
+  cursor: pointer;
+  margin: 12px 0 4px;
+}
+#ticks {
+  font: 12px var(--mono);
+  justify-content: space-between;
+  color: #c9d8ea;
+  margin: 0 4px;
+}
+.summary {
+  display: flex;
+  gap: 10px;
+  margin: 19px 0 9px;
+}
+.summary div {
+  flex: 1;
+  border-radius: 10px;
+  background: #213c5c;
+  padding: 11px 14px;
+  font-size: 12px;
+  color: #c9d8ea;
+}
+.summary b {
+  display: block;
+  font: 600 25px var(--mono);
+  color: white;
+  margin-bottom: 2px;
+}
+#layers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 8px;
+  max-height: 145px;
+  overflow: auto;
+}
+#layers button {
+  padding: 0 6px;
+  border-color: #49617e;
+  color: white;
+  background: none;
+  font: 600 14px var(--mono);
+}
+#layers button[aria-pressed="true"],
+#layers button:hover {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: var(--ink);
+}
+.storage {
+  margin-top: auto;
+}
+.storage div,
+footer,
+.bar {
+  justify-content: space-between;
+}
+.storage b,
+#dims,
+dd {
+  font: 600 14px var(--mono);
+}
+.storage p {
+  margin-top: 6px;
+}
+.bar,
+.legend {
+  padding: 0 22px;
+  gap: 12px;
+  min-height: 64px;
+}
+.bar strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+}
+#dims {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.paper {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: 27px;
+  background-color: #e7ebf4;
+  background-image: radial-gradient(#bbc3d3 1px, transparent 1px);
+  background-size: 12px 12px;
+  border-block: 1px solid var(--line);
+}
+#tex {
+  width: 100%;
+  position: relative;
+  box-shadow: 0 10px 20px #2d3d5f17;
+}
+canvas {
+  display: block;
+  width: 100%;
+  background-color: #fafbff;
+  background-image: conic-gradient(#e7eaf2 25%, transparent 25% 50%, #e7eaf2 50% 75%, transparent 75%);
+  background-size: 17px 17px;
+}
+#atlas {
+  image-rendering: pixelated;
+}
+#ink {
+  position: absolute;
+  inset: 0;
+  background: none;
+  cursor: crosshair;
+  height: 100%;
+}
+.legend {
+  font-size: 13px;
+  color: var(--muted);
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-block: 12px;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 12px;
+  height: 12px;
+  background: #1738d6;
+  outline: 2px solid var(--mint);
+  outline-offset: -4px;
+}
+.legend span:last-child i {
+  background: #ffe6da;
+  outline: none;
+  border: 2px dashed var(--coral);
+}
+#show {
+  min-height: 32px;
+  padding-inline: 10px;
+  font-size: 13px;
+  margin-right: auto;
+}
+#show[aria-pressed="true"] {
+  color: var(--blue);
+  border-color: #bdc8ff;
+  background: #eef1ff;
+}
+.nav {
+  gap: 6px;
+}
+.nav button {
+  padding: 0;
+  width: 36px;
+  font: 22px system-ui;
+}
+select {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+}
+.compare {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0 12px;
+}
+figure {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+figure canvas {
+  border-radius: 8px;
+  outline: 1px solid var(--line);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+figcaption {
+  font-size: 13px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+figure + figure figcaption {
+  font-weight: 650;
+  color: var(--blue);
+}
+#explain {
+  font-size: 13px;
+}
+dl {
+  margin: 18px 0;
+  padding: 20px 0;
+  border-block: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 4px;
+  align-items: center;
+}
+dt {
+  color: var(--muted);
+}
+dd {
+  text-align: right;
+  margin: 0;
+}
+#neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  max-height: 102px;
+  overflow: auto;
+}
+#neighbors button {
+  font: 600 13px var(--mono);
+  color: #963227;
+  background: #fff0ec;
+  min-height: 32px;
+  padding: 0 8px;
+  border-color: #ffcabe;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+details {
+  margin-top: 16px;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 4px 20px;
+}
+summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+details p {
+  margin: 15px 0;
+  max-width: 78ch;
+}
+footer {
+  padding: 18px 2px 24px;
+  color: var(--muted);
+}
+footer span {
+  letter-spacing: 0;
+}
+@media (max-width: 1100px) {
+  .layout {
+    gap: 10px;
+  }
+  .part,
+  .inspect {
+    padding: 16px;
+  }
+  .paper {
+    padding: 15px;
+  }
+  .legend,
+  .bar {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 980px) {
+  .layout {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+  .inspect {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+  .compare {
+    grid-column: 1;
+    grid-row: 4/7;
+  }
+  .nav {
+    grid-column: 1;
+  }
+  dl {
+    grid-column: 2;
+    grid-row: 1/4;
+    margin-top: 0;
+    border-top: 0;
+  }
+  #explain {
+    grid-column: 2;
+    grid-row: 4;
+  }
+  .headline {
+    flex-wrap: wrap;
+  }
+  #layers {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .inspect {
+    display: block;
+  }
+  .crumb {
+    display: none;
+  }
+  header {
+    gap: 6px;
+    padding: 12px 0;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 30px;
+    height: 30px;
+  }
+  #open,
+  #reset {
+    padding: 0 6px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  #open svg {
+    display: none;
+  }
+  .headline {
+    margin: 20px 0;
+  }
+  .exports,
+  .exports button {
+    flex: 1;
+  }
+  .exports button {
+    white-space: nowrap;
+    padding: 0 6px;
+  }
+  .shelf .label,
+  .shelf h2 {
+    display: none;
+  }
+  .summary {
+    margin: 10px 0 7px;
+  }
+  .summary div {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 6px 12px;
+  }
+  .summary b {
+    font-size: 21px;
+  }
+  .shelf .part {
+    padding: 14px 17px;
+  }
+  #layers {
+    grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+  }
+  .storage p {
+    display: none;
+  }
+  .legend {
+    gap: 10px;
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  #show {
+    padding: 0 4px;
+  }
+  dl {
+    border-top: 1px solid var(--line);
+    margin: 16px 0;
+  }
+  .bar {
+    min-height: 50px;
+  }
+  #dims {
+    font-size: 12px;
+  }
+  .part:first-child .level:before {
+    content: "最大缩小级别";
+  }
+  .part:first-child #current {
+    margin-left: auto;
+    margin-right: 16px;
+    font-size: 26px;
+  }
+  #source {
+    font-size: 14px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#213dcd" />
+          <path d="M7 24 20 31 33 24M7 18 20 25 33 18" stroke="#fefefe" stroke-width="2.5" fill="none" />
+          <path d="M6 12 20 5 34 12 20 19Z" fill="#a3fde1" /></svg
+        >MipHarbor
+      </div>
+      <span class="crumb">/　图集分层工坊</span>
+      <button id="reset">海岛示例</button>
+      <button id="open">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M12 15V3M6 9l6-6 6 6M3 14v6h18v-6" /></svg
+        >导入图集
+      </button>
+      <input type="file" id="files" hidden multiple accept=".png,.json" />
+    </header>
+    <main>
+      <div class="headline">
+        <div>
+          <div class="label">TEXTURE ARRAY　 /　 WEBGL 2</div>
+          <h1>图集分层<span>工作台</span></h1>
+          <p>保留原有 UV 坐标，把缩小时会互相串色的图块分到不同层。</p>
+        </div>
+        <div class="exports">
+          <button id="manifest">导出清单</button
+          ><button id="save" class="primary">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M12 2v13M6 9l6 6 6-6M3 15v6h18v-6" /></svg
+            >下载纹理包
+          </button>
+        </div>
+      </div>
+      <div id="notice" role="status"></div>
+      <div class="layout">
+        <section class="shelf">
+          <div class="part">
+            <div class="label">01　 /　 MIP LEVEL</div>
+            <h2>最大缩小级别</h2>
+            <div class="level"><output for="lod" id="current"></output><b id="scale"></b></div>
+            <input type="range" id="lod" min="0" max="6" value="3" aria-label="最大缩小级别" />
+            <div id="ticks"></div>
+            <div class="summary">
+              <div><b id="pairs"></b>冲突对</div>
+              <div><b id="n"></b>纹理层</div>
+            </div>
+            <p id="proof"></p>
+          </div>
+          <div class="part">
+            <div class="label">02　 /　 LAYERS</div>
+            <h2>分层预览</h2>
+            <div id="layers"></div>
+          </div>
+          <div class="part storage">
+            <div>纹理占用 <b id="weight"></b></div>
+            <p id="info">RGBA8 · 含所有缩小级别</p>
+          </div>
+        </section>
+        <section class="stage">
+          <div class="bar"><strong id="source"></strong><span id="dims"></span></div>
+          <div class="paper">
+            <div id="tex">
+              <canvas id="atlas"></canvas><canvas id="ink" aria-label="点击图块查看放大对比"></canvas>
+            </div>
+          </div>
+          <div class="legend">
+            <button id="show" aria-pressed="true">显示保护区</button>
+            <span><i></i>选中图块</span><span><i></i>发生冲突</span>
+          </div>
+        </section>
+        <section class="inspect">
+          <div class="label">03　 /　 INSPECT</div>
+          <h2>边缘取样</h2>
+          <div class="nav">
+            <select id="frame" aria-label="选取图块"></select
+            ><button id="prev" aria-label="上一个">‹</button
+            ><button id="next" aria-label="下一个">›</button>
+          </div>
+          <div class="compare">
+            <figure>
+              <canvas id="raw"></canvas>
+              <figcaption>原图缩小</figcaption>
+            </figure>
+            <figure>
+              <canvas id="fixed"></canvas>
+              <figcaption>分层后</figcaption>
+            </figure>
+          </div>
+          <p id="explain"></p>
+          <dl>
+            <dt>原始矩形</dt>
+            <dd id="bounds"></dd>
+            <dt>保护区</dt>
+            <dd id="area"></dd>
+            <dt>所在纹理层</dt>
+            <dd id="where"></dd>
+          </dl>
+          <div class="conflict">
+            <strong id="conflicts"></strong>
+            <div id="neighbors"></div>
+          </div>
+        </section>
+      </div>
+      <details>
+        <summary>使用说明与适用范围</summary>
+        <p>
+          同时选择 PNG 和对应的 TexturePacker JSON，可用对象或数组形式的 frames。宽高各为 2 的幂，范围
+          2–2048，最多 64
+          个互不重叠的矩形。旋转图块按存储方向处理。图像经浏览器画布解码，完全透明像素的隐藏颜色可能丢失。
+        </p>
+        <p>
+          原图与分层后均模拟所选级别的双线性采样。保护区是生成指定级别所需的源像素范围。每个图块在自己的保护区向外复制最近的边缘像素，范围有交叠的图块必须分层。层数下界只针对这种独占条件。
+        </p>
+        <p>
+          导出 ZIP 含原位置 RGBA8 纹理数组、清单和 WebGL 2 加载函数。使用指定的逐层 2×2
+          均值、边缘钳制和线性或三线性采样。请保留清单最大级别，禁止各向异性过滤与越界
+          UV。按字节分别平均各通道，未校正伽马和透明度。纹理超过 96 MiB 时仍可单独导出清单。
+        </p>
+      </details>
+      <footer>MH　/　01<span>本地处理　·　文件不会上传</span></footer>
+    </main>
+    <script>
+      "use strict";
+const Harbor = (() => {
+  const validSize = (n) => Number.isInteger(n) && n >= 2 && n <= 2048 && (n & (n - 1)) === 0;
+  const intersects = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  function parse(meta, W, H) {
+    if (!validSize(W) || !validSize(H)) throw Error("图集宽高须为 2–2048 之间的 2 的幂。");
+    if (!meta?.frames || typeof meta.frames !== "object") throw Error("请选择包含 frames 的图集 JSON。");
+    if (meta.meta?.size && (meta.meta.size.w !== W || meta.meta.size.h !== H))
+      throw Error("元数据尺寸和 PNG 不匹配。");
+    const rows = Object.entries(meta.frames);
+    if (!rows.length || rows.length > 64) throw Error("每张图集支持 1–64 个矩形图块。");
+    const frames = [];
+    for (const [name, entry] of rows) {
+      const key = Array.isArray(meta.frames) ? (entry?.filename ?? name) : name;
+      if (typeof key !== "string" || !key || key.length > 180 || frames.some((q) => q.name === key))
+        throw Error("图块名称缺失或重复。");
+      const { x, y, w, h } = entry?.frame || {};
+      if (
+        ![x, y, w, h].every(Number.isInteger) ||
+        x < 0 ||
+        y < 0 ||
+        w <= 0 ||
+        h <= 0 ||
+        x + w > W ||
+        y + h > H
+      )
+        throw Error("存在无效或越界矩形。");
+      const rect = { name: key, x, y, w, h, rotated: !!entry.rotated };
+      if (frames.some((q) => intersects(q, rect))) throw Error("源矩形有重叠，无法确定像素所有权。");
+      frames.push(rect);
+    }
+    return { W, H, frames };
+  }
+  // Coordinates are texel edges. At mip L, the sample coordinate relative
+  // to texel centers is x / 2^L - 0.5. Lift its full bilinear support back
+  // through aligned 2x2 box filters to base-level half-open rectangles.
+  function guard(f, W, H, lod) {
+    const s = 2 ** lod;
+    function axis(x, n, M) {
+      const start = Math.max(0, Math.floor(x / s - 0.5) * s);
+      const end = Math.min(M, (Math.ceil((x + n) / s - 0.5) + 1) * s);
+      return [start, end - start];
+    }
+    const [x, w] = axis(f.x, f.w, W),
+      [y, h] = axis(f.y, f.h, H);
+    return { x, y, w, h };
+  }
+  function graph(rects) {
+    const edges = rects.map(() => []);
+    let count = 0;
+    for (let i = 0; i < rects.length; i++)
+      for (let j = 0; j < i; j++)
+        if (intersects(rects[i], rects[j])) {
+          edges[i].push(j);
+          edges[j].push(i);
+          count++;
+        }
+    // Axis-aligned rectangles in a clique share a point. The largest lower
+    // bounds of their two axes give one witness for that clique.
+    let clique = [],
+      at = null;
+    for (const { x } of rects)
+      for (const { y } of rects) {
+        const hit = [];
+        for (let i = 0; i < rects.length; i++) {
+          const f = rects[i];
+          if (x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h) hit.push(i);
+        }
+        if (hit.length > clique.length) {
+          clique = hit;
+          at = [x, y];
+        }
+      }
+    return { edges, clique, at, count };
+  }
+  function color(g, limit = 45000) {
+    const n = g.edges.length,
+      labels = new Int16Array(n).fill(-1);
+    g.clique.forEach((v, i) => (labels[v] = i));
+    const stamp = new Int32Array(n);
+    let counter = 0,
+      visited = 0;
+    function pick() {
+      let best = -1,
+        score = -1;
+      for (let i = 0; i < n; i++) {
+        if (labels[i] !== -1) continue;
+        const mark = ++counter;
+        let weight = g.edges[i].length;
+        for (const j of g.edges[i]) {
+          const k = labels[j];
+          if (k !== -1 && stamp[k] !== mark) {
+            stamp[k] = mark;
+            weight += n + 1;
+          }
+        }
+        if (weight > score) {
+          score = weight;
+          best = i;
+        }
+      }
+      return best;
+    }
+    function available(i, k) {
+      for (const j of g.edges[i]) if (labels[j] === k) return false;
+      return true;
+    }
+    let i;
+    while ((i = pick()) >= 0) {
+      let c = 0;
+      while (!available(i, c)) c++;
+      labels[i] = c;
+    }
+    let best = [...labels],
+      upper = Math.max(...best) + 1,
+      lower = g.clique.length;
+    function feasible(max, used) {
+      if (++visited > limit) return null;
+      const v = pick();
+      if (v < 0) return [...labels];
+      for (let c = 0; c < Math.min(max, used + 1); c++)
+        if (available(v, c)) {
+          labels[v] = c;
+          const result = feasible(max, Math.max(c + 1, used));
+          labels[v] = -1;
+          if (result !== false) return result;
+        }
+      return false;
+    }
+    while (upper > lower) {
+      labels.fill(-1);
+      g.clique.forEach((v, i) => (labels[v] = i));
+      const solution = feasible(upper - 1, g.clique.length);
+      if (solution === null) break;
+      if (!solution) {
+        lower = upper;
+        break;
+      }
+      best = solution;
+      upper = Math.max(...best) + 1;
+    }
+    return { layers: best, pages: upper, lower, optimal: upper === lower, visited };
+  }
+  function analyze(atlas, lod, limit) {
+    const { W, H, frames } = atlas;
+    if (!Number.isInteger(lod) || lod < 0 || lod > Math.log2(Math.min(W, H)))
+      throw Error("缩小级别超出范围。");
+    const guards = frames.map((f) => guard(f, W, H, lod));
+    const g = graph(guards),
+      c = color(g, limit);
+    const levels = [];
+    let offset = 0;
+    for (let l = 0; l <= lod; l++) {
+      const width = W >> l,
+        height = H >> l,
+        size = width * height * 4 * c.pages;
+      levels.push({ level: l, width, height, size, offset });
+      offset += size;
+    }
+    return { ...c, guards, levels, lod, bytes: offset, conflicts: g };
+  }
+  function base(input, atlas, plan, page) {
+    const { W, H, frames } = atlas;
+    if (input.length !== W * H * 4) throw Error("RGBA 长度与图集尺寸不一致。");
+    const pixels = new Uint8Array(W * H * 4);
+    for (let j = 0; j < frames.length; j++)
+      if (plan.layers[j] === page) {
+        const f = frames[j],
+          g = plan.guards[j];
+        for (let y = g.y; y < g.y + g.h; y++) {
+          const row = Math.max(f.y, Math.min(y, f.y + f.h - 1)) * W;
+          for (let x = g.x; x < g.x + g.w; x++) {
+            const i = 4 * (row + Math.max(f.x, Math.min(x, f.x + f.w - 1))),
+              out = 4 * (y * W + x);
+            pixels[out] = input[i];
+            pixels[out + 1] = input[i + 1];
+            pixels[out + 2] = input[i + 2];
+            pixels[out + 3] = input[i + 3];
+          }
+        }
+      }
+    return pixels;
+  }
+  function down(input, W, H) {
+    const dst = new Uint8Array(W * H);
+    let k = 0;
+    for (let y = 0; y < H; y += 2)
+      for (let x = 0; x < W; x += 2) {
+        const i = 4 * (y * W + x),
+          j = i + 4 * W;
+        for (let c = 0; c < 4; c++)
+          dst[k++] = (input[i + c] + input[i + c + 4] + input[j + c] + input[j + c + 4] + 2) >> 2;
+      }
+    return dst;
+  }
+  function pyramid(data, W, H, lod) {
+    const levels = [data];
+    for (let i = 0; i < lod; i++) levels.push(down(levels[i], W >> i, H >> i));
+    return levels;
+  }
+  function payload(input, atlas, plan) {
+    const out = new Uint8Array(plan.bytes);
+    for (let i = 0; i < plan.pages; i++) {
+      let block = base(input, atlas, plan, i);
+      for (const q of plan.levels) {
+        if (q.level) block = down(block, 2 * q.width, 2 * q.height);
+        out.set(block, q.offset + i * q.width * q.height * 4);
+      }
+    }
+    return out;
+  }
+  function sample(data, W, H, x, y, c) {
+    const ax = Math.floor(x - 0.5),
+      ay = Math.floor(y - 0.5),
+      dx = x - 0.5 - ax,
+      dy = y - 0.5 - ay;
+    const x0 = Math.max(0, Math.min(W - 1, ax)),
+      x1 = Math.min(W - 1, Math.max(0, ax + 1));
+    const y0 = Math.max(0, Math.min(H - 1, ay)),
+      y1 = Math.min(H - 1, Math.max(0, ay + 1));
+    const a = data[4 * (y0 * W + x0) + c] * (1 - dx) + data[4 * (y0 * W + x1) + c] * dx;
+    const b = data[4 * (y1 * W + x0) + c] * (1 - dx) + data[4 * (y1 * W + x1) + c] * dx;
+    return a * (1 - dy) + b * dy;
+  }
+  function manifest(atlas, plan) {
+    return {
+      version: 1,
+      texture: "layers.rgba",
+      format: "RGBA8",
+      origin: "top-left",
+      layout: "level-layer-row-column-channel",
+      width: atlas.W,
+      height: atlas.H,
+      bytes: plan.bytes,
+      layers: plan.pages,
+      maximumLevel: plan.lod,
+      levels: plan.levels,
+      optimal: plan.optimal,
+      lower: plan.lower,
+      clique: plan.conflicts.clique,
+      point: plan.conflicts.at,
+      frames: atlas.frames.map((f, i) => ({
+        ...f,
+        layer: plan.layers[i],
+        guard: plan.guards[i],
+        uv: [f.x / atlas.W, f.y / atlas.H, (f.x + f.w) / atlas.W, (f.y + f.h) / atlas.H],
+      })),
+    };
+  }
+  return {
+    parse,
+    guard,
+    intersects,
+    graph,
+    color,
+    analyze,
+    base,
+    down,
+    pyramid,
+    payload,
+    sample,
+    manifest,
+  };
+})();
+if (typeof module !== "undefined") module.exports = Harbor;
+
+    </script>
+    <script>
+      "use strict";
+function uploadMipHarbor(gl, manifest, bytes) {
+  if (bytes.byteLength !== manifest.bytes) throw Error("Size mismatch");
+  if (manifest.layers > gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS))
+    throw Error("Too many texture layers");
+  const target = gl.TEXTURE_2D_ARRAY,
+    texture = gl.createTexture();
+  gl.bindTexture(target, texture);
+  gl.texStorage3D(
+    target,
+    manifest.maximumLevel + 1,
+    gl.RGBA8,
+    manifest.width,
+    manifest.height,
+    manifest.layers,
+  );
+  gl.texParameteri(target, gl.TEXTURE_MAX_LEVEL, manifest.maximumLevel);
+  gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(target, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(target, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  for (const q of manifest.levels) {
+    const block = new Uint8Array(bytes, q.offset, q.size);
+    gl.texSubImage3D(
+      target,
+      q.level,
+      0,
+      0,
+      0,
+      q.width,
+      q.height,
+      manifest.layers,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      block,
+    );
+  }
+  return texture;
+}
+const Bundle = (() => {
+  const encoder = new TextEncoder();
+  const table = Uint32Array.from({ length: 256 }, (_, i) => {
+    for (let j = 0; j < 8; j++) i = i & 1 ? (i >>> 1) ^ 0xedb88320 : i >>> 1;
+    return i >>> 0;
+  });
+  function crc(data) {
+    let v = 0xffffffff;
+    for (let i = 0; i < data.length; i++) v = (v >>> 8) ^ table[(v ^ data[i]) & 255];
+    return (v ^ 0xffffffff) >>> 0;
+  }
+  function zip(files) {
+    const parts = [],
+      center = [];
+    let size = 0,
+      tail = 0;
+    for (const [name, input] of files) {
+      const path = encoder.encode(name);
+      const data = typeof input === "string" ? encoder.encode(input) : input;
+      const sum = crc(data);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(12, 0x21, true);
+      local.setUint32(14, sum, true);
+      local.setUint32(18, data.length, true);
+      local.setUint32(22, data.length, true);
+      local.setUint16(26, path.length, true);
+      const record = new DataView(new ArrayBuffer(46));
+      record.setUint32(0, 0x02014b50, true);
+      record.setUint16(4, 20, true);
+      new Uint8Array(record.buffer).set(new Uint8Array(local.buffer, 4, 26), 6);
+      record.setUint32(42, size, true);
+      parts.push(local.buffer, path, data);
+      center.push(record.buffer, path);
+      size += 30 + path.length + data.length;
+      tail += 46 + path.length;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, tail, true);
+    end.setUint32(16, size, true);
+    return new Blob([...parts, ...center, end.buffer], { type: "application/zip" });
+  }
+  function pack(bytes, manifest) {
+    const note = [
+      "MipHarbor | WebGL 2 texture array",
+      "Use load.mjs as an ES module. Pass a fresh WebGL 2 context, parsed manifest and the layers.rgba ArrayBuffer to uploadMipHarbor.",
+      "The caller should use default pixel unpack state and no PIXEL_UNPACK_BUFFER.",
+      "Look up a frame by its name and pass its integer layer as a flat varying or uniform.",
+      "Use highp sampler2DArray and texture(sheet, vec3(uv, float(layer))).",
+      "UVs are unchanged, with the top edge at v = 0. Frame rotation is recorded as stored. Reuse existing trim and rotation transforms.",
+      "Keep the supplied levels and maximum level. Use clamp-to-edge, isotropic linear or trilinear filtering, and coordinates inside each frame.",
+      "Bytes are decoded RGBA8 with independent byte-channel box averaging. No gamma conversion or runtime compression.",
+      "manifest.json lists every guard footprint, indexed from zero. Original atlas metadata stays with your project.",
+    ].join("\n");
+    return zip([
+      ["manifest.json", JSON.stringify(manifest, null, 2)],
+      ["layers.rgba", bytes],
+      ["load.mjs", "export " + uploadMipHarbor.toString() + "\n"],
+      ["README.txt", note],
+    ]);
+  }
+  return { pack, zip, crc };
+})();
+if (typeof module !== "undefined") module.exports = Bundle;
+
+    </script>
+    <script>
+      "use strict";
+// Original 16-unit travel stamps. Each uses integer rectangles to keep the sample deterministic.
+function island() {
+  const W = 256,
+    H = 256,
+    data = new Uint8Array(W * H * 4),
+    frames = [];
+  const palettes = [
+    ["Beacon", "20478c", "f85c42", "ffa76d"],
+    ["Orange", "8354c6", "ff823e", "ffd477"],
+    ["Sail", "159dbc", "ff7148", "ffda81"],
+    ["Pines", "ffc477", "227960", "6ab363"],
+    ["Shell", "f58f94", "be5884", "ffccb8"],
+    ["Moon", "51458d", "ffcf52", "ffed9a"],
+    ["Gull", "39bba1", "ed9b39", "ffcf78"],
+    ["Peaks", "f29654", "5362a7", "ac99de"],
+    ["Float", "23a8c1", "ef553c", "ff9169"],
+    ["Cabin", "a3d875", "cf4355", "fc8865"],
+    ["Kite", "75b9ef", "ea5184", "ffd254"],
+    ["Berry", "aa79d3", "db314f", "ff6561"],
+    ["Fish", "2e5ea6", "ff803e", "ffdb66"],
+    ["Bloom", "188477", "ef6683", "ffafaf"],
+    ["Crab", "f8c566", "dc3a49", "ff7151"],
+    ["Dusk", "7a65c3", "fd6658", "ffbe72"],
+  ];
+  for (let id = 0; id < 16; id++) {
+    const [name, B, A, D] = palettes[id],
+      I = "182943",
+      F = "fff4da",
+      G = "1d8259",
+      L = "89d658",
+      S = "6edde2";
+    const dx = [2, 6, 5, 4][id % 4],
+      dy = [5, 3, 5, 5][id >> 2];
+    const f = {
+      x: (id % 4) * 64 + dx,
+      y: (id >> 2) * 64 + dy,
+      w: 64 - dx - (id % 4 === 2 ? 3 : 6),
+      h: 64 - dy - (id >> 2 === 2 ? 2 : 6),
+    };
+    frames.push({ filename: name, frame: f });
+    const tile = Array(256).fill(B);
+    function r(x, y, w, h, color) {
+      for (let j = y; j < y + h; j++)
+        for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < 16 && j < 16) tile[16 * j + i] = color;
+    }
+    function disc(x, y, n, c) {
+      for (let j = -n; j <= n; j++) {
+        let a = Math.floor(Math.sqrt((n + 0.27) ** 2 - j * j));
+        r(x - a, y + j, a * 2 + 1, 1, c);
+      }
+    }
+    function spark(x, y, c = F) {
+      r(x - 1, y, 3, 1, c);
+      r(x, y - 1, 1, 3, c);
+    }
+    function sea(y = 12) {
+      r(0, y, 16, 5, I);
+      r(0, y + 1, 5, 1, S);
+      r(10, y, 5, 1, S);
+      r(7, y + 2, 4, 1, F);
+    }
+    function pine(x, y, n) {
+      r(x - 1, y - 1, 2, 3, I);
+      for (let j = 0; j < n; j++) {
+        let w = 1 + Math.floor(j * 0.51);
+        r(x - w, y - n + j, 2 * w, 1, A);
+        r(x - w, y - n + j, w, 1, D);
+      }
+    }
+    function peak(x, y, h) {
+      for (let j = 0; j < h; j++) {
+        r(x - j, y + j, 2 * j + 1, 1, A);
+        r(x - j, y + j, j, 1, D);
+        if (j < 3) r(x - j, y + j, 2 * j + 1, 1, F);
+      }
+    }
+    switch (id) {
+      case 0:
+        disc(11, 6, 4, D);
+        r(6, 4, 4, 9, F);
+        r(5, 10, 6, 3, F);
+        r(6, 7, 4, 2, A);
+        r(5, 10, 6, 2, A);
+        r(5, 3, 6, 3, I);
+        r(6, 4, 4, 1, "ffd352");
+        r(6, 2, 4, 1, A);
+        r(7, 1, 2, 1, F);
+        spark(2, 6);
+        sea(13);
+        break;
+      case 1:
+        disc(8, 9, 5, A);
+        disc(7, 8, 4, D);
+        r(4, 8, 1, 2, F);
+        r(5, 6, 2, 1, F);
+        r(8, 2, 1, 4, I);
+        r(9, 1, 4, 2, G);
+        r(9, 2, 2, 2, L);
+        spark(3, 3);
+        break;
+      case 2:
+        r(8, 2, 1, 10, I);
+        r(9, 2, 3, 1, A);
+        for (let j = 0; j < 7; j++) {
+          r(7 - Math.floor(j * 0.77), 4 + j, 1 + Math.floor(j * 0.77), 1, F);
+          r(9, 4 + j, 1 + Math.floor(j * 0.6), 1, D);
+        }
+        r(2, 11, 12, 1, A);
+        r(3, 12, 10, 1, A);
+        sea(13);
+        break;
+      case 3:
+        disc(11, 4, 3, F);
+        pine(12, 12, 6);
+        pine(6, 12, 10);
+        r(0, 14, 16, 2, G);
+        break;
+      case 4:
+        for (let j = 0; j < 10; j++) {
+          let w = [4, 6, 7, 7, 7, 6, 5, 4, 3, 3][j];
+          r(8 - w, j + 3, w * 2, 1, A);
+          r(9 - w, j + 3, w * 2 - 2, 1, D);
+          for (let n of [-1.5, -0.5, 0.5, 1.5]) r(Math.round(7.5 + (n * (10 - j)) / 3), j + 3, 1, 1, F);
+        }
+        r(5, 13, 6, 1, A);
+        break;
+      case 5:
+        disc(7, 8, 5, D);
+        disc(10, 6, 4, B);
+        spark(12, 9);
+        spark(4, 2);
+        r(10, 5, 1, 1, F);
+        break;
+      case 6:
+        r(3, 8, 9, 5, F);
+        r(2, 7, 3, 3, F);
+        r(8, 4, 5, 7, F);
+        r(9, 3, 3, 1, F);
+        r(11, 5, 1, 1, I);
+        r(12, 7, 3, 1, D);
+        r(4, 9, 4, 2, S);
+        r(6, 13, 1, 2, A);
+        r(10, 13, 1, 2, A);
+        break;
+      case 7:
+        disc(12, 4, 2, "ffd673");
+        peak(11, 5, 10);
+        peak(5, 3, 12);
+        r(0, 14, 16, 2, I);
+        break;
+      case 8:
+        disc(8, 8, 6, F);
+        disc(8, 8, 5, "ffdfbe");
+        r(6, 2, 5, 13, A);
+        r(2, 6, 13, 5, A);
+        disc(8, 8, 3, I);
+        disc(8, 9, 2, B);
+        break;
+      case 9:
+        r(3, 7, 10, 7, F);
+        r(10, 3, 2, 4, I);
+        for (let j = 0; j < 6; j++) {
+          r(7 - j, 2 + j, 2 + 2 * j, 1, A);
+          r(7 - j, 2 + j, j + 1, 1, D);
+        }
+        r(5, 10, 3, 4, I);
+        r(10, 9, 2, 2, S);
+        r(0, 14, 16, 2, G);
+        break;
+      case 10:
+        for (let j = 0; j < 10; j++) {
+          let w = 5 - Math.abs(4 - j);
+          r(8 - w, j + 1, w * 2, 1, j < 4 ? D : A);
+          r(8, j + 1, w, 1, j < 4 ? F : D);
+        }
+        for (let i = 0; i < 5; i++) r(7 + Math.round(1.5 * Math.sin(i)), i + 10, 2, 1, F);
+        spark(3, 11);
+        break;
+      case 11:
+        disc(8, 8, 5, A);
+        disc(7, 8, 4, D);
+        r(6, 12, 5, 2, A);
+        r(7, 14, 3, 1, A);
+        r(5, 3, 7, 2, G);
+        r(8, 1, 2, 4, L);
+        for (let i = 0; i < 5; i++) r(5 + ((i * 3) % 7), 7 + (i % 2) * 3, 1, 1, F);
+        break;
+      case 12:
+        disc(9, 8, 4, A);
+        r(6, 6, 7, 5, D);
+        r(11, 7, 1, 1, I);
+        r(7, 5, 1, 7, F);
+        for (let j = 0; j < 8; j++) r(2, 4 + j, 5 - Math.abs(4 - j), 1, A);
+        r(13, 3, 2, 2, S);
+        r(11, 1, 1, 1, F);
+        break;
+      case 13:
+        r(8, 7, 1, 9, L);
+        r(4, 11, 4, 2, "6cc5a1");
+        r(9, 12, 4, 2, L);
+        for (let i = 0; i < 6; i++)
+          disc(
+            8 + Math.round(Math.cos(i * 1.047) * 4),
+            6 + Math.round(Math.sin(i * 1.047) * 4),
+            2,
+            i % 2 ? A : D,
+          );
+        disc(8, 6, 2, "ffda56");
+        break;
+      case 14:
+        r(3, 7, 10, 5, A);
+        r(4, 7, 8, 3, D);
+        for (let x of [1, 11]) {
+          r(x, 4, 4, 3, A);
+          r(x + 1, 4, 2, 1, B);
+          r(x + 1, 7, 1, 2, A);
+          r(x, 11, 3, 2, A);
+        }
+        for (let x of [5, 10]) {
+          r(x, 5, 2, 3, F);
+          r(x, 6, 1, 1, I);
+          r(x, 12, 1, 2, A);
+        }
+        break;
+      case 15:
+        disc(8, 8, 5, D);
+        r(2, 8, 13, 1, A);
+        r(0, 10, 16, 2, A);
+        sea(11);
+        spark(2, 3);
+        break;
+    }
+    const rgb = tile.map((c) => parseInt(c, 16));
+    for (let y = 0; y < f.h; y++)
+      for (let x = 0; x < f.w; x++) {
+        const v = rgb[Math.floor((y * 16) / f.h) * 16 + Math.floor((x * 16) / f.w)],
+          i = 4 * ((f.y + y) * W + f.x + x);
+        data.set([v >> 16, (v >> 8) & 255, v & 255, 255], i);
+      }
+  }
+  return { atlas: Harbor.parse({ frames }, W, H), data };
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const say = (id, s) => ($(id).textContent = s);
+const cap = 96 * 1024 ** 2;
+const num = (i) => String(i).padStart(2, "0");
+let atlas,
+  data,
+  plan,
+  chosen = 2,
+  page = -1,
+  show = true,
+  revision = 0;
+function mount(content, name) {
+  atlas = content.atlas;
+  data = content.data;
+  page = -1;
+  const { W, H, frames } = atlas;
+  chosen = Math.min(2, frames.length - 1);
+  $("lod").max = Math.min(6, Math.log2(Math.min(W, H)));
+  $("lod").value = Math.min(3, +$("lod").max);
+  $("ticks").replaceChildren(
+    ...Array.from({ length: +$("lod").max + 1 }, (_, i) => {
+      const d = document.createElement("span");
+      d.textContent = i;
+      return d;
+    }),
+  );
+  say("notice", "");
+  say("source", name);
+  say("dims", `${W} × ${H}　/　${frames.length} 帧`);
+  $("frame").replaceChildren(...frames.map((f, i) => new Option(f.name, i)));
+  solve();
+}
+function solve() {
+  plan = Harbor.analyze(atlas, +$("lod").value);
+  if (page >= 0) page = plan.layers[chosen];
+  const { pages, lower, optimal, lod, bytes, conflicts } = plan;
+  say("current", "L" + lod);
+  say("scale", "1 / " + 2 ** lod);
+  say("pairs", conflicts.count);
+  say("n", pages);
+  say(
+    "proof",
+    optimal
+      ? `已证最少 ${pages} 层。${pages > 1 ? "每层保护区互不重叠。" : "所有图块可共用同一层。"}`
+      : `下界为 ${lower} 层，当前找到 ${pages} 层可行解。`,
+  );
+  say(
+    "weight",
+    bytes >= 1024 ** 2 ? (bytes / 1024 ** 2).toFixed(2) + " MiB" : (bytes / 1024).toFixed(1) + " KiB",
+  );
+  say("info", bytes > cap ? "超过 96 MiB，仅可导出清单。" : "RGBA8 · 含所有缩小级别");
+  $("save").disabled = bytes > cap;
+  $("layers").replaceChildren(
+    ...Array.from({ length: pages + 1 }, (_, i) => {
+      const b = document.createElement("button");
+      b.textContent = i === 0 ? "原图" : "#" + num(i - 1);
+      b.onclick = () => {
+        page = i - 1;
+        if (page !== -1 && plan.layers[chosen] !== page) chosen = plan.layers.indexOf(page);
+        render();
+      };
+      return b;
+    }),
+  );
+  render();
+}
+function compare(id, input) {
+  const { W, H, frames } = atlas,
+    f = frames[chosen],
+    lod = plan.lod,
+    s = 2 ** lod;
+  const mip = Harbor.pyramid(input, W, H, lod)[lod],
+    c = $(id);
+  const step = 184 / Math.max(f.w, f.h);
+  const w = (c.width = Math.max(2, Math.round(f.w * step))),
+    h = (c.height = Math.max(2, Math.round(f.h * step)));
+  const ctx = c.getContext("2d"),
+    dst = ctx.createImageData(w, h);
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++)
+      for (let k = 0; k < 4; k++) {
+        dst.data[4 * (j * w + i) + k] = Harbor.sample(
+          mip,
+          W / s,
+          H / s,
+          (f.x + (i * f.w) / (w - 1)) / s,
+          (f.y + (j * f.h) / (h - 1)) / s,
+          k,
+        );
+      }
+  ctx.putImageData(dst, 0, 0);
+}
+function render() {
+  const { W, H, frames } = atlas;
+  const a = $("atlas"),
+    f = frames[chosen],
+    layer = plan.layers[chosen],
+    g = plan.guards[chosen];
+  const extended = Harbor.base(data, atlas, plan, layer),
+    hits = plan.conflicts.edges[chosen];
+  $("frame").value = chosen;
+  for (let b of $("layers").children) b.setAttribute("aria-pressed", b === $("layers").children[page + 1]);
+  $("show").setAttribute("aria-pressed", show);
+  a.width = W;
+  a.height = H;
+  $("tex").style.width = Math.min(100, (100 * W) / H) + "%";
+  a.getContext("2d").putImageData(
+    new ImageData(new Uint8ClampedArray((page < 0 ? data : extended).buffer), W, H),
+    0,
+    0,
+  );
+  const c = $("ink"),
+    k = 1400 / Math.max(W, H);
+  c.width = Math.round(k * W);
+  c.height = Math.round(k * H);
+  const ctx = c.getContext("2d");
+  function outline(box, color, width, dash = []) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.strokeRect(box.x * k, box.y * k, box.w * k, box.h * k);
+  }
+  if (show) {
+    if (page === -1)
+      for (const j of hits) {
+        outline(frames[j], "#fff5e6", 9);
+        outline(frames[j], "#ed5140", 6, [17, 10]);
+      }
+    outline(g, "#2541ce", 8, [12, 6]);
+  }
+  outline(f, "#1737c9", 15);
+  outline(f, "#a3fde1", 7);
+  compare("raw", data);
+  compare("fixed", extended);
+  say("explain", `L${plan.lod} 双线性采样，放大显示整个图块。棋盘格表示透明区域。`);
+  const rect = (q) => `(${q.x},${q.y})  ${q.w}×${q.h}`;
+  say("bounds", rect(f));
+  say("area", rect(g));
+  say("where", "#" + num(layer));
+  say("conflicts", hits.length ? `与 ${hits.length} 个图块冲突` : "这个图块没有分层冲突");
+  $("neighbors").replaceChildren(
+    ...hits.map((j) => {
+      const b = document.createElement("button");
+      b.textContent = frames[j].name;
+      b.onclick = () => select(j);
+      return b;
+    }),
+  );
+}
+function select(j) {
+  chosen = (j + atlas.frames.length) % atlas.frames.length;
+  if (page >= 0) page = plan.layers[chosen];
+  render();
+}
+$("ink").onclick = (e) => {
+  const b = e.target.getBoundingClientRect(),
+    x = ((e.clientX - b.left) / b.width) * atlas.W,
+    y = ((e.clientY - b.top) / b.height) * atlas.H;
+  const j = atlas.frames.findIndex(
+    (f, i) =>
+      (page === -1 || page === plan.layers[i]) && f.x <= x && x < f.x + f.w && f.y <= y && y < f.y + f.h,
+  );
+  if (j >= 0) select(j);
+};
+$("show").onclick = () => {
+  show = !show;
+  render();
+};
+$("next").onclick = () => select(chosen + 1);
+$("prev").onclick = () => select(chosen - 1);
+$("frame").onchange = (e) => select(+e.target.value);
+$("lod").oninput = () => {
+  say("notice", "");
+  solve();
+};
+function download(blob, name) {
+  const url = URL.createObjectURL(blob),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+$("manifest").onclick = () =>
+  download(
+    new Blob([JSON.stringify(Harbor.manifest(atlas, plan), null, 2)], { type: "application/json" }),
+    "manifest.json",
+  );
+$("save").onclick = () => {
+  if (plan.bytes > cap) return;
+  try {
+    const zip = Bundle.pack(Harbor.payload(data, atlas, plan), Harbor.manifest(atlas, plan));
+    download(zip, "MipHarbor-L" + plan.lod + ".zip");
+    say("notice", "已生成纹理包。请保留清单中的最大级别和原始 UV 坐标。");
+  } catch {
+    say("notice", "无法生成纹理包。请尝试降低缩小级别。");
+  }
+};
+$("open").onclick = () => {
+  say("notice", "请同时选择一份 PNG 图集和配套的 JSON 文件。");
+  $("files").click();
+};
+$("files").onchange = async (e) => {
+  const list = Array.from(e.target.files),
+    id = ++revision;
+  e.target.value = "";
+  try {
+    const png = list.find((f) => /\.png$/i.test(f.name)),
+      meta = list.find((f) => /\.json$/i.test(f.name));
+    if (list.length !== 2 || !png || !meta) throw Error("请同时选择一张 PNG 和对应的 JSON。");
+    if (meta.size > 1024 ** 2 || png.size > 24 * 1024 ** 2)
+      throw Error("PNG 限制为 24 MiB，JSON 限制为 1 MiB。");
+    const hdr = new DataView(await png.slice(0, 24).arrayBuffer());
+    if (
+      hdr.byteLength < 24 ||
+      hdr.getUint32(0) !== 0x89504e47 ||
+      hdr.getUint32(4) !== 0x0d0a1a0a ||
+      hdr.getUint32(12) !== 0x49484452
+    )
+      throw Error("无法识别 PNG。");
+    const W = hdr.getUint32(16),
+      H = hdr.getUint32(20);
+    let json;
+    try {
+      json = JSON.parse(await meta.text());
+    } catch {
+      throw Error("JSON 格式有误。");
+    }
+    const parsed = Harbor.parse(json, W, H);
+    const img = await createImageBitmap(png);
+    try {
+      if (id !== revision) return;
+      if (img.width !== W || img.height !== H) throw Error("PNG 解码尺寸与文件头不一致。");
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      mount({ atlas: parsed, data: new Uint8Array(ctx.getImageData(0, 0, W, H).data.buffer) }, png.name);
+    } finally {
+      img.close();
+    }
+  } catch (err) {
+    if (id === revision) say("notice", err.message);
+  }
+};
+function reset() {
+  revision++;
+  show = true;
+  mount(island(), "Island Stamps.png");
+}
+$("reset").onclick = reset;
+reset();
+
+    </script>
+  </body>
+</html>

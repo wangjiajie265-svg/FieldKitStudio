@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "MipHarbor",
+    "#223fcc",
+    "#e3e8ff",
+    [
+      "图集分层工坊",
+      "WEBGL",
+      "保留图块原始坐标，计算防止缩小时串色所需的纹理层，导出 WebGL 2 纹理包。",
+      "把缩小级别从 L3 改成 L2，看看需要的纹理层数，再切回 L3 查看帆船的边缘变化。",
+    ],
+    [
+      "Sprite mip layers",
+      "WEBGL",
+      "Keep sprite UVs fixed while separating conflicting mip footprints into WebGL 2 texture layers.",
+      "Switch from L3 to L2 to check the layer count, then inspect Sail at L3.",
+    ],
+  ],
+  [
+    "TraceFork",
+    "#104e42",
+    "#f4e5bb",
+    [
+      "双曲线取数",
+      "DATA",
+      "从黑白折线图提取两列数据，保留交叉后的候选解释，推荐最能缩小歧义的核对区段。",
+      "先看原图，再标注第 6 段 A 在上方，对照待核对列数的变化。",
+    ],
+    [
+      "Curve identities",
+      "DATA",
+      "Extract two dark traces from a chart, preserve ambiguous assignments and prioritize the next identity check.",
+      "Inspect the raw chart and mark A above in run six. Check how many ambiguous columns remain.",
+    ],
+  ],
+  [
+    "InkRejoin",
+    "#b13517",
+    "#f3e5cc",
+    [
+      "双版漏印",
+      "PRINT",
+      "生成互补的两张纸模板，逐格测试套印偏移，检查漏印与越界，导出带对位标记的 SVG。",
+      "点击最差偏移，查看花猫轮廓上的漏印和越界，再点中心格把补版对齐。",
+    ],
+    [
+      "Stencil registration",
+      "PRINT",
+      "Create two connected paper stencils and inspect missed or spilled ink as the second sheet shifts.",
+      "Inspect the worst offset on the cat, then select the center cell to bring both sheets into register.",
+    ],
+  ],
+  [
+    "StepQuilt",
+    "#52631e",
+    "#dff3bf",
+    [
+      "微批次规划",
+      "ML",
+      "在同一训练更新内重新分组图片，给定单批像素上限，精确求填充后总像素最少的方案。",
+      "点击压低峰值和最小总量，比较两种方案下的总像素数，再点图片编号追踪去向。",
+    ],
+    [
+      "Microbatch planner",
+      "ML",
+      "Regroup images inside fixed training updates to minimize padded pixels under a peak cap.",
+      "Compare the lowest peak and minimum total plans, then select an image to trace its new group.",
+    ],
+  ],
+  [
     "CellTuck",
     "#5148d8",
     "#e7e5ff",

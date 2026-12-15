@@ -1,0 +1,1535 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TraceFork · 双曲线取数</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #f6f4ed;
+  --ink: #173831;
+  --green: #086253;
+  --hair: #d9ddd3;
+  --quiet: #5b6d65;
+  --amber: #e87239;
+  --ochre: #ffdf97;
+  --serif: Georgia, "Noto Serif SC", "Songti SC", SimSun, serif;
+  --mono: "SFMono-Regular", Consolas, monospace;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.6 system-ui,
+    "Microsoft YaHei",
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+input[type="number"] {
+  border: 1px solid #c8cec4;
+  background: white;
+  border-radius: 7px;
+  min-height: 39px;
+  padding: 0 14px;
+  font-weight: 550;
+}
+button,
+select,
+input[type="range"] {
+  cursor: pointer;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+button:enabled:hover,
+select:hover {
+  box-shadow: inset 0 0 0 1px var(--green);
+  border-color: var(--green);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #bb6b20;
+  outline-offset: 2px;
+}
+button.dark {
+  background: #104e42;
+  color: white;
+  border-color: #104e42;
+}
+button.dark:hover {
+  background: var(--green);
+}
+header,
+main {
+  width: min(1290px, 94vw);
+  margin: auto;
+}
+header,
+.brand,
+.intro,
+.actions,
+.title,
+.stats,
+.legend,
+.ruler > div:first-child,
+.row,
+.sideTitle,
+.choice,
+.tools,
+footer,
+.settings > div > label {
+  display: flex;
+  align-items: center;
+}
+header {
+  padding: 17px 0;
+  gap: 16px;
+  border-bottom: 1px solid #cdd2c6;
+}
+.brand {
+  font: 700 32px/1 var(--serif);
+  letter-spacing: -1.5px;
+  gap: 10px;
+}
+.subtitle {
+  font-weight: 500;
+  border-left: 1px solid #c2c9be;
+  padding-left: 16px;
+}
+#demo {
+  background: none;
+  border-color: transparent;
+  margin-left: auto;
+}
+.intro,
+.title,
+.row,
+.sideTitle,
+.tools,
+footer,
+.settings > div > label {
+  justify-content: space-between;
+  gap: 12px;
+}
+.intro {
+  margin: 30px 0 24px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.eyebrow,
+footer {
+  font: 600 12px var(--mono);
+  letter-spacing: 1px;
+  color: var(--green);
+}
+.eyebrow i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  margin-right: 5px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font: 700 clamp(32px, 3.1vw, 47px) / 1.25 var(--serif);
+  letter-spacing: -0.9px;
+  margin: 7px 0;
+}
+em {
+  color: var(--amber);
+  font-size: 1.1em;
+}
+p,
+small {
+  color: var(--quiet);
+}
+small {
+  display: block;
+  font-size: 12.5px;
+}
+.actions {
+  gap: 10px;
+}
+.actions button {
+  min-height: 43px;
+  padding: 0 19px;
+}
+#notice:not(:empty) {
+  color: #7b3615;
+  background: #ffebcd;
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 317px;
+  gap: 18px;
+}
+section,
+aside {
+  min-width: 0;
+  background: #fffefa;
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  padding: 23px 26px;
+}
+.title strong {
+  font: 600 18px var(--mono);
+  display: block;
+  max-width: 34vw;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#dimensions {
+  font: 13px var(--mono);
+  color: var(--quiet);
+}
+.tabs {
+  display: flex;
+  background: #edeee7;
+  border-radius: 8px;
+  padding: 4px;
+  flex: none;
+}
+.tabs button {
+  min-height: 30px;
+  border: 0;
+  border-radius: 5px;
+  font-size: 13px;
+  background: none;
+  color: var(--quiet);
+}
+.tabs button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #28493f20;
+  color: var(--ink);
+}
+.stats {
+  border-block: 1px solid var(--hair);
+  margin-top: 18px;
+  padding: 16px 0;
+}
+.stats div {
+  padding-left: 5%;
+  flex: 1;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.stats div:first-child {
+  padding-left: 0;
+}
+.stats div + div {
+  border-left: 1px solid var(--hair);
+}
+.stats b {
+  font: 500 34px/1 var(--serif);
+  color: var(--ink);
+  margin-right: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.stats div:nth-child(2) b {
+  color: #ad4b17;
+}
+.graph {
+  margin: 32px 14px 0 0;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-rows: 1fr 26px;
+}
+#plane {
+  position: relative;
+  outline: 1px solid #c7d1c8;
+  background: white;
+}
+canvas {
+  display: block;
+  width: 100%;
+}
+#source {
+  width: 100%;
+  height: clamp(218px, 23vw, 345px);
+}
+#view {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  cursor: crosshair;
+}
+#tip {
+  position: absolute;
+  pointer-events: none;
+  padding: 6px 10px;
+  color: white;
+  background: #183e37e6;
+  border-radius: 5px;
+  font: 12px/1.5 var(--mono);
+  z-index: 2;
+  white-space: pre;
+}
+.xaxis,
+.yaxis {
+  position: relative;
+  color: var(--quiet);
+  font: 12px var(--mono);
+}
+.xaxis {
+  grid-column: 2;
+}
+.xaxis span,
+.yaxis span {
+  position: absolute;
+  white-space: nowrap;
+}
+.yaxis span {
+  right: 9px;
+  transform: translateY(-50%);
+}
+.xaxis span {
+  top: 9px;
+  transform: translateX(-50%);
+}
+.legend {
+  gap: 22px;
+  justify-content: center;
+  flex-wrap: wrap;
+  color: var(--quiet);
+  font-size: 13px;
+  margin: 14px 0 18px;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  display: inline-block;
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--green);
+}
+.legend span:nth-child(2) i {
+  background: var(--amber);
+}
+.legend span:nth-child(3) i,
+.legend span:nth-child(4) i {
+  height: 13px;
+  width: 18px;
+  background: #ffebbb;
+  border: 1px solid var(--ochre);
+}
+.legend span:nth-child(4) i {
+  border: 1px dashed var(--green);
+  background: #d3eee1;
+}
+.ruler {
+  border-top: 1px solid var(--hair);
+  padding-top: 13px;
+}
+.ruler small {
+  display: inline;
+  margin-left: 12px;
+}
+#segments {
+  display: flex;
+  gap: 5px;
+  overflow: auto;
+  padding: 5px 2px;
+  margin-top: 6px;
+}
+#segments button {
+  position: relative;
+  flex: 1;
+  min-width: 39px;
+  min-height: 32px;
+  font: 600 14px var(--mono);
+  background: #e4eee8;
+  border: 0;
+}
+#segments button.unknown {
+  background: #ffebbb;
+  color: #81521b;
+}
+#segments button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+#segments button.pinned:after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--amber);
+  position: absolute;
+  right: 5px;
+  top: 4px;
+}
+aside {
+  background: #103f37;
+  color: #fafbf3;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+aside .eyebrow {
+  color: #addccc;
+}
+.sideTitle {
+  margin: 13px 0;
+  align-items: center;
+}
+h2 {
+  font: 700 24px var(--serif);
+}
+#focus {
+  font: 600 20px var(--mono);
+  color: var(--ink);
+  background: #ffdc94;
+  border: none;
+}
+#focus:disabled {
+  opacity: 1;
+}
+aside p {
+  color: #d6ece3;
+  line-height: 1.8;
+}
+.review {
+  margin: 20px -6px 12px;
+  border-radius: 10px;
+  background: #fffefa;
+  color: var(--ink);
+  padding: 15px;
+}
+#selected {
+  font-weight: 600;
+  padding: 0 7px;
+  min-width: 0;
+  max-width: 64%;
+}
+#state {
+  font-size: 12px;
+  color: #85401b;
+}
+#detail {
+  margin: 15px 0 5px;
+  border-radius: 4px;
+  background: #f0f3ed;
+}
+.caption {
+  font-size: 12px;
+}
+.caption span:first-child {
+  color: var(--green);
+}
+.caption span:last-child {
+  color: #a14112;
+}
+.choice {
+  gap: 7px;
+  margin: 13px 0;
+}
+.choice button {
+  flex: 1;
+  padding: 0 5px;
+  background: none;
+  border: 1px solid var(--green);
+}
+.choice [aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+#evidence {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.tools {
+  margin-top: auto;
+  gap: 6px;
+}
+.tools button {
+  font-size: 13px;
+  border: none;
+  background: none;
+  color: #d6ece3;
+  padding: 0 4px;
+}
+.settings {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 24px;
+  padding-block: 20px;
+}
+.settings > div {
+  min-width: 0;
+}
+.settings > div + div {
+  border-left: 1px solid var(--hair);
+  padding-left: 24px;
+}
+.settings h3,
+.settings > div > label {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 7px;
+}
+output {
+  font: 600 16px var(--mono);
+}
+.axes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  margin-bottom: 6px;
+}
+.axes label {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.axes input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 6px;
+  font: 14px var(--mono);
+  color: var(--ink);
+  display: block;
+  min-height: 32px;
+}
+input[type="range"] {
+  width: 100%;
+  margin: 14px 0 9px;
+  accent-color: var(--green);
+}
+details {
+  margin-top: 14px;
+  border-bottom: 1px solid #cdd2c6;
+  padding: 9px 0 20px;
+}
+summary {
+  cursor: pointer;
+  color: var(--quiet);
+}
+details p {
+  margin: 15px 0;
+  max-width: 84ch;
+}
+footer {
+  padding: 20px 0;
+  color: var(--quiet);
+}
+dialog {
+  border: 0;
+  border-radius: 14px;
+  width: min(920px, 94vw);
+  padding: 24px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #052a25a3;
+}
+dialog p {
+  margin: 10px 0;
+}
+#cropArea {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 57vh;
+  touch-action: none;
+  cursor: crosshair;
+  margin: 16px auto;
+}
+#region {
+  margin-right: auto;
+  font: 13px var(--mono);
+}
+@media (max-width: 1140px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 285px;
+    gap: 12px;
+  }
+  section,
+  aside {
+    padding: 18px;
+  }
+  .stats b {
+    display: block;
+    margin-bottom: 3px;
+  }
+  .stats div {
+    padding-left: 4%;
+  }
+  .settings {
+    gap: 14px;
+  }
+  .settings > div + div {
+    padding-left: 14px;
+  }
+}
+@media (max-width: 890px) {
+  .workspace,
+  .settings {
+    grid-template-columns: 1fr;
+  }
+  .settings > div + div {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--hair);
+    padding-top: 14px;
+  }
+  .review {
+    margin: 15px 0;
+  }
+  .review canvas {
+    max-width: 330px;
+    margin-inline: auto;
+  }
+  .title strong {
+    max-width: 48vw;
+  }
+  .stats b {
+    font-size: 28px;
+  }
+}
+@media (max-width: 570px) {
+  header {
+    gap: 5px;
+    padding-block: 12px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 30px;
+    height: 30px;
+  }
+  .subtitle,
+  header button svg {
+    display: none;
+  }
+  header button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .intro {
+    margin: 18px 0;
+    gap: 14px;
+  }
+  h1 {
+    font-size: 29px;
+  }
+  .actions {
+    width: 100%;
+  }
+  .actions button {
+    flex: 1;
+    padding: 0 5px;
+  }
+  .plot {
+    padding: 14px 12px;
+  }
+  .title {
+    gap: 5px;
+  }
+  .title strong {
+    font-size: 14px;
+    max-width: 41vw;
+  }
+  .tabs button {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .stats {
+    padding: 10px 0;
+    margin-top: 12px;
+  }
+  .stats div {
+    font-size: 11px;
+    padding-left: 2.6%;
+  }
+  .stats b {
+    font-size: 24px;
+    margin-right: 0;
+  }
+  #dimensions {
+    font-size: 11px;
+  }
+  .legend {
+    gap: 9px;
+    font-size: 11px;
+    justify-content: flex-start;
+  }
+  .legend i {
+    width: 12px;
+  }
+  .legend span {
+    gap: 4px;
+  }
+  .legend span:nth-child(n + 3) i {
+    width: 10px;
+  }
+  .graph {
+    grid-template-columns: 31px minmax(0, 1fr);
+    margin: 24px 10px 0 0;
+  }
+  .xaxis,
+  .yaxis {
+    font-size: 10px;
+  }
+  #source {
+    height: 194px;
+  }
+  footer {
+    font-size: 10px;
+  }
+  dialog {
+    padding: 14px;
+  }
+  dialog button {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+  .ruler small {
+    margin-left: 6px;
+    font-size: 11px;
+  }
+}
+
+.cost {
+  border-top: 1px solid #ffffff30;
+  margin: 4px 0 12px;
+  color: #c3ded5;
+  padding-top: 12px;
+  font-size: 13px;
+}
+.cost .row {
+  margin-bottom: 5px;
+}
+.cost b {
+  font: 600 14px var(--mono);
+  color: white;
+}
+.xaxis span,
+.yaxis span {
+  max-width: 68px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.yaxis span {
+  max-width: 42px;
+}
+.xaxis span:last-child {
+  transform: translateX(-75%);
+}
+@media (max-width: 570px) {
+  .xaxis span {
+    max-width: 37px;
+  }
+  .yaxis span {
+    max-width: 27px;
+  }
+  .xaxis span:nth-child(even) {
+    display: none;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="1" y="1" width="42" height="42" rx="22" fill="#104e42" />
+          <g fill="none" stroke-width="3" stroke-linecap="round">
+            <path stroke="#f9bb76" d="M9 14C20 14 24 30 35 30" />
+            <path stroke="#e7ffdd" d="M9 30C20 30 24 14 35 14" />
+          </g></svg
+        >TraceFork
+      </div>
+      <span class="subtitle">双曲线取数</span>
+      <button id="demo">重置示例</button>
+      <button class="dark" id="open">
+        <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
+          <path
+            d="M1 2h6l2 2h8v12H1zm0 5h16"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          /></svg
+        >导入 PNG
+      </button>
+      <input type="file" id="file" accept=".png" hidden />
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <div class="eyebrow"><i></i> CURVE DIGITIZER　/　01</div>
+          <h1>交叉之后，哪条是 <em>A</em>？</h1>
+          <p>从黑白图提取两列数据。首段上方曲线记作 A，重叠和缺失处留空。</p>
+        </div>
+        <div class="actions">
+          <button id="report">核对记录</button
+          ><button id="csv" class="dark">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              stroke="currentColor"
+              stroke-width="1.6"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M9 1v11M4 7l5 5 5-5M2 12v4h14v-4" /></svg
+            >导出 CSV
+          </button>
+        </div>
+      </div>
+      <div id="notice" role="status"></div>
+      <div class="workspace">
+        <section class="plot">
+          <div class="title">
+            <div><strong id="name"></strong><span id="dimensions"></span></div>
+            <div class="tabs">
+              <button id="raw" aria-pressed="false">原图</button
+              ><button id="trace" aria-pressed="true">识别结果</button>
+            </div>
+          </div>
+          <div class="stats">
+            <div><b id="readable">—</b>可读列</div>
+            <div><b id="uncertain">—</b>待核对列</div>
+            <div><b id="gaps">—</b>留空列</div>
+            <div><b id="count">—</b>可见区段</div>
+          </div>
+          <div class="graph">
+            <div class="yaxis" id="ys"></div>
+            <div id="plane">
+              <canvas id="source"></canvas><canvas id="view" aria-label="点选曲线区段"></canvas>
+              <div id="tip" hidden></div>
+            </div>
+            <div class="xaxis" id="xs"></div>
+          </div>
+          <div class="legend">
+            <span><i></i>曲线 A</span><span><i></i>曲线 B</span><span><i></i>待核对</span
+            ><span><i></i>选中区段</span>
+          </div>
+          <div class="ruler">
+            <div><b>区段导航</b><small>点选任一区段核对</small></div>
+            <div id="segments"></div>
+          </div>
+        </section>
+        <aside>
+          <div class="eyebrow">IDENTITY CHECK</div>
+          <div class="sideTitle">
+            <h2>建议先看</h2>
+            <button id="focus">—</button>
+          </div>
+          <p id="suggest"></p>
+          <div class="review">
+            <div class="row">
+              <select id="selected" aria-label="选择区段"></select
+              ><span id="state"></span>
+            </div>
+            <canvas id="detail" aria-label="当前区段两条曲线的放大对照"></canvas>
+            <div class="row caption"><span id="topLine"></span><span id="bottomLine"></span></div>
+            <div class="choice">
+              <button id="top">A 在上方</button><button id="bottom">A 在下方</button>
+            </div>
+            <p id="evidence"></p>
+          </div>
+          <div class="cost">
+            <div class="row"><span>当前最优代价</span><b id="score">—</b></div>
+            <div class="row"><span>保留方案上限</span><b id="ceiling">—</b></div>
+          </div>
+          <div class="tools">
+            <button id="clear">撤销本段标注</button><button id="all">清除全部标注</button>
+          </div>
+        </aside>
+      </div>
+      <section class="settings">
+        <div>
+          <h3>坐标标定</h3>
+          <div class="axes">
+            <label>X 左<input type="number" id="x0" step="any" value="0" /></label>
+            <label>X 右<input type="number" id="x1" step="any" value="60" /></label>
+            <label>Y 下<input type="number" id="y0" step="any" value="0" /></label>
+            <label>Y 上<input type="number" id="y1" step="any" value="100" /></label>
+          </div>
+          <small>按裁剪区首末像素中心标定两条线性坐标轴。</small>
+        </div>
+        <div>
+          <label for="budget">额外代价预算 <output id="tol"></output></label
+          ><input type="range" id="budget" min="0" max="350" step="5" value="100" />
+          <small>允许总分高于最优解的幅度。越大，保留的解释越多。</small>
+        </div>
+        <div>
+          <label for="threshold">灰度阈值 <output id="th"></output></label
+          ><input type="range" id="threshold" min="25" max="245" value="144" />
+          <small>深色线、浅色底。调节会重新分段并清除标注。</small>
+        </div>
+      </section>
+      <details>
+        <summary>读图假设、代价与导出说明</summary>
+        <p>
+          请使用恰好两条单值深色实线的图。导入后拖框裁掉坐标轴、文字和图例。仅提取每列刚好有两段连续深色像素的区段。单段、空白、第三段和不足四列的短区段会留空。工具无法识别恰好替代了一条曲线的杂线，或两个像素之间未显现的交叉。
+        </p>
+        <p>
+          每个可见区段内，假设上下关系保持不变。相邻区段用端点直线外推误差评分，求整张图代价最小的连接方案。若总分不超过预算上限的方案对某段的上下归属有分歧，该段标记待核对。代价是几何评分，不代表概率。人工标注优先，必要时上限提高到满足标注的最小分数。
+        </p>
+        <p>
+          CSV 逐列保存候选 A、B 数值，ambiguous 行另列 A
+          的可替代值。不同位置的替代值未必能在同一个方案内同时成立。gap 行仅保存横坐标和缺失状态。JSON
+          另存标注、评分和分段位置。请结合原图或原始实验记录核对。
+        </p>
+      </details>
+      <footer>TRACEFORK　 /　 LOCAL ONLY<span>仅在本机处理 · 无需联网</span></footer>
+    </main>
+    <dialog id="crop">
+      <div class="row">
+        <h2>框选绘图区</h2>
+        <button id="cancel">取消</button>
+      </div>
+      <p>在图上拖动，去掉坐标轴、文字和图例。默认使用整张图。</p>
+      <canvas id="cropArea" aria-label="拖动框选绘图区"></canvas>
+      <div class="row">
+        <span id="region"></span><button id="full">全图</button
+        ><button class="dark" id="use">提取曲线</button>
+      </div>
+    </dialog>
+    <script>
+      "use strict";
+const Fork = (() => {
+  const size = (run) => run.end - run.start + 1;
+  // Pixel center indices, top left origin. Reject columns with a third stroke.
+  function scan(rgba, w, h, threshold = 144) {
+    if (
+      w < 2 ||
+      h < 2 ||
+      rgba.length !== 4 * w * h ||
+      !Number.isInteger(threshold) ||
+      threshold < 1 ||
+      threshold > 254
+    )
+      throw Error("图像尺寸或阈值无效。");
+    const columns = [];
+    for (let x = 0; x < w; x++) {
+      const ys = [];
+      let sum = 0,
+        weight = 0;
+      for (let y = 0; y <= h; y++) {
+        const k = 4 * (w * y + x);
+        const dark =
+          y === h
+            ? 0
+            : ((255 - (0.2126 * rgba[k] + 0.7152 * rgba[k + 1] + 0.0722 * rgba[k + 2])) * rgba[k + 3]) /
+              255;
+        if (dark >= 255 - threshold) {
+          sum += dark * y;
+          weight += dark;
+        } else if (weight) {
+          ys.push(sum / weight);
+          weight = sum = 0;
+        }
+      }
+      columns.push(ys.length === 2 ? ys : null);
+    }
+    return columns;
+  }
+  function split(columns, min = 4) {
+    const runs = [];
+    let i = 0;
+    while (i < columns.length) {
+      if (!columns[i]) {
+        i++;
+        continue;
+      }
+      const start = i;
+      while (
+        ++i < columns.length &&
+        columns[i] &&
+        Math.max(...columns[i].map((v, k) => Math.abs(v - columns[i - 1][k]))) <= 8
+      ) {}
+      if (i - start >= min) runs.push({ start, end: i - 1 });
+    }
+    if (runs.length > 180) throw Error("可见区段超过 180 段。请调整阈值或裁掉背景杂线。");
+    if (!runs.length) throw Error("没有找到两条可分开的曲线。请调节阈值或裁掉坐标轴。");
+    return runs;
+  }
+  function tangent(columns, run, right, k) {
+    const n = Math.min(11, size(run));
+    const mid = (n - 1) / 2;
+    let cross = 0,
+      square = 0,
+      mean = 0;
+    for (let i = 0; i < n; i++) {
+      const y = columns[(right ? run.end - n + 1 : run.start) + i][k];
+      cross += (i - mid) * y;
+      square += (i - mid) ** 2;
+      mean += y / n;
+    }
+    const slope = cross / square;
+    return [mean + (right ? mid : -mid) * slope, slope];
+  }
+  function links(columns, runs) {
+    return runs.slice(1).map((b, i) => {
+      const a = runs[i],
+        d = b.start - a.end;
+      return [0, 1].map((flip) => {
+        let loss = 0;
+        for (const k of [0, 1]) {
+          const [y, u] = tangent(columns, a, true, k),
+            [z, v] = tangent(columns, b, false, k ^ flip);
+          loss += Math.abs(y + d * u - z) + Math.abs(z - d * v - y);
+        }
+        // Integer tenths of a score unit. Long extrapolations carry less weight.
+        return Math.round((10 * loss) / (4 * (1 + (d - 1) / 12)));
+      });
+    });
+  }
+  function solve(edges, pins) {
+    const n = edges.length + 1;
+    const f = [],
+      b = [],
+      cost = [],
+      labels = Array(n);
+    const advance = (a, e) => [Math.min(a[0] + e[0], a[1] + e[1]), Math.min(a[0] + e[1], a[1] + e[0])];
+    const lock = (v, i) => {
+      if (pins[i] === 0 || pins[i] === 1) v[1 - pins[i]] = Infinity;
+      return v;
+    };
+    for (let i = 0; i < n; i++) f.push(lock(i ? advance(f[i - 1], edges[i - 1]) : [0, 0], i));
+    for (let i = n - 1; i >= 0; i--) {
+      b[i] = lock(i === n - 1 ? [0, 0] : advance(b[i + 1], edges[i]), i);
+      cost[i] = [f[i][0] + b[i][0], f[i][1] + b[i][1]];
+      const e = i === n - 1 ? [0, 0] : edges[i];
+      const x = labels[i + 1] || 0;
+      labels[i] = +(f[i][1] + e[x ^ 1] < f[i][0] + e[x]);
+    }
+    return { best: Math.min(...f[n - 1]), cost, labels };
+  }
+  const undecided = (q, bound) => q[0] <= bound && q[1] <= bound;
+  function audit(runs, edges, choices = {}, budget = 40) {
+    if (!Number.isInteger(budget) || budget < 0) throw Error("误差预算无效。");
+    const n = runs.length,
+      pins = { ...choices, 0: 0 };
+    const baseline = solve(edges, { 0: 0 }).best;
+    const now = solve(edges, pins),
+      bound = Math.max(baseline + budget, now.best);
+    const ambiguity = (s) => s.cost.reduce((v, q, i) => v + (undecided(q, bound) ? size(runs[i]) : 0), 0);
+    const width = ambiguity(now),
+      uncertain = now.cost.map((q) => undecided(q, bound));
+    let next = null;
+    // Restrict exactly the same feasible set by each answer. Measure remaining
+    // ambiguity in readable columns, not in the number of disconnected runs.
+    for (let i = 1; i < n; i++)
+      if (uncertain[i]) {
+        const after = [0, 1].map((k) => ambiguity(solve(edges, { ...pins, [i]: k })));
+        const worst = Math.max(...after),
+          total = after[0] + after[1];
+        if (!next || worst < next.worst || (worst === next.worst && total < next.total))
+          next = { i, worst, total, after };
+      }
+    return { ...now, baseline, bound, pins, uncertain, width, next };
+  }
+  function rows(columns, runs, report, h, axes) {
+    const { x0, x1, y0, y1 } = axes;
+    if (![x0, x1, y0, y1].every((a) => Number.isFinite(a) && Math.abs(a) < 1e30) || x0 === x1 || y0 === y1)
+      throw Error("请填写不同且有效的坐标端点。");
+    const scale = (v) => y1 + ((y0 - y1) * v) / (h - 1);
+    let i = 0;
+    return columns.map((ys, x) => {
+      const X = x0 + ((x1 - x0) * x) / (columns.length - 1);
+      while (i < runs.length && runs[i].end < x) i++;
+      if (i === runs.length || x < runs[i].start) return [X, "", "", "gap", "", "", ""];
+      const k = report.labels[i];
+      const a = scale(ys[k]),
+        b = scale(ys[1 - k]);
+      const status =
+        i === 0 ? "anchor" : i in report.pins ? "pinned" : report.uncertain[i] ? "ambiguous" : "single";
+      return [
+        X,
+        a,
+        b,
+        status,
+        report.uncertain[i] ? b : "",
+        i + 1,
+        Number.isFinite(report.cost[i][1 - k]) ? (report.cost[i][1 - k] - report.best) / 10 : "",
+      ];
+    });
+  }
+  function csv(table) {
+    return (
+      [
+        "x,a_candidate,b_candidate,status,a_alternative,run,extra_cost_to_swap",
+        ...table.map((q) =>
+          q.map((v) => (typeof v === "number" ? Number(v.toPrecision(11)) : v)).join(","),
+        ),
+      ].join("\r\n") + "\r\n"
+    );
+  }
+  return { size, scan, split, tangent, links, solve, audit, rows, csv };
+})();
+if (typeof module !== "undefined") module.exports = Fork;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const set = (id, v) => ($(id).textContent = v);
+const num = (i) => String(i + 1).padStart(2, "0");
+const fmt = (t) => String(Number(t.toPrecision(4)));
+let w,
+  h,
+  cols,
+  runs,
+  edges,
+  report,
+  pins = {},
+  active = 0,
+  raw = false,
+  box,
+  imported = null,
+  region,
+  table = null;
+function sample() {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 380;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.lineWidth = 3.6;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#182022";
+  for (const sign of [-1, 1]) {
+    ctx.beginPath();
+    for (let x = 0; x < c.width; x++) {
+      const t = x / (c.width - 1),
+        z = t * Math.PI * 2;
+      const center = 186 - 41 * Math.sin(1.45 * z - 0.18) + 14 * Math.sin(5 * z + 0.5);
+      const delta = 91 * Math.cos(3.45 * z - 0.58) + 18 * Math.sin(6 * z + 0.79) + 7;
+      ctx.lineTo(x + 0.5, center + sign * delta + 0.5);
+    }
+    ctx.stroke();
+  }
+  ctx.clearRect(334, 0, 29, c.height);
+  ctx.clearRect(713, 0, 28, c.height);
+  return c;
+}
+function load(c, name, area, values) {
+  const a = $("source");
+  box = area;
+  a.width = w = box.w;
+  a.height = h = box.h;
+  const ctx = a.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(c, -area.x, -area.y);
+  $("view").width = 2048;
+  $("view").height = 800;
+  set("name", name);
+  set("dimensions", `${w} × ${h} px`);
+  for (const [i, key] of ["x0", "x1", "y0", "y1"].entries()) $(key).value = values[i];
+  $("threshold").value = 144;
+  $("budget").value = 100;
+  raw = false;
+  extract();
+}
+function demo() {
+  const c = sample();
+  load(c, "Signal-01.png", { x: 0, y: 0, w: c.width, h: c.height }, [0, 60, 0, 100]);
+}
+function axes() {
+  return Object.fromEntries(["x0", "x1", "y0", "y1"].map((k) => [k, $(k).valueAsNumber]));
+}
+function ticks(id, a, b, vertical) {
+  const n = vertical ? 4 : 6;
+  $(id).replaceChildren(
+    ...Array.from({ length: n + 1 }, (_, i) => {
+      const s = document.createElement("span");
+      s.style[vertical ? "top" : "left"] = (100 * i) / n + "%";
+      s.textContent = Number.isFinite(a + b) ? fmt(a + ((b - a) * i) / n) : "–";
+      return s;
+    }),
+  );
+}
+function extract() {
+  pins = {};
+  set("th", $("threshold").value);
+  set("notice", "");
+  const a = $("source").getContext("2d");
+  cols = Fork.scan(a.getImageData(0, 0, w, h).data, w, h, +$("threshold").value);
+  try {
+    runs = Fork.split(cols);
+  } catch (e) {
+    runs = [];
+    report = null;
+    table = null;
+    set("notice", e.message);
+  }
+  edges = Fork.links(cols, runs);
+  $("selected").replaceChildren(...runs.map((r, i) => new Option("区段 " + num(i), i)));
+  refresh(true);
+}
+function refresh(recommend = false) {
+  set("tol", (+$("budget").value / 10).toFixed(1));
+  if (runs.length) {
+    report = Fork.audit(runs, edges, pins, +$("budget").value);
+    if (recommend) active = report.next?.i ?? Math.min(1, runs.length - 1);
+    set("notice", "");
+    try {
+      table = Fork.rows(cols, runs, report, h, axes());
+    } catch (e) {
+      table = null;
+      set("notice", e.message);
+    }
+  }
+  const n = runs.reduce((s, r) => s + Fork.size(r), 0);
+  set("readable", n);
+  set("uncertain", report?.width ?? 0);
+  set("gaps", w - n);
+  set("count", runs.length);
+  set("score", report ? (report.best / 10).toFixed(1) : "—");
+  set(
+    "ceiling",
+    report
+      ? (report.bound / 10).toFixed(1) + (report.bound > report.baseline + +$("budget").value ? " ↑" : "")
+      : "—",
+  );
+  const q = report?.next;
+  set("focus", q ? "#" + num(q.i) : "—");
+  set(
+    "suggest",
+    q
+      ? `确认该段的 A 在哪侧，待核对列将从 ${report.width} 降至最多 ${q.worst}。`
+      : report
+        ? "当前预算下每段只有一种归属。仍可对照原始记录修正。"
+        : "请先检查裁剪范围和灰度阈值。",
+  );
+  $("csv").disabled = $("report").disabled = !table;
+  $("focus").disabled = !q;
+  const { x0, x1, y0, y1 } = axes();
+  ticks("xs", x0, x1, false);
+  ticks("ys", y1, y0, true);
+  $("segments").replaceChildren(
+    ...runs.map((r, i) => {
+      const b = document.createElement("button");
+      b.textContent = num(i);
+      b.onclick = () => select(i);
+      b.setAttribute("aria-label", "区段 " + num(i));
+      b.className = report.uncertain[i] ? "unknown" : i in report.pins ? "pinned" : "";
+      return b;
+    }),
+  );
+  select(active);
+}
+function poly(ctx, r, k, X, Y, color, width) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  for (let i = r.start; i <= r.end; i++) ctx.lineTo(X(i), Y(cols[i][k]));
+  ctx.stroke();
+}
+function draw() {
+  const c = $("view"),
+    ctx = c.getContext("2d"),
+    W = c.width,
+    H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const overlay = !raw && report;
+  $("source").style.opacity = overlay ? ".24" : "1";
+  $("raw").setAttribute("aria-pressed", raw);
+  $("trace").setAttribute("aria-pressed", !raw);
+  if (!overlay) return;
+  const X = (x) => (W * (x + 0.5)) / w,
+    Y = (y) => (H * (y + 0.5)) / h;
+  const gradient = ctx.createLinearGradient(0, 0, 0, H);
+  gradient.addColorStop(0, "#ffe8a56e");
+  gradient.addColorStop(1, "#fff0ca37");
+  for (const [i, r] of runs.entries()) {
+    if (i === active || report.uncertain[i]) {
+      ctx.fillStyle = i === active ? "#a5dec365" : gradient;
+      ctx.fillRect(X(r.start - 0.5), 0, (W * Fork.size(r)) / w, H);
+    }
+  }
+  ctx.strokeStyle = "#25463b27";
+  ctx.lineWidth = 1.6;
+  for (let i = 0; i <= 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo((i * W) / 6, 0);
+    ctx.lineTo((i * W) / 6, H);
+    ctx.stroke();
+  }
+  for (let i = 0; i <= 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, (i * H) / 4);
+    ctx.lineTo(W, (i * H) / 4);
+    ctx.stroke();
+  }
+  for (const [i, r] of runs.entries()) {
+    if (i === active) {
+      ctx.strokeStyle = "#15634e";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 7]);
+      ctx.strokeRect(X(r.start - 0.5), 0, (W * Fork.size(r)) / w, H);
+      ctx.setLineDash([]);
+    }
+    for (const k of [0, 1])
+      poly(ctx, r, k, X, Y, k === report.labels[i] ? "#006453" : "#e76b2f", i === active ? 10 : 7);
+  }
+}
+function select(i) {
+  active = i;
+  $("tip").hidden = true;
+  $("selected").value = i;
+  $("clear").disabled = !(i in pins);
+  $("all").disabled = !Object.keys(pins).length;
+  $("top").disabled = $("bottom").disabled = !report || i === 0;
+  $("selected").disabled = !report;
+  for (const [j, b] of Array.from($("segments").children).entries())
+    b.setAttribute("aria-pressed", i === j);
+  const nav = $("segments"),
+    button = nav.children[i];
+  if (button)
+    nav.scrollLeft =
+      button.offsetLeft - nav.firstChild.offsetLeft + button.offsetWidth / 2 - nav.clientWidth / 2;
+  draw();
+  const c = $("detail"),
+    ctx = c.getContext("2d");
+  c.width = 600;
+  c.height = 280;
+  ctx.clearRect(0, 0, c.width, c.height);
+  if (!report) {
+    for (const k of ["evidence", "topLine", "bottomLine", "state"]) set(k, "");
+    return;
+  }
+  const r = runs[i],
+    k = report.labels[i],
+    score = report.cost[i][1 - k];
+  set("state", i === 0 ? "起始约定" : i in pins ? "已标注" : report.uncertain[i] ? "待核对" : "单一候选");
+  for (const [n, id] of ["top", "bottom"].entries())
+    $(id).setAttribute("aria-pressed", report.pins[i] === n);
+  const local = cols.slice(r.start, r.end + 1).flat(),
+    low = Math.min(...local),
+    high = Math.max(...local);
+  const X = (x) => 44 + ((x - r.start) / (r.end - r.start)) * 512,
+    Y = (y) => 32 + ((y - low) / (high - low)) * 216;
+  for (const n of [0, 1]) {
+    const color = n === k ? "#006453" : "#d95c20";
+    poly(ctx, r, n, X, Y, color, 7);
+    ctx.fillStyle = color;
+    ctx.font = "bold 28px Georgia";
+    const mid = (Y(cols[r.start][0]) + Y(cols[r.start][1])) / 2;
+    const y = Y(cols[r.start][n]);
+    ctx.fillText(n === k ? "A" : "B", 11, 9 + (n ? Math.max(y, mid + 18) : Math.min(y, mid - 18)));
+  }
+  const span = table ? `x = ${fmt(table[r.start][0])} … ${fmt(table[r.end][0])}` : `${Fork.size(r)} 列`;
+  set("topLine", span);
+  set("bottomLine", k ? "A 在下" : "A 在上");
+  set(
+    "evidence",
+    i === 0
+      ? "起始段上方定义为 A。"
+      : i in pins
+        ? "本段按人工核对结果固定。"
+        : `交换本段归属，最小总分增加 ${((score - report.best) / 10).toFixed(1)}。`,
+  );
+}
+$("selected").onchange = (e) => select(+e.target.value);
+$("focus").onclick = () => select(report.next.i);
+$("raw").onclick = () => {
+  raw = true;
+  draw();
+};
+$("trace").onclick = () => {
+  raw = false;
+  draw();
+};
+$("top").onclick = () => {
+  pins[active] = 0;
+  refresh();
+};
+$("bottom").onclick = () => {
+  pins[active] = 1;
+  refresh();
+};
+$("clear").onclick = () => {
+  delete pins[active];
+  refresh();
+};
+$("all").onclick = () => {
+  pins = {};
+  refresh(true);
+};
+$("budget").oninput = () => refresh();
+$("threshold").oninput = extract;
+for (const k of ["x0", "x1", "y0", "y1"]) $(k).oninput = () => refresh();
+$("demo").onclick = demo;
+function col(e) {
+  const b = $("view").getBoundingClientRect();
+  return Math.min(w - 1, Math.max(0, Math.floor((w * (e.clientX - b.left)) / b.width)));
+}
+$("view").onclick = (e) => {
+  const x = col(e),
+    i = runs.findIndex((r) => r.start <= x && x <= r.end);
+  if (i >= 0) select(i);
+};
+$("view").onpointermove = (e) => {
+  if (!table) return;
+  const x = col(e),
+    [t, a, b, status] = table[x],
+    tip = $("tip");
+  tip.hidden = false;
+  tip.style.top = "8px";
+  tip.style.left = x < w / 2 ? "auto" : "8px";
+  tip.style.right = x < w / 2 ? "8px" : "auto";
+  tip.textContent =
+    `x  ${fmt(t)}\n` +
+    (status === "gap" ? "留空" : `A  ${fmt(a)}\nB  ${fmt(b)}` + (status === "ambiguous" ? "\n待核对" : ""));
+};
+$("view").onpointerleave = () => ($("tip").hidden = true);
+function save(data, type, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("csv").onclick = () => save(Fork.csv(table), "text/csv", "TraceFork.csv");
+$("report").onclick = () =>
+  save(
+    JSON.stringify(
+      {
+        version: 1,
+        crop: box,
+        axes: axes(),
+        threshold: +$("threshold").value,
+        budgetTenths: +$("budget").value,
+        runs,
+        edges,
+        report,
+      },
+      null,
+      2,
+    ),
+    "application/json",
+    "TraceFork.json",
+  );
+const crop = $("cropArea");
+function renderCrop() {
+  const { x, y, w, h } = region;
+  const ctx = crop.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, crop.width, crop.height);
+  ctx.drawImage(imported, 0, 0);
+  ctx.fillStyle = "#032d2770";
+  ctx.beginPath();
+  ctx.rect(0, 0, crop.width, crop.height);
+  ctx.rect(x, y, w, h);
+  ctx.fill("evenodd");
+  ctx.strokeStyle = "#e87424";
+  ctx.lineWidth = Math.max(1, crop.width / 480);
+  ctx.strokeRect(x, y, w, h);
+  set("region", `${x}, ${y}　${w}×${h}`);
+  $("use").disabled = w < 8 || h < 4;
+}
+function full() {
+  region = { x: 0, y: 0, w: crop.width, h: crop.height };
+  renderCrop();
+}
+let start = null,
+  filename;
+function point(e) {
+  const b = crop.getBoundingClientRect();
+  return [
+    Math.min(crop.width - 1, Math.max(0, Math.floor(((e.clientX - b.left) * crop.width) / b.width))),
+    Math.min(crop.height - 1, Math.max(0, Math.floor(((e.clientY - b.top) * crop.height) / b.height))),
+  ];
+}
+crop.onpointerdown = (e) => {
+  crop.setPointerCapture(e.pointerId);
+  start = point(e);
+};
+crop.onpointermove = (e) => {
+  if (!start) return;
+  const [x, y] = point(e),
+    [a, b] = start;
+  region = { x: Math.min(x, a), y: Math.min(y, b), w: Math.abs(x - a) + 1, h: Math.abs(y - b) + 1 };
+  renderCrop();
+};
+crop.onpointerup = crop.onpointercancel = () => {
+  start = null;
+};
+$("open").onclick = () => $("file").click();
+$("cancel").onclick = () => $("crop").close();
+$("crop").onclose = () => {
+  imported?.close();
+  imported = null;
+  start = null;
+};
+$("full").onclick = full;
+$("use").onclick = () => {
+  load(imported, filename, region, [0, region.w - 1, 0, region.h - 1]);
+  $("crop").close();
+};
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const info = new DataView(await f.slice(0, 24).arrayBuffer());
+    if (
+      f.size > 20 * 1024 ** 2 ||
+      info.byteLength < 24 ||
+      info.getUint32(0) !== 0x89504e47 ||
+      info.getUint32(4) !== 0x0d0a1a0a ||
+      info.getUint32(12) !== 0x49484452 ||
+      Math.max(info.getUint32(16), info.getUint32(20)) > 4096
+    )
+      throw Error("请选择 20 MiB 以内且每边不超过 4096 像素的 PNG。");
+    imported = await createImageBitmap(f);
+    filename = f.name;
+    crop.width = imported.width;
+    crop.height = imported.height;
+    full();
+    $("crop").showModal();
+  } catch (e) {
+    set("notice", e.message);
+  }
+};
+demo();
+
+    </script>
+  </body>
+</html>

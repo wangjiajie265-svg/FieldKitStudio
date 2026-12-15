@@ -36,12 +36,13 @@ with sync_playwright() as pw:
     page.locator("#matches p").wait_for()
     search.press("Escape")
     assert page.locator("#matches").is_hidden()
-    for keyword,project in [("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
+    for keyword,project in [("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
         search.fill(keyword)
         page.locator("#matches a[href='#"+project+"']").wait_for()
         search.press("Enter")
         page.locator('#download[download="'+project+'.html"]').wait_for()
-    for name,ready in [("CellTuck","#solution"),("TwinTreat","#moved"),("PhaseParcel","#regions .row.on"),("RiseLedger","#lower"),
+    for name,ready in [("MipHarbor","#lod"),("TraceFork","#budget"),("InkRejoin","#matrix"),("StepQuilt","#range"),
+                       ("CellTuck","#solution"),("TwinTreat","#moved"),("PhaseParcel","#regions .row.on"),("RiseLedger","#lower"),
                        ("MoireRail","#aInfo"),("WrapTreaty","#matrix button.active"),
                        ("PlaidSpare","#length"),("ArcWitness","#diameter"),("TapLoom","#sure"),("HemAgain","#headline"),
                        ("HoldoutCut","#list .choice.selected"),("BarHinge","#pages .card.on"),("UmbraTile","#stl:enabled"),("SortStitch","#table table"),
