@@ -1,0 +1,1822 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>TapLoom · 逻辑探针规划</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+  color-scheme: dark;
+  --bg: #0c0f15;
+  --surface: #151a23;
+  --line: #2b3342;
+  --sub: #9baabd;
+  --mint: #8bf4ca;
+  --lilac: #b5a2ff;
+  --yellow: #ffc579;
+  --mono: Consolas, "Courier New", monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #edf2f8;
+  font:
+    14px/1.5 "Segoe UI",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  background: #1c2330;
+  border: 1px solid #353e50;
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  font-weight: 550;
+  transition:
+    color 0.18s,
+    border-color 0.18s;
+}
+button:hover {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+.solid {
+  background: var(--mint);
+  color: #0e201d;
+  border-color: var(--mint);
+  font-weight: 700;
+}
+.solid:hover {
+  color: black;
+  background: #bbffe6;
+}
+.ghost,
+#how,
+.close {
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  color: var(--mint);
+  font-size: 13px;
+}
+#how,
+.close {
+  padding: 6px;
+  color: #c8d1df;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 16px;
+  letter-spacing: 0.5px;
+}
+.container {
+  max-width: 1330px;
+  margin: auto;
+  padding-inline: 36px;
+}
+header {
+  border-bottom: 1px solid #252c38;
+  background: #10141c;
+}
+.topline,
+.brand,
+.intro,
+.toolbar,
+.controls,
+.heading,
+h2,
+.pair,
+.pair label,
+.tag,
+.seg,
+.large,
+.legend,
+.foot,
+.pin,
+.pinline,
+#inspect,
+#numbers,
+.barrow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.topline,
+.intro,
+.heading,
+.foot,
+.pinline,
+#inspect,
+#numbers,
+.pin {
+  justify-content: space-between;
+}
+.topline {
+  height: 76px;
+}
+.brand {
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+.brand span {
+  padding-left: 14px;
+  margin-left: 5px;
+  letter-spacing: 1px;
+  border-left: 1px solid #374155;
+  font-size: 14px;
+  font-weight: 500;
+  color: #acb8c9;
+}
+.intro {
+  margin: 30px 0 22px;
+  align-items: flex-end;
+}
+.tag {
+  color: var(--mint);
+  font: 13px/1.3 var(--mono);
+  letter-spacing: 0.8px;
+}
+.tag i {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 9px #8bf4ca55;
+}
+h1 {
+  font-size: 30px;
+  letter-spacing: 1px;
+  margin-top: 7px;
+}
+.controls label {
+  display: grid;
+  font-size: 12px;
+  gap: 6px;
+  color: var(--sub);
+  min-width: 0;
+}
+.controls select,
+.controls input {
+  width: 124px;
+  color: white;
+  font: 600 15px/20px var(--mono);
+  height: 39px;
+  padding: 6px 12px;
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  gap: 18px;
+  align-items: start;
+}
+.maincol,
+aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.panel {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 17px;
+  min-width: 0;
+  overflow: hidden;
+}
+.heading {
+  padding: 18px 21px 0;
+}
+h2 svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.seg {
+  padding: 4px;
+  gap: 0;
+  background: #0b1018;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.seg button {
+  background: none;
+  border: none;
+  padding: 6px 13px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.seg .active {
+  background: #293440;
+  color: white;
+  box-shadow: 0 1px 5px #1118;
+  border-radius: 6px;
+}
+.pair {
+  padding: 18px 21px;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.pair label {
+  flex: 1;
+  min-width: 120px;
+  max-width: 234px;
+  gap: 0;
+}
+.pair span {
+  font: bold 14px/1 var(--mono);
+  color: var(--mint);
+  padding: 11px 12px;
+  border-radius: 8px 0 0 8px;
+  background: #1e3936;
+}
+.pair label + label span {
+  color: var(--lilac);
+  background: #302943;
+}
+.pair select {
+  width: 100%;
+  border-radius: 0 8px 8px 0;
+  padding: 0 8px;
+  height: 36px;
+  font-size: 13px;
+}
+#result {
+  margin-left: auto;
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: 600;
+}
+#result.warn {
+  color: var(--yellow);
+}
+#scope {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  overflow: auto;
+  background: #0e131b;
+  border-block: 1px solid var(--line);
+  max-height: 480px;
+}
+#scope svg {
+  display: block;
+  width: 100%;
+}
+.scopeLabels {
+  position: sticky;
+  left: 0;
+  background: #121722;
+  border-right: 1px solid #273042;
+  z-index: 1;
+  font-family: var(--mono);
+}
+.scopeLabels div {
+  padding: 0 14px;
+  line-height: 82px;
+  height: 82px;
+  border-top: 1px solid #202734;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #d7e1ef;
+}
+.scopeLabels .t {
+  line-height: 36px;
+  height: 36px;
+  font-size: 12px;
+  color: var(--sub);
+  border: 0;
+}
+.scopeLabels b {
+  display: inline-block;
+  vertical-align: middle;
+  height: 7px;
+  width: 7px;
+  border-radius: 2px;
+  background: #3b4859;
+  margin-right: 8px;
+}
+.scopeLabels .lit {
+  background: var(--yellow);
+}
+.trace {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+#inspect,
+.note,
+.foot,
+.legend,
+.pinline,
+#pairs {
+  color: var(--sub);
+  font-size: 12px;
+}
+#inspect {
+  padding: 14px 21px;
+  flex-wrap: wrap;
+}
+#inspect b {
+  color: var(--yellow);
+  font-weight: 500;
+}
+#bars {
+  display: flex;
+  justify-content: space-between;
+  gap: 7px;
+  height: 144px;
+  align-items: flex-end;
+  padding: 0 22px;
+  margin: 9px 0;
+}
+#bars button {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--sub);
+  font: 13px/1.2 var(--mono);
+}
+#bars button i {
+  display: block;
+  border-radius: 5px 5px 1px 1px;
+  width: 100%;
+  max-width: 70px;
+  background: #3d4a64;
+}
+#bars button:hover i {
+  background: #6b7c99;
+}
+#bars .active i {
+  background: var(--mint);
+}
+#bars .active {
+  color: var(--mint);
+}
+#bars button b {
+  color: #d3deee;
+}
+#bars button.active b {
+  color: var(--mint);
+}
+#bars .opt span::after {
+  content: "*";
+  color: var(--mint);
+}
+.note {
+  padding: 6px 21px 18px;
+  line-height: 1.65;
+}
+.score {
+  background: radial-gradient(ellipse at right top, #193333, transparent 78%), var(--surface);
+}
+.flag {
+  color: var(--mint);
+  font-size: 12px;
+  border: 1px solid #457a6d;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.large {
+  padding: 4px 21px 8px;
+  align-items: baseline;
+  color: var(--sub);
+  font-size: 16px;
+}
+.large strong {
+  font: 600 54px/1.15 var(--mono);
+  letter-spacing: -2px;
+  color: var(--mint);
+}
+#line {
+  height: 8px;
+  margin: 0 21px;
+  background: #504531;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#line i {
+  display: block;
+  height: 100%;
+  background: var(--mint);
+}
+#numbers {
+  margin: 18px 21px 19px;
+}
+#numbers span {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+#numbers b {
+  font: 600 19px/1.2 var(--mono);
+}
+#pins {
+  padding: 10px 20px 16px;
+  max-height: 290px;
+  overflow: auto;
+}
+.pin {
+  gap: 12px;
+  font: 14px/1.2 var(--mono);
+  padding: 10px 0;
+}
+.pin + .pin {
+  border-top: 1px solid #252e3b;
+}
+.pin b {
+  background: #253340;
+  color: #ccdfeb;
+  font-size: 11px;
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.pin span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pin small {
+  color: var(--mint);
+  font-size: 12px;
+}
+#grid {
+  display: grid;
+  margin: 16px auto 12px;
+  gap: 4px;
+  width: min(86%, 248px);
+}
+#grid button,
+#grid span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 12px/1 var(--mono);
+  color: var(--sub);
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+#grid button {
+  border-radius: 4px;
+  background: #31655b;
+  border: 1px solid transparent;
+  color: #89d5b6;
+}
+#grid button:hover {
+  background: #72d8b4;
+}
+#grid .miss {
+  background: #ae6d3d;
+}
+#grid .active {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+#grid .self {
+  background: #202937;
+  border-radius: 4px;
+}
+.legend {
+  justify-content: center;
+  gap: 18px;
+  padding-bottom: 17px;
+}
+.legend span:before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: #417e71;
+}
+.legend span + span:before {
+  background: #ae6d3d;
+}
+.legend span:last-child:before {
+  background: transparent;
+  border: 1.5px solid white;
+}
+.foot {
+  padding: 20px 0 28px;
+  flex-wrap: wrap;
+}
+dialog {
+  background: var(--surface);
+  border: 1px solid #43526a;
+  border-radius: 16px;
+  padding: 21px;
+  width: min(500px, 96%);
+  box-shadow: 0 20px 80px #0006;
+}
+dialog .heading {
+  padding: 0 0 6px;
+}
+dialog p {
+  line-height: 1.8;
+  font-size: 14px;
+  color: #bcc7d7;
+  margin: 10px 0;
+}
+dialog::backdrop {
+  background: #05080dba;
+  backdrop-filter: blur(3px);
+}
+dialog .toolbar {
+  justify-content: space-between;
+  margin-top: 14px;
+}
+.pinline {
+  font: 14px/1.4 var(--mono);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  color: white;
+  overflow-wrap: anywhere;
+}
+.pinline select {
+  min-width: 93px;
+  padding: 5px 8px;
+}
+#pinList {
+  max-height: 55vh;
+  overflow: auto;
+  padding: 4px 8px;
+}
+#signals,
+#files {
+  width: 100%;
+}
+#signals {
+  font-family: var(--mono);
+}
+#config label {
+  flex: 1;
+}
+#config .controls select {
+  width: 100%;
+}
+.error,
+#message {
+  color: var(--yellow);
+}
+#message:not(:empty) {
+  margin-bottom: 15px;
+}
+@media (max-width: 1100px) {
+  .container {
+    padding-inline: 22px;
+  }
+  .work {
+    grid-template-columns: minmax(0, 1fr) 283px;
+    gap: 14px;
+  }
+  .pair {
+    gap: 9px;
+  }
+  .pair label {
+    max-width: none;
+  }
+  .controls select,
+  .controls input {
+    width: 108px;
+  }
+  #scope {
+    grid-template-columns: 108px minmax(0, 1fr);
+  }
+  .scopeLabels div {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+  #bars {
+    gap: 5px;
+    padding: 0 14px;
+  }
+}
+@media (max-width: 900px) {
+  .work {
+    grid-template-columns: 100%;
+  }
+  aside {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .matrix {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .brand span {
+    display: none;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .controls {
+    gap: 6px;
+  }
+  .controls select,
+  .controls input {
+    width: 98px;
+  }
+}
+@media (max-width: 720px) {
+  .container {
+    padding-inline: 12px;
+  }
+  .topline {
+    height: 64px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  .toolbar {
+    gap: 5px;
+  }
+  .toolbar button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  #how {
+    padding: 3px;
+  }
+  .intro {
+    flex-direction: column;
+    align-items: stretch;
+    margin: 20px 0 16px;
+    gap: 14px;
+  }
+  .controls label {
+    flex: 1;
+  }
+  .controls select,
+  .controls input {
+    width: 100%;
+  }
+  h2 {
+    font-size: 15px;
+    gap: 6px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  .tag {
+    font-size: 11px;
+  }
+  .heading {
+    padding: 14px 13px 0;
+  }
+  .pair {
+    padding: 12px 13px;
+  }
+  #result {
+    margin: 0;
+  }
+  #scope {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+  .scopeLabels div {
+    padding: 0 5px;
+    font-size: 11px;
+  }
+  .scopeLabels b {
+    width: 4px;
+    margin-right: 3px;
+  }
+  #inspect {
+    padding: 11px 13px;
+    gap: 5px;
+  }
+  #bars {
+    gap: 3px;
+    padding: 0 10px;
+    height: 134px;
+  }
+  #bars button {
+    font-size: 11px;
+  }
+  .note {
+    padding: 6px 13px 13px;
+  }
+  .seg button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  aside {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .matrix {
+    grid-area: auto;
+  }
+  .maincol {
+    gap: 12px;
+  }
+  .foot {
+    font-size: 11px;
+  }
+  dialog {
+    padding: 15px;
+  }
+}
+@media (max-width: 385px) {
+  .brand {
+    font-size: 17px;
+  }
+  .toolbar button {
+    padding: 7px 5px;
+    font-size: 11px;
+  }
+  .toolbar {
+    gap: 4px;
+  }
+  .seg button {
+    padding: 6px;
+  }
+  .heading h2 svg {
+    display: none;
+  }
+  .pair label {
+    min-width: 106px;
+  }
+  .pair span {
+    padding-inline: 7px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container topline">
+        <div class="brand">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="9" fill="#8bf4ca" />
+            <path
+              fill="none"
+              stroke="#0e201d"
+              stroke-linejoin="round"
+              stroke-width="3.5"
+              d="M5 23h6V10h7v20h7V17h10"
+            /></svg
+          >TapLoom <span>探针规划</span>
+        </div>
+        <div class="toolbar">
+          <button id="how">说明</button><button id="load">导入波形</button
+          ><button class="solid" id="save">导出方案 ↓</button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <div class="intro">
+        <div>
+          <div class="tag"><i></i><span id="source"></span></div>
+          <h1>采哪些信号，能分清故障？</h1>
+        </div>
+        <div class="controls">
+          <label>采样预算 / bit<input id="bits" type="number" min="1" max="4096" value="32" /></label>
+          <label
+            >触发前占比<select id="pre">
+              <option>0%</option>
+              <option>25%</option>
+              <option>50%</option>
+              <option selected>75%</option>
+              <option>100%</option>
+            </select></label
+          >
+          <label
+            >触发偏差 / 拍<select id="jitter">
+              <option value="0">无偏差</option>
+              <option value="1" selected>± 1</option>
+              <option value="2">± 2</option>
+            </select></label
+          >
+        </div>
+      </div>
+      <div id="message" role="alert"></div>
+      <div class="work">
+        <div class="maincol">
+          <section class="panel scope">
+            <div class="heading">
+              <h2>
+                <svg viewBox="0 0 24 24"><path d="M1 12h5l3-9 5 18 4-12 2 3h3" /></svg>波形对照
+              </h2>
+              <div class="seg"><button id="auto">优化选线</button><button id="base">高翻转率</button></div>
+            </div>
+            <div class="pair">
+              <label
+                ><span>A</span
+                ><select id="left" aria-label="场景 A"></select></label
+              ><label
+                ><span>B</span
+                ><select id="right" aria-label="场景 B"></select
+              ></label>
+              <div id="result"></div>
+            </div>
+            <div id="scope"></div>
+            <div id="inspect"></div>
+          </section>
+          <section class="panel trade">
+            <div class="heading">
+              <h2>
+                <svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 16l5-8 4 4 6-9" /></svg>探针位数与可分场景对
+              </h2>
+              <button class="ghost" id="optimal">回到最优</button>
+            </div>
+            <div id="bars"></div>
+            <div class="note" id="trade"></div>
+          </section>
+        </div>
+        <aside>
+          <section class="panel score">
+            <div class="heading">
+              <h2>可稳定区分</h2>
+              <div class="flag" id="type"></div>
+            </div>
+            <div class="large"><strong id="sure"></strong><span id="den"></span></div>
+            <div id="line"></div>
+            <div id="numbers"></div>
+          </section>
+          <section class="panel selected">
+            <div class="heading">
+              <h2>本次探针</h2>
+              <button id="taps" class="ghost">固定或排除 ↗</button>
+            </div>
+            <div id="pins"></div>
+          </section>
+          <section class="panel matrix">
+            <div class="heading">
+              <h2>场景配对</h2>
+              <small id="pairs"></small>
+            </div>
+            <div id="grid"></div>
+            <div class="legend"><span>可分</span><span>有重叠</span><span>当前</span></div>
+          </section>
+        </aside>
+      </div>
+      <div class="foot">
+        <span>TapLoom　 /　 v0.1.0　 ·　 本地运行</span
+        ><span>仅评估导入的采样轨迹，时钟与触发线单独提供。</span>
+      </div>
+    </main>
+    <dialog id="guide">
+      <div class="heading">
+        <h2>怎么看结果</h2>
+        <button class="close">关闭</button>
+      </div>
+      <p>
+        把一次仿真或一种故障视作一个场景。若两条轨迹在所有允许的独立触发偏差下，都存在至少一处确定的 0 与 1
+        相反，就算「可稳定区分」。X、Z 和超出范围的值不算证据。
+      </p>
+      <p>
+        波形展示当前配对中能提供区别的信号位最少的一种偏差组合。琥珀色框标出相反的读数。点矩阵中任意两场景的交叉格可以更换对照。
+      </p>
+      <p>
+        预算为一次采集可存的数据位数。深度取预算除以位宽的整数部分，上限 256
+        拍。触发前占比应用于扣除触发拍之后的长度。点柱形图比较不同位宽。
+      </p>
+      <p>
+        优化先最大化可稳定区分的场景对，再最大化能区分的偏差组合数，最后选更少的位。高翻转率方案按所有轨迹里的已知跳变次数选同样多的位。
+      </p>
+      <p>示例由 Icarus Verilog 仿真生成。硬件的探针布局、时序与存储块粒度需要在实际设计中另行验证。</p>
+    </dialog>
+    <dialog id="pinDialog">
+      <div class="heading">
+        <h2>候选信号位</h2>
+        <button class="close">取消</button>
+      </div>
+      <p>必选的位始终占用探针宽度。排除的位不参与两种方案的计算。</p>
+      <div id="pinList"></div>
+      <p class="error" id="pinErr"></p>
+      <div class="toolbar">
+        <button id="clear">全部自动</button><button id="apply" class="solid">重新规划</button>
+      </div>
+    </dialog>
+    <dialog id="importer">
+      <div class="heading">
+        <h2>载入仿真场景</h2>
+        <button class="close">关闭</button>
+      </div>
+      <p>
+        选择一个 TapLoom JSON 文件，或 2 至 12 个来自同一设计的 VCD。每份 VCD
+        对应一个场景，文件名用作标签。每个文件最大 4 MiB。
+      </p>
+      <input id="files" type="file" accept=".json,.vcd" multiple />
+      <div hidden id="config">
+        <p>在时钟上升沿的时间戳结束后取值，首次采到高电平为触发拍。仅选相同层级和名称的信号。</p>
+        <div class="controls">
+          <label>时钟<select id="clk"></select></label><label>触发<select id="trigger"></select></label>
+        </div>
+        <p>选取 1 至 16 个候选位。按住 Ctrl 或 Shift 多选。</p>
+        <select id="signals" aria-label="信号位" multiple size="8"></select>
+      </div>
+      <p id="loadErr" class="error"></p>
+      <div class="toolbar">
+        <button id="demo">恢复示例</button><button class="solid" id="import" disabled>载入并计算</button>
+      </div>
+    </dialog>
+    <script type="application/json" id="fixture">
+      {
+  "signals": [
+    "bench.wr[1]",
+    "bench.wr[0]",
+    "bench.rd[1]",
+    "bench.rd[0]",
+    "bench.fill[2]",
+    "bench.fill[1]",
+    "bench.fill[0]",
+    "bench.full",
+    "bench.push",
+    "bench.pop",
+    "bench.last[3]",
+    "bench.last[2]",
+    "bench.last[1]",
+    "bench.last[0]",
+    "bench.accepted",
+    "bench.parity"
+  ],
+  "traces": [
+    {
+      "label": "正常传输",
+      "at": 16,
+      "seq": [
+        "0001100011110000110011100110001100111001",
+        "0010101100010001010100101010010101001010",
+        "0000000111100111000110011000110011000110",
+        "0000011000101011011010101011010101011010",
+        "0000001011000000000000000000000000000000",
+        "0001110100111101111111111111111111101111",
+        "0010110100111010001110000001000000010000",
+        "0000001011000000000000000000000000000000",
+        "0011110000111001111110111111011111101111",
+        "0000010100111110110111111110111111110111",
+        "0000011000101111011100100100110010011110",
+        "0000011111110100011001110011100011000111",
+        "0000011111110011100001110000011100000111",
+        "0000000111100111111100110111001001100010",
+        "0000010100111110110111111110111111110111",
+        "0000011000001011100000011111111000100111"
+      ]
+    },
+    {
+      "label": "过早报满",
+      "at": 16,
+      "seq": [
+        "0001110000011110011000110011100110001100",
+        "0010110011101110101011010101101010110101",
+        "0000000111100111000110011000110011000110",
+        "0000011000101011011010101011010101011010",
+        "0000000000000000000000000000000000000000",
+        "0001111111111000001110000001000000000000",
+        "0010101011000101110001111110111111101111",
+        "0000101011000000000000000000000000000000",
+        "0011010000111001111110111111011111101111",
+        "0000010100111100110111111110111111100111",
+        "0000011000111100111001001011100100111101",
+        "0000011111101000100011100111000110011110",
+        "0000011111100111000011100000111000011110",
+        "0000000111101111111001101100010011000100",
+        "0000010100111110110111111110111111110111",
+        "0000011000010111000000111111110001011110"
+      ]
+    },
+    {
+      "label": "写指针跳步",
+      "at": 16,
+      "seq": [
+        "0001100011100001100111001100011001110011",
+        "0010101100001110101011010101101010110101",
+        "0000000111100111000110011000110011000110",
+        "0000011000101011011010101011010101011010",
+        "0000001011000000000000000000000000000000",
+        "0001110100111101111111111111111111101111",
+        "0010110100111010001110000001000000010000",
+        "0000001011000000000000000000000000000000",
+        "0011110000111001111110111111011111101111",
+        "0000010100111110110111111110111111110111",
+        "0000011000101111000110010011011001000111",
+        "0000011111110100100100111000110001100011",
+        "0000011111110011111000111000001110000011",
+        "0000000111100111011110011011100100111001",
+        "0000010100111110110111111110111111110111",
+        "0000011000001011111000001111111100011011"
+      ]
+    },
+    {
+      "label": "写入位翻转",
+      "at": 16,
+      "seq": [
+        "0001100011110000110011100110001100111001",
+        "0010101100010001010100101010010101001010",
+        "0000000111100111000110011000110011000110",
+        "0000011000101011011010101011010101011010",
+        "0000001011000000000000000000000000000000",
+        "0001110100111101111111111111111111101111",
+        "0010110100111010001110000001000000010000",
+        "0000001011000000000000000000000000000000",
+        "0011110000111001111110111111011111101111",
+        "0000010100111110110111111110111111110111",
+        "0000011000101111011100100100110010011110",
+        "0000011111110000011001110011100011000111",
+        "0000011111110011100001110000011100000111",
+        "0000000111100111111100110111001001100010",
+        "0000010100111110110111111110111111110111",
+        "0000011000001100011111100000000111011000"
+      ]
+    },
+    {
+      "label": "读指针停顿",
+      "at": 16,
+      "seq": [
+        "0001100011110000110011100110001100111001",
+        "0010101100010001010100101010010101001010",
+        "0000000111100011100011001100011001100011",
+        "0000011000100100100101010100101010100101",
+        "0000001011000000000000000000000000000000",
+        "0001110100111101111111111111111111101111",
+        "0010110100111010001110000001000000010000",
+        "0000001011000000000000000000000000000000",
+        "0011110000111001111110111111011111101111",
+        "0000010100111110110111111110111111110111",
+        "0000011000101111100110010011011001000111",
+        "0000011111110011000100111000110001100011",
+        "0000011111110000111000111000001110000011",
+        "0000000111100011111110011011100100111001",
+        "0000010100111110110111111110111111110111",
+        "0000011000001011000111110000000011100100"
+      ]
+    },
+    {
+      "label": "输出位翻转",
+      "at": 16,
+      "seq": [
+        "0001100011110000110011100110001100111001",
+        "0010101100010001010100101010010101001010",
+        "0000000111100111000110011000110011000110",
+        "0000011000101011011010101011010101011010",
+        "0000001011000000000000000000000000000000",
+        "0001110100111101111111111111111111101111",
+        "0010110100111010001110000001000000010000",
+        "0000001011000000000000000000000000000000",
+        "0011110000111001111110111111011111101111",
+        "0000010100111110110111111110111111110111",
+        "0000011000101111011100100100110010011110",
+        "0000011111110100011001110011100011000111",
+        "0000011111110011100001110000011100000111",
+        "0000000111100100111100110111001001100010",
+        "0000010100111110110111111110111111110111",
+        "0000011000001011100000011111111000100111"
+      ]
+    },
+    {
+      "label": "计数少一",
+      "at": 16,
+      "seq": [
+        "0001100011110000110011100110001100111001",
+        "0010101100010001010100101010010101001010",
+        "0000000111100111000110011000110011000110",
+        "0000011000101011011010101011010101011010",
+        "0000001011000000000000000000000000000000",
+        "0001110100111000001110000001000000000000",
+        "0010110100110101110001111110111111101111",
+        "0000001011000000000000000000000000000000",
+        "0011110000111001111110111111011111101111",
+        "0000010100111100110111111110111111100111",
+        "0000011000101111011100100100110010011110",
+        "0000011111110100011001110011100011000111",
+        "0000011111110011100001110000011100000111",
+        "0000000111100111111100110111001001100010",
+        "0000010100111110110111111110111111110111",
+        "0000011000001011100000011111111000100111"
+      ]
+    },
+    {
+      "label": "应答脉冲缺失",
+      "at": 16,
+      "seq": [
+        "0001100011110000110011100110001100111001",
+        "0010101100010001010100101010010101001010",
+        "0000000111100111000110011000110011000110",
+        "0000011000101011011010101011010101011010",
+        "0000001011000000000000000000000000000000",
+        "0001110100111101111111111111111111101111",
+        "0010110100111010001110000001000000010000",
+        "0000001011000000000000000000000000000000",
+        "0011110000111001111110111111011111101111",
+        "0000010100111110110111111110111111110111",
+        "0000011000101111011100100100110010011110",
+        "0000011111110100011001110011100011000111",
+        "0000011111110011100001110000011100000111",
+        "0000000111100111111100110111001001100010",
+        "0000010100111010110111111110111111110111",
+        "0000011000001011100000011111111000100111"
+      ]
+    }
+  ]
+}
+    </script>
+    <script>
+      "use strict";
+const Tap = (() => {
+  function header(vcd) {
+    const end = /\$enddefinitions\s+\$end\b/.exec(vcd);
+    if (!end) throw Error("找不到 VCD 声明结束标记");
+    const entries = [],
+      scopes = [];
+    for (let [, op, args] of vcd.slice(0, end.index).matchAll(/\$(\w+)\s+([\s\S]*?)\$end(?=\s|$)/g)) {
+      const [type, size, id, ref, range] = args.trim().split(/\s+/);
+      if (op === "scope") scopes.push(size);
+      if (op === "upscope") scopes.pop();
+      if (op !== "var" || !["reg", "wire", "tri", "logic", "bit", "integer"].includes(type)) continue;
+      const n = Number(size);
+      if (!id || !ref || !Number.isInteger(n) || n < 1 || n > 256) continue;
+      const span = /^\[(-?\d+):(-?\d+)\]$/.exec(range || "");
+      if (span && Math.abs(+span[1] - Number(span[2])) + 1 !== n) throw Error("不支持的位宽声明");
+      const first = span ? Number(span[1]) : n - 1,
+        step = span && Number(span[2]) > first ? 1 : -1;
+      const prefix = [...scopes, ref].join(".");
+      for (let bit = 0; bit < n; bit++) {
+        const name = prefix + (n === 1 ? range || "" : "[" + (first + step * bit) + "]");
+        entries.push({ name, n, id, bit });
+      }
+      if (entries.length > 4096) throw Error("请将 VCD 精简至 4096 位以内");
+    }
+    if (new Set(entries.map((v) => v.name)).size !== entries.length) throw Error("存在重名信号");
+    return { entries, offset: end.index + end[0].length };
+  }
+  function sample(vcd, clock, trigger, signals, label) {
+    const { entries, offset } = header(vcd);
+    const picks = [clock, trigger, ...signals].map((k) => {
+      const v = entries.find((e) => e.name === k);
+      if (!v) throw Error(label + " 缺少 " + k);
+      return v;
+    });
+    const ids = new Map(picks.map((e) => [e.id, e.n]));
+    let values = new Map(),
+      prev = "x",
+      lastTrig = "x",
+      at = -1,
+      seq = signals.map(() => ""),
+      count = 0,
+      lastTime = -1;
+    function flush() {
+      const [clk, tr, ...data] = picks.map((e) => values.get(e.id)?.[e.bit] ?? "x");
+      // Read final values at a timestamp, including nonblocking assignments.
+      if (prev === "0" && clk === "1") {
+        if (tr === "1" && lastTrig !== "1" && at === -1) at = count;
+        lastTrig = tr;
+        for (let i = 0; i < seq.length; i++) seq[i] += data[i];
+        if (++count > 4096) throw Error("每条轨迹最多 4096 个上升沿");
+      }
+      prev = clk;
+    }
+    const iter = vcd.slice(offset).matchAll(/\S+/g);
+    const token = () => iter.next().value?.[0];
+    let t;
+    while ((t = token()) !== undefined) {
+      if (t === "$comment") {
+        while ((t = token()) !== undefined && t !== "$end") {}
+      } else if (t[0] === "#") {
+        const time = Number(t.slice(1));
+        if (!Number.isSafeInteger(time) || time < lastTime || time < 0) throw Error("VCD 时间戳无效");
+        if (time !== lastTime) flush();
+        lastTime = time;
+      } else if (t[0] === "$") {
+        if (!["$end", "$dumpall", "$dumpvars", "$dumpon", "$dumpoff"].includes(t))
+          throw Error("VCD 指令不支持");
+      } else if (/^[rRsS]/.test(t)) token();
+      else {
+        const vector = /^[bB]/.test(t);
+        const id = vector ? token() : t.slice(1);
+        if (!ids.has(id)) continue;
+        const digits = (vector ? t.slice(1) : t[0]).toLowerCase().replace(/z/g, "x");
+        if (!/^[01x]+$/.test(digits) || digits.length > ids.get(id)) throw Error("VCD 采样值无效");
+        values.set(id, digits.padStart(ids.get(id), digits[0] === "x" ? "x" : "0"));
+      }
+    }
+    flush();
+    if (at < 0) throw Error(label + " 中没有在时钟上升沿采到触发高电平");
+    return { label, at, seq };
+  }
+  function validate(data) {
+    const { signals, traces } = data || {};
+    const text = (x) => typeof x === "string" && x.length <= 120 && x.trim() && !/[\x00-\x1f]/.test(x);
+    if (
+      !Array.isArray(signals) ||
+      !signals.length ||
+      signals.length > 16 ||
+      new Set(signals).size !== signals.length ||
+      !signals.every(text)
+    )
+      throw Error("请选 1 至 16 个不同信号位");
+    if (!Array.isArray(traces) || traces.length < 2 || traces.length > 12)
+      throw Error("需要 2 至 12 条轨迹");
+    const seen = new Set();
+    for (const t of traces) {
+      if (!t || !text(t.label) || seen.has(t.label)) throw Error("每个场景都需要唯一名称");
+      seen.add(t.label);
+      if (
+        !Array.isArray(t.seq) ||
+        t.seq.length !== signals.length ||
+        !t.seq.every(
+          (y) =>
+            typeof y === "string" &&
+            y.length === t.seq[0].length &&
+            y.length <= 4096 &&
+            /^[01xXzZ]+$/.test(y),
+        )
+      )
+        throw Error("轨迹数据格式不正确");
+      if (!Number.isInteger(t.at) || t.at < 0 || t.at >= t.seq[0].length)
+        throw Error("触发点应位于采样范围内");
+    }
+    return {
+      signals: signals.slice(),
+      traces: traces.map(({ label, at, seq }) => ({
+        label,
+        at,
+        seq: seq.map((y) => y.replace(/[XzZ]/g, "x")),
+      })),
+    };
+  }
+  function pop(mask) {
+    let n = 0;
+    for (; mask; mask &= mask - 1) n++;
+    return n;
+  }
+  function mismatch(a, b) {
+    return (a === "1" && b === "0") || (a === "0" && b === "1");
+  }
+  function windowFor(cfg, width) {
+    const depth = Math.min(256, Math.floor(cfg.bits / width)),
+      start = -Math.floor(((depth - 1) * cfg.pre) / 100);
+    return { depth, start, end: start + depth - 1 };
+  }
+  function masksFor(data, cfg, width) {
+    const { start, end } = windowFor(cfg, width);
+    const { signals, traces } = data,
+      J = cfg.jitter,
+      pairs = [];
+    for (let i = 0; i < traces.length; i++)
+      for (let j = i + 1; j < traces.length; j++) {
+        const a = traces[i],
+          b = traces[j],
+          choices = [];
+        for (let da = -J; da <= J; da++)
+          for (let db = -J; db <= J; db++) {
+            let mask = 0;
+            for (let k = 0; k < signals.length; k++) {
+              for (let u = start; u <= end; u++) {
+                if (mismatch(a.seq[k][a.at + da + u], b.seq[k][b.at + db + u])) {
+                  mask |= 1 << k;
+                  break;
+                }
+              }
+            }
+            choices.push({ mask, da, db });
+          }
+        pairs.push({ i, j, choices });
+      }
+    return pairs;
+  }
+  function score(pairs, mask) {
+    let guaranteed = 0,
+      total = 0;
+    for (const { choices } of pairs) {
+      let good = 0;
+      for (const choice of choices) if (choice.mask & mask) good++;
+      if (good === choices.length) guaranteed++;
+      total += good;
+    }
+    return { guaranteed, total };
+  }
+  function better(a, b) {
+    if (!b) return true;
+    if (a.guaranteed !== b.guaranteed) return a.guaranteed > b.guaranteed;
+    if (a.total !== b.total) return a.total > b.total;
+    if (a.width !== b.width) return a.width < b.width;
+    return a.mask < b.mask;
+  }
+  function solve(raw, options = {}) {
+    const data = validate(raw),
+      n = data.signals.length,
+      limit = 1 << n;
+    const cfg = { bits: 32, pre: 75, jitter: 1, pin: 0, ban: 0, ...options };
+    for (const [key, min, max] of [
+      ["bits", 1, 4096],
+      ["pre", 0, 100],
+      ["jitter", 0, 2],
+      ["pin", 0, limit - 1],
+      ["ban", 0, limit - 1],
+    ]) {
+      if (!Number.isInteger(cfg[key]) || cfg[key] < min || cfg[key] > max) throw Error("设置超出范围");
+    }
+    if (cfg.pin & cfg.ban || cfg.ban === limit - 1 || pop(cfg.pin) > cfg.bits)
+      throw Error("没有满足当前限制的选线方案");
+    const byWidth = Array.from({ length: n + 1 }, () => []);
+    for (let mask = 1; mask < limit; mask++) {
+      if ((mask & cfg.pin) !== cfg.pin || mask & cfg.ban) continue;
+      const w = pop(mask);
+      if (w <= cfg.bits) byWidth[w].push(mask);
+    }
+    let best = null,
+      count = 0,
+      frontier = [];
+    const activity = data.signals
+      .map((_, k) => {
+        let total = 0;
+        for (const t of data.traces)
+          for (let i = 1; i < t.seq[k].length; i++) if (mismatch(t.seq[k][i], t.seq[k][i - 1])) total++;
+        return { total, k };
+      })
+      .filter(({ k }) => !(cfg.ban & (1 << k)))
+      .sort((a, b) => b.total - a.total || a.k - b.k);
+    for (let w = 1; w <= n; w++)
+      if (byWidth[w].length) {
+        const pairs = masksFor(data, cfg, w);
+        const choiceMasks = Uint16Array.from(pairs.flatMap((v) => v.choices.map((c) => c.mask)));
+        const size = pairs[0].choices.length;
+        let win = null;
+        for (const mask of byWidth[w]) {
+          let total = 0,
+            guaranteed = 0;
+          for (let i = 0; i < choiceMasks.length; i += size) {
+            let good = 0;
+            for (let j = i; j < i + size; j++) if (mask & choiceMasks[j]) good++;
+            total += good;
+            if (good === size) guaranteed++;
+          }
+          count++;
+          const item = { mask, width: w, guaranteed, total };
+          if (better(item, win)) win = item;
+        }
+        let greedy = cfg.pin;
+        for (const { k } of activity) if (pop(greedy) < w) greedy |= 1 << k;
+        Object.assign(win, windowFor(cfg, w), { baseline: { mask: greedy, ...score(pairs, greedy) } });
+        if (better(win, best)) best = win;
+        frontier.push(win);
+      }
+    const pairs = (data.traces.length * (data.traces.length - 1)) / 2;
+    return { best, cfg, count, frontier, pairs, variants: (2 * cfg.jitter + 1) ** 2 };
+  }
+  function inspect(data, cfg, mask) {
+    const width = pop(mask);
+    if (!width) throw Error("空方案");
+    const pairs = masksFor(data, cfg, width);
+    const details = pairs.map(({ i, j, choices }) => {
+      let weakest = null;
+      for (const c of choices) {
+        const n = pop(c.mask & mask);
+        if (
+          !weakest ||
+          n < weakest.n ||
+          (n === weakest.n && Math.abs(c.da) + Math.abs(c.db) < Math.abs(weakest.da) + Math.abs(weakest.db))
+        )
+          weakest = { ...c, n };
+      }
+      return { i, j, weakest, matches: choices.filter((c) => !(c.mask & mask)).length };
+    });
+    return { ...score(pairs, mask), mask, width, ...windowFor(cfg, width), details };
+  }
+  return { header, sample, validate, solve, inspect, mismatch, windowFor, pop, masksFor };
+})();
+if (typeof module !== "undefined") module.exports = Tap;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  t = Tap;
+const controlIds = ["bits", "jitter", "pre"];
+const fixture = JSON.parse($("fixture").textContent);
+const esc = (x) =>
+  String(x)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const sign = (x) => (x > 0 ? "+" + x : String(x));
+const indexed = (n) => String(n + 1).padStart(2, "0");
+let data,
+  solver,
+  plan,
+  pin = 0,
+  ban = 0,
+  activity = false,
+  selected = 0,
+  a = 0,
+  b = 3,
+  isDemo = true;
+function recalc(newPin = pin, newBan = ban) {
+  const cfg = {
+    bits: +$("bits").value,
+    jitter: +$("jitter").value,
+    pre: parseInt($("pre").value),
+    pin: newPin,
+    ban: newBan,
+  };
+  const next = t.solve(data, cfg);
+  solver = next;
+  pin = newPin;
+  ban = newBan;
+  selected = solver.best.width;
+  $("message").textContent = "";
+  render();
+}
+function applyData(raw, demo, report) {
+  const checked = t.validate(raw);
+  const settings = report?.settings;
+  if (settings) {
+    if (![0, 25, 50, 75, 100].includes(settings.pre)) throw Error("无效的触发前占比");
+    t.solve(checked, {
+      bits: settings.bits,
+      jitter: settings.jitter,
+      pre: settings.pre,
+      pin: settings.pin,
+      ban: settings.ban,
+    });
+  }
+  const opts = checked.traces
+    .map((trace, i) => `<option value="${i}">${indexed(i)}　${esc(trace.label)}</option>`)
+    .join("");
+  data = checked;
+  isDemo = demo;
+  a = 0;
+  b = demo ? 3 : 1;
+  activity = false;
+  $("left").innerHTML = $("right").innerHTML = opts;
+  $("bits").value = settings?.bits ?? 32;
+  $("pre").value = (settings?.pre ?? 75) + "%";
+  $("jitter").value = settings?.jitter ?? 1;
+  recalc(settings?.pin ?? 0, settings?.ban ?? 0);
+  if (settings && solver.frontier.some((v) => v.width === report?.capture?.width)) {
+    selected = report.capture.width;
+    activity = report.method === "toggle";
+    render();
+  }
+}
+for (let id of controlIds)
+  $(id).onchange = () => {
+    try {
+      recalc();
+    } catch (e) {
+      $(id).value = solver.cfg[id] + (id === "pre" ? "%" : "");
+      $("message").textContent = e.message + "，已保留之前的设置。";
+    }
+  };
+const keys = (mask) => data.signals.map((_, k) => k).filter((k) => mask & (1 << k));
+const selectedPair = () => plan.details.find((v) => v.i === Math.min(a, b) && v.j === Math.max(a, b));
+function scope() {
+  $("scope").replaceChildren();
+  $("left").value = a;
+  $("right").value = b;
+  const pair = selectedPair(),
+    w = pair.weakest,
+    da = a === pair.i ? w.da : w.db,
+    db = b === pair.j ? w.db : w.da;
+  const n = plan.depth,
+    H = 36 + 82 * plan.width,
+    W = Math.max(
+      205,
+      n * 26,
+      Math.floor(parseFloat(getComputedStyle($("scope")).gridTemplateColumns.split(" ")[1])) || 232,
+    ),
+    sx = W / n;
+  const pos = (i) => Math.round(i * sx * 10) / 10;
+  const rect = (x, y, width, height, color) =>
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${color}"/>`;
+  const text = (x, y, val, color) =>
+    `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" fill="${color}">${val}</text>`;
+  let mark = 0;
+  let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="width:${W}px;font-family:Consolas,monospace" role="img" aria-label="两条轨迹的采样波形">`;
+  let labels = '<div class="t">周期 / CLK</div>';
+  for (let i = 0; i < n; i++) {
+    const tick = i + plan.start;
+    if (!tick) svg += rect(pos(i), 0, sx, H, "#193039");
+    svg +=
+      rect(pos(i), 0, 1, H, "#202939") +
+      text(pos(i + 0.5), 23, tick ? sign(tick) : "T", tick ? "#91a1b6" : "#8bf4ca");
+  }
+  let row = 0;
+  for (const k of keys(plan.mask)) {
+    const top = 36 + row * 82,
+      name = data.signals[k];
+    labels += `<div title="${esc(name)}"><b class="${w.mask & (1 << k) ? "lit" : ""}"></b>${esc(name.split(".").at(-1))}</div>`;
+    const read = (id, d, i) => data.traces[id].seq[k][data.traces[id].at + d + plan.start + i] ?? "x";
+    svg += rect(0, top, W, 1, "#263044");
+    for (let i = 0; i < n; i++)
+      if (t.mismatch(read(a, da, i), read(b, db, i))) {
+        mark++;
+        svg +=
+          rect(pos(i) + 1, top + 4, sx - 2, 74, "#ffc5791e") +
+          rect(pos(i) + 1, top + 4, sx - 2, 2, "#f3bb6f");
+      }
+    for (const [id, d, dy, color] of [
+      [a, da, 14, "#8bf4ca"],
+      [b, db, 48, "#b5a2ff"],
+    ]) {
+      let line = "",
+        gap = true;
+      for (let i = 0; i < n; i++) {
+        const value = read(id, d, i);
+        if (value === "x") {
+          svg += text(pos(i + 0.5), top + dy + 13, "×", "#76869e");
+          gap = true;
+          continue;
+        }
+        line += (gap ? "M" + pos(i) + " " : "V") + (top + dy + (value === "1" ? 0 : 18)) + "H" + pos(i + 1);
+        gap = false;
+      }
+      svg += `<path stroke="${color}" d="${line}" stroke-width="2.2" stroke-linejoin="round" fill="none"/>`;
+    }
+    row++;
+  }
+  for (let i = 0; i < n; i++) {
+    let tip = "T" + sign(plan.start + i) + "　A / B";
+    for (let k of keys(plan.mask)) {
+      const get = (l, d) => data.traces[l].seq[k][data.traces[l].at + d + plan.start + i] || "x";
+      tip += "\n" + data.signals[k] + "　" + get(a, da) + " / " + get(b, db);
+    }
+    svg += `<rect x="${pos(i)}" y="0" width="${sx}" height="${H}" fill="transparent"><title>${esc(tip)}</title></rect>`;
+  }
+  $("scope").innerHTML = `<div class="scopeLabels">${labels}</div><div class="trace">${svg}</svg></div>`;
+  const plot = $("scope").querySelector(".trace");
+  plot.scrollLeft = Math.max(0, pos(0.5 - plan.start) - plot.clientWidth * 0.6);
+  $("result").className = pair.matches ? "warn" : "";
+  $("result").textContent = pair.matches
+    ? `${pair.matches} / ${solver.variants} 种偏差无法区分`
+    : `✓ ${solver.variants} / ${solver.variants} 种偏差均可分`;
+  $("inspect").innerHTML =
+    `<span>最少区分位的偏差　A ${sign(da)} 拍　·　B ${sign(db)} 拍</span><b>${w.n} 个信号位　/　${mark} 处相反读数</b>`;
+}
+function matrix() {
+  let cells = "<span></span>";
+  const traces = data.traces;
+  for (let i = 0; i < traces.length; i++) cells += `<span title="${esc(traces[i].label)}">${i + 1}</span>`;
+  for (let i = 0; i < traces.length; i++) {
+    cells += `<span title="${esc(traces[i].label)}">${i + 1}</span>`;
+    for (let j = 0; j < traces.length; j++) {
+      if (i === j) {
+        cells += '<span class="self"></span>';
+        continue;
+      }
+      let pair = plan.details.find((v) => v.i === Math.min(i, j) && v.j === Math.max(i, j));
+      const tip = esc(traces[i].label + " × " + traces[j].label + (pair.matches ? " 有重叠" : " 可分"));
+      cells += `<button data-i="${i}" data-j="${j}" class="${pair.matches ? "miss" : ""} ${a === i && b === j ? "active" : ""}" aria-label="${tip}" title="${tip}"></button>`;
+    }
+  }
+  $("grid").style.gridTemplateColumns = "repeat(" + (traces.length + 1) + ",1fr)";
+  $("grid").innerHTML = cells;
+  $("pairs").textContent = solver.pairs - plan.guaranteed + " 对有重叠";
+}
+function render() {
+  const win = solver.frontier.find((v) => v.width === selected);
+  const mask = activity ? win.baseline.mask : win.mask;
+  plan = t.inspect(data, solver.cfg, mask);
+  $("auto").classList.toggle("active", !activity);
+  $("base").classList.toggle("active", activity);
+  $("source").textContent =
+    (isDemo ? "FIFO  /  RTL 仿真示例" : "已导入  /  本地轨迹") + "　·　" + data.traces.length + " 个场景";
+  $("sure").textContent = plan.guaranteed;
+  $("den").textContent = "/ " + solver.pairs + " 对场景";
+  $("line").innerHTML = `<i style="width:${(100 * plan.guaranteed) / solver.pairs}%"></i>`;
+  $("type").textContent = activity ? "高翻转率" : selected === solver.best.width ? "全局最优" : "固定位宽";
+  $("numbers").innerHTML = [
+    ["探针位宽", plan.width + " bit"],
+    ["采样深度", plan.depth + " clk"],
+    ["已用空间", plan.width * plan.depth + " bit"],
+  ]
+    .map(([label, value]) => `<div><span>${label}</span><b>${value}</b></div>`)
+    .join("");
+  $("pins").innerHTML = keys(mask)
+    .map(
+      (k, i) =>
+        `<div class="pin"><b>${indexed(i)}</b><span title="${esc(data.signals[k])}">${esc(data.signals[k])}</span><small>${pin & (1 << k) ? "固定" : "自动"}</small></div>`,
+    )
+    .join("");
+  $("bars").innerHTML = solver.frontier
+    .map((v) => {
+      const num = (activity ? v.baseline : v).guaranteed;
+      return `<button data-width="${v.width}" class="${v.width === selected ? "active" : ""} ${v.width === solver.best.width && !activity ? "opt" : ""}" title="${v.width} 位 × ${v.depth} 拍，稳定区分 ${num} 对"><b>${num}</b><i style="height:${Math.max(2, (86 * num) / solver.pairs)}px"></i><span>${v.width}</span></button>`;
+    })
+    .join("");
+  $("trade").textContent =
+    `已枚举 ${solver.count.toLocaleString("en-US")} 种选线。${selected} 位时，优化方案能区分 ${win.guaranteed} 对，高翻转率方案能区分 ${win.baseline.guaranteed} 对。点击柱子切换位宽。`;
+  scope();
+  matrix();
+}
+$("bars").onclick = (e) => {
+  const btn = e.target.closest("[data-width]");
+  if (btn) {
+    selected = +btn.dataset.width;
+    render();
+  }
+};
+$("grid").onclick = (e) => {
+  const el = e.target.closest("[data-i]");
+  if (el) {
+    a = +el.dataset.i;
+    b = +el.dataset.j;
+    scope();
+    matrix();
+  }
+};
+$("left").onchange = () => {
+  const v = +$("left").value;
+  if (v === b) b = a;
+  a = v;
+  scope();
+  matrix();
+};
+$("right").onchange = () => {
+  const v = +$("right").value;
+  if (v === a) a = b;
+  b = v;
+  scope();
+  matrix();
+};
+$("auto").onclick = () => {
+  activity = false;
+  render();
+};
+$("base").onclick = () => {
+  activity = true;
+  render();
+};
+$("optimal").onclick = () => {
+  selected = solver.best.width;
+  activity = false;
+  render();
+};
+$("how").onclick = () => $("guide").showModal();
+for (const close of document.querySelectorAll(".close"))
+  close.onclick = () => close.closest("dialog").close();
+$("taps").onclick = () => {
+  $("pinErr").textContent = "";
+  $("pinList").innerHTML = data.signals
+    .map(
+      (name, k) =>
+        `<label class="pinline">${esc(name)}<select><option>自动</option><option ${pin & (1 << k) ? "selected" : ""}>必选</option><option ${ban & (1 << k) ? "selected" : ""}>排除</option></select></label>`,
+    )
+    .join("");
+  $("pinDialog").showModal();
+};
+$("clear").onclick = () =>
+  document.querySelectorAll("#pinList select").forEach((s) => (s.selectedIndex = 0));
+$("apply").onclick = () => {
+  let yes = 0,
+    no = 0;
+  document.querySelectorAll("#pinList select").forEach((s, k) => {
+    if (s.selectedIndex === 1) yes |= 1 << k;
+    else if (s.selectedIndex === 2) no |= 1 << k;
+  });
+  try {
+    recalc(yes, no);
+    $("pinDialog").close();
+  } catch (e) {
+    $("pinErr").textContent = e.message;
+  }
+};
+
+let imported = [],
+  generation = 0;
+$("load").onclick = () => {
+  generation++;
+  imported = [];
+  $("files").value = "";
+  $("loadErr").textContent = "";
+  $("config").hidden = true;
+  $("import").disabled = true;
+  $("importer").showModal();
+};
+$("demo").onclick = () => {
+  applyData(fixture, true);
+  $("importer").close();
+};
+$("files").onchange = async (e) => {
+  const files = [...e.target.files],
+    gen = ++generation;
+  $("import").disabled = true;
+  $("config").hidden = true;
+  $("loadErr").textContent = "";
+  try {
+    if (!files.length) return;
+    if (files.length > 12 || files.some((f) => f.size > 4194304))
+      throw Error("最多 12 份输入，每份最大 4 MiB");
+    const documents = await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() })));
+    if (gen !== generation) return;
+    imported = documents;
+    if (files.length === 1) {
+      if (!/\.json$/i.test(files[0].name)) throw Error("请选择多个 VCD，或单个 JSON");
+      const parsed = JSON.parse(imported[0].text);
+      t.validate(parsed.input || parsed);
+    } else {
+      const lists = imported.map(({ text }) => new Set(t.header(text).entries.map((x) => x.name)));
+      const names = [...lists[0]].filter((n) => lists.every((set) => set.has(n)));
+      if (names.length < 3) throw Error("共同信号不足 3 位");
+      const html = names.map((key) => `<option>${esc(key)}</option>`).join("");
+      $("clk").innerHTML = $("trigger").innerHTML = $("signals").innerHTML = html;
+      $("clk").value = names.find((n) => /(^|\.)(clk|clock)$/i.test(n)) || names[0];
+      $("trigger").value =
+        names.find((n) => /(^|\.)(trig|trigger)$/i.test(n)) || names.find((n) => n !== $("clk").value);
+      let n = 0;
+      for (const o of $("signals").options)
+        o.selected = o.value !== $("clk").value && o.value !== $("trigger").value && n++ < 16;
+      $("config").hidden = false;
+    }
+    $("import").disabled = false;
+  } catch (err) {
+    if (gen === generation) $("loadErr").textContent = err.message;
+  }
+};
+$("import").onclick = () => {
+  try {
+    if (imported.length === 1) {
+      const raw = JSON.parse(imported[0].text);
+      applyData(raw.input || raw, false, raw);
+    } else {
+      const clk = $("clk").value,
+        trig = $("trigger").value;
+      const signals = [...$("signals").selectedOptions].map((o) => o.value);
+      if (signals.length < 1 || signals.length > 16) throw Error("请选择 1 至 16 个候选位");
+      if (clk === trig || signals.includes(clk) || signals.includes(trig))
+        throw Error("时钟、触发和候选信号应相互独立");
+      const traces = imported.map((f) =>
+        t.sample(f.text, clk, trig, signals, f.name.replace(/\.vcd$/i, "")),
+      );
+      applyData({ signals, traces }, false);
+    }
+    $("importer").close();
+  } catch (e) {
+    $("loadErr").textContent = e.message;
+  }
+};
+$("save").onclick = () => {
+  const result = {
+    version: 1,
+    input: data,
+    settings: solver.cfg,
+    method: activity ? "toggle" : "optimal-at-width",
+    signals: keys(plan.mask).map((i) => data.signals[i]),
+    capture: plan,
+    frontier: solver.frontier,
+  };
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(result, null, 2)], { type: "application/json" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "TapLoom-plan.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+let frame = 0;
+window.addEventListener("resize", () => {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(scope);
+});
+applyData(fixture, true);
+
+    </script>
+  </body>
+</html>

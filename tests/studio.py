@@ -31,9 +31,11 @@ with sync_playwright() as pw:
         for lang in range(2):
             page.locator("#lang").click()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    for name,ready in [("UmbraTile","#stl:enabled"),("SortStitch","#table table"),
+    for name,ready in [("TapLoom","#sure"),("HemAgain","#headline"),
+                       ("HoldoutCut","#list .choice.selected"),("BarHinge","#pages .card.on"),("UmbraTile","#stl:enabled"),("SortStitch","#table table"),
                        ("RoomSlate","#waves:has(path)"),("AislePact","#trips .trip.active"),("FoldGap","#export:enabled"),("DriftSplice","#export:enabled"),
                        ("CourtPatch","#choices .on"),("OhmPair","#chart svg")]:
+        page.locator("#browse").select_option(name)
         page.locator(".picks a[href='#"+name+"']").click()
         page.locator('#download[download="'+name+'.html"]').wait_for()
         page.locator("#shot").evaluate("(el) => el.decode()")
@@ -46,6 +48,8 @@ with sync_playwright() as pw:
         print(page.title(),flush=True)
         page.go_back()
         assert page.url.endswith("#"+name)
+    page.locator("#editions a").last.click()
+    page.locator("#download[download='FoldGap.html']").wait_for()
     assert not errors,errors
     browser.close()
 if args.url.startswith("http://127.0.0.1"):

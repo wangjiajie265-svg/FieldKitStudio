@@ -1,6 +1,75 @@
 "use strict";
 const works = [
   [
+    "TapLoom",
+    "#17585a",
+    "#c0f0e6",
+    [
+      "逻辑探针规划",
+      "FPGA",
+      "接入不同场景的 VCD 波形，比较探针宽度和采样深度，找到能分辨故障的信号组合。",
+      "切换到高翻转率方案，观察正常传输和写入位翻转何时无法区分。换回优化选线，定位相反读数。",
+    ],
+    [
+      "Probe planner",
+      "FPGA",
+      "Pick FPGA trace probes with independent trigger shifts. Compare channel width and capture depth on simulated VCDs.",
+      "Switch to toggle-based selection to find an ambiguous pair. Return to optimized probes and inspect the differing bit.",
+    ],
+  ],
+  [
+    "HemAgain",
+    "#175c4f",
+    "#efe2c8",
+    [
+      "双面绣续针",
+      "TEXTILES",
+      "记录正反面已经走过的针迹，找出最少要拆的针数，打印接续用的针谱。",
+      "看燕尾蝶触角被隔开的两段线。退回 6 针，按绿色孔位继续，检查镜像背面。",
+    ],
+    [
+      "Stitch repair",
+      "TEXTILES",
+      "Find the shortest suffix to unpick from a reversible embroidery pattern. Keep the rest and print continuation steps.",
+      "Unpick six stitches in the butterfly and inspect the next viable hole. Flip to the mirrored back.",
+    ],
+  ],
+  [
+    "HoldoutCut",
+    "#5f40d5",
+    "#e6dfff",
+    [
+      "图像划分审查",
+      "DATASETS",
+      "比对训练集和验证集的近重复图片，锁定重要样本，导出可独立核验的隔离清单。",
+      "切换保训练集和保验证集，观察哪些样本必须隔离，哪些允许交换。锁定重要图片后再查看代价。",
+    ],
+    [
+      "Dataset review",
+      "DATASETS",
+      "Review possible image overlap between training and validation. Export a minimum-cost quarantine with an independent verifier.",
+      "Switch priorities and see which images are interchangeable at the same cost. Lock a keeper and compare.",
+    ],
+  ],
+  [
+    "BarHinge",
+    "#ae431a",
+    "#ffe3d1",
+    [
+      "钢琴翻页规划",
+      "PIANO",
+      "按练习速度估算左右手空档，试听翻页附近的音符，将分页提示写入 MusicXML 副本。",
+      "对比两种五页安排。试听第 9 小节前的片段，看看左手的空档能否留出 1.25 秒。",
+    ],
+    [
+      "Piano turns",
+      "PIANO",
+      "Rehearse printed piano page turns. Explore hand-specific rests, audition timing and export MusicXML page hints.",
+      "Compare two five-page plans. Hear the left-hand rest before measure nine and try a 1.25 second turn.",
+    ],
+  ],
+
+  [
     "UmbraTile",
     "#9e4127",
     "#ffdfbf",
@@ -151,20 +220,39 @@ function render() {
   const [title, category, summary, detail] = works[selected][k];
   document.documentElement.lang = en ? "en" : "zh-CN";
   $("lang").textContent = label("English", "中文");
-  $("title").textContent = label("八件工具，打开即用。", "Eight tools. No install.");
+  $("title").textContent = label(
+    works.length + " 件工具，打开即用。",
+    works.length + " tools. No install.",
+  );
   $("line").textContent = label(
     "可以在线试用，也可以下载一个 HTML 文件离线使用。应用在你的浏览器里处理文件和输入。",
-    "Try them here or keep a single HTML file. All eight tools run locally and have Chinese interfaces.",
+    "Try them here or keep a single HTML file. All tools run locally and have Chinese interfaces.",
   );
   document.querySelectorAll("[data-n]").forEach((a, i) => {
+    a.hidden = Math.floor(selected / 4) !== Math.floor(i / 4);
+    a.querySelector("i").textContent = String((i % 4) + 1).padStart(2, "0");
     a.setAttribute("aria-current", String(i === selected));
     a.style.setProperty("--ink", works[i][1]);
     a.querySelector("b").textContent = works[i][k][0];
   });
+  const volume = works.length / 4 + 2;
+  $("volume").textContent =
+    "OPEN SOURCE COLLECTION　 /　 " + String(volume - Math.floor(selected / 4)).padStart(2, "0");
+  $("editions").replaceChildren();
+  for (let i = 0; i < works.length; i += 4) {
+    const a = document.createElement("a");
+    a.textContent = label("第 ", "Vol. ") + String(volume - i / 4).padStart(2, "0") + label(" 辑", "");
+    a.href = "#" + works[i][0];
+    a.setAttribute("aria-current", String(Math.floor(selected / 4) === i / 4));
+    $("editions").append(a);
+  }
+  $("browse").replaceChildren(new Option(label("全部项目", "All projects"), ""));
+  works.forEach((v) => $("browse").add(new Option(v[0] + " · " + v[k][0], v[0])));
+  $("browse").value = n;
   const section = document.querySelector("section");
   section.style.setProperty("--ink", ink);
   section.style.setProperty("--paper", paper);
-  $("category").textContent = "0" + (selected + 1) + "　/　" + category + "　·　v0.1.0";
+  $("category").textContent = "0" + ((selected % 4) + 1) + "　/　" + category + "　·　v0.1.0";
   $("name").textContent = title;
   $("summary").textContent = summary;
   $("detail").textContent = detail;
@@ -178,10 +266,14 @@ function render() {
   $("shot").src = "images/" + n + ".png";
   $("shot").alt = title + " · " + n;
   $("note").textContent = label(
-    "八个项目均使用 MIT 许可。关闭前请保存结果。",
+    "所有项目均使用 MIT 许可。关闭前请保存结果。",
     "MIT licensed. Save your results before leaving.",
   );
 }
+$("browse").onchange = (e) => {
+  if (e.target.value) location.hash = e.target.value;
+  else render();
+};
 window.addEventListener("hashchange", render);
 $("lang").onclick = () => {
   en = !en;

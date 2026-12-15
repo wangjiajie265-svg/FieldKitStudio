@@ -1,0 +1,1812 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>HemAgain · 双面绣续针</title>
+    <style>
+      :root {
+  --paper: #f8f5ee;
+  --card: #fffefa;
+  --ink: #2b3631;
+  --sub: #686d62;
+  --pine: #175c4f;
+  --line: #e2dfd3;
+  --rust: #b8432c;
+  --serif: Georgia, "Songti SC", "SimSun", "Noto Serif CJK SC", serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    14px/1.65 "Segoe UI",
+    "Microsoft Yahei",
+    system-ui,
+    sans-serif;
+}
+button,
+select,
+input {
+  color: inherit;
+  font: inherit;
+  padding: 8px 14px;
+  border: 1px solid #d9d8ca;
+  border-radius: 10px;
+  background: #fffefa;
+  min-width: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button {
+  font-weight: 550;
+  transition: background 0.2s;
+}
+button:hover {
+  background: #f2f0e6;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid #c8845c;
+  outline-offset: 3px;
+}
+button.dark {
+  background: var(--pine);
+  color: white;
+  border-color: var(--pine);
+}
+button.dark:hover {
+  background: #0c483f;
+}
+button.wide {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+}
+button.ghost {
+  font-size: 13px;
+  border: 0;
+  padding: 5px;
+  background: none;
+  color: var(--pine);
+}
+button.ghost:hover {
+  text-decoration: underline;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: #fffdf7;
+}
+nav,
+main {
+  width: min(1300px, 100%);
+  padding: 0 38px;
+  margin: auto;
+}
+nav,
+.brand,
+.actions,
+.intro,
+.line,
+.filters,
+.top,
+.seg,
+#colors,
+#legend,
+.foot,
+#moves,
+.row,
+small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav,
+.line,
+.intro,
+.top,
+.foot {
+  justify-content: space-between;
+}
+nav {
+  height: 79px;
+}
+.brand {
+  font: 700 28px var(--serif);
+  letter-spacing: -1px;
+  color: var(--pine);
+}
+.brand svg {
+  width: 42px;
+}
+.brand span {
+  font:
+    14px/1.4 "Microsoft YaHei",
+    sans-serif;
+  letter-spacing: 1px;
+  border-left: 1px solid #cdcfc5;
+  color: var(--sub);
+  padding-left: 14px;
+  margin-left: 4px;
+}
+#help {
+  border: 0;
+  background: none;
+  color: var(--sub);
+}
+.intro {
+  margin: 27px 0 19px;
+  align-items: end;
+}
+small {
+  font:
+    600 12px/1.5 "Consolas",
+    monospace;
+  letter-spacing: 1.8px;
+  color: var(--pine);
+}
+small i {
+  height: 8px;
+  width: 8px;
+  background: #c56a47;
+  transform: rotate(45deg);
+}
+h1 {
+  font: 700 38px/1.2 var(--serif);
+  letter-spacing: 3px;
+  margin-top: 6px;
+}
+h2 {
+  font: 700 28px/1.4 var(--serif);
+  margin: 9px 0;
+}
+h2 strong {
+  color: var(--rust);
+  font-size: 34px;
+}
+h3 {
+  font-size: 16px;
+}
+p {
+  color: var(--sub);
+  line-height: 1.8;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.94fr) minmax(340px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.frame,
+.card {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 4px 8px #492f1203;
+  min-width: 0;
+}
+.frame {
+  padding: 17px;
+}
+.top {
+  padding: 0 2px 16px;
+}
+.seg {
+  background: #eeede5;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 11px;
+}
+.seg button {
+  background: none;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--sub);
+  border: 0;
+}
+.seg button.on {
+  background: var(--card);
+  color: var(--pine);
+  box-shadow: 0 2px 5px #49351212;
+  border-radius: 8px;
+}
+#colors {
+  gap: 13px;
+}
+#colors button {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--thread);
+  box-shadow: inset 0 -2px 3px #12121122;
+}
+#colors button.on {
+  outline: 1.5px solid var(--thread);
+  outline-offset: 3px;
+}
+.loom {
+  border: 1px solid #dbcaaa;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #e5dcc8;
+  box-shadow: 0 1px 2px #66411012;
+}
+canvas {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+#legend {
+  justify-content: center;
+  gap: 24px;
+  padding-top: 16px;
+  font-size: 12px;
+  color: var(--sub);
+}
+#legend span:before {
+  content: "";
+  width: 19px;
+  display: inline-block;
+  border-top: 3px solid var(--pine);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+#legend span.done:before {
+  border-color: var(--color);
+}
+#legend span.todo:before {
+  border-top: 2px dashed #ac9b80;
+}
+#legend span.err:before {
+  border-color: var(--rust);
+}
+#legend span.needle:before {
+  border: 2px solid #75412d;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffd571;
+}
+aside {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+.card {
+  padding: 21px 23px;
+}
+.card small {
+  font-size: 13px;
+  letter-spacing: 0.6px;
+}
+#mode {
+  color: var(--rust);
+  font-size: 12px;
+  background: #faeae0;
+  border-radius: 50px;
+  padding: 4px 11px;
+}
+#mode.ok {
+  color: var(--pine);
+  background: #e9f3ec;
+}
+#progress {
+  border-radius: 6px;
+  height: 9px;
+  overflow: hidden;
+  background: #ece9df;
+  margin: 19px 0 6px;
+  display: flex;
+}
+#progress i {
+  background: var(--pine);
+}
+#progress i + i {
+  background: repeating-linear-gradient(120deg, #bc4228, #bc4228 3px, #e28364 3px, #e28364 5px);
+}
+#counts,
+#last {
+  font-size: 12px;
+  color: var(--sub);
+}
+#primary {
+  margin: 16px 0 11px;
+}
+.card .actions {
+  gap: 7px;
+}
+.card .actions button {
+  padding: 7px 5px;
+  font-size: 13px;
+  flex: 1;
+}
+#moves {
+  margin: 13px 0 9px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#moves button {
+  min-width: 60px;
+  padding: 7px 9px;
+  color: var(--pine);
+  border-color: #8fb6a4;
+  background: #eff7ef;
+  font-family: Consolas, monospace;
+}
+#moves button.red {
+  background: #fff4ef;
+  border-color: #ebbcad;
+  color: var(--rust);
+}
+#moves button:hover {
+  filter: brightness(0.95);
+}
+#tip,
+#editing p {
+  font-size: 13px;
+}
+.row {
+  font-size: 13px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.row:first-child {
+  margin-top: 8px;
+}
+.row:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.row code {
+  font:
+    13px/1.5 Consolas,
+    monospace;
+  color: var(--sub);
+  width: 34px;
+}
+.row b {
+  font:
+    600 14px/1.5 Consolas,
+    monospace;
+}
+.row em {
+  font-style: normal;
+  margin-left: auto;
+  font-size: 12px;
+}
+.red {
+  color: var(--rust);
+}
+.foot {
+  margin: 22px 0 30px;
+  font-size: 12px;
+  color: var(--sub);
+}
+#editing label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#editing .actions,
+#editing label,
+#editing p {
+  margin: 13px 0;
+}
+#warning {
+  color: var(--rust);
+}
+dialog {
+  border: 0;
+  border-radius: 18px;
+  padding: 24px;
+  max-width: min(490px, 95vw);
+  width: 100%;
+  background: var(--card);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #2229227a;
+  backdrop-filter: blur(4px);
+}
+dialog p {
+  margin: 11px 0;
+}
+#list {
+  max-height: 59vh;
+  overflow: auto;
+  padding: 0 9px;
+}
+#toast:not(:empty) {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  padding: 12px 19px;
+  background: var(--ink);
+  color: white;
+  max-width: 96%;
+  width: max-content;
+}
+#paper,
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1080px) {
+  nav,
+  main {
+    padding-inline: 21px;
+  }
+  .layout {
+    gap: 14px;
+  }
+  .card {
+    padding: 17px;
+  }
+  .frame {
+    padding: 12px;
+  }
+  #colors {
+    gap: 10px;
+  }
+  #colors button {
+    width: 19px;
+    height: 19px;
+  }
+  .seg button {
+    padding: 6px 9px;
+  }
+  .brand span {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 100%;
+  }
+  aside {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 12px;
+  }
+  #advice {
+    grid-row: 1/3;
+  }
+  #editing {
+    grid-column: 1/-1;
+  }
+  nav {
+    height: 66px;
+  }
+  .intro {
+    margin: 18px 0;
+  }
+  .actions span {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  nav,
+  main {
+    padding-inline: 12px;
+  }
+  nav .actions {
+    gap: 6px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 32px;
+  }
+  .intro {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  .filters {
+    width: 100%;
+    gap: 7px;
+  }
+  .filters > * {
+    flex: 1;
+    font-size: 13px;
+    padding: 8px;
+  }
+  .frame {
+    padding: 9px;
+    border-radius: 15px;
+  }
+  .top {
+    padding: 2px 1px 11px;
+    gap: 5px;
+  }
+  .seg {
+    padding: 3px;
+  }
+  .seg button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  #colors {
+    gap: 9px;
+  }
+  #colors button {
+    height: 16px;
+    width: 16px;
+    padding: 0;
+  }
+  button.ghost {
+    font-size: 12px;
+    padding: 4px 1px;
+  }
+  #legend {
+    gap: 13px;
+    font-size: 11px;
+    padding: 10px 0 2px;
+  }
+  #legend span:before {
+    width: 13px;
+    margin-right: 3px;
+  }
+  aside {
+    grid-template-columns: 100%;
+  }
+  .foot {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  h2 {
+    font-size: 25px;
+  }
+  .card {
+    border-radius: 15px;
+  }
+}
+@media (max-width: 400px) {
+  nav {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 3px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  nav button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .actions {
+    gap: 4px;
+  }
+  .seg button {
+    padding: 6px 5px;
+  }
+  #colors {
+    gap: 7px;
+  }
+  #colors button {
+    height: 14px;
+    width: 14px;
+  }
+  #legend {
+    gap: 7px;
+    font-size: 10px;
+  }
+  button.ghost {
+    font-size: 11px;
+  }
+}
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: white;
+  }
+  body > *:not(#paper) {
+    display: none !important;
+  }
+  #paper {
+    display: block !important;
+  }
+  #paper img {
+    display: block;
+    width: 100%;
+    margin: 6mm 0;
+  }
+  #paper h2 {
+    font-size: 18pt;
+  }
+  #paper .stitches {
+    columns: 3;
+    column-gap: 7mm;
+  }
+  #paper .row {
+    break-inside: avoid;
+    font-size: 10pt;
+    padding: 3pt 0;
+    gap: 4pt;
+  }
+  #paper .row b {
+    font-size: 10pt;
+  }
+  #paper .row em {
+    font-size: 8pt;
+  }
+  #paper .row code {
+    width: 21pt;
+    font-size: 9pt;
+  }
+}
+
+#colors button {
+  padding: 0;
+}
+#legend label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+#legend input {
+  accent-color: var(--pine);
+  margin: 0;
+}
+#legend {
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  #legend {
+    gap: 6px;
+  }
+  #legend label {
+    font-size: 10px;
+  }
+  #legend input {
+    width: 11px;
+  }
+  #legend span:before {
+    width: 10px;
+  }
+}
+@media (max-width: 380px) {
+  #legend span:before {
+    width: 7px;
+  }
+  #legend span {
+    font-size: 9px;
+  }
+}
+
+@media print {
+  body > dialog {
+    display: none !important;
+  }
+  #paper h3 {
+    break-after: avoid;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="3.1">
+              <path d="M22 22Q-3 19 7 7T22 22Q25-3 37 7T22 22Q47 25 37 37T22 22Q19 47 7 37T22 22Z" />
+              <path d="M2 22H42M22 2V42" stroke-width="1.5" />
+            </g>
+            <circle r="4" cx="22" cy="22" fill="#c96044" /></svg
+          >HemAgain<span>双面绣续针</span>
+        </div>
+        <div class="actions">
+          <button id="help">用法</button><button id="load">打开<span>记录</span></button
+          ><button id="save">保存<span>记录</span></button><button id="print" class="dark">打印针谱</button
+          ><input id="file" type="file" accept=".json" hidden />
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <small><i></i> DOUBLE RUNNING STITCH</small>
+          <h1 id="title">燕尾蝶</h1>
+        </div>
+        <div class="filters">
+          <select id="pattern" aria-label="更换练习图">
+            <option value="0">燕尾蝶 · 练习图</option>
+            <option value="1">郁金香 · 练习图</option>
+            <option value="2">雪花结 · 练习图</option>
+            <option value="-1" disabled>我的图样</option></select
+          ><button id="design">＋ 自绘图样</button>
+        </div>
+      </div>
+      <section class="layout">
+        <div class="frame">
+          <div class="top">
+            <div class="seg"><button id="front">正面</button><button id="back">背面 · 镜像</button></div>
+            <div id="colors" aria-label="绣线颜色"></div>
+            <button class="ghost" id="preview">查看成品</button>
+          </div>
+          <div class="loom">
+            <canvas
+              id="cloth"
+              width="1800"
+              height="1464"
+              aria-label="绣布与记录的针迹，点击相邻的孔位可记录下一针"
+            ></canvas>
+          </div>
+          <div id="legend">
+            <label><input type="checkbox" id="flip" />自动翻面</label><span class="done">已绣</span
+            ><span class="todo">待绣</span><span class="err">需拆针迹</span
+            ><span class="needle">当前针位</span>
+          </div>
+        </div>
+        <aside>
+          <div class="card" id="advice">
+            <div class="line"><small>续针检查</small><span id="mode"></span></div>
+            <h2 id="headline"></h2>
+            <p id="why"></p>
+            <div id="progress"></div>
+            <div class="line" id="counts"></div>
+            <button id="primary" class="dark wide"></button>
+            <div class="actions">
+              <button id="undo">退一针</button><button id="restart">从头记录</button
+              ><button id="redo">恢复练习</button>
+            </div>
+          </div>
+          <div class="card" id="choices">
+            <div class="line">
+              <h3 id="current"></h3>
+              <button id="view" class="ghost">完整针序 ↗</button>
+            </div>
+            <div id="moves"></div>
+            <p id="tip"></p>
+          </div>
+          <div class="card" id="past">
+            <div class="line">
+              <h3>最近针迹</h3>
+              <button class="ghost" id="unpick">拆针顺序 ↗</button><span id="last"></span>
+            </div>
+            <div id="history"></div>
+          </div>
+          <div class="card" id="editing" hidden>
+            <h2>绘制图样</h2>
+            <p>点一个孔作为起点，再连续点相邻孔。重复走过同一段线即可擦除。点击已选孔结束这一笔。</p>
+            <div class="actions">
+              <button id="new">清空草图</button><button id="penUndo">撤销</button
+              ><button id="cancel">取消</button>
+            </div>
+            <label>起针孔<select id="start"></select></label>
+            <p id="warning"></p>
+            <button id="accept" class="dark wide">使用图样并从头记录</button>
+          </div>
+        </aside>
+      </section>
+      <div class="foot">
+        <span>HemAgain　/　01　 ·　 本地工作台</span><span>单线 · 每段正反面各一次 · 首尾同孔</span>
+      </div>
+    </main>
+    <dialog id="about">
+      <div class="line">
+        <h3>在绣到一半时找回针路</h3>
+        <button class="close">关闭</button>
+      </div>
+      <p>
+        双面绣要求一根线连续走完整个图样，每段线正面、背面各绣一次。从正面起针，逐针交替，回到起点收针。正背面同一段线可以同向走。
+      </p>
+      <p>
+        三个练习图都故意留下了一次错针。朱红线表示从第一处无法继续完成的位置开始，需要按倒序拆掉的针迹。虚线是尚未完成的部分。翻到背面时左右镜像，孔位编号始终对应正面。
+      </p>
+      <p>
+        自己的作品可以点「自绘图样」。一段线连接一对相邻孔，斜向交叉不算连接。设定起针孔后，在布面依次点击已落过的孔，或按右侧建议继续。正反面由针数决定，查看哪一面不会改变落针顺序。
+      </p>
+      <p>
+        若要复盘误针，可以继续记录图样外的相邻针。程序只考虑从末尾拆回，不能移动中间已经绣好的线。保存记录会下载
+        JSON，关闭前请保存。
+      </p>
+    </dialog>
+    <dialog id="sequence">
+      <div class="line">
+        <h3 id="listTitle">修复后的完整针序</h3>
+        <button class="close">关闭</button>
+      </div>
+      <p id="summary"></p>
+      <div id="list"></div>
+    </dialog>
+    <dialog id="printChoice">
+      <div class="line">
+        <h3>选择打印范围</h3>
+        <button class="close">取消</button>
+      </div>
+      <p>两种针谱都包含正面图样和必要的拆针顺序。只打印待绣部分可以省下已经完成的页面。</p>
+      <div class="actions">
+        <button id="allSteps">全部针序</button><button id="remaining" class="dark">仅待绣部分</button>
+      </div>
+    </dialog>
+    <dialog id="confirm">
+      <h3>替换当前记录？</h3>
+      <p>未保存的针迹会被替换。可先下载当前记录。</p>
+      <div class="actions">
+        <button class="close">取消</button><button id="backup">保存记录</button
+        ><button id="replace" class="dark">替换</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <div id="paper"></div>
+    <script>
+      "use strict";
+const Hem = (() => {
+  const width = 21,
+    height = 17;
+  const xy = (i) => [i % width, Math.floor(i / width)],
+    at = (x, y) => x + y * width;
+  const name = (i) => String.fromCharCode(65 + (i % width)) + (1 + Math.floor(i / width));
+  function key(a, b) {
+    return a < b ? a + "-" + b : b + "-" + a;
+  }
+  function valid(n) {
+    return Number.isInteger(n) && n >= 0 && n < width * height;
+  }
+  function near(a, b) {
+    if (!valid(a) || !valid(b)) return false;
+    const [x, y] = xy(a),
+      [u, v] = xy(b);
+    return Math.max(Math.abs(x - u), Math.abs(y - v)) === 1;
+  }
+  function incident(edges) {
+    const nbr = new Map();
+    for (const [a, b] of edges) {
+      if (!nbr.has(a)) nbr.set(a, []);
+      if (!nbr.has(b)) nbr.set(b, []);
+      nbr.get(a).push(b);
+      nbr.get(b).push(a);
+    }
+    return nbr;
+  }
+  function reachable(nbr, left, from) {
+    const seen = new Set([from]);
+    for (const u of seen)
+      for (const v of nbr.get(u) || []) {
+        if (left.get(key(u, v))) seen.add(v);
+      }
+    return seen;
+  }
+  function validate(raw) {
+    if (!raw || !Array.isArray(raw.edges) || raw.edges.length < 1 || raw.edges.length > 320)
+      throw Error("图样需包含 1 到 320 段线");
+    const keys = new Set();
+    const edges = raw.edges.map((e) => {
+      if (!Array.isArray(e) || e.length !== 2 || !near(...e)) throw Error("图样只能连接相邻的两个孔");
+      const id = key(...e);
+      if (keys.has(id)) throw Error("图样含重复线段");
+      keys.add(id);
+      return e.slice();
+    });
+    const { path } = raw;
+    if (!Array.isArray(path) || !path.length || path.length > 1001 || !path.every(valid))
+      throw Error("起点或针序格式无效");
+    const nbr = incident(edges);
+    if (!nbr.has(path[0])) throw Error("请从图样的孔位开始");
+    for (let i = 1; i < path.length; i++)
+      if (!near(path[i - 1], path[i])) throw Error("每一针须落到相邻的孔位");
+    if (reachable(nbr, new Map(edges.map((e) => [key(...e), 3])), path[0]).size !== nbr.size)
+      throw Error("图样不连通。请连接所有分支，交叉线只有在孔位相交才连通。");
+    return { edges, path: path.slice() };
+  }
+  // A mask of 3 means both the front (1) and back (2) are still available.
+  function setup(edges, first) {
+    return {
+      nbr: incident(edges),
+      left: new Map(edges.map((e) => [key(...e), 3])),
+      start: first,
+      u: first,
+      next: 1,
+      remaining: 2 * edges.length,
+    };
+  }
+  function probe(g, v, keep = false) {
+    const id = key(g.u, v),
+      old = g.left.get(id);
+    if (!old && old !== 0) return { reason: "outside" };
+    if (!(old & g.next)) return { reason: "repeat" };
+    g.left.set(id, old ^ g.next);
+    const seen = reachable(g.nbr, g.left, v);
+    let hidden = [];
+    for (const [a, neighbors] of g.nbr)
+      if (!seen.has(a)) {
+        for (const b of neighbors) if (a < b && g.left.get(key(a, b))) hidden.push([a, b]);
+      }
+    if (hidden.length) {
+      g.left.set(id, old);
+      return { reason: "stranded", hidden };
+    }
+    if (keep) {
+      g.u = v;
+      g.next ^= 3;
+      g.remaining--;
+    } else g.left.set(id, old);
+    return { reason: null };
+  }
+  function choices(g) {
+    const good = [],
+      bad = [];
+    for (let v of g.nbr.get(g.u)) {
+      const q = probe(g, v);
+      if (q.reason) bad.push({ v, ...q });
+      else good.push(v);
+    }
+    return { good, bad };
+  }
+  function choose(g, prev) {
+    const [x, y] = xy(g.u),
+      [a, b] = xy(prev ?? g.u);
+    const options = (g.nbr.get(g.u) || []).filter((v) => g.left.get(key(g.u, v)) & g.next);
+    const cost = (v) => {
+      if (prev === v) return 4;
+      const [u, w] = xy(v);
+      return -((x - a) * (u - x) + (y - b) * (w - y)) / Math.hypot(u - x, w - y);
+    };
+    options.sort((u, v) => cost(u) - cost(v) || u - v);
+    for (const v of options) if (!probe(g, v, true).reason) return v;
+    throw Error("无法完成此图样");
+  }
+  function analyze(raw, complete = false) {
+    const { edges, path } = validate(raw);
+    const g = setup(edges, path[0]);
+    let first = null,
+      kept = 0;
+    for (let i = 1; i < path.length; i++) {
+      const result = probe(g, path[i], true);
+      if (result.reason) {
+        first = { index: i, ...result };
+        break;
+      }
+      kept++;
+    }
+    const { good, bad } = choices(g);
+    const route = path.slice(0, kept + 1);
+    if (g.remaining) {
+      route.push(choose(g, route.at(-2)));
+      if (complete) while (g.remaining) route.push(choose(g, route.at(-2)));
+    }
+    return { kept, undo: path.length - 1 - kept, first, good, bad, route, total: edges.length * 2 };
+  }
+  function pattern(id) {
+    const map = new Map();
+    function line(points) {
+      for (let i = 1; i < points.length; i++) {
+        let [x, y] = points[i - 1];
+        const [u, v] = points[i];
+        const steps = Math.max(Math.abs(u - x), Math.abs(v - y));
+        const dx = (u - x) / steps,
+          dy = (v - y) / steps;
+        for (let s = 0; s < steps; s++) {
+          const a = at(x + s * dx, y + s * dy),
+            b = at(x + (s + 1) * dx, y + (s + 1) * dy);
+          if (!near(a, b)) throw Error("Invalid pattern");
+          map.set(key(a, b), [a, b]);
+        }
+      }
+    }
+    function mirror(points) {
+      line(points);
+      line(points.map(([x, y]) => [20 - x, y]));
+    }
+    let start = at(10, 14);
+    if (id === 0) {
+      // Butterfly wings, veins, eyespots and antennae.
+      mirror([
+        [10, 7],
+        [6, 3],
+        [4, 3],
+        [3, 2],
+        [1, 2],
+        [1, 5],
+        [2, 6],
+        [2, 7],
+        [4, 9],
+        [8, 9],
+        [10, 7],
+      ]);
+      mirror([
+        [1, 2],
+        [5, 6],
+        [7, 6],
+        [9, 8],
+      ]);
+      mirror([
+        [2, 6],
+        [4, 6],
+        [6, 8],
+        [8, 8],
+        [9, 9],
+      ]);
+      mirror([
+        [3, 4],
+        [4, 3],
+        [5, 4],
+        [4, 5],
+        [3, 4],
+      ]);
+      mirror([
+        [4, 9],
+        [2, 11],
+        [2, 13],
+        [4, 15],
+        [6, 15],
+        [9, 12],
+        [9, 9],
+        [10, 8],
+      ]);
+      mirror([
+        [2, 13],
+        [4, 13],
+        [7, 10],
+        [8, 9],
+      ]);
+      mirror([
+        [4, 13],
+        [5, 14],
+        [6, 13],
+        [5, 12],
+      ]);
+      mirror([
+        [7, 10],
+        [7, 12],
+        [6, 13],
+      ]);
+      mirror([
+        [10, 4],
+        [9, 5],
+        [9, 11],
+        [10, 12],
+        [10, 14],
+      ]);
+      mirror([
+        [10, 5],
+        [8, 3],
+        [8, 2],
+        [7, 1],
+        [6, 1],
+      ]);
+      line([
+        [10, 4],
+        [10, 12],
+      ]);
+      line([
+        [9, 6],
+        [11, 6],
+      ]);
+      line([
+        [9, 10],
+        [11, 10],
+      ]);
+    } else if (id === 1) {
+      start = at(10, 15);
+      mirror([
+        [10, 6],
+        [7, 3],
+        [7, 1],
+        [9, 1],
+        [10, 2],
+      ]);
+      mirror([
+        [10, 6],
+        [7, 3],
+        [5, 3],
+        [5, 5],
+        [8, 8],
+        [10, 8],
+      ]);
+      mirror([
+        [10, 6],
+        [8, 6],
+        [7, 5],
+        [7, 4],
+        [9, 2],
+        [10, 2],
+      ]);
+      line([
+        [10, 2],
+        [10, 15],
+      ]);
+      mirror([
+        [10, 13],
+        [7, 10],
+        [6, 10],
+        [4, 8],
+        [2, 8],
+        [2, 10],
+        [5, 13],
+        [8, 13],
+        [10, 15],
+      ]);
+      mirror([
+        [2, 8],
+        [6, 12],
+        [7, 12],
+        [8, 13],
+      ]);
+      mirror([
+        [5, 13],
+        [6, 12],
+        [6, 10],
+      ]);
+      mirror([
+        [10, 10],
+        [13, 7],
+        [16, 7],
+        [19, 4],
+        [19, 2],
+        [17, 2],
+        [15, 4],
+        [15, 6],
+        [16, 7],
+      ]);
+      mirror([
+        [19, 2],
+        [16, 5],
+        [16, 7],
+      ]);
+    } else {
+      start = at(10, 8);
+      const rotate = ([x, y]) => [18 - y, x - 2];
+      for (let path of [
+        [
+          [10, 1],
+          [13, 4],
+          [13, 5],
+          [10, 8],
+          [7, 5],
+          [7, 4],
+          [10, 1],
+        ],
+        [
+          [10, 1],
+          [10, 8],
+        ],
+        [
+          [10, 3],
+          [12, 5],
+          [10, 7],
+          [8, 5],
+          [10, 3],
+        ],
+        [
+          [10, 5],
+          [12, 5],
+          [14, 3],
+          [15, 3],
+          [15, 4],
+          [13, 6],
+          [13, 8],
+        ],
+        [
+          [13, 5],
+          [15, 5],
+          [16, 4],
+          [16, 2],
+          [14, 2],
+          [13, 3],
+          [13, 5],
+        ],
+        [
+          [10, 4],
+          [11, 5],
+          [10, 6],
+          [9, 5],
+          [10, 4],
+        ],
+      ]) {
+        for (let j = 0; j < 4; j++) {
+          line(path);
+          path = path.map(rotate);
+        }
+      }
+    }
+    return validate({ edges: Array.from(map.values()), path: [start] });
+  }
+  // Create a plausible slipped branch, then add a few locally legal stitches.
+  function slipped(id) {
+    const d = pattern(id),
+      { route } = analyze(d, true);
+    for (let i = Math.floor(0.8 * route.length); i > 1; i--) {
+      const g = setup(d.edges, d.path[0]);
+      for (let j = 1; j <= i; j++) probe(g, route[j], true);
+      const bad = choices(g).bad.find(
+        (opt) => opt.reason === "stranded" && opt.hidden.length >= 2 && opt.hidden.length <= 14,
+      );
+      if (!bad) continue;
+      const path = route.slice(0, i + 1);
+      let v = bad.v;
+      for (let j = 0; j < 6 && v !== undefined; j++) {
+        const k = key(g.u, v);
+        g.left.set(k, g.left.get(k) ^ g.next);
+        g.u = v;
+        g.next ^= 3;
+        path.push(v);
+        v = g.nbr.get(v).find((w) => g.left.get(key(g.u, w)) & g.next);
+      }
+      return { ...d, path };
+    }
+    return { ...d, path: route.slice(0, -4) };
+  }
+  return { xy, at, width, height, name, key, near, pattern, validate, analyze, slipped };
+})();
+if (typeof module !== "undefined") module.exports = Hem;
+
+    </script>
+    <script>
+      "use strict";
+const h = Hem,
+  $ = (id) => document.getElementById(id),
+  canvas = $("cloth"),
+  ctx = canvas.getContext("2d");
+const palette = ["#146361", "#784972", "#2a5287", "#965920"],
+  colors = ["孔雀青", "藤紫", "靛蓝", "栗棕"],
+  names = ["燕尾蝶", "郁金香", "雪花结"];
+const pad = 80,
+  step = 82,
+  W = canvas.width,
+  H = canvas.height;
+let data = h.slipped(0),
+  preset = 0,
+  floss = 0,
+  face = 0,
+  preview = false,
+  edit = null,
+  report,
+  changed = false,
+  timer,
+  pending;
+const format = (k) => String(k).padStart(3, "0"),
+  side = (n) => (n % 2 ? "正面" : "背面");
+const coord = (i, mirror = face) => {
+  const [x, y] = h.xy(i);
+  return [pad + step * (mirror ? 20 - x : x), pad + step * y];
+};
+function cloth() {
+  const sheet = document.createElement("canvas");
+  sheet.width = W;
+  sheet.height = H;
+  const c = sheet.getContext("2d"),
+    pixels = c.createImageData(W, H);
+  let seed = 123;
+  function rnd() {
+    seed = Math.imul(seed, 16807) >>> 0;
+    return seed / 4294967296;
+  }
+  const cols = Array.from({ length: W }, () => rnd() * 9),
+    rows = Array.from({ length: H }, () => rnd() * 7);
+  const thread = Array.from({ length: 8 }, (_, i) => Math.sin((i * Math.PI) / 4));
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const index = (x + y * W) * 4,
+        u = x % 8,
+        v = y % 8;
+      const top = (Math.floor(x / 8) + Math.floor(y / 8)) % 2;
+      const height = top ? thread[u] : thread[v];
+      const edge = Math.min(x, y, W - x, H - y);
+      let z = cols[x] + rows[y] + rnd() * 18 - 17 + height * 9 - (u === 7 || v === 7 ? 14 : 0);
+      z -= Math.max(0, 42 - edge) * 0.72 + 7 * Math.abs(x / W - 0.4) + (6 * y) / H;
+      pixels.data[index] = 242 + z;
+      pixels.data[index + 1] = 229 + z;
+      pixels.data[index + 2] = 201 + z;
+      pixels.data[index + 3] = 255;
+    }
+  c.putImageData(pixels, 0, 0);
+  c.strokeStyle = "#ac94705e";
+  c.setLineDash([8, 9]);
+  c.lineWidth = 2;
+  c.strokeRect(18, 18, W - 36, H - 36);
+  return sheet;
+}
+const fabric = cloth();
+function shade(color, amount) {
+  const value = parseInt(color.slice(1), 16);
+  const rgb = [16, 8, 0].map((bits) => (value >> bits) & 255);
+  return "rgb(" + rgb.map((c) => Math.round(c + (amount > 0 ? 255 - c : c) * amount)).join(",") + ")";
+}
+function stitch(c, u, v, ink, mirror) {
+  const [x, y] = coord(u, mirror),
+    [a, b] = coord(v, mirror);
+  const len = Math.hypot(a - x, b - y);
+  c.save();
+  c.translate(x, y);
+  c.rotate(Math.atan2(b - y, a - x));
+  c.lineCap = "round";
+  function fiber(offset, width, color, bump = 0) {
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.quadraticCurveTo(len * 0.5, offset * 2 + bump, len, 0);
+    c.stroke();
+  }
+  c.save();
+  c.translate(2, 3);
+  fiber(0, 18, "#3c291935");
+  c.restore();
+  fiber(0, 17, shade(ink, -0.45));
+  fiber(0, 14, ink);
+  for (let i = -3; i <= 3; i++) {
+    c.strokeStyle = shade(ink, (i + 3) % 2 ? 0.22 : -0.12);
+    c.lineWidth = 1.65;
+    c.beginPath();
+    for (let k = 0; k <= len; k += 2) {
+      const t = k / len;
+      const wave = i * 1.94 + Math.sin(k * 0.35 + i * 0.74) * 0.92;
+      c.lineTo(k, wave * Math.min(1, Math.sin(Math.PI * t) * 3));
+    }
+    c.stroke();
+  }
+  for (let k = 5; k < len - 5; k += 5) {
+    c.beginPath();
+    c.moveTo(k, -5);
+    c.lineTo(k + 5, 4);
+    c.strokeStyle = k % 10 === 0 ? "#ffffff26" : "#06171031";
+    c.lineWidth = 1.2;
+    c.stroke();
+  }
+  c.restore();
+}
+function dot(c, x, y, r, fill, stroke = null, line = 2) {
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  c.fillStyle = fill;
+  c.fill();
+  if (stroke) {
+    c.strokeStyle = stroke;
+    c.lineWidth = line;
+    c.stroke();
+  }
+}
+function draw(finished = preview, mirror = face) {
+  const c = ctx;
+  c.drawImage(fabric, 0, 0);
+  const edges = edit ? edit.edges : data.edges;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.fillStyle = "#67543e";
+  c.font = "bold 25px Consolas,monospace";
+  for (let i = 0; i < 21; i++) {
+    const letter = String.fromCharCode(65 + (mirror ? 20 - i : i));
+    for (let y of [43, H - 40]) c.fillText(letter, pad + i * step, y);
+  }
+  for (let j = 0; j < 17; j++) for (let x of [43, W - 43]) c.fillText(j + 1, x, pad + j * step);
+  for (let i = 0; i < 357; i++) {
+    const [x, y] = coord(i, mirror);
+    dot(c, x, y + 1, 4.7, "#fff8e4");
+    dot(c, x, y, edit ? 6 : 4.5, "#917d5e");
+    dot(c, x, y - 1, edit ? 4 : 2.8, "#63543f");
+  }
+  if (!finished && !edit) {
+    c.strokeStyle = "#917b60a8";
+    c.lineWidth = 6;
+    c.lineCap = "round";
+    c.setLineDash([9, 11]);
+    for (let [a, b] of edges) {
+      c.beginPath();
+      c.moveTo(...coord(a, mirror));
+      c.lineTo(...coord(b, mirror));
+      c.stroke();
+    }
+    c.setLineDash([]);
+  }
+  const ink = palette[floss];
+  if (edit || finished) {
+    for (let [a, b] of edges) stitch(c, a, b, ink, mirror);
+  } else {
+    const { path } = data;
+    for (let i = 1; i < path.length; i++) {
+      if ((i - 1) % 2 !== mirror) continue;
+      stitch(c, path[i - 1], path[i], i <= report.kept ? ink : "#c43c23", mirror);
+    }
+    const hidden = report.first?.hidden || [];
+    if (hidden.length) {
+      c.setLineDash([9, 8]);
+      c.strokeStyle = "#ae481d";
+      c.lineWidth = 5;
+      for (let [a, b] of hidden) {
+        c.beginPath();
+        c.moveTo(...coord(a, mirror));
+        c.lineTo(...coord(b, mirror));
+        c.stroke();
+      }
+      c.setLineDash([]);
+    }
+    if (!report.undo && report.good.length) {
+      for (const v of report.good) dot(c, ...coord(v, mirror), 15, "#d7f0d2", ink, 4);
+    }
+  }
+  const cursor = edit ? edit.pen : finished ? null : data.path.at(-1);
+  if (cursor != null) {
+    const [x, y] = coord(cursor, mirror);
+    dot(c, x, y, 24, "#fff7da", "#975323", 3);
+    dot(c, x, y, 17, "#ffc44b", "#724723", 3);
+    dot(c, x, y, 6, "#50301c");
+  }
+}
+function toast(t) {
+  clearTimeout(timer);
+  $("toast").textContent = t;
+  timer = setTimeout(() => ($("toast").textContent = ""), 3200);
+}
+function row(path, i, label) {
+  return `<div class="row ${i > report.kept && path === data.path ? "red" : ""}"><code>${format(i)}</code><span>${side(i)}</span><b>${h.name(path[i - 1])} → ${h.name(path[i])}</b><em>${label}</em></div>`;
+}
+function render() {
+  report = h.analyze(data);
+  const { kept, undo, first, total, good, bad, route } = report,
+    done = kept === total && !undo;
+  const path = data.path,
+    current = path.at(-1);
+  $("title").textContent = edit ? "自绘图样" : names[preset] || "我的图样";
+  $("pattern").value = preset;
+  $("front").classList.toggle("on", !face);
+  $("back").classList.toggle("on", !!face);
+  $("front").setAttribute("aria-pressed", !face);
+  $("back").setAttribute("aria-pressed", !!face);
+  $("preview").textContent = preview ? "返回针迹" : "查看成品";
+  $("colors").innerHTML = palette
+    .map(
+      (color, i) =>
+        `<button aria-label="${colors[i]}" aria-pressed="${i === floss}" title="${colors[i]}" class="${i === floss ? "on" : ""}" style="--thread:${color}" data-color="${i}"></button>`,
+    )
+    .join("");
+  document.documentElement.style.setProperty("--color", palette[floss]);
+  $("legend").hidden = !!edit || preview;
+  $("mode").textContent = undo ? "需回拆" : done ? "已收针" : "可继续";
+  $("mode").classList.toggle("ok", !undo);
+  $("headline").innerHTML = undo
+    ? `只需拆回 <strong>${undo}</strong> 针`
+    : done
+      ? "双面图样已完成"
+      : `还差 ${total - kept} 针`;
+  const pos = first ? h.name(path[first.index - 1]) + " → " + h.name(path[first.index]) : "";
+  $("why").textContent = undo
+    ? `第 ${kept + 1} 针（${pos}）` +
+      (first.reason === "stranded"
+        ? `会让 ${first.hidden.length} 段线无法接着绣。`
+        : first.reason === "repeat"
+          ? "在同一面重复走线。"
+          : "走到了图样之外。") +
+      `拆回 ${h.name(path[kept])} 孔即可接续。`
+    : done
+      ? "所有线段已在正反面各绣过一次，针回到起点。"
+      : `从 ${h.name(current)} 孔开始，下一针走${side(path.length)}。${good.length} 个落点可以保持图样完整。`;
+  const base = Math.max(total, kept + undo);
+  $("progress").innerHTML =
+    `<i style="width:${(kept * 100) / base}%"></i><i style="width:${(undo * 100) / base}%"></i>`;
+  $("counts").innerHTML = `<span>可保留 ${kept} 针</span><span>全图 ${total} 针</span>`;
+  $("primary").textContent = undo
+    ? `拆回 ${undo} 针，保留前 ${kept} 针`
+    : done
+      ? "查看完整针序"
+      : `下一针　${h.name(current)} → ${h.name(route.at(-1))}`;
+  $("undo").disabled = path.length === 1;
+  $("current").textContent = undo ? "拆回后的下一针" : done ? "起点与终点" : "可选落针孔";
+  $("moves").innerHTML = good
+    .map(
+      (v) =>
+        `<button data-stitch="${v}" ${undo ? "disabled" : ""}>${h.name(path[kept])} → ${h.name(v)}</button>`,
+    )
+    .join("");
+  if (done) $("moves").textContent = h.name(current);
+  $("tip").textContent = undo
+    ? `拆回后走${side(kept + 1)}。${first.reason === "stranded" ? "橙色虚线标出被隔开的部分。" : "朱红色针迹需要拆除。"}`
+    : done
+      ? "可以保存记录或打印针谱。"
+      : `绿色孔位都能接着绣。也可点布面上的相邻孔记录实际针迹。${bad.some((q) => q.reason === "stranded") ? "有落点会隔断分支，请留意。" : ""}`;
+  $("unpick").hidden = !undo;
+  $("last").textContent = "当前 " + h.name(current);
+  $("history").innerHTML =
+    path.length === 1
+      ? "尚未落针"
+      : Array.from({ length: Math.min(4, path.length - 1) }, (_, j) => {
+          let i = path.length - 1 - j;
+          return row(path, i, i > kept ? "需拆" : "保留");
+        }).join("");
+  for (const id of ["advice", "choices", "past"]) $(id).hidden = !!edit;
+  for (const id of ["pattern", "design", "save", "print", "load", "preview"]) $(id).disabled = !!edit;
+  $("editing").hidden = !edit;
+  if (edit) {
+    const list = [...new Set(edit.edges.flat())].sort((a, b) => a - b);
+    if (!list.includes(edit.start)) edit.start = list[0];
+    $("start").innerHTML = list.map((v) => `<option value="${v}">${h.name(v)}</option>`).join("");
+    $("start").value = edit.start;
+    $("accept").disabled = !list.length;
+    $("penUndo").disabled = !edit.history.length;
+    $("warning").textContent = "";
+  }
+  draw();
+}
+function take(v) {
+  const path = data.path;
+  if (path.length >= 1001) return toast("每份记录最多 1000 针");
+  if (!h.near(v, path.at(-1))) return toast("请点当前针位相邻的孔");
+  path.push(v);
+  changed = true;
+  if ($("flip").checked) face = (path.length - 1) % 2;
+  preview = false;
+  render();
+}
+function change(fn) {
+  if (!changed) return fn();
+  pending = fn;
+  $("confirm").showModal();
+}
+$("replace").onclick = () => {
+  $("confirm").close();
+  pending();
+};
+$("primary").onclick = () => {
+  if (report.undo) {
+    data.path.length = report.kept + 1;
+    if ($("flip").checked) face = report.kept % 2;
+    preview = false;
+    changed = true;
+    render();
+  } else if (report.good.length) take(report.route.at(-1));
+  else showList();
+};
+$("undo").onclick = () => {
+  if (data.path.length > 1) {
+    data.path.pop();
+    changed = true;
+    face = (data.path.length - 1) % 2;
+    preview = false;
+    render();
+  }
+};
+$("moves").onclick = (e) => {
+  const v = e.target.dataset.stitch;
+  if (v !== undefined && !report.undo) take(+v);
+};
+$("front").onclick = () => {
+  face = 0;
+  render();
+};
+$("back").onclick = () => {
+  face = 1;
+  render();
+};
+$("preview").onclick = () => {
+  preview = !preview;
+  render();
+};
+$("colors").onclick = (e) => {
+  if (e.target.dataset.color !== undefined) {
+    floss = +e.target.dataset.color;
+    render();
+  }
+};
+$("help").onclick = () => $("about").showModal();
+for (let close of document.querySelectorAll(".close"))
+  close.onclick = () => close.closest("dialog").close();
+$("pattern").onchange = (e) => {
+  const id = +e.target.value;
+  e.target.value = preset;
+  if (id >= 0)
+    change(() => {
+      preset = id;
+      data = h.slipped(id);
+      reset(false);
+    });
+};
+function reset(dirty) {
+  changed = dirty;
+  preview = false;
+  face = 0;
+  edit = null;
+  render();
+}
+$("restart").onclick = () =>
+  change(() => {
+    data.path.length = 1;
+    reset(true);
+  });
+$("redo").onclick = () =>
+  change(() => {
+    if (preset < 0) preset = 0;
+    data = h.slipped(preset);
+    reset(false);
+  });
+$("design").onclick = () => {
+  edit = { edges: data.edges.slice(), history: [], start: data.path[0], pen: null };
+  face = 0;
+  preview = false;
+  render();
+};
+function pushEdit() {
+  edit.history.push({ edges: edit.edges.slice(), start: edit.start, pen: edit.pen });
+  if (edit.history.length > 640) edit.history.shift();
+}
+$("new").onclick = () => {
+  pushEdit();
+  edit.edges = [];
+  edit.pen = null;
+  render();
+};
+$("penUndo").onclick = () => {
+  if (edit.history.length) {
+    Object.assign(edit, edit.history.pop());
+    render();
+  }
+};
+$("cancel").onclick = () => {
+  edit = null;
+  render();
+};
+$("start").onchange = (e) => {
+  edit.start = +e.target.value;
+};
+$("accept").onclick = () => {
+  try {
+    const d = h.validate({ edges: edit.edges, path: [edit.start] });
+    change(() => {
+      preset = -1;
+      data = d;
+      reset(true);
+    });
+  } catch (e) {
+    $("warning").textContent = e.message;
+  }
+};
+canvas.onclick = (e) => {
+  const r = canvas.getBoundingClientRect();
+  let x = Math.round((((e.clientX - r.left) * W) / r.width - pad) / step),
+    y = Math.round((((e.clientY - r.top) * H) / r.height - pad) / step);
+  if (x < 0 || x > 20 || y < 0 || y > 16) return;
+  const v = h.at(face ? 20 - x : x, y);
+  if (edit) {
+    if (edit.pen === v) {
+      edit.pen = null;
+      draw();
+      return;
+    }
+    if (edit.pen != null && h.near(edit.pen, v)) {
+      pushEdit();
+      const i = edit.edges.findIndex((q) => h.key(...q) === h.key(edit.pen, v));
+      if (i !== -1) edit.edges.splice(i, 1);
+      else edit.edges.push([edit.pen, v]);
+    }
+    edit.pen = v;
+    render();
+  } else if (preview) {
+    preview = false;
+    render();
+  } else take(v);
+};
+function save() {
+  const blob = new Blob([JSON.stringify({ version: 1, preset, floss, ...data })], {
+    type: "application/json",
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "HemAgain-" + (data.path.length - 1) + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$("save").onclick = $("backup").onclick = save;
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 64000) throw Error("文件过大");
+    const raw = JSON.parse(await f.text()),
+      d = h.validate(raw);
+    change(() => {
+      data = d;
+      floss = [0, 1, 2, 3].includes(raw.floss) ? raw.floss : 0;
+      preset =
+        [0, 1, 2].includes(raw.preset) &&
+        JSON.stringify(h.pattern(raw.preset).edges) === JSON.stringify(d.edges)
+          ? raw.preset
+          : -1;
+      reset(false);
+    });
+  } catch (err) {
+    toast("无法载入记录，请检查 JSON 格式和图样连通性。");
+  }
+};
+function guide(from = 0) {
+  const r = h.analyze(data, true);
+  const intro =
+    r.kept === r.total && !r.undo
+      ? "图样已完成。坐标以正面为准。"
+      : !r.undo
+        ? `从 ${h.name(data.path[r.kept])} 孔开始。坐标以正面为准。`
+        : `先从末尾拆回 ${r.undo} 针，保留前 ${r.kept} 针。从 ${h.name(data.path[r.kept])} 孔接续。坐标以正面为准。`;
+  const rows = r.route
+    .slice(1 + from)
+    .map((_, k) => row(r.route, k + 1 + from, k + from < r.kept ? "保留" : "□"))
+    .join("");
+  return { intro, rows };
+}
+function showList() {
+  $("listTitle").textContent = "修复后的完整针序";
+  const { intro, rows } = guide();
+  $("summary").textContent = intro;
+  $("list").innerHTML = rows;
+  $("sequence").showModal();
+  $("list").scrollTop =
+    $("list").children[Math.max(0, Math.min(report.total - 1, report.kept - 2))].offsetTop -
+    $("list").offsetTop;
+}
+$("view").onclick = showList;
+
+function backout() {
+  return data.path
+    .slice(report.kept + 1)
+    .map((_, k) => {
+      const i = data.path.length - 1 - k;
+      return `<div class="row"><code>${format(i)}</code><span>${side(i)}</span><b>${h.name(data.path[i])} → ${h.name(data.path[i - 1])}</b><em>□ 拆回</em></div>`;
+    })
+    .join("");
+}
+$("unpick").onclick = () => {
+  $("listTitle").textContent = "从末尾逐针拆回";
+  $("summary").textContent =
+    `从 ${h.name(data.path.at(-1))} 孔开始，回到 ${h.name(data.path[report.kept])} 孔后停止。`;
+  $("list").innerHTML = backout();
+  $("sequence").showModal();
+  $("list").scrollTop = 0;
+};
+let remainingOnly = false;
+function paper() {
+  const { intro, rows } = guide(remainingOnly ? report.kept : 0);
+  draw(true, 0);
+  $("paper").innerHTML =
+    `<h2>HemAgain · ${names[preset] || "我的图样"}</h2><p>${intro}</p><img src="${canvas.toDataURL("image/jpeg", 0.88)}" alt="正面图样">${report.undo ? '<h3>先按倒序拆针</h3><div class="stitches">' + backout() + "</div>" : ""}<h3>${remainingOnly ? "待绣针序" : "完整针序"}</h3><div class="stitches">${rows}</div>`;
+  draw();
+}
+window.addEventListener("beforeprint", paper);
+$("print").onclick = () => {
+  $("remaining").disabled = report.kept === report.total;
+  $("printChoice").showModal();
+};
+for (let key of ["allSteps", "remaining"])
+  $(key).onclick = () => {
+    $("printChoice").close();
+    remainingOnly = key === "remaining";
+    window.print();
+  };
+window.addEventListener("afterprint", () => {
+  remainingOnly = false;
+});
+render();
+
+    </script>
+  </body>
+</html>

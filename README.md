@@ -2,10 +2,14 @@
 
 [**Open the collection · 打开在线工具展**](https://wangjiajie265-svg.github.io/FieldKitStudio/)
 
-A small bilingual gallery of eight offline-first tools. Each Chinese-language app runs in a browser tab or as a single downloaded file. All eight include a built-in example. No build step, CDN, application backend or analytics script.
+A small bilingual gallery of twelve offline-first tools. Each Chinese-language app runs in a browser tab or as a single downloaded file. All twelve include a built-in example. No build step, CDN, application backend or analytics script.
 
 | 在线试用 · Live demo | What to try | Source and reproducible tests |
 |---|---|---|
+| [逻辑探针规划 · TapLoom](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/TapLoom.html) | Switch to toggle-based selection to find an ambiguous pair. Return to optimized probes and inspect the differing bit. | [TapLoom](https://github.com/wangjiajie265-svg/TapLoom) |
+| [双面绣续针 · HemAgain](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/HemAgain.html) | Unpick six stitches in the butterfly and inspect the next viable hole. Flip to the mirrored back. | [HemAgain](https://github.com/wangjiajie265-svg/HemAgain) |
+| [图像划分审查 · HoldoutCut](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/HoldoutCut.html) | Switch priorities and see which images are interchangeable at the same cost. Lock a keeper and compare. | [HoldoutCut](https://github.com/wangjiajie265-svg/HoldoutCut) |
+| [钢琴翻页规划 · BarHinge](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/BarHinge.html) | Compare two five-page plans. Hear the left-hand rest before measure nine and try a 1.25 second turn. | [BarHinge](https://github.com/wangjiajie265-svg/BarHinge) |
 | [双影浮雕 · UmbraTile](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/UmbraTile.html) | Switch the light between left and right, then drag the relief to inspect the column heights. | [UmbraTile](https://github.com/wangjiajie265-svg/UmbraTile) |
 | [错列复原 · SortStitch](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/SortStitch.html) | Click a line in the example to trace a cell across rows. Inspect the surrounding edits before exporting. | [SortStitch](https://github.com/wangjiajie265-svg/SortStitch) |
 | [断录对齐 · RoomSlate](https://wangjiajie265-svg.github.io/FieldKitStudio/apps/RoomSlate.html) | Compare the original and aligned tracks. Check how the offset changes after an interruption. | [RoomSlate](https://github.com/wangjiajie265-svg/RoomSlate) |
@@ -17,7 +21,7 @@ A small bilingual gallery of eight offline-first tools. Each Chinese-language ap
 
 打开工具展，选择项目后点击「立即使用」。点击「离线下载」保存完整的 HTML，双击即可运行。页面不向服务器发送导入的文件、名单或测量值。访问在线版时浏览器仍会向 GitHub Pages 请求静态页面和图片。示例只用于说明各工具的适用范围，各仓库含模型假设和对照实验。
 
-[第 04 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.2.0/FieldKit-04.zip) · [第 03 辑](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/tag/v0.1.0)
+[第 05 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.3.0/FieldKit-05.zip) · [第 04 辑离线包 · 四件新工具与源码](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/download/v0.2.0/FieldKit-04.zip) · [第 03 辑](https://github.com/wangjiajie265-svg/FieldKitStudio/releases/tag/v0.1.0)
 
 ## Integrity
 
@@ -32,6 +36,6 @@ python tests/studio.py
 python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-The browser test also accepts a deployed base URL with a trailing slash via `--url`. It checks both gallery languages, five viewport sizes, all eight downloads, launches and back navigation.
+The browser test also accepts a deployed base URL with a trailing slash via `--url`. It checks both gallery languages, five viewport sizes, all twelve downloads, launches and back navigation.
 
 [MIT License](LICENSE)

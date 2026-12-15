@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BarHinge · 钢琴翻页规划</title>
+    <style>
+      :root {
+  --paper: #f7f5ef;
+  --ink: #2b2825;
+  --muted: #716d65;
+  --rust: #c44a23;
+  --green: #167868;
+  --line: #e7e2da;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #dcd7cd;
+  border-radius: 9px;
+  background: #fff;
+  padding: 8px 14px;
+  min-width: 0;
+  font-weight: 550;
+}
+select,
+button {
+  cursor: pointer;
+}
+button {
+  transition: 0.18s;
+  white-space: nowrap;
+}
+button:hover {
+  background: #faf4e8;
+}
+button.black {
+  background: #2b2926;
+  color: white;
+  border-color: #2b2926;
+}
+button.black:hover {
+  background: #54463d;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ee8254;
+  outline-offset: 2px;
+}
+button.link {
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: var(--rust);
+  padding: 3px 0;
+}
+button.link:hover {
+  text-decoration: underline;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.wrap {
+  max-width: 1270px;
+  padding: 0 32px;
+  margin: auto;
+}
+.bar,
+.brand,
+.actions,
+.hero,
+.line,
+.key,
+.modes,
+.bottom,
+.report,
+.cardTop,
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar,
+.line,
+.bottom,
+.report,
+.cardTop,
+.hero {
+  justify-content: space-between;
+}
+.bar {
+  height: 76px;
+}
+.brand {
+  font:
+    bold 27px/1.2 Georgia,
+    serif;
+  letter-spacing: -1px;
+}
+.brand span {
+  font:
+    14px/1.5 "Microsoft Yahei",
+    sans-serif;
+  color: var(--muted);
+  border-left: 1px solid #d5d0c9;
+  padding-left: 12px;
+  margin-left: 3px;
+  letter-spacing: 1px;
+}
+#about {
+  margin-right: 9px;
+  color: var(--muted);
+}
+.hero {
+  margin: 23px 0;
+  background: #f4e1cc;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  padding: 24px 30px;
+  background-image: linear-gradient(107deg, #f4e5cf 0%, #f6d9ba 47%, #f5ac79 100%);
+}
+.hero:before {
+  content: "";
+  width: 440px;
+  height: 440px;
+  position: absolute;
+  left: 37%;
+  top: -50%;
+  transform: rotate(-18deg);
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    ellipse,
+    #c56f3d44 0px,
+    #c56f3d44 1.5px,
+    transparent 2px,
+    transparent 9px
+  );
+  mask-image: linear-gradient(85deg, transparent 4%, black 53%, transparent 93%);
+}
+.title,
+.tile {
+  position: relative;
+  min-width: 0;
+}
+.title {
+  max-width: 62%;
+}
+small {
+  font:
+    600 12px/1.5 Consolas,
+    monospace;
+  letter-spacing: 1.5px;
+  color: #914020;
+}
+h1 {
+  font:
+    normal 51px/1.2 Georgia,
+    "Songti SC",
+    serif;
+  letter-spacing: -1.3px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin: 4px 0;
+}
+#info {
+  font-size: 13px;
+  color: #574338;
+}
+.tile {
+  background: #fffaf0d6;
+  padding: 15px 22px;
+  border-radius: 15px;
+  min-width: 282px;
+}
+.tile strong {
+  font-size: 32px;
+  line-height: 1.3;
+  letter-spacing: 1px;
+}
+.tile span {
+  font-weight: 550;
+  font-size: 13px;
+}
+.tile p {
+  font-size: 13px;
+  color: #6a5745;
+  margin-top: 5px;
+}
+.work {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 19px;
+  align-items: start;
+}
+.panel {
+  padding: 21px 23px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 2px 3px #40220303;
+  min-width: 0;
+}
+h2 {
+  font-size: 17px;
+}
+aside label {
+  display: block;
+  color: #675d53;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 15px;
+}
+aside label span {
+  float: right;
+  color: #827b74;
+  font-size: 12px;
+}
+aside label input,
+aside select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  color: var(--ink);
+  border-color: var(--line);
+  font-size: 15px;
+  padding: 7px 10px;
+  height: 39px;
+}
+hr {
+  border: none;
+  border-top: 1px dashed #d5d2cd;
+  margin: 19px 0;
+}
+.note,
+#cue {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-top: 16px;
+}
+.wide {
+  width: 100%;
+  margin-top: 15px;
+}
+.desk {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+.modes {
+  background: #f3f1ec;
+  border-radius: 10px;
+  padding: 4px;
+  gap: 3px;
+}
+.modes button {
+  color: var(--muted);
+  padding: 5px 12px;
+  background: none;
+  border: none;
+  font-size: 13px;
+}
+.modes .active {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 4px #3c261b1a;
+  border-radius: 7px;
+}
+#pages {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin: 17px -3px 10px;
+  padding: 3px 3px 7px;
+  scrollbar-width: thin;
+}
+.card {
+  background: #fffefa;
+  text-align: left;
+  border: 1px solid #dcd9d2;
+  min-width: 126px;
+  flex: 1;
+  padding: 11px 12px;
+  box-shadow: 0 3px 0 #eae7e0;
+  min-height: 126px;
+  white-space: normal;
+}
+.card.on {
+  border: 1.5px solid #c94a21;
+  box-shadow: 0 0 0 2px #fae5da;
+  background: #fff7ef;
+}
+.cardTop {
+  font-size: 12px;
+  gap: 3px;
+  color: var(--muted);
+}
+.cardTop b {
+  color: var(--ink);
+  font:
+    700 19px/1.3 Georgia,
+    serif;
+}
+.card svg {
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin: 6px 0 8px;
+}
+.mark {
+  font-size: 12px;
+  color: var(--green);
+  gap: 6px;
+}
+.mark:before,
+.key span:before {
+  content: "";
+  display: inline-block;
+  background: var(--green);
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}
+.mark.fail {
+  color: var(--rust);
+}
+.mark.fail:before,
+.key span + span:before {
+  background: #df6236;
+}
+.key,
+.bottom,
+.extra {
+  font-size: 12px;
+  color: var(--muted);
+}
+.key {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.key span:before {
+  margin-right: 6px;
+}
+.key div {
+  margin-left: auto;
+}
+.key.chart span:before {
+  background: #d55d32;
+  border-radius: 3px;
+  width: 13px;
+}
+.key.chart span:nth-child(2):before {
+  background: var(--green);
+}
+.key.chart span:nth-child(3):before {
+  background: #d0e4d8;
+  border: 1px solid #8fb7aa;
+}
+#boundary {
+  font-size: 13px;
+  padding: 6px 12px;
+  max-width: 70%;
+}
+.report {
+  margin: 17px 0 12px;
+  gap: 12px;
+}
+.report small {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+}
+h3 {
+  font-size: 22px;
+  margin-top: 2px;
+  letter-spacing: 0.3px;
+}
+#margin {
+  text-align: right;
+  color: var(--green);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#margin.fail {
+  color: var(--rust);
+}
+#margin b {
+  font-size: 22px;
+}
+.graph {
+  position: relative;
+  background: #fcfbf7;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin: 0 0 12px;
+}
+#score svg {
+  display: block;
+  width: 100%;
+  font-family: Consolas, "Microsoft Yahei", monospace;
+}
+#moving {
+  position: absolute;
+  width: 2px;
+  top: 0;
+  bottom: 0;
+  background: #2b2825;
+  box-shadow: 0 0 6px #41200833;
+}
+.listen {
+  justify-content: flex-start;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+#play {
+  margin-right: auto;
+}
+.listen button {
+  font-size: 13px;
+}
+.listen button.marked {
+  background: #ffeadc;
+  color: var(--rust);
+  border-color: #e8ad8c;
+}
+#empty {
+  padding: 24px 0;
+  color: var(--muted);
+}
+.extra {
+  margin: 0 6px;
+}
+.bottom {
+  margin: 24px 0 30px;
+  flex-wrap: wrap;
+}
+#notice:not(:empty) {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #302b27;
+  color: white;
+  border-radius: 12px;
+  padding: 11px 22px;
+  width: max-content;
+  max-width: 95vw;
+}
+dialog {
+  width: min(490px, 95vw);
+  background: white;
+  padding: 22px;
+  border: 0;
+  border-radius: 17px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #2b201975;
+  backdrop-filter: blur(3px);
+}
+dialog p {
+  margin: 11px 0;
+  color: #605a52;
+  line-height: 1.8;
+}
+#paper,
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1060px) {
+  .wrap {
+    padding-inline: 18px;
+  }
+  .work {
+    grid-template-columns: 221px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .card {
+    min-width: 115px;
+    padding: 8px;
+  }
+  .brand span {
+    display: none;
+  }
+  .hero {
+    padding: 18px 22px;
+  }
+  .desk {
+    gap: 12px;
+  }
+}
+@media (max-width: 845px) {
+  .work {
+    grid-template-columns: 100%;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px 15px;
+  }
+  aside .line {
+    grid-column: 1/-1;
+  }
+  aside label {
+    margin: 0;
+  }
+  aside hr {
+    display: none;
+  }
+  aside .note {
+    grid-column: 1/3;
+    margin: 0;
+  }
+  .wide {
+    margin: 0;
+  }
+  h1 {
+    font-size: 40px;
+  }
+  .tile {
+    min-width: 243px;
+    padding: 12px 16px;
+  }
+  .title {
+    max-width: 54%;
+  }
+  .actions span {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .bar {
+    height: 64px;
+  }
+  .wrap {
+    padding: 0 12px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 31px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  #about {
+    margin: 0 3px;
+  }
+  .actions button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .hero {
+    margin: 14px 0;
+    display: block;
+    padding: 16px;
+  }
+  .title {
+    max-width: 100%;
+  }
+  h1 {
+    font-size: 37px;
+  }
+  .tile {
+    margin-top: 12px;
+    min-width: 0;
+    padding: 9px 13px;
+  }
+  .tile strong {
+    font-size: 23px;
+  }
+  .tile p {
+    margin: 0;
+    font-size: 12px;
+  }
+  #info {
+    font-size: 12px;
+  }
+  aside {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  aside .note,
+  .wide {
+    grid-column: 1/-1;
+  }
+  .panel {
+    padding: 13px;
+  }
+  aside label {
+    font-size: 12px;
+  }
+  aside label input,
+  aside select {
+    height: 34px;
+    font-size: 13px;
+  }
+  .note {
+    font-size: 12px;
+  }
+  .modes button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  .card {
+    min-width: 118px;
+  }
+  #pages {
+    margin-top: 10px;
+    gap: 9px;
+  }
+  .key {
+    gap: 9px;
+    font-size: 11px;
+  }
+  .key div {
+    display: none;
+  }
+  #boundary {
+    padding: 6px 5px;
+    max-width: 67%;
+  }
+  h3 {
+    font-size: 17px;
+  }
+  .report small {
+    font-size: 10px;
+  }
+  #margin b {
+    font-size: 17px;
+  }
+  #margin {
+    font-size: 11px;
+  }
+  .listen {
+    gap: 7px;
+  }
+  .listen button {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .bottom {
+    gap: 7px;
+  }
+}
+@media (max-width: 370px) {
+  .brand {
+    font-size: 18px;
+    gap: 4px;
+  }
+  .actions button {
+    padding: 6px;
+  }
+  .actions #about {
+    padding: 0;
+  }
+  aside label span {
+    font-size: 10px;
+  }
+  .listen button {
+    font-size: 11px;
+  }
+  .panel {
+    padding: 10px;
+  }
+}
+@media print {
+  body > *:not(#paper) {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  #paper {
+    display: block !important;
+  }
+  #paper h1 {
+    font-size: 24pt;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  #paper p {
+    margin: 8pt 0;
+  }
+  #paper section {
+    padding: 12pt 0;
+    border-top: 1pt solid #888;
+    break-inside: avoid;
+  }
+  #paper section b {
+    font-size: 14pt;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#d0502a" />
+            <path fill="#fff9ef" d="M7 9h5v22H7zm7 0h5v22h-5zm7 0h5v22h-5zm7 0h5v22h-5z" />
+            <path stroke="#d0502a" stroke-width="3.6" d="M13 8v13m7-13v13m7-13v13" /></svg
+          >BarHinge<span>钢琴翻页规划</span>
+        </div>
+        <div class="actions">
+          <button class="link" id="about">说明</button><button id="load">导入<span>乐谱</span></button
+          ><button class="black" id="export">导出<span> MusicXML</span> ↓</button
+          ><input type="file" id="file" accept=".musicxml,.xml" hidden />
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="hero">
+        <div class="title">
+          <small id="origin"></small>
+          <h1 id="title"></h1>
+          <div id="info"></div>
+        </div>
+        <div class="tile">
+          <div class="line"><strong id="savings"></strong><span>时间不足的翻页</span></div>
+          <p id="summary"></p>
+        </div>
+      </div>
+      <div class="work">
+        <aside class="panel">
+          <div class="line">
+            <h2>演奏设置</h2>
+            <button id="reset" class="link">重置</button>
+          </div>
+          <label
+            >练习速度 <span>♩ / min</span><input type="number" id="bpm" min="30" max="260" value="112"
+          /></label>
+          <label
+            >翻页用时 <span>秒</span
+            ><input id="seconds" type="number" min="0.2" max="6" step="0.05" value="1.25"
+          /></label>
+          <label
+            >前后各可预读 <span>四分音符</span
+            ><select id="memory">
+              <option value="0.5">0.5 拍</option>
+              <option value="1">1 拍</option>
+              <option value="1.5" selected>1.5 拍</option>
+              <option value="2">2 拍</option>
+              <option value="3">3 拍</option>
+              <option value="4">4 拍</option>
+            </select></label
+          >
+          <label
+            >翻页的手<select id="hand">
+              <option value="0">任一只手</option>
+              <option value="1">仅用右手</option>
+              <option value="2">仅用左手</option>
+            </select></label
+          >
+          <hr />
+          <label
+            >每页最多 <span>行谱</span><input type="number" id="cap" min="1" max="12" value="5"
+          /></label>
+          <label
+            >每行小节数<select id="per">
+              <option value="0">沿用原谱分行</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>5</option>
+              <option>6</option>
+            </select></label
+          >
+          <p class="note" id="assume"></p>
+          <button id="print" class="wide">打印翻页提示单</button>
+        </aside>
+        <div class="desk">
+          <section class="panel map">
+            <div class="line">
+              <h2>分页面板</h2>
+              <div class="modes">
+                <button id="planned">智能安排</button><button id="full">逐页排满</button>
+              </div>
+            </div>
+            <div id="pages"></div>
+            <div class="key">
+              <span>有空档</span><span>时间不足</span>
+              <div>点击页卡查看翻页位置</div>
+            </div>
+          </section>
+          <section class="panel detail">
+            <div class="line">
+              <h2>翻页排练</h2>
+              <select id="boundary" aria-label="查看分页位置"></select>
+            </div>
+            <div id="empty" hidden>当前乐谱只有一行，无需分页。</div>
+            <div id="rehearse">
+              <div class="report">
+                <div>
+                  <small id="spot"></small>
+                  <h3 id="advice"></h3>
+                </div>
+                <div id="margin"></div>
+              </div>
+              <div class="graph">
+                <div id="score"></div>
+                <div id="moving" hidden></div>
+              </div>
+              <div class="key chart">
+                <span>右手音符</span><span>左手音符</span><span>空闲区间</span>
+                <div>单位为四分音符</div>
+              </div>
+              <div class="line listen">
+                <button id="play" class="black">▶　试听这一段</button><button id="ban">避开此处</button
+                ><button id="force">固定分页</button>
+              </div>
+              <p id="cue"></p>
+            </div>
+          </section>
+          <div class="line extra">
+            <button id="clear" class="link">清除手动标记</button><span id="manual"></span>
+          </div>
+        </div>
+      </div>
+      <div class="bottom">
+        <span>BarHinge　/　0.1.0</span><span>按固定速度模拟 · 假设第一谱表为右手，第二谱表为左手</span
+        ><button id="demo" class="link">载入原创示例</button>
+      </div>
+    </main>
+    <dialog id="help">
+      <div class="line">
+        <h2>如何挑选翻页点</h2>
+        <button class="close">关闭</button>
+      </div>
+      <p>
+        用于单面纸谱，一页铺开后每次只翻一页。「行谱」指上下两行谱表组成的一整行钢琴谱。页卡内的短线对应各行的音符分布，只作概览。
+      </p>
+      <p>
+        先设定预计最快的练习速度和实际翻页用时。以四分音符为一拍。在分页点前后各容许预读一定拍数，假设演奏者能在这段时间不看谱。手必须在整个翻页过程中没有音符需要按住。
+      </p>
+      <p>
+        上谱表视作右手，下谱表视作左手。跨手、指法重分配、踏板、速度变化和实际谱面高度都需要演奏者确认。试听为合成的音符提示，忽略表情、延音踏板和连音合并。
+      </p>
+      <p>
+        支持单乐器、固定双谱表、已展开反复的未压缩
+        MusicXML。无分行标记时每行两小节。导出副本会更新分行与分页提示，原文件保持不变。排谱软件可能因版面空间调整位置，请在打印前复核。
+      </p>
+      <p>
+        示例《Paper Tides》由本项目原创，含 48
+        小节。切换到逐页排满，再切回智能安排，比较哪些地方来不及翻页。
+      </p>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <div id="paper"></div>
+    <script id="original" type="application/json">
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<score-partwise version=\"4.0\">\n <work><work-title>Paper Tides<\/work-title><\/work>\n <part-list><score-part id=\"P1\"><part-name>Piano<\/part-name><\/score-part><\/part-list>\n <part id=\"P1\">\n<measure number=\"1\"><attributes><divisions>2<\/divisions><key><fifths>0<\/fifths><\/key><time><beats>4<\/beats><beat-type>4<\/beat-type><\/time><staves>2<\/staves><clef number=\"1\"><sign>G<\/sign><line>2<\/line><\/clef><clef number=\"2\"><sign>F<\/sign><line>4<\/line><\/clef><\/attributes><direction><direction-type><words>Andante<\/words><\/direction-type><sound tempo=\"112\"/><\/direction><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>C<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"2\"><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"3\"><print new-system=\"yes\"/><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"4\"><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"5\"><print new-system=\"yes\"/><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>E<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"6\"><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"7\"><print new-system=\"yes\"/><note><pitch><step>D<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>D<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"8\"><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"9\"><print new-system=\"yes\"/><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"10\"><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"11\"><print new-system=\"yes\" new-page=\"yes\"/><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"12\"><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"13\"><print new-system=\"yes\"/><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>E<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"14\"><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"15\"><print new-system=\"yes\"/><note><pitch><step>D<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>D<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"16\"><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"17\"><print new-system=\"yes\"/><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>C<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"18\"><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"19\"><print new-system=\"yes\"/><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"20\"><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"21\"><print new-system=\"yes\" new-page=\"yes\"/><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>E<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"22\"><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"23\"><print new-system=\"yes\"/><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>D<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"24\"><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"25\"><print new-system=\"yes\"/><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>C<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"26\"><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"27\"><print new-system=\"yes\"/><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"28\"><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"29\"><print new-system=\"yes\"/><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"30\"><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"31\"><print new-system=\"yes\" new-page=\"yes\"/><note><pitch><step>D<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>D<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"32\"><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"33\"><print new-system=\"yes\"/><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>C<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"34\"><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"35\"><print new-system=\"yes\"/><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"36\"><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"37\"><print new-system=\"yes\"/><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>E<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"38\"><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"39\"><print new-system=\"yes\"/><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><rest/><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>D<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"40\"><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"41\"><print new-system=\"yes\" new-page=\"yes\"/><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>C<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"42\"><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"43\"><print new-system=\"yes\"/><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"44\"><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"45\"><print new-system=\"yes\"/><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>B<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><rest/><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>B<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"46\"><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>6<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>F<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"47\"><print new-system=\"yes\"/><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>D<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>A<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>F<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>D<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>D<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>F<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>A<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<measure number=\"48\"><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>C<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>G<\/step><octave>4<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><note><pitch><step>E<\/step><octave>5<\/octave><\/pitch><duration>1<\/duration><voice>1<\/voice><type>eighth<\/type><staff>1<\/staff><\/note><backup><duration>8<\/duration><\/backup><note><pitch><step>C<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>C<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>E<\/step><octave>3<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><note><pitch><step>G<\/step><octave>2<\/octave><\/pitch><duration>1<\/duration><voice>2<\/voice><type>eighth<\/type><staff>2<\/staff><\/note><\/measure>\n<\/part>\n<\/score-partwise>\n"
+    </script>
+    <script>
+      "use strict";
+const Hinge = (() => {
+  function parse(text) {
+    if (/<!ENTITY|<!DOCTYPE[^>]*\[|<\?xml-stylesheet/i.test(text))
+      throw Error("请使用不含实体声明或样式表的 MusicXML");
+    const xml = new DOMParser().parseFromString(text, "application/xml");
+    if (
+      xml.querySelector("parsererror") ||
+      xml.documentElement.localName !== "score-partwise" ||
+      xml.documentElement.namespaceURI
+    )
+      throw Error("需要标准、无命名空间的 score-partwise MusicXML");
+    const parts = xml.querySelectorAll("score-partwise > part");
+    if (parts.length !== 1) throw Error("请先导出一件钢琴乐器的单独分谱");
+    if (
+      xml.querySelector(
+        "repeat,ending,segno,coda,grace,cue,unpitched,sound[segno],sound[dacapo],sound[dalsegno],sound[tocoda],multiple-rest,measure-repeat,image,opus,link",
+      )
+    )
+      throw Error("请先展开反复、跳转与多小节休止，移除装饰音、提示音和外部资源");
+    const nodes = Array.from(parts[0].children).filter((el) => el.localName === "measure");
+    if (!nodes.length || nodes.length > 512) throw Error("仅支持 1 到 512 小节");
+    const notes = [],
+      measures = [];
+    let start = 0,
+      div = 0,
+      staffCount = 0,
+      hasLower = false;
+    const positive = (v) => {
+      let value = Number(v);
+      if (!Number.isFinite(value) || value <= 0 || value > 1000000) throw Error("时值无效");
+      return value;
+    };
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i],
+        prints = [...el.querySelectorAll(":scope > print")];
+      if (prints.length > 1 || prints.some((p) => p.hasAttribute("blank-page")))
+        throw Error("请先简化同小节多重布局与插入空白页");
+      if (el.querySelector("barline[location=middle]")) throw Error("暂不支持小节内分隔");
+      const info = prints[0];
+      const page = info?.getAttribute("new-page") === "yes",
+        system = page || info?.getAttribute("new-system") === "yes";
+      let cursor = 0,
+        end = 0,
+        onset = null;
+      for (const item of el.children) {
+        const read = (q) => item.querySelector(q)?.textContent.trim();
+        switch (item.localName) {
+          case "attributes":
+            if (read("divisions") != null) div = positive(read("divisions"));
+            if (read("staves") != null) {
+              staffCount = positive(read("staves"));
+              if (staffCount !== 2) throw Error("需要固定为两行谱表的钢琴谱");
+            }
+            break;
+          case "backup":
+          case "forward":
+          case "note": {
+            if (!div) throw Error("未找到有效的 divisions");
+            const dur = positive(read("duration")) / div;
+            if (item.localName !== "note") {
+              cursor += item.localName === "backup" ? -dur : dur;
+              onset = null;
+              if (cursor < -1e-7) throw Error("声部回退越过了小节起点");
+              if (cursor < 0) cursor = 0;
+              end = Math.max(cursor, end);
+              break;
+            }
+            const chord = !!item.querySelector("chord");
+            if (!chord) onset = cursor;
+            if (onset === null) throw Error("和弦缺少首音");
+            end = Math.max(end, onset + dur);
+            if (!item.querySelector("rest")) {
+              const hand = Number(read("staff"));
+              if (hand !== 1 && hand !== 2) throw Error("每个有音高的音符都需要明确标出 staff 1 或 2");
+              if (hand === 2) hasLower = true;
+              const step = read("pitch > step"),
+                oct = Number(read("pitch > octave")),
+                alter = Number(read("pitch > alter") || 0);
+              const offset = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[step];
+              const midi = (oct + 1) * 12 + offset + alter;
+              if (!Number.isFinite(midi) || midi < 0 || midi > 127) throw Error("音高信息无效");
+              notes.push({ hand, on: start + onset, off: start + onset + dur, midi });
+              if (notes.length > 25000) throw Error("音符超过 25000 个，建议分段载入");
+            }
+            if (!chord) cursor += dur;
+            break;
+          }
+        }
+      }
+      if (!end || end > 128) throw Error("存在无有效时值或过长的小节");
+      measures.push({
+        start,
+        end: start + end,
+        index: i,
+        label: el.getAttribute("number") || String(i + 1),
+        page,
+        system,
+      });
+      start += end;
+    }
+    if (!hasLower || !notes.some((n) => n.hand === 1)) throw Error("没有读到两行谱表上的音符");
+    return {
+      xml,
+      notes,
+      measures,
+      title: xml.querySelector("work-title,movement-title")?.textContent.trim() || "无标题钢琴谱",
+      duration: start,
+    };
+  }
+  function group(measures, per) {
+    const marked = measures.slice(1).some((m) => m.system);
+    if (!Number.isInteger(per) || per < 0 || per > 12) throw Error("每行小节数不合理");
+    const lines = [];
+    for (let m of measures) {
+      if (m.index === 0 || (per || !marked ? m.index % (per || 2) === 0 : m.system))
+        lines.push({ first: m.index, start: m.start });
+      const line = lines.at(-1);
+      line.end = m.end;
+      line.last = m.index;
+    }
+    return lines;
+  }
+  function gaps(notes, boundary, memory) {
+    const hands = [1, 2].map((hand) => ({ hand, before: memory, after: memory }));
+    for (const note of notes) {
+      let h = hands[note.hand - 1];
+      if (note.off <= boundary + 1e-7) h.before = Math.min(h.before, Math.max(0, boundary - note.off));
+      else if (note.on >= boundary - 1e-7) h.after = Math.min(h.after, Math.max(0, note.on - boundary));
+      else {
+        h.before = h.after = 0;
+      }
+    }
+    return hands;
+  }
+  function evaluate(lines, notes, opts) {
+    const { bpm, seconds, memory, hand } = opts;
+    const results = [null];
+    const duration = (seconds * bpm) / 60;
+    for (let i = 1; i < lines.length; i++) {
+      const at = lines[i].start,
+        windows = gaps(notes, at, memory);
+      for (const h of windows) {
+        // Allocate half of each system to each neighboring boundary to avoid overlapping cue windows.
+        h.before = Math.min(h.before, (at - lines[i - 1].start) / 2);
+        h.after = Math.min(h.after, (lines[i].end - at) / 2);
+      }
+      let chosen = hand
+        ? windows[hand - 1]
+        : windows[1].before + windows[1].after > windows[0].before + windows[0].after
+          ? windows[1]
+          : windows[0];
+      const free = chosen.before + chosen.after;
+      const available = (free * 60) / bpm;
+      const lead = Math.max(0, Math.min(chosen.before, Math.max(duration / 2, duration - chosen.after)));
+      const shortage = Math.max(0, Math.round((seconds - available) * 1e6));
+      results.push({
+        i,
+        at,
+        windows,
+        chosen,
+        available,
+        shortage,
+        safe: shortage === 0,
+        begin: at - lead,
+        finish: at - lead + duration,
+        maxBpm: (free * 60) / seconds,
+      });
+    }
+    return results;
+  }
+  // Perfectly additive lexicographic objective, with page count and raggedness tie breaks.
+  function extend(score, cap, size, turn) {
+    return [
+      score[0] + (turn && !turn.safe ? 1 : 0),
+      score[1] + (turn?.shortage || 0),
+      score[2] + 1,
+      score[3] + (cap - size) ** 2,
+    ];
+  }
+  function lower(a, b) {
+    for (let k = 0; k < 4; k++) if (a[k] !== b[k]) return a[k] < b[k];
+    return false;
+  }
+  function optimize(n, cap, turns, force = [], avoid = []) {
+    if (!Number.isInteger(n) || n < 1 || !Number.isInteger(cap) || cap < 1)
+      throw Error("行数或页面容量无效");
+    const locks = new Set(force),
+      bans = new Set(avoid);
+    for (let i of [...locks, ...bans])
+      if (!Number.isInteger(i) || i < 1 || i >= n || (locks.has(i) && bans.has(i)))
+        throw Error("分页约束矛盾");
+    const dp = [{ score: [0, 0, 0, 0] }];
+    for (let i = 1; i <= n; i++) {
+      if (bans.has(i)) continue;
+      for (let j = i - 1; j >= Math.max(0, i - cap); j--) {
+        if (dp[j]) {
+          let score = extend(dp[j].score, cap, i - j, turns[j]);
+          if (!dp[i] || lower(score, dp[i].score)) dp[i] = { score, start: j };
+        }
+        if (locks.has(j)) break;
+      }
+    }
+    if (!dp[n]) throw Error("限制条件下无法分页，请取消部分禁用点或增加每页行数");
+    const cuts = [];
+    for (let i = n; dp[i].start; i = dp[i].start) cuts.unshift(dp[i].start);
+    return { score: dp[n].score, cuts };
+  }
+  function solve(score, opts, force = [], avoid = []) {
+    if (
+      !(
+        Number.isFinite(opts.bpm) &&
+        opts.bpm >= 30 &&
+        opts.bpm <= 260 &&
+        Number.isFinite(opts.seconds) &&
+        opts.seconds >= 0.2 &&
+        opts.seconds <= 6 &&
+        Number.isFinite(opts.memory) &&
+        opts.memory >= 0 &&
+        opts.memory <= 4 &&
+        [0, 1, 2].includes(opts.hand)
+      )
+    )
+      throw Error("请检查速度、翻页时间和预读范围");
+    const lines = group(score.measures, opts.per);
+    const turns = evaluate(lines, score.notes, opts);
+    const plan = optimize(lines.length, opts.cap, turns, force, avoid);
+    const base = [];
+    for (let i = opts.cap; i < lines.length; i += opts.cap) base.push(i);
+    return { ...plan, lines, turns, base, misses: base.filter((i) => !turns[i].safe).length };
+  }
+  function exportXML(score, result) {
+    const xml = score.xml.cloneNode(true);
+    const nodes = [...xml.querySelectorAll("score-partwise > part > measure")];
+    const starts = new Set(result.lines.map((m) => m.first)),
+      pages = new Set(result.cuts.map((i) => result.lines[i].first));
+    nodes.forEach((m, i) => {
+      let mark = m.querySelector(":scope > print");
+      if (mark) {
+        mark.removeAttribute("page-number");
+        mark.removeAttribute("new-page");
+        mark.removeAttribute("new-system");
+      }
+      if (!i) return;
+      if (!mark) {
+        mark = xml.createElement("print");
+        m.insertBefore(mark, m.firstChild);
+      }
+      mark.setAttribute("new-system", starts.has(i) ? "yes" : "no");
+      mark.setAttribute("new-page", pages.has(i) ? "yes" : "no");
+    });
+    return (
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      new XMLSerializer().serializeToString(xml.documentElement)
+    );
+  }
+  return { parse, group, gaps, evaluate, optimize, solve, exportXML };
+})();
+if (typeof module !== "undefined") module.exports = Hinge;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  engine = Hinge,
+  original = JSON.parse($("original").textContent);
+let score,
+  opts,
+  result,
+  focus = 0,
+  forced = [],
+  banned = [],
+  mode = "planned",
+  isDemo = true,
+  audio,
+  voice,
+  frame,
+  timer,
+  area;
+const defaults = { bpm: 112, seconds: 1.25, memory: 1.5, hand: 0, cap: 5, per: 0 };
+const cuts = () => (mode === "planned" ? result.cuts : result.base);
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const hand = (v) => (v === 1 ? "右手" : "左手");
+const measure = (i) => score.measures[i].label;
+const label = (i) => measure(result.lines[i].first);
+const diff = (t) => (t.available - opts.seconds).toFixed(2);
+function note(t) {
+  clearTimeout(timer);
+  $("notice").textContent = t;
+  timer = setTimeout(() => ($("notice").textContent = ""), 5000);
+}
+function cue(t) {
+  if (!t.safe)
+    return `${hand(t.chosen.hand)}最多空出 ${t.available.toFixed(2)} 秒，短缺 ${(-diff(t)).toFixed(2)} 秒。${t.maxBpm ? "要留足时间，速度需降到每分钟 " + Math.floor(t.maxBpm) + " 拍以内。" : "此处没有连续空档，请换一个分页点。"}`;
+  const before = ((t.at - t.begin) * 60) / opts.bpm,
+    after = ((t.finish - t.at) * 60) / opts.bpm;
+  return `在第 ${label(t.i)} 小节开始前 ${before.toFixed(2)} 秒用${hand(t.chosen.hand)}开始翻页，进入该小节 ${after.toFixed(2)} 秒后完成。`;
+}
+function clip(t) {
+  const narrow = window.innerWidth <= 620;
+  const W = narrow ? 380 : 800,
+    H = narrow ? 206 : 221,
+    L = narrow ? 45 : 68,
+    D = W - L - 12;
+  const span = Math.max(4, Math.ceil(opts.memory + 1));
+  const lo = t.at - span,
+    hi = t.at + span;
+  const x = (q) => L + ((q - lo) * D) / (hi - lo);
+  const box = (a, b, w, h, c, r = 0) =>
+    `<rect x="${a}" y="${b}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+  const text = (a, b, value, c = "#746f66", sz = 12) =>
+    `<text x="${a}" y="${b}" font-size="${sz}" text-anchor="middle" fill="${c}">${value}</text>`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="两手音符与分页时可用的空档">`;
+  const visible = score.notes.filter((n) => n.on < hi && n.off > lo);
+  const height = (H - 48) / 2;
+  for (let k = 0; k < 2; k++) {
+    const top = 32 + k * height;
+    const win = t.windows[k],
+      notes = visible.filter((n) => n.hand === k + 1);
+    const c = k ? "#1b8072" : "#d45c34",
+      bottom = top + height;
+    svg += text(L / 2, top + height / 2, hand(k + 1), c, narrow ? 11 : 13);
+    svg += box(L, top, D, 1, "#e2ded4");
+    if (win.before + win.after > 0) {
+      const u = x(t.at - win.before),
+        w = x(t.at + win.after) - u;
+      svg += box(u, top + 2, w, height - 4, k + 1 === t.chosen.hand ? "#d0e9d9" : "#ecf1e9", 5);
+    }
+    let pitches = notes.map((n) => n.midi);
+    const floor = pitches.length ? Math.min(...pitches) : 40,
+      ceiling = pitches.length ? Math.max(...pitches) : 60;
+    for (let n of notes) {
+      const a = x(Math.max(n.on, lo)),
+        b = x(Math.min(n.off, hi));
+      const py = top + 10 + ((ceiling - n.midi) / Math.max(1, ceiling - floor)) * (height - 26);
+      svg += box(a + 1, py, Math.max(1, b - a - 2), narrow ? 5 : 7, c, 2);
+    }
+    if (t.chosen.hand === k + 1 && t.safe) {
+      const w = x(t.finish) - x(t.begin);
+      svg += box(x(t.begin), bottom - 9, w, 4, "#236b56", 1);
+      if (w > 65)
+        svg += text(
+          (x(t.begin) + x(t.finish)) / 2,
+          top + height * 0.53,
+          opts.seconds.toFixed(2) + " s",
+          "#17533d",
+          narrow ? 11 : 14,
+        );
+    }
+  }
+  for (let beat = -span; beat <= span; beat++) {
+    const at = x(t.at + beat);
+    if (beat && (!narrow || span <= 4 || beat % 2 === 0))
+      svg += text(at, 21, (beat > 0 ? "+" : "") + beat, "#746d62", 11);
+    if (beat) svg += box(at, 32, 0.85, H - 48, "#a18e7344");
+  }
+  svg +=
+    text(x(t.at), 21, "分页", "#453c32", 12) +
+    `<path stroke="#756c5c" stroke-width="1.3" stroke-dasharray="4 4" d="M${x(t.at)} 28V${H - 12}"/>`;
+  $("score").innerHTML = svg + "</svg>";
+  area = { lo, hi, left: L / W, width: D / W };
+}
+function mini(left, right) {
+  let svg = '<svg viewBox="0 0 116 58" preserveAspectRatio="none" aria-hidden="true">';
+  for (let i = left; i < right; i++) {
+    const y = ((i - left) * 58) / opts.cap,
+      h = 58 / opts.cap;
+    const line = result.lines[i],
+      duration = line.end - line.start;
+    const notes = score.notes.filter((n) => n.on >= line.start && n.on < line.end);
+    const bins = Array(26).fill(0);
+    for (let n of notes) bins[Math.min(25, Math.floor(((n.on - line.start) * 26) / duration))]++;
+    svg += `<path d="M0 ${y + h * 0.5}h116" stroke="#c3b9a4" stroke-width=".5"/>`;
+    for (let j = 0; j < 26; j++) {
+      if (!bins[j]) continue;
+      let height = h * Math.min(0.68, bins[j] * 0.18 + 0.13);
+      svg += `<rect x="${j * 4.48}" y="${y + (h - height) / 2}" width="3" height="${height}" rx=".6" fill="#706656"/>`;
+    }
+  }
+  return svg + "</svg>";
+}
+function show() {
+  stop();
+  const chosen = cuts(),
+    positions = [0, ...chosen, result.lines.length],
+    n = chosen.length;
+  const failed = chosen.filter((i) => !result.turns[i].safe).length;
+  $("origin").textContent = isDemo ? "PIANO　 /　 原创练习曲" : "PIANO　 /　 本地乐谱";
+  $("title").textContent = score.title;
+  $("title").title = score.title;
+  $("info").textContent =
+    `${score.measures.length} 小节　·　${result.lines.length} 行谱　·　${n + 1} 页　·　♩ = ${opts.bpm}`;
+  $("savings").textContent = `${result.misses} → ${result.score[0]}`;
+  $("summary").textContent =
+    `逐页排满 ${result.base.length + 1} 页，智能安排 ${result.cuts.length + 1} 页。`;
+  $("assume").textContent =
+    "按上谱表右手、下谱表左手估算。" +
+    (!opts.per && !score.measures.slice(1).some((m) => m.system) ? "未发现分行，每行按两小节估算。" : "");
+  $("planned").classList.toggle("active", mode === "planned");
+  $("full").classList.toggle("active", mode === "full");
+  $("pages").innerHTML = positions
+    .slice(1)
+    .map((end, j) => {
+      let start = positions[j],
+        t = result.turns[end];
+      return `<button class="card ${end === focus ? "on" : ""}" data-cut="${end}" ${t ? "" : "disabled"}><div class="cardTop"><b>${String(j + 1).padStart(2, "0")}</b><span>${esc(label(start))}–${esc(measure(result.lines[end - 1].last))}</span></div>${mini(start, end)}${t ? `<div class="mark ${t.safe ? "" : "fail"}">${t.safe ? hand(t.chosen.hand) + " · " + t.available.toFixed(2) + " s" : "少 " + (-diff(t)).toFixed(2) + " s"}</div>` : "<div>结束</div>"}</button>`;
+    })
+    .join("");
+  $("manual").textContent =
+    `固定 ${forced.length} 处　·　避开 ${banned.length} 处　·　当前 ${failed} 处用时不足`;
+  $("clear").disabled = !forced.length && !banned.length;
+  $("boundary").innerHTML = result.turns
+    .slice(1)
+    .map(
+      (t) =>
+        `<option value="${t.i}">${chosen.includes(t.i) ? "● " : ""}第 ${esc(label(t.i))} 小节前　${t.safe ? "可翻页" : "不足"}</option>`,
+    )
+    .join("");
+  $("boundary").value = focus;
+  $("empty").hidden = !!focus;
+  $("rehearse").hidden = $("boundary").hidden = !focus;
+  if (focus) {
+    const t = result.turns[focus];
+    $("spot").textContent =
+      (chosen.includes(focus) ? "当前分页点" : "备选位置") + "　/　第 " + label(focus) + " 小节前";
+    $("advice").textContent = `${hand(t.chosen.hand)}空档 ${t.available.toFixed(2)} 秒`;
+    $("margin").className = t.safe ? "" : "fail";
+    $("margin").innerHTML = `${t.safe ? "富余" : "还差"} <b>${Math.abs(diff(t)).toFixed(2)}</b> 秒`;
+    $("cue").textContent = cue(t);
+    $("force").classList.toggle("marked", forced.includes(focus));
+    $("ban").classList.toggle("marked", banned.includes(focus));
+    $("force").textContent = forced.includes(focus) ? "取消固定" : "固定分页";
+    $("ban").textContent = banned.includes(focus) ? "恢复可用" : "避开此处";
+    clip(t);
+  }
+  const target = $("pages").querySelector(".on");
+  if (target) {
+    const left = target.offsetLeft - target.parentElement.offsetLeft;
+    if (
+      left < $("pages").scrollLeft ||
+      left + target.offsetWidth > $("pages").scrollLeft + $("pages").clientWidth
+    )
+      $("pages").scrollLeft = Math.max(0, left - 9);
+  }
+  const rows = chosen
+    .map(
+      (i, j) =>
+        `<section><b>□ 第 ${j + 1} 页 → 第 ${j + 2} 页 · 第 ${esc(label(i))} 小节前</b><p>${esc(cue(result.turns[i]))}</p></section>`,
+    )
+    .join("");
+  $("paper").innerHTML =
+    `<h1>${esc(score.title)}</h1><p>${mode === "planned" ? "智能安排" : "逐页排满"} · 每分钟 ${opts.bpm} 拍 · 翻页 ${opts.seconds} 秒 · 上谱表右手 / 下谱表左手</p>${rows || "<p>单页，无需翻页。</p>"}`;
+}
+
+function stop() {
+  cancelAnimationFrame(frame);
+  if (voice) {
+    voice.disconnect();
+    voice = null;
+  }
+  $("moving").hidden = true;
+  $("play").textContent = "▶　试听这一段";
+}
+async function play() {
+  if (voice) {
+    stop();
+    return;
+  }
+  try {
+    audio ??= new AudioContext();
+    await audio.resume();
+    const { lo, hi, left, width } = area;
+    const spb = 60 / opts.bpm;
+    const t0 = audio.currentTime + 0.08;
+    const notes = score.notes.filter((n) => n.on < hi && n.off > lo);
+    if (notes.length > 420) throw Error("此片段音符过密，请使用外部播放器试听");
+    voice = audio.createGain();
+    voice.gain.value = 0.16;
+    voice.connect(audio.destination);
+    for (const n of notes) {
+      const osc = audio.createOscillator(),
+        a = audio.createGain();
+      const start = t0 + (Math.max(lo, n.on) - lo) * spb,
+        dur = Math.max(0.025, (Math.min(n.off, hi) - Math.max(n.on, lo)) * spb);
+      osc.type = n.hand === 1 ? "sine" : "triangle";
+      osc.frequency.value = 440 * Math.pow(2, (n.midi - 69) / 12);
+      osc.connect(a);
+      a.connect(voice);
+      a.gain.setValueAtTime(0, start);
+      a.gain.linearRampToValueAtTime(0.55, start + 0.009);
+      a.gain.exponentialRampToValueAtTime(0.24, start + dur);
+      a.gain.linearRampToValueAtTime(0, start + dur + 0.04);
+      osc.start(start);
+      osc.stop(start + dur + 0.05);
+    }
+    $("play").textContent = "■　停止试听";
+    const cursor = $("moving");
+    const tick = () => {
+      const t = Math.max(0, (audio.currentTime - t0) / ((hi - lo) * spb));
+      if (t > 1) return stop();
+      cursor.hidden = false;
+      cursor.style.left = (left + width * t) * 100 + "%";
+      frame = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) {
+    stop();
+    note(e.message);
+  }
+}
+$("play").onclick = play;
+const options = () => Object.fromEntries(Object.keys(defaults).map((k) => [k, Number($(k).value)]));
+function update(s, settings, lock, avoid, preserve = false) {
+  const plan = engine.solve(s, settings, lock, avoid);
+  score = s;
+  opts = settings;
+  result = plan;
+  forced = lock;
+  banned = avoid;
+  mode = "planned";
+  if (!preserve || !result.turns[focus]) focus = result.cuts[0] || (result.lines.length > 1 ? 1 : 0);
+  for (const k of Object.keys(opts)) $(k).value = opts[k];
+  show();
+}
+for (let k of Object.keys(defaults))
+  $(k).onchange = () => {
+    try {
+      if (!$(k).value || !$(k).validity.valid) throw Error("请输入允许范围内的数值");
+      update(score, options(), k === "per" ? [] : forced, k === "per" ? [] : banned, k !== "per");
+      if (k === "per") note("分行已更新，手动标记已重置");
+    } catch (e) {
+      $(k).value = opts[k];
+      note(e.message);
+    }
+  };
+for (let key of ["full", "planned"])
+  $(key).onclick = () => {
+    mode = key;
+    focus = cuts()[0] || (result.lines.length > 1 ? 1 : 0);
+    show();
+  };
+$("pages").onclick = (e) => {
+  const btn = e.target.closest("[data-cut]");
+  if (btn && !btn.disabled) {
+    focus = +btn.dataset.cut;
+    show();
+  }
+};
+$("boundary").onchange = (e) => {
+  focus = +e.target.value;
+  show();
+};
+for (let key of ["force", "ban"])
+  $(key).onclick = () => {
+    const lock = forced.filter((i) => i !== focus),
+      avoid = banned.filter((i) => i !== focus);
+    if (key === "force" && !forced.includes(focus)) lock.push(focus);
+    if (key === "ban" && !banned.includes(focus)) avoid.push(focus);
+    try {
+      update(score, opts, lock, avoid, true);
+    } catch (e) {
+      note(e.message);
+    }
+  };
+$("clear").onclick = () => update(score, opts, [], []);
+$("reset").onclick = () => update(score, defaults, [], []);
+$("about").onclick = () => $("help").showModal();
+$("help").querySelector(".close").onclick = () => $("help").close();
+$("print").onclick = () => {
+  stop();
+  window.print();
+};
+$("export").onclick = () => {
+  const data = engine.exportXML(score, { ...result, cuts: cuts() });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([data], { type: "application/vnd.recordare.musicxml+xml" }));
+  link.download = "BarHinge-" + mode + ".musicxml";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+};
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const prev = isDemo;
+  try {
+    if (file.size > 5242880) throw Error("仅支持 5 MiB 以内的未压缩 MusicXML");
+    const s = engine.parse(await file.text());
+    isDemo = false;
+    update(s, defaults, [], []);
+    note("已按 112 拍 / 分载入，请设定练习速度并检查手部分配");
+  } catch (e) {
+    isDemo = prev;
+    note(e.message);
+  }
+};
+$("demo").onclick = () => {
+  isDemo = true;
+  update(engine.parse(original), defaults, [], []);
+};
+window.addEventListener("resize", () => {
+  if (focus) {
+    stop();
+    clip(result.turns[focus]);
+  }
+});
+update(engine.parse(original), defaults, [], []);
+
+    </script>
+  </body>
+</html>

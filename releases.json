@@ -1,5 +1,33 @@
 [
   {
+    "name": "TapLoom",
+    "version": "0.1.0",
+    "revision": "3947a799451de53a192ae8e4f0aa750073c08a10",
+    "sha256": "02fe0e520e34503fae768795236229d6c3adda8acfa936f9506dfa2024136856",
+    "preview": "84d83731501c8cd21a92f9f3fec3ff1ee0a3e342493f5fde964771d55f52dfff"
+  },
+  {
+    "name": "HemAgain",
+    "version": "0.1.0",
+    "revision": "baac4a7badfb40a8100d93cf924c97289b55a915",
+    "sha256": "630de4618d5357e5f951bad2e969ae693fb52f3fe4dc98146f579339b306d0e3",
+    "preview": "df7bc777b83d874edc8dca9e972dfb868823115c559a1b082b6d1eb5365675f4"
+  },
+  {
+    "name": "HoldoutCut",
+    "version": "0.1.0",
+    "revision": "2fa5af7b702abdcf8ab63c029cdc622405e41c7b",
+    "sha256": "f7dea1f5b853bd98aadfcb94b8819e7d235c6e1cb25240957ed26cd5baf1c10c",
+    "preview": "7c9f5e087c4bcc92bf7f0f7c842abc07a295d5c99aefed7bb5e9512eafdfa61c"
+  },
+  {
+    "name": "BarHinge",
+    "version": "0.1.0",
+    "revision": "d8f19573a31c0dd2191ba05bbd207c15ac16e375",
+    "sha256": "f54f7450663df5b2776fba0094dc9687e5ef139022ce456e3f50f3a9a9c8da9e",
+    "preview": "7d15f97fb205a5a56981f7a50edbed4afbba87834ca9540a769953ee4485ebac"
+  },
+  {
     "name": "UmbraTile",
     "version": "0.1.0",
     "revision": "d485667450d3f2f109249fa588876d80e72215fa",
