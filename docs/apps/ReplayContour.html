@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ReplayContour · 训练显存规划</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --bg: #f1f4fa;
+  --border: #dbe2ee;
+  --muted: #64738e;
+  --ink: #162542;
+  --blue: #255fea;
+  --mono: "Cascadia Mono", Consolas, monospace;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+header {
+  background: #101e37;
+  color: white;
+}
+.bar,
+main {
+  width: min(94%, 1320px);
+  margin: auto;
+}
+.bar,
+.brand,
+nav,
+.line,
+.tabs,
+.kpi,
+#readout,
+.key,
+#cases label,
+.size,
+.buttons,
+#bands > div,
+#facts div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar {
+  padding: 17px 0;
+}
+.brand {
+  font: bold 26px Arial;
+  letter-spacing: -1px;
+}
+.bar > span {
+  color: #c4d2e9;
+  border-left: 1px solid #53617a;
+  padding-left: 16px;
+  margin-left: 7px;
+}
+nav {
+  margin-left: auto;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+.file {
+  cursor: pointer;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: white;
+  font-weight: 600;
+  padding: 9px 14px;
+}
+button:hover,
+select:hover {
+  border-color: var(--blue);
+}
+nav button,
+.file {
+  background: none;
+  color: #dae6fd;
+  border-color: transparent;
+}
+.file {
+  position: relative;
+  overflow: hidden;
+  background: #275eeb;
+  color: white;
+}
+.file input {
+  position: absolute;
+  width: 100%;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file:hover,
+.primary:hover {
+  background: #1445bd;
+}
+.file:focus-within {
+  outline: 2px solid #94c7fa;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 343px;
+  gap: 16px 20px;
+  padding: 21px 0;
+}
+.stack {
+  grid-area: 1/1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+section,
+dialog {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  min-width: 0;
+  padding: 20px 23px;
+  box-shadow: 0 3px 6px #202e4504;
+}
+.scope {
+  flex: 1;
+}
+h1,
+h2 {
+  font-size: 18px;
+}
+.line > span,
+.key,
+.line > strong,
+#readout,
+#facts,
+p,
+.size span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.line > *:last-child {
+  margin-left: auto;
+}
+.tabs {
+  background: #f1f4fa;
+  padding: 4px;
+  gap: 3px;
+  border-radius: 8px;
+}
+.tabs button,
+#clear {
+  font-size: 13px;
+  padding: 6px 13px;
+  border: none;
+  background: none;
+  color: var(--muted);
+}
+.tabs [aria-pressed="true"] {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 1px 5px #445a7825;
+}
+.kpi {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 18px 0 5px;
+  padding: 14px 0 12px;
+  background: #f6f8fd;
+  border-radius: 9px;
+}
+.kpi div {
+  padding-left: 22px;
+  overflow-wrap: anywhere;
+}
+.kpi div + div {
+  border-left: 1px solid var(--border);
+}
+.kpi small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.kpi b {
+  display: block;
+  font: 600 26px var(--mono);
+  margin-top: 4px;
+}
+em {
+  font: normal 14px var(--mono);
+  color: var(--muted);
+}
+#plot {
+  display: block;
+  width: 100%;
+  max-height: 338px;
+}
+#plot text {
+  font: 13px var(--mono);
+  fill: #586681;
+}
+[data-hit] {
+  fill: transparent;
+  cursor: crosshair;
+}
+[data-hit].hover {
+  fill: #3c6fe510;
+}
+#readout {
+  min-height: 32px;
+  font: 13px var(--mono);
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#readout b {
+  color: var(--ink);
+  font-weight: 600;
+}
+#bands {
+  display: grid;
+  overflow-x: auto;
+  gap: 5px;
+  margin: 13px 0;
+}
+#bands > div {
+  position: relative;
+  gap: 1px;
+  border-bottom: 3px solid #afbdd7;
+  padding-bottom: 3px;
+}
+#bands button {
+  font: 600 14px var(--mono);
+  padding: 13px 1px;
+  background: #edf1f8;
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 4px;
+  color: #425675;
+}
+#bands .replay {
+  border-color: var(--blue);
+}
+#bands .replay button {
+  background: #d8e6ff;
+  color: #174bca;
+  border-color: #a6c5ff;
+}
+#bands [aria-pressed="true"],
+.key i:nth-child(3) {
+  background: #ffe5d9;
+  color: #9a3613;
+  border-color: #ffbe9b;
+}
+#bands button:hover {
+  box-shadow: inset 0 0 0 2px #477dfa;
+}
+.key {
+  font-size: 12px;
+  gap: 6px;
+}
+.key i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #cbd4e6;
+}
+.key i:nth-child(2) {
+  background: #5088fa;
+  margin-left: 9px;
+}
+.key i:nth-child(3) {
+  margin-left: 9px;
+}
+#count {
+  margin-left: auto;
+}
+#clear {
+  color: var(--blue);
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#cases {
+  display: grid;
+  gap: 9px;
+}
+#cases label {
+  padding: 13px;
+  border-radius: 8px;
+  background: #f6f8fd;
+  border-left: 4px solid var(--ink);
+  cursor: pointer;
+  font: 14px var(--mono);
+}
+#cases label:has(:not(input:checked)) span {
+  font-weight: 500;
+}
+#cases input {
+  accent-color: var(--ink);
+  margin: 0;
+}
+#cases b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+#cases span {
+  margin-left: auto;
+  color: #2e405b;
+  white-space: nowrap;
+}
+.size,
+#facts div {
+  justify-content: space-between;
+}
+.size label {
+  font-weight: 500;
+}
+.size span {
+  font: 13px var(--mono);
+}
+input[type="number"],
+select {
+  background: #f8fafe;
+  font: 600 15px var(--mono);
+  padding: 8px 9px;
+  width: 106px;
+  border: 1px solid #ccd6e8;
+  border-radius: 7px;
+}
+input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+#facts {
+  border-top: 1px solid var(--border);
+  padding-top: 11px;
+  margin-top: 2px;
+}
+#facts div {
+  padding: 5px 0;
+}
+#facts b {
+  color: var(--ink);
+  font: 600 15px var(--mono);
+}
+p {
+  line-height: 1.7;
+}
+#note {
+  background: #ecf6f4;
+  color: #167463;
+  padding: 12px;
+  border-radius: 8px;
+}
+#note.high {
+  background: #fff0e9;
+}
+.high {
+  color: #c44823 !important;
+}
+.buttons {
+  margin-top: auto;
+}
+.buttons button {
+  font-size: 13px;
+  padding: 11px 8px;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.primary {
+  background: var(--blue);
+  color: white;
+  border-color: transparent;
+  flex: 1;
+}
+.bench {
+  grid-column: 1/-1;
+}
+#rows {
+  margin: 12px 0;
+}
+#rows div {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr 1.2fr 1fr;
+  padding: 8px 14px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  border-top: 1px solid #ebeff7;
+}
+#rows div:first-child {
+  font-size: 12px;
+  color: var(--muted);
+  border: 0;
+}
+#rows div:not(:first-child) > *:not(:first-child) {
+  font: 14px var(--mono);
+}
+#rows .joint {
+  background: #ebf5f2;
+  color: #166958;
+  border-radius: 6px;
+}
+#error:not(:empty) {
+  position: fixed;
+  bottom: 16px;
+  right: 4%;
+  max-width: min(92%, 440px);
+  background: #772f28;
+  color: white;
+  padding: 14px;
+  border-radius: 10px;
+}
+dialog {
+  width: min(94%, 545px);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #182340ac;
+}
+dialog p {
+  margin: 13px 0;
+  color: #374361;
+  font-size: 14px;
+}
+form {
+  float: right;
+}
+form button {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #edf2fb;
+  padding: 12px;
+}
+@media (max-width: 1140px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 308px;
+    gap: 14px;
+  }
+  section {
+    padding: 16px;
+  }
+  .stack {
+    gap: 14px;
+  }
+  .controls {
+    gap: 13px;
+  }
+  .kpi b {
+    font-size: 22px;
+  }
+  .kpi div {
+    padding-left: 14px;
+  }
+  .scope {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #readout {
+    gap: 7px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 950px) {
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  .controls {
+    order: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 27px;
+  }
+  #facts,
+  #note,
+  .buttons {
+    grid-column: 2;
+  }
+  #facts {
+    grid-row: 1/4;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  #note {
+    grid-row: 4/6;
+  }
+  .stack {
+    order: 1;
+  }
+  .bench {
+    order: 3;
+  }
+  .bar > span {
+    display: none;
+  }
+  .line {
+    flex-wrap: wrap;
+  }
+  #rows div {
+    padding: 8px 5px;
+  }
+  .key {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 700px) {
+  .bar {
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .brand svg {
+    width: 32px;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  nav button,
+  .file {
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+  main {
+    padding-top: 12px;
+  }
+  .controls {
+    display: flex;
+    gap: 14px;
+  }
+  section {
+    padding: 14px 11px;
+  }
+  .kpi {
+    gap: 2px;
+    margin: 12px 0;
+  }
+  .kpi b {
+    font-size: 17px;
+  }
+  .kpi small {
+    font-size: 11px;
+  }
+  .kpi div {
+    padding-left: 8px;
+  }
+  .kpi em {
+    font-size: 11px;
+  }
+  #source,
+  .chain .line span,
+  #rows div > *:nth-child(5) {
+    display: none;
+  }
+  .line {
+    gap: 5px;
+  }
+  h1,
+  h2 {
+    font-size: 16px;
+  }
+  .tabs button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  #readout {
+    display: grid;
+    justify-items: center;
+  }
+  #plot text {
+    font-size: 18px;
+  }
+  #bands button {
+    font-size: 13px;
+  }
+  #count {
+    display: none;
+  }
+  #rows div {
+    grid-template-columns: 1.1fr 1fr 1fr 1.05fr;
+    gap: 3px;
+    font-size: 11px;
+  }
+  #rows div:not(:first-child) > *:not(:first-child),
+  #rows div:first-child {
+    font-size: 11px;
+  }
+  .bench .line strong {
+    margin: 0;
+  }
+  .bench .line span {
+    width: 100%;
+    font-size: 12px;
+  }
+  .key {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 700px) {
+  .chain .line span {
+    display: block;
+    order: 3;
+    width: 100%;
+    font-size: 11px;
+  }
+  #bands {
+    padding-bottom: 4px;
+  }
+  #readout {
+    gap: 4px;
+  }
+  #readout span {
+    font-size: 11px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <svg width="40" height="38" viewBox="0 0 40 38">
+            <path d="M3 32V24H12V15H22V6H36" stroke="#578bff" fill="none" stroke-width="6" />
+            <path d="M15 33L34 33V14" stroke="#ff7c58" fill="none" stroke-width="6" /></svg
+          >ReplayContour
+        </div>
+        <span>训练显存规划</span>
+        <nav>
+          <button id="guide">采集指南</button><button id="example">还原实测</button
+          ><label class="file"
+            >打开测量文件<input type="file" id="file" accept=".json,application/json"
+          /></label>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="controls">
+        <div class="line">
+          <h2>形状组合</h2>
+          <span id="blocks"></span>
+        </div>
+        <div id="cases"></div>
+        <div class="size">
+          <label for="budget">新增显存上限 <span>MiB</span></label
+          ><input id="budget" type="number" min="1" max="100000000" value="286" />
+        </div>
+        <input id="slider" type="range" min="1" max="640" value="286" aria-label="显存预算" />
+        <div class="size">
+          <label for="reserve">预留余量 <span>MiB</span></label
+          ><input id="reserve" type="number" min="0" max="10000000" value="16" />
+        </div>
+        <div class="size">
+          <label for="limit">单段最多重算</label
+          ><select id="limit"></select>
+        </div>
+        <div id="facts"></div>
+        <p id="note" role="status"></p>
+        <div class="buttons">
+          <button id="py" class="primary">↓　导出 PyTorch 模块</button><button id="json">方案 JSON</button>
+        </div>
+      </section>
+      <div class="stack">
+        <section class="scope">
+          <div class="line">
+            <h1>分段显存峰值</h1>
+            <span id="source"></span>
+            <div class="tabs">
+              <button id="active" aria-pressed="true">重算方案</button><button id="base">不重算</button>
+            </div>
+          </div>
+          <div class="kpi">
+            <div><small>最高估算峰值</small><b id="peak"></b></div>
+            <div><small>可规划预算</small><b id="available"></b></div>
+            <div><small>每步重算估时</small><b id="time"></b></div>
+          </div>
+          <svg
+            id="plot"
+            viewBox="0 0 850 280"
+            role="img"
+            aria-label="每个输入形状的分段前向与反向峰值估计"
+          ></svg>
+          <div id="readout"></div>
+        </section>
+        <section class="chain">
+          <div class="line">
+            <h2>执行顺序</h2>
+            <span>点击块以禁止该块参与重算</span><button id="clear">解锁全部</button>
+          </div>
+          <div id="bands"></div>
+          <div class="key"><i></i>常规保存<i></i>反向重算<i></i>锁定保存<span id="count"></span></div>
+        </section>
+      </div>
+      <section class="bench" id="bench">
+        <div class="line">
+          <h2>整链训练实测</h2>
+          <span>固定样例　/　286 MiB 上限　/　16 MiB 余量</span><strong>RTX 5090 Laptop GPU</strong>
+        </div>
+        <div id="rows"></div>
+        <p>
+          每项预热后测 3 次。峰值取新增 CUDA
+          张量分配的最大值，耗时取中位数。模型参数和预分配梯度已在基线中。每种输入核对了输出、输入梯度和参数梯度共
+          62 个张量。
+        </p>
+      </section>
+      <div id="error" role="alert"></div>
+    </main>
+    <dialog id="help">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>如何采集训练样例</h2>
+      <p>
+        本例有 12 个轴向注意力块，H 沿水平方向、V
+        沿垂直方向。横图与竖图的像素数相同，注意力矩阵的峰值却会随形状变化。勾选不同形状，比较同一套重算安排能否适用。
+      </p>
+      <button id="capture">下载 profile_chain.py</button>
+      <pre>python profile_chain.py --out profile.json</pre>
+      <p>
+        采集脚本需要支持 CUDA 的 PyTorch 环境。它会在当前 GPU
+        上用合成输入执行前向和反向传播。运行自定义模型时，请在单独进程中调用
+        profile_case，使用可安全重复执行的单张量顺序块，确保输出连续且不与输入共享存储。函数会清零模型梯度。
+      </p>
+      <p>
+        填入可供本次训练新增分配的显存上限。预留余量用于未建模的开销。选中多种输入时，工具用同一套方案约束所有形状，优先降低各形状重算前向耗时之和，其次减少重算段数。界面展示所选形状的均值。
+      </p>
+      <p>
+        每段估算值为前面所有段保留的张量大小，加上本段独立测试的前向或反向峰值中的较大者。估算可能高于或低于实际，未包含
+        CUDA 缓存、优化器、其他进程和运行环境的所有开销。导出后请实测整链峰值和梯度。
+      </p>
+      <p>
+        导出代码采用 PyTorch
+        可重入检查点，要求输入跟踪梯度。不要重算含可变状态的模块。点选块可强制某个块正常保存。上方切换「不重算」仅用于对照，导出始终使用选定的重算方案。
+      </p>
+    </dialog>
+    <script type="application/octet-stream" id="sample">
+      eyJmb3JtYXQiOiJSZXBsYXlDb250b3VyLzEiLCJkZXZpY2UiOiJOVklESUEgR2VGb3JjZSBSVFggNTA5MCBMYXB0b3AgR1BVIiwidG9yY2giOiIyLjcuMStjdTEyOCIsImxhYmVscyI6WyJIMDEiLCJIMDIiLCJWMDMiLCJIMDQiLCJWMDUiLCJWMDYiLCJIMDciLCJWMDgiLCJIMDkiLCJIMTAiLCJWMTEiLCJWMTIiXSwiY2FzZXMiOlt7Im5hbWUiOiI0OCDDlyAxNjAiLCJmb3J3YXJkVXMiOlsxNTg4LDE2NDksMTIyNSwxNTI5LDk4MCwxMzM3LDc3NSw2NDcsOTM0LDEzMDEsOTQ0LDczOF0sInNlZ21lbnRzIjpbWzAsMSwwLDQ5MzQwLDkyNTQwLDk3OTgwXSxbMCwxLDEsNTc2MCw2MzM2MCwxMDQzODBdLFswLDIsMSw1NzYwLDY5NDQwLDE1MzcyMF0sWzAsMywxLDU3NjAsNjk0NDAsMTgzNjY4XSxbMCw0LDEsNjA4MCw2OTQ0MCwyNDI1NDRdLFsxLDIsMCw0OTM0MCw5MjU0MCw5Nzk4MF0sWzEsMiwxLDU3NjAsNjMzNjAsMTA0MzgwXSxbMSwzLDEsNTc2MCw2MzM2MCwxMzQwMDhdLFsxLDQsMSw2MDgwLDY5MTIwLDE5MzIwNF0sWzEsNSwxLDU3NjAsNjkxMjAsMjIyODMyXSxbMiwzLDAsMzk0ODQsNzMxNDgsNzQxOTBdLFsyLDMsMSw1NzYwLDQ1MTg0LDg0NjY4XSxbMiw0LDEsNTc2MCw2OTQ0MCwxNDM4NjRdLFsyLDUsMSw1NzYwLDY5NDQwLDE3MzQ5Ml0sWzIsNiwxLDU3NjAsNjk0NDAsMjEyOTc2XSxbMyw0LDAsNDkzNDAsOTI1NDAsOTc5ODBdLFszLDQsMSw1NzYwLDYzMzYwLDEwNDM4MF0sWzMsNSwxLDU3NjAsNjMzNjAsMTM0MDA4XSxbMyw2LDEsNTc2MCw2MzM2MCwxNzM0OTJdLFszLDcsMSw1NzYwLDY5MTIwLDIzMjY4OF0sWzQsNSwwLDM5NDg0LDczMTQ4LDc0MTkwXSxbNCw1LDEsNTc2MCw0NTE4NCw4NDY2OF0sWzQsNiwxLDU3NjAsNTA5NDQsMTI0MTUyXSxbNCw3LDEsNjA4MCw2OTEyMCwxODM2NjhdLFs0LDgsMSw1NzYwLDY5MTIwLDIxMjk3Nl0sWzUsNiwwLDM5NDg0LDczMTQ4LDc0MTkwXSxbNSw2LDEsNTc2MCw0NTE4NCw4NDY2OF0sWzUsNywxLDU3NjAsNjk0NDAsMTQzODY0XSxbNSw4LDEsNTc2MCw2OTQ0MCwxNzM0OTJdLFs1LDksMSw2MDgwLDY5NDQwLDIzMzAwOF0sWzYsNywwLDQ5MzQwLDkyNTQwLDk3OTgwXSxbNiw3LDEsNTc2MCw2MzM2MCwxMDQzODBdLFs2LDgsMSw1NzYwLDYzMzYwLDEzNDAwOF0sWzYsOSwxLDYwODAsNjkxMjAsMTkzMjA0XSxbNiwxMCwxLDU3NjAsNjk0NDAsMjQyNTQ0XSxbNyw4LDAsMzk0ODQsNzMxNDgsNzQxOTBdLFs3LDgsMSw1NzYwLDQ1MTg0LDg0NjY4XSxbNyw5LDEsNTc2MCw2OTQ0MCwxNDM4NjRdLFs3LDEwLDEsNTc2MCw2OTQ0MCwxOTMyMDRdLFs3LDExLDEsNTc2MCw2OTQ0MCwyMjMxNTJdLFs4LDksMCw0OTM0MCw5MjU0MCw5Nzk4MF0sWzgsOSwxLDU3NjAsNjMzNjAsMTA0MzgwXSxbOCwxMCwxLDU3NjAsNjk0NDAsMTUzNzIwXSxbOCwxMSwxLDU3NjAsNjk0NDAsMTgzNjY4XSxbOCwxMiwxLDU3NjAsNjk0NDAsMjIzMTUyXSxbOSwxMCwwLDQ5MzQwLDkyNTQwLDk3OTgwXSxbOSwxMCwxLDU3NjAsNjMzNjAsMTA0MzgwXSxbOSwxMSwxLDU3NjAsNjMzNjAsMTM0MDA4XSxbOSwxMiwxLDU3NjAsNjMzNjAsMTczNDkyXSxbMTAsMTEsMCwzOTQ4NCw3MzE0OCw3NDE5MF0sWzEwLDExLDEsNTc2MCw0NTE4NCw4NDY2OF0sWzEwLDEyLDEsNTc2MCw1MDk0NCwxMjQxNTJdLFsxMSwxMiwwLDM5NDg0LDczMTQ4LDc0MTkwXSxbMTEsMTIsMSw1NzYwLDQ1MTg0LDg0NjY4XV19LHsibmFtZSI6IjE2MCDDlyA0OCIsImZvcndhcmRVcyI6WzExNzQsMTIzNiwxNDU3LDExMDQsMTE2MSwxMDk0LDYyMSw3NTksNjA1LDY3OSwxMTUyLDExMjVdLCJzZWdtZW50cyI6W1swLDEsMCwzOTQ4NCw3MzE0OCw2ODQzMF0sWzAsMSwxLDU3NjAsNDUxODQsODQ2NjhdLFswLDIsMSw1NzYwLDUwOTQ0LDEyNDE1Ml0sWzAsMywxLDYwODAsNjkxMjAsMTgzNjY4XSxbMCw0LDEsNTc2MCw2OTEyMCwyMTI5NzZdLFsxLDIsMCwzOTQ4NCw3MzE0OCw2ODQzMF0sWzEsMiwxLDU3NjAsNDUxODQsODQ2NjhdLFsxLDMsMSw1NzYwLDY5NDQwLDE0Mzg2NF0sWzEsNCwxLDU3NjAsNjk0NDAsMTczNDkyXSxbMSw1LDEsNjA4MCw2OTQ0MCwyMzMwMDhdLFsyLDMsMCw0OTM0MCw5MjU0MCw5Nzk4MF0sWzIsMywxLDU3NjAsNjMzNjAsMTA0MzgwXSxbMiw0LDEsNTc2MCw2MzM2MCwxMzQwMDhdLFsyLDUsMSw2MDgwLDY5MTIwLDE5MzIwNF0sWzIsNiwxLDU3NjAsNjk0NDAsMjQyNTQ0XSxbMyw0LDAsMzk0ODQsNzMxNDgsNjg0MzBdLFszLDQsMSw1NzYwLDQ1MTg0LDg0NjY4XSxbMyw1LDEsNTc2MCw2OTQ0MCwxNDM4NjRdLFszLDYsMSw1NzYwLDY5NDQwLDE5MzIwNF0sWzMsNywxLDU3NjAsNjk0NDAsMjIzMTUyXSxbNCw1LDAsNDkzNDAsOTI1NDAsOTc5ODBdLFs0LDUsMSw1NzYwLDYzMzYwLDEwNDM4MF0sWzQsNiwxLDU3NjAsNjk0NDAsMTUzNzIwXSxbNCw3LDEsNTc2MCw2OTQ0MCwxODM2NjhdLFs0LDgsMSw2MDgwLDY5NDQwLDI0MjU0NF0sWzUsNiwwLDQ5MzQwLDkyNTQwLDk3OTgwXSxbNSw2LDEsNTc2MCw2MzM2MCwxMDQzODBdLFs1LDcsMSw1NzYwLDYzMzYwLDEzNDAwOF0sWzUsOCwxLDYwODAsNjkxMjAsMTkzMjA0XSxbNSw5LDEsNTc2MCw2OTEyMCwyMjI4MzJdLFs2LDcsMCwzOTQ4NCw3MzE0OCw2ODQzMF0sWzYsNywxLDU3NjAsNDUxODQsODQ2NjhdLFs2LDgsMSw1NzYwLDY5NDQwLDE0Mzg2NF0sWzYsOSwxLDU3NjAsNjk0NDAsMTczNDkyXSxbNiwxMCwxLDU3NjAsNjk0NDAsMjEyOTc2XSxbNyw4LDAsNDkzNDAsOTI1NDAsOTc5ODBdLFs3LDgsMSw1NzYwLDYzMzYwLDEwNDM4MF0sWzcsOSwxLDU3NjAsNjMzNjAsMTM0MDA4XSxbNywxMCwxLDU3NjAsNjMzNjAsMTczNDkyXSxbNywxMSwxLDU3NjAsNjkxMjAsMjMyNjg4XSxbOCw5LDAsMzk0ODQsNzMxNDgsNjg0MzBdLFs4LDksMSw1NzYwLDQ1MTg0LDg0NjY4XSxbOCwxMCwxLDU3NjAsNTA5NDQsMTI0MTUyXSxbOCwxMSwxLDYwODAsNjkxMjAsMTgzNjY4XSxbOCwxMiwxLDU3NjAsNjk0NDAsMjMyNjg4XSxbOSwxMCwwLDM5NDg0LDczMTQ4LDY4NDMwXSxbOSwxMCwxLDU3NjAsNDUxODQsODQ2NjhdLFs5LDExLDEsNTc2MCw2OTQ0MCwxNDM4NjRdLFs5LDEyLDEsNTc2MCw2OTQ0MCwxOTMyMDRdLFsxMCwxMSwwLDQ5MzQwLDkyNTQwLDk3OTgwXSxbMTAsMTEsMSw1NzYwLDYzMzYwLDEwNDM4MF0sWzEwLDEyLDEsNTc2MCw2OTQ0MCwxNTM3MjBdLFsxMSwxMiwwLDQ5MzQwLDkyNTQwLDk3OTgwXSxbMTEsMTIsMSw1NzYwLDYzMzYwLDEwNDM4MF1dfV19
+    </script>
+    <script type="application/octet-stream" id="measures">
+      eyJkZXZpY2UiOiJOVklESUEgR2VGb3JjZSBSVFggNTA5MCBMYXB0b3AgR1BVIiwidG9yY2giOiIyLjcuMStjdTEyOCIsInJ1bnMiOjMsInNjaGVkdWxlcyI6eyJsYW5kc2NhcGUiOltbMCwxLDFdLFsxLDIsMF0sWzIsNSwxXSxbNSw2LDBdLFs2LDgsMV0sWzgsOSwxXSxbOSwxMCwwXSxbMTAsMTEsMF0sWzExLDEyLDBdXSwicG9ydHJhaXQiOltbMCwxLDBdLFsxLDIsMF0sWzIsMywwXSxbMyw1LDFdLFs1LDcsMV0sWzcsOCwxXSxbOCwxMCwxXSxbMTAsMTEsMV0sWzExLDEyLDBdXSwiam9pbnQiOltbMCwxLDBdLFsxLDIsMF0sWzIsMywwXSxbMyw1LDFdLFs1LDYsMV0sWzYsNywxXSxbNyw4LDFdLFs4LDksMV0sWzksMTAsMV0sWzEwLDExLDFdLFsxMSwxMiwwXV19LCJyZXN1bHRzIjpbeyJzaGFwZSI6IjQ4IMOXIDE2MCIsInBsYW4iOiJlYWdlciIsInBlYWtLaUIiOjU2ODAwMSwibWVkaWFuTXMiOjEzLjY1MjUsInRlbnNvcnNDaGVja2VkIjo2MiwibWF4QWJzRXJyb3IiOjAuMH0seyJzaGFwZSI6IjQ4IMOXIDE2MCIsInBsYW4iOiJsYW5kc2NhcGUiLCJwZWFrS2lCIjoyNzU0NTMsIm1lZGlhbk1zIjoyMS4wNTIsInRlbnNvcnNDaGVja2VkIjo2MiwibWF4QWJzRXJyb3IiOjAuMH0seyJzaGFwZSI6IjQ4IMOXIDE2MCIsInBsYW4iOiJwb3J0cmFpdCIsInBlYWtLaUIiOjMxNTgyMCwibWVkaWFuTXMiOjE4LjM2NCwidGVuc29yc0NoZWNrZWQiOjYyLCJtYXhBYnNFcnJvciI6MC4wfSx7InNoYXBlIjoiNDggw5cgMTYwIiwicGxhbiI6ImpvaW50IiwicGVha0tpQiI6Mjc4NTA4LCJtZWRpYW5NcyI6MjMuMzg1NywidGVuc29yc0NoZWNrZWQiOjYyLCJtYXhBYnNFcnJvciI6MC4wfSx7InNoYXBlIjoiMTYwIMOXIDQ4IiwicGxhbiI6ImVhZ2VyIiwicGVha0tpQiI6NTgxNDg4LCJtZWRpYW5NcyI6MTYuMzM0NCwidGVuc29yc0NoZWNrZWQiOjYyLCJtYXhBYnNFcnJvciI6MC4wfSx7InNoYXBlIjoiMTYwIMOXIDQ4IiwicGxhbiI6ImxhbmRzY2FwZSIsInBlYWtLaUIiOjI5OTU2NCwibWVkaWFuTXMiOjIyLjE4MDYsInRlbnNvcnNDaGVja2VkIjo2MiwibWF4QWJzRXJyb3IiOjAuMH0seyJzaGFwZSI6IjE2MCDDlyA0OCIsInBsYW4iOiJwb3J0cmFpdCIsInBlYWtLaUIiOjI3NzE5NiwibWVkaWFuTXMiOjIyLjgxMzYsInRlbnNvcnNDaGVja2VkIjo2MiwibWF4QWJzRXJyb3IiOjAuMH0seyJzaGFwZSI6IjE2MCDDlyA0OCIsInBsYW4iOiJqb2ludCIsInBlYWtLaUIiOjI3NzE5NiwibWVkaWFuTXMiOjI1Ljc0NDksInRlbnNvcnNDaGVja2VkIjo2MiwibWF4QWJzRXJyb3IiOjAuMH1dfQ==
+    </script>
+    <script type="application/octet-stream" id="pyfile">
+      IiIiQ29sbGVjdCByZXRhaW5lZCBhbmQgaGlnaC13YXRlciBDVURBIGFsbG9jYXRpb25zIGZvciBmbGF0IGNoZWNrcG9pbnQgc2NoZWR1bGVzLgoKUHl0aG9uIDMuMTArLCBQeVRvcmNoIHdpdGggQ1VEQS4gVGhpcyBwcm9maWxlcyBhIHNtYWxsIHN5bnRoZXRpYyBheGlhbC1hdHRlbnRpb24Kc3RhY2sgYnkgZGVmYXVsdC4gRm9yIG90aGVyIG5ldHdvcmtzIGltcG9ydCBwcm9maWxlX2Nhc2UgYW5kIHBhc3MgYSBsaXN0IG9mIHB1cmUsCnNoYXBlLWNvbXBhdGlibGUgc2luZ2xlLXRlbnNvciBtb2R1bGVzIGFuZCBhIHJlcHJlc2VudGF0aXZlIHRlbnNvciBvbiBDVURBLgoiIiIKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCmltcG9ydCBhcmdwYXJzZQppbXBvcnQgZ2MKaW1wb3J0IGpzb24KZnJvbSBzdGF0aXN0aWNzIGltcG9ydCBtZWRpYW4KaW1wb3J0IHRvcmNoCmZyb20gdG9yY2ggaW1wb3J0IG5uCmZyb20gdG9yY2gudXRpbHMuY2hlY2twb2ludCBpbXBvcnQgY2hlY2twb2ludAoKCmNsYXNzIEF4aXMobm4uTW9kdWxlKToKICAgICIiIlNpbmdsZS1heGlzIGF0dGVudGlvbiwgd2l0aCB0aHJlZSBoZWFkcyBvdmVyIHJvd3Mgb3IgY29sdW1ucy4iIiIKICAgIGRlZiBfX2luaXRfXyhzZWxmLCB2ZXJ0aWNhbCwgZGltPTE5Mik6CiAgICAgICAgc3VwZXIoKS5fX2luaXRfXygpCiAgICAgICAgc2VsZi52ZXJ0aWNhbCA9IHZlcnRpY2FsCiAgICAgICAgc2VsZi5ub3JtID0gbm4uTGF5ZXJOb3JtKGRpbSkKICAgICAgICBzZWxmLnFrdiA9IG5uLkxpbmVhcihkaW0sIGRpbSozLCBiaWFzPUZhbHNlKQogICAgICAgIHNlbGYucHJvamVjdCA9IG5uLkxpbmVhcihkaW0sIGRpbSkKCiAgICBkZWYgZm9yd2FyZChzZWxmLCB4KToKICAgICAgICByZXNpZHVhbCA9IHgKICAgICAgICBpZiBzZWxmLnZlcnRpY2FsOgogICAgICAgICAgICB4ID0geC50cmFuc3Bvc2UoMCwxKQogICAgICAgIGJhdGNoLCB0b2tlbnMsIGRpbSA9IHguc2hhcGUKICAgICAgICB5ID0gc2VsZi5xa3Yoc2VsZi5ub3JtKHgpKS52aWV3KGJhdGNoLHRva2VucywzLDMsZGltLy8zKQogICAgICAgIHEsayx2ID0geS5wZXJtdXRlKDIsMCwzLDEsNCkudW5iaW5kKDApCiAgICAgICAgc2NvcmVzID0gKHEgQCBrLnRyYW5zcG9zZSgtMSwtMikpICogKChkaW0vLzMpKiotLjUpCiAgICAgICAgY29udGV4dCA9IChzY29yZXMuc29mdG1heCgtMSkgQCB2KS50cmFuc3Bvc2UoMSwyKS5yZXNoYXBlKGJhdGNoLHRva2VucyxkaW0pCiAgICAgICAgeSA9IHNlbGYucHJvamVjdChjb250ZXh0KQogICAgICAgIHJldHVybiByZXNpZHVhbCArICh5LnRyYW5zcG9zZSgwLDEpIGlmIHNlbGYudmVydGljYWwgZWxzZSB5KQoKCmRlZiBleGFtcGxlKGRldmljZSk6CiAgICB0b3JjaC5tYW51YWxfc2VlZCg5OCkKICAgIGF4ZXMgPSAiSEhWSFZWSFZISFZWIgogICAgYmxvY2tzID0gbm4uTW9kdWxlTGlzdChBeGlzKHM9PSJWIikgZm9yIHMgaW4gYXhlcykudG8oZGV2aWNlKQogICAgbGFiZWxzID0gW2Yie3N9e2krMTowMmR9IiBmb3IgaSxzIGluIGVudW1lcmF0ZShheGVzKV0KICAgIGNhc2VzID0gWyhmIntofSDDlyB7d30iLHRvcmNoLnJhbmRuKGgsdywxOTIsZGV2aWNlPWRldmljZSkpIGZvciBoLHcgaW4gWyg0OCwxNjApLCgxNjAsNDgpXV0KICAgIHJldHVybiBibG9ja3MsIGxhYmVscywgY2FzZXMKCgpkZWYgY2FsbChibG9ja3MsIHgsIGxvLCBoaSwgcmVkbyk6CiAgICBkZWYgc2VnbWVudCh0KToKICAgICAgICBmb3IgaSBpbiByYW5nZShsbyxoaSk6CiAgICAgICAgICAgIHQgPSBibG9ja3NbaV0odCkKICAgICAgICByZXR1cm4gdAogICAgcmV0dXJuIGNoZWNrcG9pbnQoc2VnbWVudCx4LHVzZV9yZWVudHJhbnQ9VHJ1ZSxwcmVzZXJ2ZV9ybmdfc3RhdGU9VHJ1ZSkgaWYgcmVkbyBlbHNlIHNlZ21lbnQoeCkKCgpkZWYgaW5pdF9ncmFkcyhibG9ja3MpOgogICAgZm9yIGJsb2NrIGluIGJsb2NrczoKICAgICAgICBmb3IgcCBpbiBibG9jay5wYXJhbWV0ZXJzKCk6CiAgICAgICAgICAgIGlmIHAucmVxdWlyZXNfZ3JhZDoKICAgICAgICAgICAgICAgIGlmIHAuZ3JhZCBpcyBOb25lOgogICAgICAgICAgICAgICAgICAgIHAuZ3JhZCA9IHRvcmNoLnplcm9zX2xpa2UocCkKICAgICAgICAgICAgICAgIGVsc2U6CiAgICAgICAgICAgICAgICAgICAgcC5ncmFkLnplcm9fKCkKCgpkZWYgcHJvZmlsZV9jYXNlKG5hbWUsIGJsb2Nrcywgc2FtcGxlLCBzcGFuPTQpOgogICAgaWYgbm90IHNhbXBsZS5pc19jdWRhOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoIlByb2ZpbGluZyByZXF1aXJlcyBDVURBLiBVc2UgdGhlIHN1cHBsaWVkIEpTT04gd2l0aG91dCBhIEdQVS4iKQogICAgaWYgYW55KG5vdCBiLnRyYWluaW5nIGZvciBiIGluIGJsb2Nrcyk6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigiVXNlIHRyYWluaW5nIG1vZGUgYW5kIHJlcGxheS1zYWZlIG1vZHVsZXMuIikKICAgIGRldiwgbiA9IHNhbXBsZS5kZXZpY2UsIGxlbihibG9ja3MpCiAgICBtZW0gPSBsYW1iZGE6IHRvcmNoLmN1ZGEubWVtb3J5X2FsbG9jYXRlZChkZXYpCiAgICBwZWFrID0gbGFtYmRhOiB0b3JjaC5jdWRhLm1heF9tZW1vcnlfYWxsb2NhdGVkKGRldikKICAgIHJlc2V0ID0gbGFtYmRhOiB0b3JjaC5jdWRhLnJlc2V0X3BlYWtfbWVtb3J5X3N0YXRzKGRldikKICAgIGtpYiA9IGxhbWJkYSBzaXplOiAoaW50KHNpemUpKzEwMjMpLy8xMDI0CiAgICB3aXRoIHRvcmNoLmN1ZGEuZGV2aWNlKGRldik6CiAgICAgICAgaW5pdF9ncmFkcyhibG9ja3MpCiAgICAgICAgeCA9IHNhbXBsZS5kZXRhY2goKS5jbG9uZSgpLnJlcXVpcmVzX2dyYWRfKCkKICAgICAgICBjYWxsKGJsb2Nrcyx4LDAsbixGYWxzZSkuc3VtKCkuYmFja3dhcmQoKQogICAgICAgIGluaXRfZ3JhZHMoYmxvY2tzKQogICAgICAgIGNhbGwoYmxvY2tzLHgsMCxtaW4oc3BhbixuKSxUcnVlKS5zdW0oKS5iYWNrd2FyZCgpCiAgICAgICAgZGVsIHgKICAgICAgICBnYy5jb2xsZWN0KCkKICAgICAgICB0b3JjaC5jdWRhLnN5bmNocm9uaXplKGRldikKICAgICAgICAjIFNlZWQgaW5wdXRzIGxpdmUgdGhyb3VnaG91dCB0aGUgbWVhc3VyZW1lbnQgYW5kIGFyZSBleGNsdWRlZCBieSBzdWJ0cmFjdGlvbi4KICAgICAgICBzZWVkcz1bc2FtcGxlLmRldGFjaCgpXQogICAgICAgIHdpdGggdG9yY2gubm9fZ3JhZCgpOgogICAgICAgICAgICBmb3IgYmxvY2sgaW4gYmxvY2tzOgogICAgICAgICAgICAgICAgeT1ibG9jayhzZWVkc1stMV0pCiAgICAgICAgICAgICAgICBpZiBub3QgdG9yY2guaXNfdGVuc29yKHkpIG9yIG5vdCB5LmlzX2NvbnRpZ3VvdXMoKToKICAgICAgICAgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJSZXF1aXJlIGZyZXNoIGNvbnRpZ3VvdXMgb3V0cHV0cy4iKQogICAgICAgICAgICAgICAgc2VlZHMuYXBwZW5kKHkpCiAgICAgICAgICAgIGRlbCB5CiAgICAgICAgdGltZXM9W10KICAgICAgICBmb3IgaSBpbiByYW5nZShuKToKICAgICAgICAgICAgZHVyYXRpb25zPVtdCiAgICAgICAgICAgIHdpdGggdG9yY2gubm9fZ3JhZCgpOgogICAgICAgICAgICAgICAgZm9yIHJlcCBpbiByYW5nZSg5KToKICAgICAgICAgICAgICAgICAgICBzdGFydD10b3JjaC5jdWRhLkV2ZW50KGVuYWJsZV90aW1pbmc9VHJ1ZSkKICAgICAgICAgICAgICAgICAgICBlbmQ9dG9yY2guY3VkYS5FdmVudChlbmFibGVfdGltaW5nPVRydWUpCiAgICAgICAgICAgICAgICAgICAgc3RhcnQucmVjb3JkKCkKICAgICAgICAgICAgICAgICAgICBmb3IgXyBpbiByYW5nZSg1KToKICAgICAgICAgICAgICAgICAgICAgICAgYmxvY2tzW2ldKHNlZWRzW2ldKQogICAgICAgICAgICAgICAgICAgIGVuZC5yZWNvcmQoKQogICAgICAgICAgICAgICAgICAgIGVuZC5zeW5jaHJvbml6ZSgpCiAgICAgICAgICAgICAgICAgICAgaWYgcmVwOgogICAgICAgICAgICAgICAgICAgICAgICBkdXJhdGlvbnMuYXBwZW5kKHN0YXJ0LmVsYXBzZWRfdGltZShlbmQpKjIwMCkKICAgICAgICAgICAgdGltZXMuYXBwZW5kKG1heCgxLHJvdW5kKG1lZGlhbihkdXJhdGlvbnMpKSkpCiAgICAgICAgcm93cz1bXQogICAgICAgIGZvciBsbyBpbiByYW5nZShuKToKICAgICAgICAgICAgcGFpcnM9WyhsbysxLEZhbHNlKV0rWyhoaSxUcnVlKSBmb3IgaGkgaW4gcmFuZ2UobG8rMSxtaW4obixsbytzcGFuKSsxKV0KICAgICAgICAgICAgZm9yIGhpLHJlZG8gaW4gcGFpcnM6CiAgICAgICAgICAgICAgICBpbml0X2dyYWRzKGJsb2NrcykKICAgICAgICAgICAgICAgIHRvcmNoLmN1ZGEuc3luY2hyb25pemUoZGV2KQogICAgICAgICAgICAgICAgYmFzZT1tZW0oKQogICAgICAgICAgICAgICAgcmVzZXQoKQogICAgICAgICAgICAgICAgeD1zZWVkc1tsb10uZGV0YWNoKCkuY2xvbmUoKS5yZXF1aXJlc19ncmFkXygpCiAgICAgICAgICAgICAgICB5PWNhbGwoYmxvY2tzLHgsbG8saGkscmVkbykKICAgICAgICAgICAgICAgIGRlbCB4CiAgICAgICAgICAgICAgICBmd2Q9cGVhaygpLWJhc2UKICAgICAgICAgICAgICAgIGhlbGQ9bWF4KDAsbWVtKCktYmFzZS15LnVudHlwZWRfc3RvcmFnZSgpLm5ieXRlcygpKQogICAgICAgICAgICAgICAgcmVzZXQoKQogICAgICAgICAgICAgICAgeS5iYWNrd2FyZCh0b3JjaC5vbmVzX2xpa2UoeSkpCiAgICAgICAgICAgICAgICBid2Q9cGVhaygpLWJhc2UKICAgICAgICAgICAgICAgIGRlbCB5CiAgICAgICAgICAgICAgICByb3dzLmFwcGVuZChbbG8saGksaW50KHJlZG8pLGtpYihoZWxkKSxraWIoZndkKSxraWIoYndkKV0pCiAgICAgICAgaW5pdF9ncmFkcyhibG9ja3MpCiAgICAgICAgcmV0dXJuIGRpY3QobmFtZT1uYW1lLGZvcndhcmRVcz10aW1lcyxzZWdtZW50cz1yb3dzKQoKCmRlZiBydW4oKToKICAgIHA9YXJncGFyc2UuQXJndW1lbnRQYXJzZXIoZGVzY3JpcHRpb249X19kb2NfXykKICAgIHAuYWRkX2FyZ3VtZW50KCItLW91dCIsdHlwZT1QYXRoLGRlZmF1bHQ9UGF0aCgicHJvZmlsZS5qc29uIikpCiAgICBhcmdzPXAucGFyc2VfYXJncygpCiAgICBpZiBub3QgdG9yY2guY3VkYS5pc19hdmFpbGFibGUoKToKICAgICAgICByYWlzZSBTeXN0ZW1FeGl0KCJDVURBIHVuYXZhaWxhYmxlLiBUcnkgdGhlIGluY2x1ZGVkIHByb2ZpbGUuIikKICAgIGlmIHRvcmNoLmN1ZGEubWVtX2dldF9pbmZvKClbMF08MioxMDI0KiozOgogICAgICAgIHJhaXNlIFN5c3RlbUV4aXQoIkRlbW8gbmVlZHMgcm9vbSBmb3IgYSB0cmFpbmluZyBwYXNzLiBSZXRyeSB3aGVuIDIgR2lCIGlzIGF2YWlsYWJsZS4iKQogICAgYmxvY2tzLGxhYmVscyxpbnB1dHM9ZXhhbXBsZSgiY3VkYSIpCiAgICBjYXNlcz1bcHJvZmlsZV9jYXNlKG5hbWUsYmxvY2tzLHgpIGZvciBuYW1lLHggaW4gaW5wdXRzXQogICAgcGF5bG9hZD1kaWN0KGZvcm1hdD0iUmVwbGF5Q29udG91ci8xIixkZXZpY2U9dG9yY2guY3VkYS5nZXRfZGV2aWNlX25hbWUoKSwKICAgICAgICAgICAgICAgICB0b3JjaD1zdHIodG9yY2guX192ZXJzaW9uX18pLGxhYmVscz1sYWJlbHMsY2FzZXM9Y2FzZXMpCiAgICBhcmdzLm91dC53cml0ZV90ZXh0KGpzb24uZHVtcHMocGF5bG9hZCxpbmRlbnQ9MixlbnN1cmVfYXNjaWk9RmFsc2UpKyJcbiIsZW5jb2Rpbmc9InV0Zi04IixuZXdsaW5lPSJcbiIpCiAgICBwcmludChwYXlsb2FkWyJkZXZpY2UiXSxwYXlsb2FkWyJ0b3JjaCJdKQogICAgZm9yIGNhc2UgaW4gY2FzZXM6CiAgICAgICAgcHJpbnQoY2FzZVsibmFtZSJdLGNhc2VbImZvcndhcmRVcyJdLGxlbihjYXNlWyJzZWdtZW50cyJdKSwic2VnbWVudHMiKQoKaWYgX19uYW1lX189PSJfX21haW5fXyI6CiAgICBydW4oKQo=
+    </script>
+    <script>
+      "use strict";
+const Contour = (() => {
+  function ok(v, m) {
+    if (!v) throw Error(m);
+  }
+  function parse(raw) {
+    const { labels, cases } = raw || {};
+    const word = (s) => typeof s === "string" && s.trim() && s.length <= 70;
+    const num = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e10;
+    ok(raw?.format === "ReplayContour/1", "仅接受 ReplayContour/1 测量文件。");
+    ok(
+      Array.isArray(labels) && labels.length >= 2 && labels.length <= 32 && labels.every(word),
+      "需要 2 至 32 个算子块。",
+    );
+    ok(Array.isArray(cases) && cases.length >= 1 && cases.length <= 3, "需要 1 至 3 种形状。");
+    const n = labels.length,
+      edges = Array.from({ length: n }, () => []);
+    const maps = cases.map((c) => {
+      ok(
+        word(c.name) &&
+          Array.isArray(c.forwardUs) &&
+          c.forwardUs.length === n &&
+          c.forwardUs.every((v) => num(v) && v > 0),
+        "请检查前向计时。",
+      );
+      ok(Array.isArray(c.segments) && c.segments.length <= (n * (n + 3)) / 2, "测量的分段数量不合法。");
+      const map = new Map();
+      for (const row of c.segments) {
+        ok(Array.isArray(row) && row.length === 6 && row.every(num), "测量记录需为六个非负整数。");
+        const [lo, hi, replay, save, forward, backward] = row;
+        ok(
+          lo < hi &&
+            hi <= n &&
+            (replay === 1 || (replay === 0 && hi === lo + 1)) &&
+            save <= Math.min(forward, backward),
+          "分段边界或显存峰值不合法。",
+        );
+        const key = [lo, hi, replay].join();
+        ok(!map.has(key), "重复的分段测量。");
+        map.set(key, { lo, hi, replay, save, forward, backward });
+      }
+      for (let i = 0; i < n; i++) ok(map.has([i, i + 1, 0].join()), "缺少常规执行基线。");
+      return map;
+    });
+    for (const [key, { lo, hi, replay }] of maps[0]) {
+      if (!maps.every((m) => m.has(key))) continue;
+      const metrics = maps.map((m) => m.get(key));
+      const times = cases.map((c) => (replay ? c.forwardUs.slice(lo, hi).reduce((a, b) => a + b, 0) : 0));
+      edges[lo].push({ lo, hi, replay, metrics, times });
+    }
+    for (const row of edges) row.sort((a, b) => a.replay - b.replay || a.hi - b.hi);
+    return { edges, n, labels, cases };
+  }
+  function trace(chain, enabled) {
+    return enabled.map((k) => {
+      let prefix = 0,
+        peak = 0,
+        us = 0;
+      const parts = chain.map((e) => {
+        const m = e.metrics[k];
+        const before = prefix,
+          forward = before + m.forward,
+          backward = before + m.backward;
+        peak = Math.max(forward, backward, peak);
+        prefix += m.save;
+        us += e.times[k];
+        return { from: e.lo, to: e.hi, redo: e.replay, before, after: prefix, forward, backward };
+      });
+      return { k, parts, peak, us };
+    });
+  }
+  function costOrder(a, b) {
+    return a.us - b.us || a.groups - b.groups;
+  }
+  function dominates(a, b) {
+    return a.peak <= b.peak && costOrder(a, b) <= 0 && a.held.every((x, k) => x <= b.held[k]);
+  }
+  function solve(model, options = {}) {
+    const { n, edges, cases } = model;
+    const enabled = options.enabled ?? cases.map((_, i) => i);
+    const blocked = new Set(options.blocked || []);
+    const limit = options.span ?? n;
+    ok(
+      enabled.length &&
+        new Set(enabled).size === enabled.length &&
+        enabled.every((i) => Number.isInteger(i) && cases[i]),
+      "需选择至少一种有效输入。",
+    );
+    ok(Number.isInteger(limit) && limit >= 1, "重算跨度无效。");
+    const dp = Array.from({ length: n + 1 }, () => []),
+      paths = Array(n + 1).fill(0n);
+    paths[0] = 1n;
+    dp[0].push({ held: enabled.map(() => 0), peak: 0, us: 0, groups: 0, chain: [] });
+    let visited = 0;
+    for (let i = 0; i < n; i++) {
+      for (const e of edges[i]) {
+        if (e.replay && (e.hi - i > limit || [...blocked].some((j) => i <= j && j < e.hi))) continue;
+        const us = enabled.reduce((s, k) => s + e.times[k], 0);
+        paths[e.hi] += paths[i];
+        const next = dp[e.hi];
+        for (const p of dp[i]) {
+          if (++visited > 180000) throw Error("候选过多，请减少算子块或重算跨度。");
+          let peak = p.peak;
+          const held = enabled.map((k, q) => {
+            const m = e.metrics[k];
+            peak = Math.max(peak, p.held[q] + Math.max(m.forward, m.backward));
+            return p.held[q] + m.save;
+          });
+          const candidate = {
+            held,
+            peak,
+            us: p.us + us,
+            groups: p.groups + e.replay,
+            chain: p.chain.concat(e),
+          };
+          if (next.some((s) => dominates(s, candidate))) continue;
+          for (let j = next.length - 1; j >= 0; j--) if (dominates(candidate, next[j])) next.splice(j, 1);
+          next.push(candidate);
+          ok(next.length <= 3000, "状态过多，请缩短跨度或减少输入种类。");
+        }
+      }
+    }
+    const frontier = [];
+    const rows = dp[n].sort((a, b) => a.peak - b.peak || costOrder(a, b));
+    for (const p of rows) if (!frontier.length || costOrder(p, frontier.at(-1)) < 0) frontier.push(p);
+    const baseline = frontier.at(-1);
+    return { frontier, baseline, visited, paths: String(paths[n]), enabled };
+  }
+  function choose(result, kib) {
+    const p = result.frontier.filter((p) => p.peak <= kib).at(-1);
+    return { plan: p || result.frontier[0], fits: !!p };
+  }
+  const compact = (plan) => plan.chain.map((p) => [p.lo, p.hi, p.replay]);
+  function generate(plan) {
+    const steps = JSON.stringify(compact(plan));
+    return `"""Flat checkpoint plan from ReplayContour. Audit the chain before training.
+Inputs must require gradients. Each block takes and returns one tensor.
+Use the same order and tensor shapes that were profiled.
+"""
+from torch.utils.checkpoint import checkpoint
+
+STEPS = ${steps}
+
+
+def forward(blocks, x):
+    if len(blocks) != STEPS[-1][1]:
+        raise ValueError("Block count differs from profile")
+    if not x.requires_grad:
+        raise ValueError("Expected a gradient-tracked input")
+    for lo, hi, replay in STEPS:
+        def segment(z, first=lo, end=hi):
+            for index in range(first, end):
+                z = blocks[index](z)
+            return z
+        if replay:
+            x = checkpoint(segment, x, use_reentrant=True, preserve_rng_state=True)
+        else:
+            x = segment(x)
+    return x
+`;
+  }
+  return { parse, trace, solve, choose, compact, generate };
+})();
+if (typeof module !== "undefined") module.exports = Contour;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  F = Contour;
+const colors = ["#3576ed", "#f16340", "#008a6d"];
+const decode = (id) =>
+  new TextDecoder().decode(Uint8Array.from(atob($(id).textContent), (c) => c.charCodeAt(0)));
+const baseData = JSON.parse(decode("sample")),
+  bench = JSON.parse(decode("measures"));
+const esc = (s) =>
+  String(s).replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
+const fmt = (k) => (k / 1024).toFixed(1);
+let model,
+  enabled,
+  blocked = new Set(),
+  result,
+  baseline = false,
+  choice,
+  budget,
+  displayTraces,
+  part = 0,
+  serial = 0;
+function use(raw) {
+  const m = F.parse(raw);
+  const maxSpan = Math.max(1, ...m.edges.flat().map((e) => e.hi - e.lo));
+  const initial = F.solve(m);
+  model = m;
+  enabled = m.cases.map((_, k) => k);
+  blocked.clear();
+  baseline = false;
+  $("cases").innerHTML = m.cases
+    .map(
+      (c, i) =>
+        `<label style="--ink:${colors[i]}"><input type="checkbox" value="${i}" checked><b>${esc(c.name)}</b><span id="case${i}"></span></label>`,
+    )
+    .join("");
+  $("limit").innerHTML = Array.from(
+    { length: maxSpan },
+    (_, i) => `<option value="${i + 1}">${i + 1} 块</option>`,
+  ).join("");
+  $("limit").value = maxSpan;
+  $("source").textContent = raw === baseData ? "轴向注意力" : "本地测量";
+  $("bench").hidden = raw !== baseData;
+  $("blocks").textContent = m.n + " 个块";
+  $("slider").max = Math.max(32, Math.ceil((initial.baseline.peak / 1024) * 1.18));
+  $("budget").value =
+    raw === baseData ? 286 : Math.ceil((initial.frontier[0].peak + initial.baseline.peak) / 2048) + 16;
+  $("reserve").value = 16;
+  result = initial;
+  draw();
+}
+function fail(message) {
+  $("error").textContent = message;
+  $("py").disabled = $("json").disabled = true;
+}
+function solve() {
+  try {
+    result = F.solve(model, { enabled, blocked: [...blocked], span: +$("limit").value });
+    baseline = false;
+    draw();
+  } catch (e) {
+    result = null;
+    fail(e.message);
+  }
+}
+function read(i) {
+  if (i < 0 || !displayTraces[0].parts[i]) return;
+  const e = displayTraces[0].parts[i];
+  part = i;
+  const span = e.from + 1 === e.to ? String(e.to) : e.from + 1 + "–" + e.to;
+  $("readout").innerHTML =
+    `<b>第 ${span} 块　${e.redo ? "重算" : "保存"}</b>` +
+    displayTraces
+      .map((t) => {
+        const v = t.parts[i];
+        return `<span style="color:${colors[t.k]}">前向 ${fmt(v.forward)}　反向 ${fmt(v.backward)}</span>`;
+      })
+      .join("");
+  for (const g of document.querySelectorAll("[data-hit]"))
+    g.classList.toggle("hover", +g.dataset.hit === i);
+}
+function chart(p) {
+  const rows = F.trace(p.chain, enabled);
+  displayTraces = rows;
+  const n = p.chain.length,
+    max = Math.max(p.peak, Math.min(budget, p.peak * 1.5), 1024);
+  const unit = 2 ** Math.floor(Math.log2(max / 4));
+  const top = Math.ceil(max / unit) * unit;
+  const x = (i) => 65 + (760 * i) / n,
+    y = (v) => 240 - (216 * v) / top;
+  let svg = "";
+  for (let t = 0; t <= top; t += unit) {
+    svg += `<path d="M65 ${y(t)}H825" stroke="#dfe6f2"/><text x="54" y="${y(t) + 4}" text-anchor="end">${+(t / 1024).toFixed(2)}</text>`;
+  }
+  for (let i = 0; i < n; i++) {
+    const e = p.chain[i],
+      label = e.lo + 1 === e.hi ? e.hi : e.lo + 1 + "–" + e.hi;
+    svg += `<rect x="${x(i) + 1}" y="15" width="${760 / n - 2}" height="225" fill="${e.replay ? "#8683fe0c" : "transparent"}"/><text x="${x(i + 0.5)}" y="263" text-anchor="middle">${label}</text>`;
+  }
+  for (const [j, t] of rows.entries()) {
+    const color = colors[t.k],
+      shift = (i) => x(i + 0.5) + (j - (rows.length - 1) / 2) * Math.min(11, 80 / n);
+    const points = t.parts.map((e, i) => [shift(i), y(Math.max(e.forward, e.backward))]);
+    svg += `<path d="M${points.map((p) => p.join(" ")).join("L")}" stroke="${color}" opacity=".9" stroke-width="2.6" fill="none"/>`;
+    for (const [i, e] of t.parts.entries()) {
+      const [a, b] = points[i];
+      svg += `<path d="M${a} 240V${b}" stroke="${color}" opacity=".15" stroke-width="${Math.min(11, 80 / n)}"/><circle cx="${a}" cy="${b}" r="5" fill="${color}" stroke="white" stroke-width="1.6"/>`;
+    }
+  }
+  if (budget >= 0 && budget <= top)
+    svg += `<path d="M65 ${y(budget)}H825" stroke="#212b48" stroke-width="1.6" stroke-dasharray="5 5"/><text x="825" y="${y(budget) - 6}" text-anchor="end">预算</text>`;
+  for (let i = 0; i < n; i++)
+    svg += `<rect data-hit="${i}" x="${x(i)}" y="7" width="${760 / n}" height="267"/>`;
+  $("plot").innerHTML = svg;
+  read(
+    rows[0].parts.findIndex((e, i) =>
+      rows.some((t) => Math.max(t.parts[i].forward, t.parts[i].backward) === p.peak),
+    ),
+  );
+}
+function draw() {
+  if (!result) return;
+  if (["budget", "reserve"].some((id) => !$(id).value || !$(id).checkValidity())) {
+    fail("请输入有效的整数预算。");
+    return;
+  }
+  $("error").textContent = "";
+  budget = (+$("budget").value - +$("reserve").value) * 1024;
+  $("slider").value = $("budget").value;
+  choice = F.choose(result, budget);
+  const p = baseline ? result.baseline : choice.plan;
+  const trace = F.trace(
+    p.chain,
+    model.cases.map((_, i) => i),
+  );
+  for (const t of trace) {
+    const s = $("case" + t.k);
+    s.textContent = fmt(t.peak) + " MiB";
+    s.classList.toggle("high", t.peak > budget);
+  }
+  $("py").disabled = $("json").disabled = !choice.fits;
+  $("active").setAttribute("aria-pressed", String(!baseline));
+  $("base").setAttribute("aria-pressed", String(baseline));
+  $("peak").innerHTML = `${fmt(p.peak)} <em>MiB</em>`;
+  $("peak").classList.toggle("high", p.peak > budget);
+  $("available").innerHTML = `${fmt(Math.max(0, budget))} <em>MiB</em>`;
+  $("time").innerHTML = `${(p.us / 1000 / enabled.length).toFixed(2)} <em>ms</em>`;
+  $("facts").innerHTML = [
+    ["可选分段方案", Number(result.paths).toLocaleString("en-US")],
+    ["重算段数", choice.plan.groups],
+    ["基线峰值", fmt(result.baseline.peak) + " MiB"],
+    ["最低可达估值", fmt(result.frontier[0].peak) + " MiB"],
+  ]
+    .map(([label, value]) => `<div><span>${label}</span><b>${value}</b></div>`)
+    .join("");
+  $("note").classList.toggle("high", !choice.fits);
+  $("note").textContent = choice.fits
+    ? "估算在预算内。请实测完整训练步，预留显存应覆盖模型误差。"
+    : "当前约束无解。显示最低峰值候选，请放宽限制再导出。";
+  $("bands").innerHTML = p.chain
+    .map(
+      (e, i) =>
+        `<div class="${e.replay ? "replay" : ""}" data-index="${i}" style="grid-column:span ${e.hi - e.lo}">${Array.from(
+          { length: e.hi - e.lo },
+          (_, z) => {
+            const j = z + e.lo;
+            return `<button data-block="${j}" aria-pressed="${blocked.has(j)}" title="${esc(model.labels[j])}">${esc(model.labels[j])}</button>`;
+          },
+        ).join("")}</div>`,
+    )
+    .join("");
+  $("bands").style.gridTemplateColumns = `repeat(${model.n},minmax(40px,1fr))`;
+  $("count").textContent = result.frontier.length + " 个预算拐点";
+  chart(p);
+}
+$("cases").onchange = (e) => {
+  const list = [...$("cases").querySelectorAll(":checked")].map((b) => +b.value);
+  if (!list.length) {
+    e.target.checked = true;
+    return;
+  }
+  enabled = list;
+  solve();
+};
+$("plot").onpointermove = $("plot").onclick = (e) => {
+  if (e.target.dataset.hit !== undefined) read(+e.target.dataset.hit);
+};
+$("bands").onclick = (e) => {
+  if (e.target.dataset.block === undefined) return;
+  const j = +e.target.dataset.block;
+  if (blocked.has(j)) blocked.delete(j);
+  else blocked.add(j);
+  solve();
+};
+$("bands").onpointerover = (e) => {
+  const b = e.target.closest("[data-index]");
+  if (b && displayTraces) read(+b.dataset.index);
+};
+$("clear").onclick = () => {
+  blocked.clear();
+  solve();
+};
+$("limit").onchange = solve;
+$("slider").oninput = () => {
+  $("budget").value = $("slider").value;
+  draw();
+};
+$("budget").oninput = $("reserve").oninput = draw;
+$("base").onclick = () => {
+  baseline = true;
+  draw();
+};
+$("active").onclick = () => {
+  baseline = false;
+  draw();
+};
+$("example").onclick = () => {
+  serial++;
+  use(baseData);
+};
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  $("file").value = "";
+  const token = ++serial;
+  try {
+    if (file.size > 2000000) throw Error("测量文件超过 2 MB。");
+    const raw = JSON.parse(await file.text());
+    if (token === serial) use(raw);
+  } catch (e) {
+    if (token === serial)
+      $("error").textContent =
+        (e instanceof SyntaxError ? "文件不是有效 JSON。" : e.message) + " 已保留原方案。";
+  }
+};
+function save(name, text) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("guide").onclick = () => $("help").showModal();
+$("capture").onclick = () => save("profile_chain.py", decode("pyfile"));
+$("py").onclick = () => save("replay_plan.py", F.generate(choice.plan));
+$("json").onclick = () =>
+  save(
+    "ReplayContour.json",
+    JSON.stringify(
+      {
+        labels: model.labels,
+        shapes: model.cases.map((v) => v.name),
+        enabled,
+        blocked: [...blocked],
+        span: +$("limit").value,
+        budgetKiB: budget,
+        reserveMiB: +$("reserve").value,
+        steps: F.compact(choice.plan),
+        estimate: F.trace(
+          choice.plan.chain,
+          model.cases.map((_, i) => i),
+        ),
+      },
+      null,
+      2,
+    ),
+  );
+const names = { eager: "不重算", landscape: "仅横图", portrait: "仅竖图", joint: "两种形状共用" };
+$("rows").innerHTML =
+  `<div><b>测量方案</b><b>横图峰值</b><b>竖图峰值</b><b>横 / 竖耗时</b><b>梯度最大差值</b></div>` +
+  Object.entries(names)
+    .map(([key, label]) => {
+      const [a, b] = bench.results.filter((r) => r.plan === key);
+      return `<div class="${key}"><span>${label}</span>${[a, b].map((r) => `<b class="${r.peakKiB > 286 * 1024 ? "high" : ""}">${fmt(r.peakKiB)} MiB</b>`).join("")}<span>${a.medianMs.toFixed(2)} / ${b.medianMs.toFixed(2)} ms</span><span>${Math.max(a.maxAbsError, b.maxAbsError)}</span></div>`;
+    })
+    .join("");
+use(baseData);
+
+    </script>
+  </body>
+</html>

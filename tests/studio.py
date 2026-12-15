@@ -42,12 +42,16 @@ with sync_playwright() as pw:
     page.locator("#matches p").wait_for()
     search.press("Escape")
     assert page.locator("#matches").is_hidden()
-    for keyword,project in [("印章","RillRoll"),("歌单","OrderCoda"),("动作连拍","KickTrace"),("硬链接","LinkLedger"),("缓存排程","PrefixFerry"),("蓝晒","IndigoHours"),("盲评","CupLattice"),("双模式 FIR","BandDuet"),("手摇","ShoalCrank"),("竖版","ReelWeft"),("比色","LampSieve"),("扫描补拍","OrbitPatch"),("透明还原","MattePrism"),("报表","CountQuill"),("漂流邮局","SlipPost"),("跑分","BenchTandem"),("晨鸣","DawnRoster"),("投影","MuralDock"),("clock order","SkewAtlas"),("拼豆","BeadReserve"),("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
+    for keyword,project in [("显存规划","ReplayContour"),("钟琴","PearlCanon"),("字渡","GlyphToll"),("纸背","VersoVeil"),("印章","RillRoll"),("歌单","OrderCoda"),("动作连拍","KickTrace"),("硬链接","LinkLedger"),("缓存排程","PrefixFerry"),("蓝晒","IndigoHours"),("盲评","CupLattice"),("双模式 FIR","BandDuet"),("手摇","ShoalCrank"),("竖版","ReelWeft"),("比色","LampSieve"),("扫描补拍","OrbitPatch"),("透明还原","MattePrism"),("报表","CountQuill"),("漂流邮局","SlipPost"),("跑分","BenchTandem"),("晨鸣","DawnRoster"),("投影","MuralDock"),("clock order","SkewAtlas"),("拼豆","BeadReserve"),("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
         search.fill(keyword)
         page.locator("#matches a[href='#"+project+"']").wait_for()
+        if keyword=="投影":
+            assert page.locator("#matches a").first.get_attribute("href")=="#MuralDock"
+            assert page.locator("#matches a[href='#VersoVeil']").count()==1
         search.press("Enter")
         page.locator('#download[download="'+project+'.html"]').wait_for()
-    for name,ready in [("RillRoll","#result strong"),("OrderCoda","#tracks .list1 button:first-child"),("KickTrace","#levels button:first-child"),("LinkLedger","#blocks button[data-tile='0']"),
+    for name,ready in [("ReplayContour","#bands [data-block='0']"),("PearlCanon","#instrument [data-row='0'][data-slot='1']"),("GlyphToll","#cards [data-part='1']"),("VersoVeil","#download:enabled"),
+                       ("RillRoll","#result strong"),("OrderCoda","#tracks .list1 button:first-child"),("KickTrace","#levels button:first-child"),("LinkLedger","#blocks button[data-tile='0']"),
                        ("PrefixFerry","#flow g[data-row='0']"),("IndigoHours","#hr8"),("CupLattice","#cards [data-card='A2']"),("BandDuet","#matrix .lane:first-child"),
                        ("ShoalCrank","#bar01"),("ReelWeft","#marks [data-del='1']"),("LampSieve","#table [data-id='B1']"),("OrbitPatch","#shots button:first-child"),
                        ("MattePrism","#stats .row:first-child"),("CountQuill","#ticket"),("SlipPost","#sea"),("BenchTandem","#metric"),

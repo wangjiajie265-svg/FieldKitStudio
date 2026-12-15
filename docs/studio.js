@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "ReplayContour",
+    "#102343",
+    "#d9e5ff",
+    [
+      "训练显存规划",
+      "PYTORCH",
+      "对照多种输入形状的显存峰值，安排重算区间，导出 PyTorch 代码并复核梯度。",
+      "取消竖图勾选，查看横图和竖图的预计峰值，再点一个块禁止重算。",
+    ],
+    [
+      "Training memory planner",
+      "PYTORCH",
+      "Choose PyTorch checkpoint regions across several input shapes, export Python and verify gradients.",
+      "Uncheck the tall input and compare both peaks. Pin a block to keep it outside recomputation.",
+    ],
+  ],
+  [
+    "PearlCanon",
+    "#12364a",
+    "#ffe1a7",
+    [
+      "潮汐钟琴",
+      "PUZZLE",
+      "移动水下音桥，用延迟与相消还原 18 段旋律，静音也能玩，可导出 WAV。",
+      "点 D 和 E 之间的虚线，播放落珠，观察 E 钟在哪几拍响起。",
+    ],
+    [
+      "Pearl chimes",
+      "PUZZLE",
+      "Slide bridges, copy pearls and cancel echoes in 18 original music puzzles. Play silently or export WAV.",
+      "Move the bridge between D and E, then play the falling pearls to see when E strikes.",
+    ],
+  ],
+  [
+    "GlyphToll",
+    "#b72c1d",
+    "#fff5d9",
+    [
+      "字渡",
+      "WEB FONT",
+      "按访客会连续打开的页面分配汉字包，实测 WOFF2 文件大小并生成配套 CSS。",
+      "把单页请求上限调到 2，看看哪些页面开始共用同一个字体包。",
+    ],
+    [
+      "Han font planner",
+      "WEB FONT",
+      "Plan disjoint web font subsets around shared page visits. Use real WOFF2 sizes and rebuild matching CSS.",
+      "Lower the cap to two requests and inspect which pages start sharing a font file.",
+    ],
+  ],
+  [
+    "VersoVeil",
+    "#29283e",
+    "#c9bfff",
+    [
+      "纸背",
+      "SCAN",
+      "对齐双面扫描件，按背面投影减轻透印，涂画保护浅色笔迹，导出 PNG。",
+      "拖动分隔线检查叶脉，再切换「背面投影」确认透印与背面文字重合。",
+    ],
+    [
+      "Duplex scan cleanup",
+      "SCAN",
+      "Align reverse-side ink, reduce show-through, protect faint annotations with a brush and export PNG.",
+      "Drag the divider across the leaves and check the projection against the ghost text.",
+    ],
+  ],
+  [
     "RillRoll",
     "#183f36",
     "#e3ead3",
@@ -920,9 +988,22 @@ function lookup() {
   matches.hidden = !key;
   if (!key) return;
   const parts = key.split(/\s+/u);
+  const results = [];
   for (const w of works) {
+    const names = [w[0], w[3][0], w[4][0]].map(normalize);
+    const headings = names.join(" ");
     const text = normalize([w[0], ...w[3], ...w[4]].join(" "));
     if (!parts.every((p) => text.includes(p))) continue;
+    const relevance = names.includes(key)
+      ? parts.length + 2
+      : headings.includes(key)
+        ? parts.length + 1
+        : parts.filter((p) => headings.includes(p)).length;
+    results.push({ w, relevance });
+  }
+  // Prefer a title over a passing mention. Preserve release order among ties.
+  results.sort((a, b) => b.relevance - a.relevance);
+  for (const { w } of results) {
     const a = document.createElement("a");
     a.href = "#" + w[0];
     a.textContent = w[0];

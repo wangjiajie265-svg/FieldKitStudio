@@ -1,5 +1,33 @@
 [
   {
+    "name": "ReplayContour",
+    "version": "0.1.0",
+    "revision": "592238fae9f8cadcd85f02f325f8262832f9f0a0",
+    "sha256": "9ec7ecdd50af11fc0943152ba3006fd4f5aa40b5f437f43b11a213f4795f68e3",
+    "preview": "2dfc46e6372c48635dc2bc9a25979ac586bc674a90ce382f3360d52461f749fe"
+  },
+  {
+    "name": "PearlCanon",
+    "version": "0.1.0",
+    "revision": "bebe1d75d467de905cbcc4e0de6a1124bad4bc13",
+    "sha256": "64252538cb0a5ebc4a116fa13e23b3e3a979475ad24e442d3bd19ce0b545b6d0",
+    "preview": "5884015ee8f08dd62397602a3d2d2ed2e9f31de2e0ea1b4e4aef4681a8bced72"
+  },
+  {
+    "name": "GlyphToll",
+    "version": "0.1.0",
+    "revision": "46de503d4d7807af8dc109e271b09b823209bb88",
+    "sha256": "ac1bcd016578c8f391e866cda00f9fddefc62be27bde07366a3383892b3ed66b",
+    "preview": "d858a71784fff726a1a97406659ffa639de896092ee619cb829a3bb35096550b"
+  },
+  {
+    "name": "VersoVeil",
+    "version": "0.1.0",
+    "revision": "25561b3905a0c6d56dc150760aa8b1504edf3461",
+    "sha256": "15bde2b4bbd8005fca7fe9fbab30e2c373e53e00941a2478e207da8917d1a7bc",
+    "preview": "757d721280f108ec1919b28d48d96360e8bbc6503e346ae00fd789b2a03318b7"
+  },
+  {
     "name": "RillRoll",
     "version": "0.1.0",
     "revision": "de9cf77c68bca7111fd7c035d16cfaabecc416ca",

@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>潮汐钟琴 · PearlCanon</title>
+    <style>
+      :root {
+  color-scheme: dark;
+  --line: #2b4957;
+  --gold: #ffdf9d;
+  --muted: #98b7c3;
+  --mint: #8ae8d9;
+  font:
+    15px/1.5 "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  background: #05151f;
+  color: #e6f3f4;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 34% 18%, #103344 0, transparent 62%),
+    linear-gradient(124deg, #061d2b, #04121b);
+}
+header,
+main,
+footer {
+  margin: auto;
+  width: min(1250px, 94%);
+}
+header,
+footer,
+.heading,
+.scorehead,
+.transport,
+.actions,
+.brand,
+.legend,
+.legend span,
+.caption,
+.mini,
+#compact div,
+button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+small,
+#delta,
+#moves,
+#progress,
+footer,
+.mini,
+.legend,
+label {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+small {
+  color: var(--mint);
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  font-size: 11px;
+}
+.brand {
+  color: var(--gold);
+  line-height: 1.2;
+}
+.brand strong,
+.brand small {
+  display: block;
+}
+.brand strong {
+  font:
+    bold 22px/1.3 "Songti SC",
+    "SimSun",
+    serif;
+  letter-spacing: 0.18em;
+}
+.brand small {
+  font:
+    11px/1.4 Georgia,
+    serif;
+  letter-spacing: 0.19em;
+  color: #ecd9b4;
+}
+#progress {
+  margin-right: 10px;
+}
+button,
+select,
+summary {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+select {
+  justify-content: center;
+  padding: 0 17px;
+  min-height: 42px;
+  border-radius: 12px;
+  background: #102d3be6;
+  border: 1px solid #345564;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: 0.18s;
+}
+select {
+  padding: 0 5px;
+  font-weight: 600;
+  color: #ecf8fa;
+}
+button:hover:enabled,
+button[aria-pressed="true"] {
+  background: #184254;
+  border-color: #7dbbbf;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.gold {
+  background: linear-gradient(130deg, #ffedbd, #ffc67e);
+  color: #422e16;
+  font-weight: 700;
+  border-color: #ffe2aa;
+  box-shadow: 0 3px 16px #f8bf7620;
+}
+button.gold:enabled:hover {
+  background: #ffe8b6;
+  box-shadow: 0 3px 22px #f8bf7636;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+}
+main {
+  display: grid;
+  grid-template-columns: 2.08fr 1fr;
+  align-items: start;
+  gap: 26px;
+  padding: 34px 0 30px;
+}
+section,
+aside {
+  min-width: 0;
+}
+.heading {
+  margin-bottom: 19px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: "Songti SC", SimSun, Georgia, serif;
+  letter-spacing: 0.04em;
+}
+h1 {
+  font-size: 30px;
+  margin-top: 5px;
+  line-height: 1.3;
+}
+h2 {
+  font-size: 24px;
+  margin-top: 4px;
+}
+h3 {
+  font-size: 17px;
+  color: #f1e6ce;
+}
+.heading button {
+  min-height: 36px;
+  padding: 0 14px;
+  background: transparent;
+}
+.stage {
+  border: 1px solid #477686;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #071e2e;
+  box-shadow: 0 24px 40px #010c154d;
+}
+#sea {
+  display: block;
+  width: 100%;
+  text-anchor: middle;
+  user-select: none;
+}
+.ring {
+  opacity: 0;
+}
+.jelly {
+  animation: float 5s infinite alternate ease-in-out;
+}
+.spark {
+  animation: pulse 1.9s infinite alternate;
+}
+@keyframes float {
+  to {
+    transform: translateY(-11px);
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0.9;
+  }
+}
+.bridge {
+  cursor: pointer;
+  touch-action: manipulation;
+  outline: none;
+}
+.bridge:hover .hot,
+.bridge:focus-visible .hot,
+.bridge.hinted .hot {
+  fill: #dcfffa2b;
+  stroke: #afebef;
+  stroke-width: 2;
+}
+.bridge.hinted .hot {
+  stroke: var(--gold);
+  stroke-width: 3;
+  stroke-dasharray: 6 3;
+}
+.caption {
+  justify-content: center;
+  border-top: 1px solid var(--line);
+  padding: 13px 12px;
+  color: #c5dbe3;
+  min-height: 54px;
+  font-size: 14px;
+}
+.caption em {
+  font: 22px Georgia;
+  color: var(--gold);
+}
+#compact {
+  display: none;
+}
+.transport {
+  margin-top: 18px;
+  gap: 10px;
+}
+.transport button {
+  min-height: 49px;
+}
+#play,
+#hear {
+  padding: 0 20px;
+  flex: 1;
+  font-size: 15px;
+}
+.transport label {
+  margin-left: 4%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#save {
+  color: var(--mint);
+}
+aside {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #0f3041, #081d2b);
+  padding: clamp(15px, 2vw, 28px);
+  margin-top: 4px;
+  box-shadow: 0 18px 50px #0002;
+}
+#delta {
+  color: var(--gold);
+  background: #f3d2980c;
+  border: 1px solid #e9c58542;
+  border-radius: 30px;
+  padding: 5px 12px;
+}
+#grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  grid-template-rows: 26px repeat(5, 38px);
+  align-items: stretch;
+  font:
+    13px/1.2 "Segoe UI",
+    sans-serif;
+}
+#grid strong {
+  align-self: center;
+  font-size: 14px;
+}
+#grid i {
+  color: var(--muted);
+  font-style: normal;
+  display: grid;
+  place-items: center;
+}
+#grid i:nth-child(13n + 5),
+#grid i:nth-child(13n + 9) {
+  border-right: 1px solid #98b7c31e;
+}
+#grid i.lit {
+  background: #77f7e62b;
+  color: #fff;
+}
+b {
+  position: relative;
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: #365563;
+  border-radius: 50%;
+  --note: var(--mint);
+}
+b.match,
+b.miss {
+  width: 14px;
+  height: 14px;
+}
+b.match {
+  background: var(--note);
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--note) 30%, transparent),
+    inset 0 -2px 3px #00273346;
+}
+b.miss {
+  background: transparent;
+  border: 2px solid var(--note);
+}
+b.extra {
+  background: none;
+  width: 14px;
+  height: 14px;
+}
+b.extra::before,
+b.extra::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  left: 6px;
+  height: 16px;
+  top: -1px;
+  border-radius: 5px;
+  background: #ff9d94;
+  transform: rotate(45deg);
+}
+b.extra::after {
+  transform: rotate(-45deg);
+}
+.legend {
+  justify-content: center;
+  gap: 22px;
+  margin-top: 20px;
+}
+.legend span {
+  gap: 6px;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: #a49676;
+  margin: 24px 0;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: auto;
+  height: 1px;
+  background: var(--line);
+}
+p {
+  color: #bdd2dc;
+  line-height: 1.9;
+  margin-top: 13px;
+}
+.mini {
+  margin: 17px 0 22px;
+  justify-content: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: #a3c4d0;
+}
+.card button {
+  width: 100%;
+  min-height: 47px;
+  color: #d4eff0;
+}
+.card button.gold {
+  color: #422e16;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 19px 0;
+  color: #7698a8;
+  font:
+    12px/1.5 Georgia,
+    "Microsoft YaHei",
+    serif;
+  letter-spacing: 0.08em;
+}
+dialog {
+  background: #0e2a39;
+  color: inherit;
+  border: 1px solid #426779;
+  border-radius: 22px;
+  padding: 24px;
+  width: min(560px, 94vw);
+}
+dialog::backdrop {
+  background: #030f19cf;
+}
+dialog h3 {
+  margin-top: 20px;
+}
+.list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.list button {
+  display: grid;
+  gap: 4px;
+  justify-content: start;
+  text-align: left;
+  padding: 8px 12px;
+  white-space: normal;
+}
+@media (max-width: 1100px) {
+  main {
+    grid-template-columns: 1.86fr 1fr;
+    gap: 16px;
+  }
+  #play,
+  #hear,
+  #save {
+    padding: 0 12px;
+  }
+  .transport label {
+    margin: 0;
+  }
+  #grid {
+    grid-template-rows: 22px repeat(5, 32px);
+    font-size: 12px;
+  }
+  .mini {
+    gap: 9px;
+  }
+  .divider {
+    margin: 16px 0;
+  }
+}
+@media (max-width: 930px) {
+  main {
+    display: block;
+    padding: 23px 0;
+  }
+  header,
+  main,
+  footer {
+    max-width: 730px;
+  }
+  aside {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    padding: 24px;
+  }
+  .divider {
+    display: none;
+  }
+  .card {
+    grid-row: 1/4;
+    grid-column: 2;
+    align-self: center;
+  }
+  .caption {
+    font-size: 13px;
+  }
+  #compact {
+    display: block;
+    font-size: 13px;
+    color: var(--mint);
+  }
+  #compact summary {
+    padding: 8px 16px;
+    text-align: center;
+  }
+  #compact div {
+    padding: 5px 12px;
+    gap: 6px;
+  }
+  #compact button {
+    flex: 1;
+    padding: 0 3px;
+  }
+  #compact button[aria-pressed="true"] {
+    color: #412c12;
+    background: var(--gold);
+  }
+}
+@media (max-width: 650px) {
+  aside {
+    display: block;
+    margin-top: 16px;
+    padding: 18px;
+  }
+  .divider {
+    display: flex;
+  }
+  .heading {
+    margin-bottom: 13px;
+  }
+  h1 {
+    font-size: 23px;
+    margin-top: 2px;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  .brand {
+    gap: 5px;
+  }
+  .brand svg {
+    width: 34px;
+  }
+  .brand strong {
+    font-size: 18px;
+  }
+  .brand small {
+    font-size: 9px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .actions button {
+    padding: 0 9px;
+    min-height: 36px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  #progress {
+    display: none;
+  }
+  header {
+    padding: 10px 0;
+  }
+  .transport {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 12px;
+  }
+  .transport button {
+    min-height: 42px;
+  }
+  .transport label {
+    justify-content: center;
+  }
+  .stage {
+    border-radius: 16px;
+  }
+  #sea {
+    width: 125%;
+    margin-left: -12.5%;
+  }
+  .caption {
+    font-size: 12px;
+    min-height: 42px;
+    padding: 9px;
+    gap: 5px;
+  }
+  #grid {
+    margin-top: 12px;
+  }
+  .legend {
+    margin-top: 12px;
+  }
+  footer {
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  dialog {
+    padding: 14px;
+  }
+  .list {
+    gap: 5px;
+  }
+  .list button {
+    font-size: 13px;
+    padding: 6px;
+  }
+  main {
+    padding: 15px 0;
+  }
+  .mini {
+    gap: 12px;
+  }
+  .mini span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  h1 {
+    font-size: 19px;
+  }
+  .heading button {
+    padding: 0 7px;
+  }
+  .heading {
+    gap: 4px;
+  }
+  .legend {
+    gap: 11px;
+  }
+  #grid {
+    font-size: 10px;
+  }
+  b.match,
+  b.miss {
+    width: 11px;
+    height: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          viewBox="0 0 50 50"
+          width="46"
+          height="46"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M20 40Q-3 25 6 16 Q6 9 14 10 Q17 4 21 6 Q25 1 29 6 Q35 4 37 10 Q45 9 45 17 Q52 27 30 40 Z"
+          />
+          <path
+            d="M20 36Q12 19 6 16M21 32L14 10M23 29L21 6M30 36Q39 19 45 17M29 32L37 10M27 29L29 6M18 44Q25 41 32 44"
+          />
+          <circle cx="25" cy="35" r="4" fill="currentColor" />
+        </svg>
+        <div><strong>潮汐钟琴</strong><small>PEARL CANON</small></div>
+      </div>
+      <div class="actions">
+        <span id="progress"></span><button id="help">玩法</button
+        ><button id="picker">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor">
+            <path d="M1 1h6v6H1zM11 1h6v6h-6zM1 11h6v6H1zM11 11h6v6h-6z" /></svg
+          >选关
+        </button>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="heading">
+          <div>
+            <small id="chapter"></small>
+            <h1 id="title"></h1>
+          </div>
+          <div class="actions"><button id="undo">↶　撤销</button><button id="reset">重置</button></div>
+        </div>
+        <div class="stage">
+          <svg
+            id="sea"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 834 506"
+            aria-label="五弦钟琴，点虚线移动音桥"
+          >
+            <g id="art"></g>
+            <g id="instrument"></g>
+            <g id="drops" pointer-events="none"></g>
+          </svg>
+          <div class="caption"><em>✧</em><span id="tip" role="status"></span></div>
+          <div id="compact"></div>
+        </div>
+        <div class="transport">
+          <button id="play" class="gold">▶　播放落珠</button><button id="hear">♫　聆听目标</button>
+          <label
+            ><select id="tempo" aria-label="播放速度">
+              <option>72</option>
+              <option selected>108</option>
+              <option>144</option>
+              <option>180</option>
+            </select>
+            BPM</label
+          >
+          <button id="save" title="将当前排列导出为 WAV 音频">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              stroke="currentColor"
+              stroke-width="1.5"
+              fill="none"
+            >
+              <path d="M8 1V11M3 6L8 11L13 6M1 11V15H15V11" /></svg
+            >WAV
+          </button>
+        </div>
+      </section>
+      <aside>
+        <div class="scorehead">
+          <div>
+            <small>THE SCORE</small>
+            <h2>回声谱</h2>
+          </div>
+          <span id="delta"></span>
+        </div>
+        <div id="grid" role="img" aria-label="当前旋律与目标对照"></div>
+        <div class="legend">
+          <span><b class="match"></b>吻合</span><span><b class="miss"></b>缺少</span
+          ><span><b class="extra"></b>多出</span>
+        </div>
+        <div class="divider">✧</div>
+        <div class="card">
+          <div class="scorehead">
+            <h3 id="state">调音手记</h3>
+            <span id="moves"></span>
+          </div>
+          <p id="lesson"></p>
+          <div class="mini" id="mini"></div>
+          <button id="hint">✧　给我一点提示</button>
+          <button id="next" class="gold" hidden>下一关　→</button>
+        </div>
+      </aside>
+    </main>
+    <footer><span>PEARL CANON　/　01</span><span id="storage">进度保存在此浏览器</span></footer>
+    <dialog id="dialog">
+      <div class="scorehead">
+        <h2 id="dialogtitle"></h2>
+        <button id="close" aria-label="关闭">×</button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <script>
+      "use strict";
+const Pearl = (() => {
+  const notes = ["C", "D", "E", "G", "A"],
+    freq = [261.625565, 293.664768, 329.627557, 391.995436, 440];
+  const beats = 12;
+  function port(d, slot) {
+    return d > 0 ? [slot, slot + 1] : [slot + 1, slot];
+  }
+  function run({ seed, rows }, slots) {
+    if (
+      !Array.isArray(seed) ||
+      seed.length !== 5 ||
+      !seed.every((v) => Number.isInteger(v) && v >= 0 && v < 16) ||
+      rows.length < 1 ||
+      rows.length > 6 ||
+      rows.length !== slots.length ||
+      !rows.every((d) => [-2, -1, 1, 2].includes(d)) ||
+      !slots.every((x) => Number.isInteger(x) && x >= 0 && x < 4)
+    )
+      throw Error("无效琴谱。");
+    const current = seed.slice(),
+      layers = [];
+    for (let i = 0; i < rows.length; i++) {
+      const [src, dest] = port(rows[i], slots[i]),
+        delay = Math.abs(rows[i]);
+      const copy = current[src] << delay;
+      layers.push({ src, dest, delay, input: current.slice(), copy, cancel: current[dest] & copy });
+      current[dest] ^= copy;
+    }
+    if (current.some((v) => v >= 1 << beats)) throw Error("节拍超出范围。");
+    return { result: current, layers };
+  }
+  function count(v) {
+    let n = 0;
+    while (v) {
+      n++;
+      v &= v - 1;
+    }
+    return n;
+  }
+  const mismatch = (a, b) => a.reduce((s, v, i) => s + count(v ^ b[i]), 0);
+  const changed = (a, b) => a.reduce((s, v, i) => s + Number(v !== b[i]), 0);
+  function solutions({ seed, rows, target }) {
+    const answers = [],
+      slots = [],
+      line = seed.slice();
+    function next(i) {
+      if (i === rows.length) {
+        if (line.every((x, j) => target[j] === x)) answers.push(slots.slice());
+        return;
+      }
+      const d = rows[i];
+      for (let p = 0; p < 4; p++) {
+        const [a, b] = port(d, p);
+        line[b] ^= line[a] << Math.abs(d);
+        slots.push(p);
+        next(i + 1);
+        slots.pop();
+        line[b] ^= line[a] << Math.abs(d);
+      }
+    }
+    next(0);
+    return answers;
+  }
+  function hint(board, slots) {
+    const set = solutions(board);
+    if (!set.length) throw Error("当前谱面无解。");
+    const best = set.reduce((a, b) => (changed(slots, a) <= changed(slots, b) ? a : b));
+    const row = best.findIndex((v, i) => slots[i] !== v);
+    return row < 0 ? null : { row, slot: best[row], distance: changed(best, slots) };
+  }
+  function scoreEvents(result) {
+    return result.flatMap((v, lane) =>
+      Array.from({ length: beats }, (_, b) => b)
+        .filter((b) => v & (1 << b))
+        .map((b) => ({ lane, beat: b })),
+    );
+  }
+  // Travel time through the unbranched instrument is one beat. A bridge holds its copy for extra beats.
+  function paths(board, slots) {
+    const { result, layers } = run(board, slots);
+    const n = layers.length,
+      segments = [],
+      clashes = [];
+    const add = (lane, to, row, time, duration, isCopy) =>
+      segments.push({ lane, to, row, time, duration, isCopy });
+    for (let i = 0; i < n; i++) {
+      const layer = layers[i],
+        at = i / (n + 1);
+      for (const hit of scoreEvents(layer.input)) {
+        add(hit.lane, hit.lane, i, at + hit.beat, 1 / (n + 1), false);
+        if (layer.src === hit.lane)
+          add(hit.lane, layer.dest, i + 1, (i + 1) / (n + 1) + hit.beat, layer.delay, true);
+        if (hit.lane === layer.dest && layer.cancel & (1 << hit.beat))
+          clashes.push({ lane: hit.lane, row: i + 1, time: hit.beat + (i + 1) / (n + 1) });
+      }
+    }
+    for (const hit of scoreEvents(result))
+      add(hit.lane, hit.lane, n, hit.beat + n / (n + 1), 1 / (n + 1), false);
+    return { segments, clashes, result };
+  }
+  return { notes, freq, beats, port, run, solutions, hint, mismatch, changed, count, scoreEvents, paths };
+})();
+if (typeof module !== "undefined") module.exports = Pearl;
+
+    </script>
+    <script>
+      const scores = [
+  {
+    title: "第一颗星",
+    seed: [0, 5, 0, 1, 0],
+    rows: [1],
+    target: [0, 5, 10, 1, 0],
+    start: [3],
+  },
+  {
+    title: "向左的水流",
+    seed: [1, 0, 0, 1, 2],
+    rows: [-1, -1],
+    target: [1, 0, 2, 5, 2],
+    start: [2, 1],
+  },
+  {
+    title: "回音廊",
+    seed: [0, 4, 0, 4, 1],
+    rows: [-1, 1],
+    target: [8, 20, 0, 4, 1],
+    start: [2, 3],
+  },
+  {
+    title: "空贝壳",
+    seed: [0, 6, 0, 0, 1],
+    rows: [-1, -1, 1],
+    target: [0, 6, 4, 10, 1],
+    start: [3, 1, 3],
+  },
+  {
+    title: "分水岭",
+    seed: [0, 8, 1, 4, 8],
+    rows: [1, -1, 1],
+    target: [0, 8, 25, 54, 8],
+    start: [0, 1, 2],
+  },
+  {
+    title: "夜航灯",
+    seed: [1, 2, 8, 8, 0],
+    rows: [-1, 1, -1],
+    target: [5, 26, 12, 8, 0],
+    start: [3, 2, 3],
+  },
+  {
+    title: "珊瑚小径",
+    seed: [2, 8, 1, 8, 0],
+    rows: [-2, -1, 1],
+    target: [2, 74, 181, 8, 0],
+    start: [2, 0, 3],
+  },
+  {
+    title: "双潮之间",
+    seed: [4, 8, 1, 8, 0],
+    rows: [2, -1, 1, 1],
+    target: [4, 8, 25, 62, 24],
+    start: [3, 1, 3, 2],
+  },
+  {
+    title: "缓落",
+    seed: [4, 0, 0, 2, 9],
+    rows: [-2, -2, 1, -1],
+    target: [20, 8, 152, 38, 9],
+    start: [1, 2, 2, 2],
+  },
+  {
+    title: "流沙上行",
+    seed: [0, 8, 1, 4, 2],
+    rows: [-2, -2, -1, 1],
+    target: [152, 76, 17, 38, 2],
+    start: [0, 2, 1, 2],
+  },
+  {
+    title: "浮游剧场",
+    seed: [0, 15, 0, 0, 5],
+    rows: [2, -2, -1, 1, 1],
+    target: [510, 255, 60, 120, 245],
+    start: [3, 2, 0, 1, 3],
+  },
+  {
+    title: "水母灯会",
+    seed: [0, 3, 0, 0, 11],
+    rows: [2, -2, -1, 1, -1],
+    target: [102, 255, 12, 22, 11],
+    start: [0, 3, 0, 2, 2],
+  },
+  {
+    title: "相逢无声",
+    seed: [10, 1, 6, 9, 0],
+    rows: [2, -2, -1, 1],
+    target: [10, 69, 34, 77, 36],
+    start: [2, 2, 2, 3],
+  },
+  {
+    title: "退潮线",
+    seed: [14, 1, 0, 2, 12],
+    rows: [2, -2, -1, 1, 1],
+    target: [124, 193, 386, 50, 12],
+    start: [1, 1, 2, 1, 1],
+  },
+  {
+    title: "水下星图",
+    seed: [0, 10, 3, 6, 2],
+    rows: [2, 2, -1, -1, 1],
+    target: [0, 10, 191, 288, 42],
+    start: [0, 2, 2, 0, 2],
+  },
+  {
+    title: "长夜快板",
+    seed: [0, 5, 1, 3, 12],
+    rows: [2, -2, -1, 1, 1, -1],
+    target: [0, 81, 627, 353, 12],
+    start: [0, 3, 3, 3, 2, 2],
+  },
+  {
+    title: "五色海",
+    seed: [1, 1, 1, 8, 7],
+    rows: [2, -2, 1, 1, -1, -1],
+    target: [1, 19, 55, 30, 39],
+    start: [3, 3, 2, 3, 2, 3],
+  },
+  {
+    title: "天亮之前",
+    seed: [2, 4, 8, 0, 3],
+    rows: [-2, 2, 1, -1, -1, 1],
+    target: [138, 364, 584, 0, 3],
+    start: [3, 3, 0, 2, 3, 0],
+  },
+];
+if (typeof module !== "undefined") module.exports = scores;
+
+    </script>
+    <script>
+      "use strict";
+const Chimes = (() => {
+  const P = typeof module !== "undefined" ? require("./core") : Pearl;
+  const sr = 32000,
+    pi2 = Math.PI * 2;
+  const tones = new Map();
+  function waveform(lane) {
+    if (tones.has(lane)) return tones.get(lane);
+    const hz = P.freq[lane];
+    const pcm = new Float32Array(Math.floor(sr * 1.9));
+    for (let i = 0; i < pcm.length; i++) {
+      const t = i / sr,
+        x = t * hz * pi2;
+      const tap = (1 - Math.exp(-t * 420)) * Math.min(1, (1.9 - t) * 7);
+      pcm[i] =
+        tap *
+        (0.69 * Math.sin(x) * Math.exp(-t * 2.9) +
+          0.24 * Math.sin(x * 2.003) * Math.exp(-t * 3.6) +
+          0.15 * Math.sin(x * 3.014) * Math.exp(-t * 5.2) +
+          0.075 * Math.sin(x * 5.12) * Math.exp(-t * 10.8) +
+          0.07 * Math.sin(x * 8.215) * Math.exp(-t * 65));
+    }
+    tones.set(lane, pcm);
+    return pcm;
+  }
+  const interval = (bpm) => 60 / bpm;
+  function render(score, bpm) {
+    const beat = interval(bpm),
+      events = P.scoreEvents(score);
+    const last = Math.max(0, ...events.map((e) => e.beat));
+    const pcm = new Float32Array(Math.ceil((last * beat + 2.3) * sr));
+    for (const { lane, beat: b } of events) {
+      const start = Math.round(beat * b * sr),
+        wave = waveform(lane);
+      for (const [delay, gain] of [
+        [0, 1],
+        [0.159, 0.12],
+        [0.297, 0.065],
+      ]) {
+        const index = start + Math.round(delay * sr);
+        for (let j = 0; j < wave.length; j++) pcm[j + index] += wave[j] * gain;
+      }
+    }
+    let peak = 0;
+    for (const v of pcm) peak = Math.max(peak, Math.abs(v));
+    const k = 0.72 / Math.max(1.9, peak);
+    for (let j = 0; j < pcm.length; j++) pcm[j] *= k;
+    return pcm;
+  }
+  function wav(score, bpm) {
+    const pcm = render(score, bpm);
+    const raw = new ArrayBuffer(44 + 2 * pcm.length),
+      v = new DataView(raw);
+    const str = (k, s) => {
+      for (let i = 0; i < s.length; i++) v.setUint8(k + i, s.charCodeAt(i));
+    };
+    const u = (k, n) => v.setUint32(k, n, true),
+      h = (k, n) => v.setUint16(k, n, true);
+    str(0, "RIFF");
+    u(4, raw.byteLength - 8);
+    str(8, "WAVEfmt ");
+    u(16, 16);
+    h(20, 1);
+    h(22, 1);
+    u(24, sr);
+    u(28, 2 * sr);
+    h(32, 2);
+    h(34, 16);
+    str(36, "data");
+    u(40, pcm.length * 2);
+    for (let i = 0; i < pcm.length; i++) v.setInt16(44 + 2 * i, Math.round(pcm[i] * 32767), true);
+    return raw;
+  }
+  return { sr, render, wav, interval };
+})();
+if (typeof module !== "undefined") module.exports = Chimes;
+
+    </script>
+    <script>
+      "use strict";
+const glass = ["#ffb589", "#ffdf88", "#87f1d4", "#88ceff", "#cfbaff"];
+const laneX = (j) => 157 + j * 130;
+const floorY = 389;
+const rowY = (j, n) => 95 + ((floorY - 95) * j) / (n + 1);
+function ocean() {
+  let key = 965;
+  const rand = () => (key = (Math.imul(key, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const rays = Array.from({ length: 26 }, (_, j) => {
+    const x = rand() * 970 - 50;
+    return `<path d="M${x} -10h${3 + rand() * 95}l${-160 + rand() * 180} 445h-140Z" fill="url(#lightRay)" opacity="${0.04 + 0.17 * rand()}"/>`;
+  }).join("");
+  const dust = Array.from({ length: 265 }, (_, j) => {
+    const x = rand() * 834,
+      y = rand() * 490;
+    return `<circle class="${j % 17 === 0 ? "spark" : ""}" cx="${x}" cy="${y}" r="${rand() ** 4 * 2 + 0.38}" fill="${j % 6 ? "#95ece9" : "#ffe6ad"}" opacity="${0.12 + rand() * 0.56}"/>`;
+  }).join("");
+  function frond(x, y, scale, angle, color) {
+    let s = `<g transform="translate(${x},${y}) rotate(${angle}) scale(${scale})" fill="${color}"><path d="M0 0Q-20 -94 17 -162C-11 -63 7 -53 6 0"/>`;
+    for (let k = 0; k < 10; k++) {
+      const flip = k % 2 ? 1 : -1;
+      s += `<path transform="translate(${k * k * 0.17 - 5},${-11 - k * 14}) scale(${flip * (0.9 - k * 0.035)},${0.8 - k * 0.043})" d="M0 0Q4 -32 49 -52Q36 -10 0 0Z"/>`;
+    }
+    return s + "</g>";
+  }
+  function fan(x, y, scale, color) {
+    let result = "";
+    function twig(x, y, l, dir, i) {
+      const a = x + l * Math.sin(dir),
+        b = y - l * Math.cos(dir);
+      result += `<path d="M${x} ${y} Q${a - 3} ${(y + b) / 2} ${a} ${b}" stroke-width="${2 + i}"/>`;
+      if (i) {
+        twig(a, b, l * 0.79, dir + rand() * 0.6 + 0.12, i - 1);
+        twig(a, b, l * 0.86, dir - rand() * 0.65 - 0.15, i - 1);
+      }
+    }
+    twig(0, 0, 36, 0, 5);
+    return `<g transform="translate(${x},${y}) scale(${scale})" fill="none" stroke="${color}" stroke-linecap="round">${result}</g>`;
+  }
+  function jelly(x, y, k, rot) {
+    let silk = "";
+    for (let j = 0; j < 9; j++) {
+      const a = j * 8 - 32;
+      silk += `<path d="M${a} 0q${j % 2 ? -23 : 23} 21 0 45t${-6 + rand() * 12} ${20 + rand() * 62}" stroke="#85dded" stroke-width="${j % 3 ? 0.9 : 2.4}" fill="none" opacity="${rand() * 0.6 + 0.3}"/>`;
+    }
+    return `<g transform="translate(${x} ${y}) scale(${k}) rotate(${rot})"><g class="jelly">
+   <circle cy="-10" r="92" fill="url(#aura)" opacity=".55"/>${silk}
+   <path d="M-42 0C-43 -53 40 -57 42 0Q38 9 27 2Q18 10 10 1Q0 12 -9 1Q-19 9 -27 1Q-37 9 -42 0Z" fill="url(#jellyglass)" stroke="#a2fbff" stroke-width="1.5"/>
+   <path d="M-28 1Q-22 -41 3 -37Q24 -35 28 1M-11 3Q-8 -36 2 -38Q12 -23 10 2" stroke="#eafaff" fill="none" opacity=".42"/><ellipse cx="-18" cy="-25" rx="9" ry="3" transform="rotate(-34 -18 -25)" fill="#d7fffe" opacity=".65"/></g></g>`;
+  }
+  let fish = "";
+  for (let i = 0; i < 16; i++) {
+    const a = rand() * 75 + 10,
+      b = 230 + rand() * 94;
+    fish += `<path transform="translate(${i % 2 ? a : 834 - a} ${b}) scale(${(i % 2 ? 1 : -1) * (0.36 + rand() * 0.62)})" d="M0 0Q14 -13 31 0Q15 11 0 0L-12 6L-11 -6Z" fill="#58bec2" opacity=".28"/>`;
+  }
+  let reeds = "";
+  for (let j = 0; j < 18; j++) {
+    reeds += frond(
+      j % 2 ? rand() * 94 : 834 - rand() * 94,
+      520,
+      0.46 + rand() * 0.95,
+      rand() * 56 - 28,
+      ["#0c3948", "#0d4551", "#19596a"][j % 3],
+    );
+  }
+  return `<defs>
+ <linearGradient id="deep" x2="0" y2="1"><stop stop-color="#247593"/><stop offset=".34" stop-color="#0c4560"/><stop offset=".8" stop-color="#09283d"/><stop offset="1" stop-color="#071b31"/></linearGradient>
+ <linearGradient id="lightRay" x2="0" y2="1"><stop stop-color="#b7fff4"/><stop offset="1" stop-color="#b7fff4" stop-opacity="0"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#51ede8" stop-opacity=".6"/><stop offset="1" stop-color="#38e3fc" stop-opacity="0"/></radialGradient>
+ <linearGradient id="jellyglass" x2=".2" y2="1"><stop stop-color="#9af6ff"/><stop offset="1" stop-color="#60c7db" stop-opacity=".33"/></linearGradient>
+ <radialGradient id="pearl" cx=".32" cy=".24" r=".85"><stop stop-color="#fff"/><stop offset=".32" stop-color="#fff6db"/><stop offset=".68" stop-color="#f2ba89"/><stop offset="1" stop-color="#a56853"/></radialGradient>
+ ${glass.map((c, j) => `<linearGradient id="gem${j}"><stop stop-color="${c}" stop-opacity=".7"/><stop offset=".33" stop-color="${c}" stop-opacity=".23"/><stop offset=".78" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity=".76"/></linearGradient>`).join("")}
+ <linearGradient id="bronze" x2="0" y2="1"><stop stop-color="#ffe8a8"/><stop offset=".5" stop-color="#dfa653"/><stop offset="1" stop-color="#986031"/></linearGradient>
+ </defs>
+ <rect width="834" height="506" fill="url(#deep)"/>
+ ${rays}${dust}${jelly(60, 118, 0.74, 22)}${jelly(785, 186, 0.72, -18)}${jelly(746, 95, 0.44, 20)}${fish}
+ <path d="M0 352Q94 348 131 460L245 496H554Q742 463 834 321V506H0" fill="#103347"/>
+ ${reeds}${fan(66, 490, 0.66, "#ce776b")}${fan(793, 486, 0.92, "#b85e70")}
+ ${frond(16, 514, 0.73, 21, "#092438")}${frond(802, 529, 0.9, -17, "#071e34")}
+ <path d="M0 435Q74 442 119 485Q342 511 530 490Q775 498 834 440V506H0" fill="#061a2e"/>
+ <path d="M100 19H734" stroke="#d4b883" opacity=".66"/>
+ ${[98, 735].map((x) => `<path d="M${x} 11l7 8 -7 8 -7 -8Z" fill="#ead49a"/>`).join("")}`;
+}
+function chime(j) {
+  const x = laneX(j),
+    color = glass[j];
+  return `<g transform="translate(${x} ${floorY})">
+ <g id="bell${j}" class="bell"><circle class="ring" cy="29" r="80" fill="url(#aura)"/>
+ <path d="M-5 0Q-7 -13 0 -14Q7 -13 5 0" fill="none" stroke="#edd497" stroke-width="3"/>
+ <path d="M-36 48C-17 29 -32 0 0 0C32 0 17 29 36 48Q0 59 -36 48Z" fill="url(#gem${j})" stroke="${color}" stroke-width="2.5"/>
+ <ellipse cy="48" rx="35" ry="7" fill="#132e3e" stroke="${color}" stroke-width="2.1"/>
+ <circle cy="52" r="6" fill="url(#pearl)"/>
+ <path d="M-20 35Q-15 27 -15 15Q-14 8 -8 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".68"/>
+ <path d="M0 16L4 24L0 32L-4 24Z" fill="${color}"/>
+ <path d="M-14 4H14" stroke="url(#bronze)" stroke-width="5" stroke-linecap="round"/>
+ </g><text y="86" fill="${color}" font-size="18" font-weight="600">${Pearl.notes[j]}</text></g>`;
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, "0");
+const phases = ["浅湾初响", "双潮回声", "寂静交汇"];
+const storeKey = "pearl-canon-1";
+let stage = 0,
+  best = {},
+  slots,
+  board,
+  past,
+  suggestion,
+  audio,
+  playback;
+try {
+  const record = JSON.parse(localStorage.getItem(storeKey) || "{}");
+  if (Number.isInteger(record.stage) && scores[record.stage]) stage = record.stage;
+  for (let i = 0; i < scores.length; i++)
+    if (Number.isSafeInteger(record.best?.[i]) && record.best[i] > 0) best[i] = record.best[i];
+} catch {}
+function save() {
+  try {
+    localStorage.setItem(storeKey, JSON.stringify({ stage, best }));
+  } catch {
+    $("storage").textContent = "进度仅在本页暂存";
+  }
+}
+function bridge(d, row, slot) {
+  const [a, b] = Pearl.port(d, slot),
+    on = slots[row] === slot;
+  const label = `第 ${row + 1} 排，${Pearl.notes[a]} 到 ${Pearl.notes[b]}，延迟 ${Math.abs(d)} 拍`;
+  const hilite = suggestion?.row === row && suggestion.slot === slot;
+  const y = rowY(row + 1, slots.length),
+    x = laneX(slot) + 65;
+  const arrows = Math.abs(d) === 1 ? "M-6 -7L4 0L-6 7" : "M-12 -7L-2 0L-12 7 M1 -7L11 0L1 7";
+  const metal = on
+    ? `<rect x="-65" y="-12" width="130" height="24" rx="12" fill="#ffce7c" stroke="#ffe5ae" stroke-width="2"/><path d="M-49 -7H49" stroke="#fff8ce" stroke-width="3" opacity=".75"/>`
+    : `<path d="M-54 0H-19M19 0H54" class="dash" stroke="#9cd8d7" stroke-width="2" stroke-dasharray="5 5"/>`;
+  return `<g role="button" aria-pressed="${on}" aria-label="${label}" tabindex="0" class="bridge ${on ? "on" : ""} ${hilite ? "hinted" : ""}" data-row="${row}" data-slot="${slot}" transform="translate(${x} ${y})">
+ <rect class="hot" x="-64" y="-20" width="128" height="40" rx="14" fill="transparent"/>
+ ${metal}<path d="${arrows}" transform="scale(${Math.sign(d)} 1)" stroke="${on ? "#5c3e22" : "#c3f4ed"}" fill="none" stroke-width="${on ? 4 : 2.7}" stroke-linecap="round" stroke-linejoin="round"/>
+ ${on ? [-65, 65].map((k) => `<circle cx="${k}" r="11" fill="url(#bronze)" stroke="#ffebb0" stroke-width="2"/><circle cx="${k}" r="5" fill="#204d57"/>`).join("") : ""}</g>`;
+}
+function instrument() {
+  const n = slots.length;
+  const strings = glass
+    .map((c, j) => {
+      const beads = Array.from(
+        { length: 4 },
+        (_, b) =>
+          `<circle cy="${85 - 17 * b}" r="${(board.seed[j] >> b) & 1 ? 7.8 : 2.7}" fill="${(board.seed[j] >> b) & 1 ? "url(#pearl)" : c}"/>`,
+      ).join("");
+      const joints = board.rows
+        .map(
+          (_, i) => `<circle cy="${rowY(i + 1, n)}" r="7" stroke-width="2" fill="#164256" stroke="${c}"/>`,
+        )
+        .join("");
+      return `<g transform="translate(${laneX(j)})"><path d="M0 22V388" stroke="${c}" stroke-width="1.7" opacity=".75"/><path d="M-9 19H9" stroke="url(#bronze)" stroke-width="7" stroke-linecap="round"/>${beads}${joints}</g>${chime(j)}`;
+    })
+    .join("");
+  $("instrument").innerHTML =
+    strings + board.rows.map((d, row) => [0, 1, 2, 3].map((k) => bridge(d, row, k)).join("")).join("");
+  $("compact").innerHTML =
+    n < 4
+      ? ""
+      : `<details><summary>精确移桥</summary>${board.rows
+          .map(
+            (d, i) =>
+              `<div><small>${pad(i + 1)}</small>${[0, 1, 2, 3]
+                .map((k) => {
+                  const [a, b] = Pearl.port(d, k);
+                  return `<button data-row="${i}" data-slot="${k}" aria-pressed="${slots[i] === k}">${Pearl.notes[a]}${Math.abs(d) === 1 ? "→" : "⇉"}${Pearl.notes[b]}</button>`;
+                })
+                .join("")}</div>`,
+          )
+          .join("")}</details>`;
+}
+function grid(result) {
+  let s = "<i></i>",
+    desc = [];
+  for (let j = 0; j < 12; j++) s += `<i data-col="${j}">${j + 1}</i>`;
+  for (let i = 0; i < 5; i++) {
+    s += `<strong style="color:${glass[i]}">${Pearl.notes[i]}</strong>`;
+    for (let j = 0; j < 12; j++) {
+      const flag = 1 << j,
+        hit = result[i] & flag,
+        need = board.target[i] & flag;
+      const kind = hit ? (need ? "match" : "extra") : need ? "miss" : "";
+      const msg = `${Pearl.notes[i]} 第 ${j + 1} 拍${hit ? (need ? "吻合" : "多出") : need ? "缺少" : "休止"}`;
+      if (kind) desc.push(msg);
+      s += `<i data-col="${j}" title="${msg}"><b class="${kind}" style="--note:${glass[i]}"></b></i>`;
+    }
+  }
+  $("grid").innerHTML = s;
+  $("grid").setAttribute("aria-label", desc.join("，"));
+}
+function redraw() {
+  stop();
+  const { result, layers } = Pearl.run(board, slots);
+  const off = Pearl.mismatch(result, board.target);
+  if (!off) {
+    best[stage] = Math.min(best[stage] || Infinity, past.length);
+    save();
+  }
+  const expanded = $("compact").querySelector("details")?.open;
+  instrument();
+  if (expanded && $("compact").firstChild) $("compact").firstChild.open = true;
+  grid(result);
+  const clashes = layers.reduce((n, l) => n + Pearl.count(l.cancel), 0);
+  $("moves").textContent = `${past.length} 步${best[stage] ? " · 最佳 " + best[stage] : ""}`;
+  $("progress").textContent = `通关 ${Object.keys(best).length} / 18`;
+  $("delta").textContent = off ? `还差 ${off} 个音` : "全部吻合";
+  $("undo").disabled = $("reset").disabled = !past.length;
+  $("hint").hidden = !off;
+  $("next").hidden = !!off;
+  $("next").textContent = stage === 17 ? "返回选关" : "下一关　→";
+  $("state").textContent = off ? "调音手记" : "合奏成功";
+  $("lesson").textContent = !off
+    ? `《${board.title}》已完成。播放听听完整旋律，也可以把它保存为 WAV。`
+    : stage === 0
+      ? "金色音桥会复制经过的珍珠。把桥移到有珠子的弦旁，让 E 钟也响起来。"
+      : stage < 6
+        ? "原珠继续下落，副本沿箭头走，晚一拍到达邻弦。把空圈补齐，消去多余的音。"
+        : stage < 12
+          ? "双箭头的副本会晚两拍。下方的桥还会继续复制上方送来的珍珠。"
+          : "两颗珍珠在同一桥口同时到达，都会消失。试着用这条规则去掉多余的音。";
+  $("mini").innerHTML =
+    `<span>→　晚 1 拍</span>${stage >= 6 ? "<span>⇉　晚 2 拍</span>" : ""}<span>◎　相消 ${clashes} 次</span>`;
+  $("tip").textContent = suggestion
+    ? `从上数第 ${suggestion.row + 1} 排，点亮框中的箭头。最快还需 ${suggestion.distance} 步。`
+    : !off
+      ? "所有音符已对齐，试着播放你的合奏。"
+      : stage === 0
+        ? "点虚线移动金色音桥，再按「播放落珠」。"
+        : "每排只有一座桥。点同排的虚线就能移动它。";
+}
+function choose(i) {
+  stage = i;
+  board = scores[i];
+  slots = board.start.slice();
+  past = [];
+  suggestion = null;
+  $("chapter").textContent = `CH. ${pad(1 + Math.floor(i / 6))}　${phases[Math.floor(i / 6)]}`;
+  $("title").textContent = `${pad(i + 1)}　${board.title}`;
+  save();
+  redraw();
+}
+function move(e) {
+  const btn = e.target.closest("[data-row]");
+  if (!btn) return;
+  const row = Number(btn.dataset.row),
+    slot = Number(btn.dataset.slot);
+  if (slots[row] === slot) return;
+  past.push(slots.slice());
+  slots[row] = slot;
+  suggestion = null;
+  redraw();
+  if (e.type === "keydown")
+    $("instrument").querySelector(`[data-row="${row}"][data-slot="${slot}"]`).focus();
+}
+$("compact").onclick = $("instrument").onclick = move;
+$("instrument").onkeydown = (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    move(e);
+  }
+};
+$("undo").onclick = () => {
+  if (past.length) {
+    slots = past.pop();
+    suggestion = null;
+    redraw();
+  }
+};
+$("reset").onclick = () => choose(stage);
+$("next").onclick = () => {
+  if (stage < 17) choose(stage + 1);
+  else picker();
+};
+$("hint").onclick = () => {
+  suggestion = Pearl.hint(board, slots);
+  redraw();
+};
+
+function stop() {
+  if (!playback) return;
+  if (playback.source) playback.source.stop();
+  cancelAnimationFrame(playback.frame);
+  playback = null;
+  $("drops").innerHTML = "";
+  $("grid")
+    .querySelectorAll(".lit")
+    .forEach((el) => el.classList.remove("lit"));
+  for (let j = 0; j < 5; j++) {
+    $("bell" + j).removeAttribute("transform");
+    $("bell" + j).querySelector(".ring").style.opacity = 0;
+  }
+  $("play").textContent = "▶　播放落珠";
+  $("hear").textContent = "♫　聆听目标";
+}
+async function play(target) {
+  const same = playback?.target === target;
+  stop();
+  if (same) return;
+  const state = (playback = { target });
+  $(target ? "hear" : "play").textContent = "■　停止播放";
+  const bpm = Number($("tempo").value),
+    sec = 60 / bpm;
+  const { segments, clashes, result } = Pearl.paths(board, slots);
+  const score = target ? board.target : result;
+  const events = Pearl.scoreEvents(score);
+  const pcm = Chimes.render(score, bpm);
+  let clock;
+  try {
+    audio ??= new AudioContext();
+    await audio.resume();
+    if (playback !== state) return;
+    const buf = audio.createBuffer(1, pcm.length, Chimes.sr);
+    buf.copyToChannel(pcm, 0);
+    const src = (state.source = audio.createBufferSource());
+    src.buffer = buf;
+    src.connect(audio.destination);
+    const origin = audio.currentTime + 0.055;
+    src.start(origin + (target ? 0 : sec));
+    clock = () => audio.currentTime - origin;
+  } catch {
+    if (playback !== state) return;
+    $("tip").textContent = "声音不可用，正在显示节拍。仍可导出 WAV。";
+    const origin = performance.now();
+    clock = () => (performance.now() - origin) / 1000;
+  }
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cols = Array.from({ length: 12 }, (_, j) => $("grid").querySelectorAll(`[data-col="${j}"]`));
+  let prev = -1;
+  function tick() {
+    if (playback !== state) return;
+    const t = clock() / sec + (target ? 1 : 0),
+      beat = t - 1;
+    if (beat * sec >= pcm.length / Chimes.sr) {
+      stop();
+      return;
+    }
+    const b = Math.floor(beat);
+    if (b !== prev) {
+      cols[prev]?.forEach((el) => el.classList.remove("lit"));
+      cols[b]?.forEach((el) => el.classList.add("lit"));
+      prev = b;
+    }
+    let s = "";
+    const n = slots.length;
+    if (!target && !reduced) {
+      for (const p of segments) {
+        const u = (t - p.time) / p.duration;
+        if (u < 0 || u >= 1) continue;
+        const dx = laneX(p.to) - laneX(p.lane);
+        const x = laneX(p.lane) + u * dx,
+          y = rowY(p.row + (p.isCopy ? 0 : u), n);
+        s += `<g transform="translate(${x} ${y})"><circle r="31" fill="url(#aura)"/><circle r="9.8" fill="url(#pearl)" stroke="#fff"/></g>`;
+      }
+      for (const p of clashes) {
+        const u = ((t - p.time) * sec) / 0.46;
+        if (u < 0 || u >= 1) continue;
+        s += `<circle cx="${laneX(p.lane)}" cy="${rowY(p.row, n)}" r="${14 + u * 29}" stroke="#ff9c92" stroke-width="4" fill="none" opacity="${1 - u}"/>`;
+      }
+    }
+    $("drops").innerHTML = s;
+    for (let j = 0; j < 5; j++) {
+      let angle = 0,
+        flash = 0;
+      for (const hit of events) {
+        const age = (beat - hit.beat) * sec;
+        if (hit.lane !== j || age < 0) continue;
+        angle += 22 * Math.exp(-age * 5) * Math.sin(age * 18);
+        flash = Math.max(flash, Math.exp(-age * 4));
+      }
+      const el = $("bell" + j);
+      if (!reduced) el.setAttribute("transform", `rotate(${angle})`);
+      el.querySelector(".ring").style.opacity = flash;
+    }
+    state.frame = requestAnimationFrame(tick);
+  }
+  tick();
+}
+$("tempo").onchange = stop;
+$("play").onclick = () => play(false);
+$("hear").onclick = () => play(true);
+$("save").onclick = () => {
+  const bytes = Chimes.wav(Pearl.run(board, slots).result, Number($("tempo").value));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+  a.download = `PearlCanon-${pad(stage + 1)}.wav`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+};
+function modal(title, html) {
+  stop();
+  $("dialogtitle").textContent = title;
+  $("body").innerHTML = html;
+  $("dialog").showModal();
+}
+function picker() {
+  modal(
+    "选择关卡",
+    phases
+      .map(
+        (title, i) =>
+          `<h3>${pad(i + 1)}　${title}</h3><div class="list">${scores
+            .slice(6 * i, 6 * i + 6)
+            .map(({ title }, k) => {
+              const j = i * 6 + k;
+              return `<button data-level="${j}" aria-pressed="${j === stage}"><small>${pad(j + 1)} ${best[j] ? "✓ " + best[j] + " 步" : ""}</small>${title}</button>`;
+            })
+            .join("")}</div>`,
+      )
+      .join(""),
+  );
+}
+$("body").onclick = (e) => {
+  const el = e.target.closest("[data-level]");
+  if (el) {
+    $("dialog").close();
+    choose(Number(el.dataset.level));
+  }
+};
+$("picker").onclick = picker;
+$("help").onclick = () =>
+  modal(
+    "让钟琴奏出同一段旋律",
+    `<h3>01　看谱</h3><p>五行对应从左到右的五口钟，列数是节拍。实心表示吻合，空圈还缺一声，叉号表示当前多敲了一声。让空圈和叉号都消失即可过关，不开声音也能玩。</p>
+<h3>02　移动音桥</h3><p>顶端的珍珠从下往上依次出发，每格一拍。点击虚线就能把这一排的金桥移过去。经过箭尾的珠子继续直落，另一个副本走到箭头那根弦上。单箭头晚一拍，双箭头晚两拍。</p>
+<h3>03　听回声</h3><p>副本可以进入下一排继续分流。两颗珠子同时到达同一座桥的出口，会一起消失。试试调慢速度，观察粉色波纹。WAV 按当前摆法和速度保存。</p>`,
+  );
+$("close").onclick = () => $("dialog").close();
+window.addEventListener("pagehide", stop);
+$("art").innerHTML = ocean();
+choose(stage);
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>字渡 · GlyphToll</title>
+    <style>
+      :root {
+  --ink: #232921;
+  --red: #c33120;
+  --paper: #f7f4ea;
+  --line: #d7d3c7;
+  --quiet: #666a60;
+  --serif: "Songti SC", "SimSun", serif;
+  font:
+    14px/1.55 "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: auto;
+  width: min(1230px, 94%);
+}
+header,
+nav,
+.brand,
+.byline,
+.row,
+.parameters,
+#facts,
+footer,
+.row > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  padding: 22px 0;
+  border-bottom: 2px solid var(--ink);
+}
+.brand {
+  font: 900 26px var(--serif);
+}
+.brand > div,
+.seal {
+  color: #fff6db;
+  font: bold 28px/1.4 var(--serif);
+  background: var(--red);
+  border: 2px solid #fff3dd;
+  outline: 2px solid var(--red);
+  text-align: center;
+  min-width: 40px;
+  transform: rotate(-4deg);
+  border-radius: 4px;
+}
+.brand span {
+  font:
+    italic bold 23px Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid #a4a594;
+  border-radius: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button {
+  padding: 8px 16px;
+  transition: background 0.15s;
+}
+button:hover:enabled {
+  background: #e9e6d9;
+}
+button.primary,
+button.primary:hover:enabled {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+button.primary:hover:enabled {
+  background: #464e43;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #00745c;
+  outline-offset: 1px;
+}
+.byline {
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  color: var(--quiet);
+  margin: 17px 0 24px;
+}
+.spread {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 34px;
+}
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  border-right: 1px solid var(--line);
+  padding-right: 34px;
+  align-items: center;
+  gap: 20px;
+}
+.poster {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--red);
+  color: #fff6d9;
+  padding: 13px;
+  box-shadow: inset 0 0 32px #9018013d;
+  overflow: hidden;
+}
+#specimen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  border: 1px solid #fff6d97a;
+}
+#specimen i {
+  display: grid;
+  place-items: center;
+  font: 900 clamp(65px, 7.1vw, 98px) / 1 var(--serif);
+  border: 1px solid #fff6d955;
+  background:
+    linear-gradient(45deg, transparent 49.65%, #ffe7b628 50%, transparent 50.35%),
+    linear-gradient(-45deg, transparent 49.65%, #ffe7b628 50%, transparent 50.35%);
+}
+.seal {
+  display: grid;
+  place-content: center;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  font-size: 14px;
+  line-height: 1.05;
+  min-width: 26px;
+  height: 39px;
+  border-width: 1px;
+  border-radius: 2px;
+  outline-width: 3px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font: bold 24px/1.4 var(--serif);
+}
+h3 {
+  font-size: 16px;
+  margin-top: 18px;
+}
+p,
+.headline span,
+#facts span,
+#tested,
+footer,
+small {
+  color: var(--quiet);
+}
+.headline span {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+h1 {
+  font:
+    500 clamp(54px, 6.4vw, 90px) / 1.3 Georgia,
+    serif;
+  letter-spacing: -0.07em;
+  color: var(--red);
+}
+.headline p {
+  color: var(--ink);
+  font-size: 14px;
+}
+.bars {
+  margin-top: 21px;
+  width: 100%;
+  height: 10px;
+  background: repeating-linear-gradient(120deg, #cec9ba 0 1px, #e0dece 1px 4px);
+}
+.bars div {
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.22s;
+}
+#facts {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  padding: 22px 0 12px;
+}
+#facts span,
+#facts strong {
+  display: block;
+}
+#facts span {
+  font-size: 13px;
+}
+#facts strong {
+  font:
+    500 26px/1.45 Georgia,
+    serif;
+}
+.row button {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+#reset,
+#guide {
+  border-color: transparent;
+}
+.controls p {
+  font-size: 13px;
+  margin: 10px 0 14px;
+}
+.controls,
+.summary,
+.headline,
+.line > * {
+  min-width: 0;
+}
+.line {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr) 68px 76px 32px;
+  align-items: center;
+  border-bottom: 1px solid #dedacf;
+  text-align: center;
+  font-size: 13px;
+  gap: 4px;
+  min-height: 39px;
+}
+.line.head {
+  min-height: 28px;
+  color: var(--quiet);
+  font-size: 12px;
+}
+.head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.line button {
+  padding: 0;
+  height: 35px;
+  border-color: transparent;
+  display: grid;
+  place-items: center;
+}
+.line i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid #b3b3a6;
+}
+.line [aria-pressed="true"] i {
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+.line output {
+  font-weight: 600;
+}
+input,
+select {
+  padding: 5px;
+  text-align: center;
+  background: #fffdf6;
+}
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+.line input {
+  padding: 2px 0;
+  border: 1px solid #d7d5c7;
+  width: 100%;
+}
+.parameters {
+  margin-top: 16px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+#overhead {
+  width: 62px;
+}
+.delivery {
+  border-top: 2px solid var(--ink);
+  margin-top: 30px;
+  padding-top: 19px;
+}
+#count {
+  font: italic 20px Georgia;
+  color: var(--red);
+}
+#tested {
+  font-size: 13px;
+  text-align: right;
+}
+#cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 18px 0 12px;
+}
+#cards button {
+  padding: 15px 12px;
+  text-align: left;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #d1cbbd;
+  background: #fffdf6;
+  overflow-wrap: anywhere;
+}
+#cards button:hover {
+  border-color: var(--red);
+}
+#cards .type {
+  font: bold 28px/1.5 var(--serif);
+  color: var(--ink);
+}
+#cards span {
+  font-size: 13px;
+}
+#cards strong {
+  font:
+    19px Georgia,
+    serif;
+  margin-top: auto;
+  padding-top: 5px;
+}
+#cards button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+#cards button[aria-pressed="true"] .type,
+#cards button[aria-pressed="true"] small {
+  color: #ffddac;
+}
+#detail {
+  padding: 14px 18px;
+  background: #ece8dc;
+  overflow-wrap: anywhere;
+}
+#detail strong {
+  font: 600 13px monospace;
+  display: inline-block;
+  margin-right: 20px;
+}
+#detail span {
+  color: var(--quiet);
+  font-size: 13px;
+}
+#detail p {
+  font: 17px/1.7 var(--serif);
+  color: var(--ink);
+  letter-spacing: 0.15em;
+  margin-top: 9px;
+  max-height: 125px;
+  overflow: auto;
+}
+details,
+footer {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+#frontier button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 75px 1fr 100px;
+  align-items: center;
+  border: 0;
+  margin-top: 5px;
+  gap: 8px;
+}
+#frontier i,
+#frontier b {
+  display: block;
+  height: 8px;
+  background: #dfded1;
+}
+#frontier b {
+  background: var(--ink);
+}
+#frontier [aria-pressed="true"] b {
+  background: var(--red);
+}
+footer {
+  font-size: 12px;
+}
+dialog {
+  border: 1px solid var(--ink);
+  width: min(94vw, 690px);
+  padding: 28px;
+  background: var(--paper);
+  color: inherit;
+}
+dialog::backdrop {
+  background: #15291899;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 14px;
+  background: #ece8dc;
+  font-size: 13px;
+}
+dialog p {
+  margin: 10px 0;
+}
+#error {
+  background: #ffd9c9;
+  color: #861705;
+  padding: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 1150px) {
+  .spread {
+    gap: 20px;
+    grid-template-columns: 0.95fr 1fr;
+  }
+  .summary {
+    padding-right: 20px;
+    gap: 13px;
+  }
+  .poster {
+    padding: 8px;
+  }
+  #specimen i {
+    font-size: 6.5vw;
+  }
+  .line {
+    grid-template-columns: repeat(var(--n), 1fr) 50px 66px 28px;
+  }
+  #cards {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 915px) {
+  body {
+    max-width: 700px;
+  }
+  .spread {
+    display: block;
+  }
+  .summary {
+    border-right: 0;
+    padding-right: 0;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+    gap: 22px;
+  }
+  .poster {
+    max-width: 240px;
+    justify-self: center;
+    width: 100%;
+  }
+  #specimen i {
+    font-size: min(12vw, 81px);
+  }
+  h1 {
+    font-size: 10vw;
+  }
+  #facts {
+    padding: 15px 0 0;
+  }
+  .brand span {
+    font-size: 20px;
+  }
+  nav button {
+    padding: 7px 10px;
+  }
+  .head span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  footer {
+    display: grid;
+  }
+}
+@media (max-width: 600px) {
+  .brand span {
+    display: none;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .brand > div {
+    font-size: 20px;
+    min-width: 30px;
+  }
+  header {
+    padding: 15px 0;
+  }
+  .byline {
+    font-size: 11px;
+    letter-spacing: 0;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 14px 0;
+  }
+  .summary {
+    gap: 14px;
+    grid-template-columns: 43% 1fr;
+  }
+  .poster {
+    padding: 5px;
+  }
+  #specimen i {
+    font-size: 13vw;
+  }
+  .seal {
+    font-size: 9px;
+    min-width: 18px;
+    height: 25px;
+  }
+  .headline span,
+  .headline p {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  h1 {
+    font-size: 13vw;
+  }
+  .bars {
+    margin-top: 10px;
+  }
+  #facts strong {
+    font-size: 20px;
+  }
+  .line {
+    grid-template-columns: repeat(var(--n), 1fr) 40px 60px 23px;
+    gap: 1px;
+    font-size: 12px;
+  }
+  .head span {
+    font-size: 11px;
+  }
+  .line input {
+    padding: 5px 0;
+  }
+  #cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  nav,
+  header {
+    gap: 3px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 7px 6px;
+  }
+  .row button {
+    font-size: 12px;
+  }
+  .parameters {
+    font-size: 12px;
+  }
+  h2 {
+    font-size: 20px;
+  }
+  #tested {
+    max-width: 53%;
+    font-size: 12px;
+  }
+  .parameters select {
+    padding: 5px 1px;
+  }
+  #overhead {
+    width: 51px;
+  }
+  .delivery {
+    margin-top: 21px;
+  }
+  #detail span {
+    display: block;
+  }
+  #frontier button {
+    padding: 8px 0;
+  }
+}
+@media (max-width: 370px) {
+  .parameters {
+    justify-content: center;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  #facts strong {
+    font-size: 17px;
+  }
+  .line.head {
+    font-size: 10px;
+  }
+  .brand > div {
+    display: none;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <div aria-hidden="true">字</div>
+        字渡<span>GlyphToll</span>
+      </div>
+      <nav>
+        <button id="guide">使用说明</button><button id="load">导入实测</button
+        ><button class="primary" id="export">导出方案 ↗</button>
+      </nav>
+      <input type="file" id="file" accept=".json" hidden />
+    </header>
+    <main>
+      <div class="byline"><span>WOFF2　／　汉字分包研究室</span><span id="caption"></span></div>
+      <div class="spread">
+        <section class="summary">
+          <div class="poster">
+            <div class="seal">字<br />渡</div>
+            <div id="specimen"></div>
+          </div>
+          <div class="headline">
+            <span>每次访问 · 预计节省</span>
+            <h1 id="saving"></h1>
+            <p id="comparison"></p>
+            <div class="bars"><div id="costbar"></div></div>
+          </div>
+          <div id="facts"></div>
+        </section>
+        <section class="controls">
+          <div class="row">
+            <h2>访问场景</h2>
+            <div><button id="reset">恢复默认</button><button id="add">＋ 场景</button></div>
+          </div>
+          <p>一行是一次从空缓存开始的访问。点选会打开的页面，同行共用缓存。</p>
+          <div id="sessions"></div>
+          <div class="parameters">
+            <label
+              >单页最多请求
+              <select id="cap"></select>
+              个包</label
+            >
+            <label
+              >每次请求开销
+              <input id="overhead" type="number" min="0" max="65536" step="1" value="650" /> B</label
+            >
+          </div>
+        </section>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <section class="delivery">
+        <div class="row">
+          <h2>字体分包 <span id="count"></span></h2>
+          <span id="tested"></span>
+        </div>
+        <div id="cards"></div>
+        <div id="detail"></div>
+      </section>
+      <details id="more">
+        <summary>对照不同请求上限</summary>
+        <div id="frontier"></div>
+      </details>
+      <footer>
+        <span id="meta"></span
+        ><span>仅计算汉字 WOFF2 与设定开销，不计 CSS、标点或延迟。所有运算在本地完成。</span>
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="row">
+        <h2>把自己的字库带进来</h2>
+        <button id="close">关闭</button>
+      </div>
+      <h3>一　测量</h3>
+      <p>
+        下载项目源码，在 tools 目录按 routes.json 格式准备 2 到 6 个页面的实际文本。使用允许分包的静态
+        TrueType 字体。正文只提取基本汉字、扩展 A 和〇，其他字符需另备字体。
+      </p>
+      <pre>
+python -m pip install -r requirements.txt
+python glyphtoll.py measure font.ttf routes.json profile.json --groups 8</pre
+      >
+      <h3>二　选择场景</h3>
+      <p>
+        导入
+        profile.json，设置各行相对权重。一个人连续看三页就在同一行选三页。单页上限约束每一页单独打开时会请求的包数。一次多页访问可能超过这个值。
+      </p>
+      <p>
+        同一汉字只进一个包。使用页面完全相同的汉字会先分到一组。超出组数时，工具会合并部分跨页用字。搜索只在这些固定组上保证最优。开销是每个文件额外计入的估计字节数。
+      </p>
+      <h3>三　生成文件</h3>
+      <p>
+        导出方案，在同样的 Python 环境用原字体重建。提供字体授权说明文件。新目录会包含校验过的字体、说明和
+        han.css。网页引入 CSS 后指定字体族 "GlyphToll Han"。
+      </p>
+      <pre>python glyphtoll.py build font.ttf GlyphToll.json public-fonts --notice LICENSE.txt</pre>
+      <p>
+        测量文件和方案包含页面名称和汉字集合，分享前请自行检查。内置《城南漫游》使用实测包大小与假设的访问权重，可随时恢复。
+      </p>
+      <button id="demo">回到《城南漫游》样例</button>
+    </dialog>
+    <script type="application/json" id="sample">
+      {"schema":"glyphtoll/1","routes":["封面","茶馆","花市","戏院","渡口"],"atoms":[{"mask":1,"codes":[20010,20018,20063,20107,20250,20986,21010,21035,21435,21457,22270,22810,22909,23478,24215,24448,24536,25105,25214,25758,27573,29305,30475,31574,34180,34903,35265,35768,36716,36951,38654]},{"mask":2,"codes":[20070,20154,20808,20914,21510,21917,22068,22774,23432,23613,23627,23637,24088,24537,24708,25159,25240,25307,25472,25512,26495,26700,26837,27280,27491,27873,28155,28779,28809,29916,29983,29992,30879,32440,33545,33590,33673,35282,35780,38108,38592,39302,40635]},{"mask":4,"codes":[20027,20080,20848,21451,21494,21512,21521,22905,22993,24067,24180,25226,25361,25644,25645,25674,25918,26032,26126,26143,26379,26463,26525,26685,26690,27838,29255,29483,29611,29627,29808,29827,29922,29942,30334,30406,32043,32454,32473,33738,33909,34411,35013,36466,36530,36710,36731,36827,36865,36873,37197,38083,38607,38634,38706,40092,40644]},{"mask":8,"codes":[19981,19997,20013,20020,20037,20043,20048,20142,20247,20303,20613,21015,21160,21452,21488,21560,21592,21644,21709,22330,22696,22812,22830,22863,23494,23631,24072,24119,24149,24178,24207,24425,24687,25103,25289,25381,25484,25490,25945,26087,26354,26381,27611,27735,27833,28023,28404,28436,28857,31359,31449,31508,32463,32466,32531,33218,33310,34013,35266,35874,36857,36879,38236,38431,38477,38498,39069,40723]},{"mask":16,"codes":[20011,20419,20652,21097,22238,22788,22827,23396,23401,23736,24070,25346,25504,25671,25745,26053,26144,26202,26230,27224,27743,27773,27827,27867,27874,27934,27969,27973,28010,28129,28180,28393,29141,30331,30415,30721,31515,31705,32039,32511,32593,32780,33030,33050,33337,33446,33479,33721,36214,36828,38469,38543,38686,38738,39034]},{"mask":6,"codes":[20004,20056,20132,20445,20844,20934,21271,21320,22352,22791,23064,23452,24102,24471,25293,25658,25668,26426,27493,29289,29615,30452,30456,32447,33258,33457,34955,35760,36141,36798,36866,38065,38376,38646]},{"mask":24,"codes":[19987,19994,20551,20809,20837,20869,20973,21069,21363,21551,23558,24310,25552,26102,26286,26411,26639,28783,29664,29677,31080,31243,32418,32422,33410,33829,38081,38388,39044]},{"mask":31,"codes":[19968,19978,19979,20174,20204,20256,20301,20572,20876,20960,21335,21475,21482,21518,21628,22312,22320,22478,22768,22825,22836,23376,23458,23567,24055,24066,24320,25163,25253,25670,25910,25955,26049,26085,26216,26377,26399,26408,26412,26465,26469,26725,27700,27809,27839,28165,28216,28385,28459,30333,30340,30528,31481,32769,33394,33853,34255,34987,36208,36215,36335,36793,36807,36824,37324,38271,38598,38754,39118]}],"font":"6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb","fonttools":"4.69.1","brotli":"1.2.1","sizes":[0,14660,19888,33380,27376,40808,45932,59280,31284,44696,49828,63144,57236,70508,75632,88816,26836,40260,45452,58788,52816,66140,71252,84536,56640,69944,75100,88244,82372,95616,100620,113824,15404,28908,34116,47476,41544,54872,60044,73312,45384,58708,63852,77104,71220,84472,89572,102684,41056,54348,59524,72804,66844,80144,85232,98472,70696,83944,88980,102160,96312,109476,114564,127644,12800,26372,31532,44924,39028,52360,57488,70760,42836,56180,61316,74532,68696,81952,87020,100200,38432,51784,56920,70212,64332,77528,82644,95892,68108,81348,86428,99544,93808,106940,111976,125076,27084,40520,45624,58984,53072,66400,71496,84756,56880,70164,75292,88484,82656,95876,100892,114040,52532,65812,70988,84164,78284,91544,96612,109792,82100,95252,100360,113448,107652,120812,125816,138952,28024,41448,46644,59896,53956,67296,72384,85624,57808,71072,76236,89396,83604,96808,101836,114924,53464,66760,71888,85128,79200,92416,97532,110644,83020,96176,101252,114424,108524,121692,126748,139836,42180,55492,60696,73932,68012,81224,86316,99576,71840,85072,90184,103312,97468,110604,115672,128824,67500,80756,85880,99068,93164,106360,111412,124596,96860,110100,115156,128232,122428,135548,140628,153688,39640,52964,58088,71380,65476,78736,83840,97060,69288,82516,87640,100748,94956,108068,113168,126272,64928,78176,83276,96472,90640,103816,108888,121948,94300,107464,112572,125728,119860,132984,138064,151128,53704,67004,72072,85332,79472,92712,97816,110956,83320,96484,101524,114636,108832,122016,126976,140164,78916,92140,97200,110348,104584,117716,122720,135856,108216,121388,126408,139572,133732,146828,151928,165052],"hashes":["","8fa1aae1c1676b714a2413995d5b4f0c4da535cd755986682c44616a4d28ea7a","55337ceef3c5c9f2a55b32106644fe900aa0950d1d5b27ec689eb5e76f47d356","4eaf3f4a8a814227679f9bcabdcd617f176fddfc7c71082c9b6af2f137324980","714100d7415edc16abbebcddb17f8bbc30ad9ebee04eb5474b85747ec591335e","6937eaba531241d88d1f905de82cefbc25e84579cabc25d0c320ba9d27b5de20","79cecfccfea74c27f78e95dfa22b79e87bd824d583f6df3772141bb09f269d9f","340ed6f0db04a083edc3c2f6e9cefd196e356d7a578f340c85563056f949f03a","86033c3f4f90cd8791738ae1ec134ecb51668c1493909aed8d8863b433f61e6c","49d4f59bc39a69636c2c73ae5fc69ac2d3c9c5698268df4b3295f71f76329dc0","5a58723107cae046f18fdea0c45a73b268e1d1c889484b0116ccfd9acaaa6079","d399bda41ddab8ecfb89981c0f2bee2faacc84291587fe0b3948cad610ab320d","faa373186d59cc5ab27400f22b0d3ab86f17d68b45b1dd207cc0a8fbcd01443a","f0274281eb1b7381b3adf539f2582909cfd5ac379ef82ede6848f5f92d34af11","90cb78e58ec0e98ac2bc1aee19cc2e58847b6c797c80faee5c92d4b131039321","77908854b30a46c9a02a6faed6c0bee4cb76b224e34c052e5610fbfd284b36eb","35a3ea11c07555fa82af13e037931df935b5ade87932e367ffab97691c32f020","b922c6b5e46824548b34cd70a9a3a1c7027dfbed1ed743cc4be27ba068efdac6","28adf71def46e29345c6c3dd96728e3f47526f038a3ac66d8f741ca07cb3f693","ce8a2bf6034e1807f77846616d72a31228c7128ba7f244d0ba434c7e1731adc0","5bbae3f4676c698914d0b1b36b921fc59c2ff018c2b7938548eb5f497ab629d5","a2d0cc3a83877113862656c721bcd74f60d31f0dbe29305431cac765c40ec9a6","9254b1bef43b019e6e27b35f5900dde1481982f898e19d08f4027e349e5f8584","564f3d2727f485756f9072dc6da3aea1994d3030983f0a5849580e713df8d82f","46adfbd5ae7145081422f93852037936c79845eefe664ae570c1e26421c7eaa4","4561343c74a6c24a3d9567abb65814fd04347f93b2d81cb6f00ee2464410d2b9","0a25cb4e071d8bcbfd4e0bbfc4b218c45b5a577d6fa0bd268e4fda5695390139","4c0725d9610f3cd0053a747737b8116e11e9d78610831367c76c5f9291cb11d3","5ebd56091b048934a007d625ad2c01e19744db999f4c9408cc95ad662d0dbaae","67268dc373e7611b722c22d32445432c9ccb333eb72e69741200bef3a627e546","29ad556a6e70c5ceadbfc06338298105c17c508db9f94f21dfa31963b4d11554","83de7e3e4202aea02538e1d1ec022e2d54fa498fbf074c82a453acf65e047ae6","f240c392422d2b36867bf2ff5830435ce46d6b24cefaf496ebf512d6ee35e3e3","bc368bc82a6aeb38eb9fac2ea6ae95639b58c6352edfd8ebd888de91b2f28df6","d8be4e6c09758a60fe0134c9e99c7daa1e0fbfb4121a5a21dd99da09995d1fc9","37b801fe83f26a0d3eb53c2d67c519ae89afbe6bdab1e62c45a351810529300d","3f43e2dcc3a6bc3df1946be8cea49f736e5ba3969d3feec24e2a1bfad3805a45","78a1e5280222f1b5c03b1ce67025fdff0bbf4a1f1a920a54f5d01326ae1f86dd","582795c9e051d84c3e0c9148d55eb24fa004b5e161c26be4d5bd168602507dd8","50113d65a50078b415c7bd24940cae3dd3d4c2997be3ddf5a7821e9bba915a47","02bc3553b7d6f9e724f9fe810d1136035f703597167e65cca1c2352476a06146","5b177b39103def95b60c30d9e135bb78137156814ca6b5e7ce8630d0f9f33474","74f82f3a8154af1709280d8fb18e8d8dc38cb4ad8f3c0c7fd996d86c98e04595","794bf0073dc42f5c69bdc6d581718ae51291dbdca41b45b2507c32857008bd2c","ec6da3ab04668ccc7875ccc19d1b9e20f1bd17ecd721225909c21395001b1ffb","50597afe781cc12259f06e97a0b9abe61fcd6048e5a7370cf77bf79bff7b0b69","30741ad4ff6b09b8a91bb4242a7939ff1bf558ef042b97e763d41375ab80a206","4143e1519e41d58c9201aca246e83264fcd5b054e7d519c20ea980d7344a441e","662383314bc76a0d225b26e1e41421997e7d784f92e1612da7ac81aa50d94721","1824491a2e00d3911fe1b623fad59866cdeb0c802c082a1741b9461d9344bd3d","686110392e25409752b3c70cae21c5a507abccf3a4e08cb6df571ea5425aee9d","9c5eed1c9c48ea91f5f8ed739e0a017ff99530a82654ca9eef7ddcfa17420393","f1ef46c96763d6ee5ad37d60bc3158df349056316937714ed01c0f35ef8cd70f","76668148dee4fa87a982bda10001dc7ce1c9a6c3454112761336f8f3c3a26694","e3f220865b3c69b5b5af2a7b9044bd6fb74f7878fef0d7b806aa25b140419577","fbeab47ca962304472ebe061df531bb91ddc633e106a3e6f178c05a7354fa7db","1fd61905e0b1fa616b3732f8ea8bf02a4a55900bd832290ddd78d39d3e76bd54","c6149dce623bd80e5ccc8e97763ae2251fa5d0a88088dd3109d5aaaa06f18476","fe2a8bf01f5e7d6728951d3fab4c4dc46a0fa6ea5191dfed7b6db1c42c5ef2ab","f801226ef707f13d78c6e5f54d2a4a86ce9d31772b425ecc993a8737d4bda352","c1cbee99db7ac18911cd061c2b8d8c2feaa2197038bcc8d03fd58582e413b340","5d0fb0a88a90629e7290416266c50a043ff460e837b062a357890b908e84729a","5964f70a219f98775c29f0a1a164bb49fd7b953d423af87017fb9f5ab5317de8","6ab4e0e3e564335bc6a47f85714ee5155d849b9b518ea42b79979c8b41a8619c","4a3fa72dda226452845ea21dbf9c92567b4d0fd505210e78a44294c7b4cd2a5f","473783d63284bb3b5054175ab1a1c7ab2b0aa0c7d1832bb1d2b17871a4125d27","7b1fe8087a32570bc85d297e91854c32b53897d2a5f10421a8459d553b0ccd04","76abf53417c53988aad12df8a421957cf97eafa4d1a1fd4d7ced00569bde9728","8c376204d5ee97ad4da86abadf03abe10584f12c07c8b0c4f6a11f6597a4d70e","068232b9ce3fbb5d40412047d2add896f0563c348a719c698fe8d6489646d2e2","b845a355ee017d0cb207517cecd75fcf78c0919f9565b515aeab0e55f7cbf965","a35251f04d3f4520c70a00834f09240ebc5b41f303933ab3629f58b7aaaa5282","68d0c8e97de9a79940825132f187584bf66a1b26c23d56d6fa664a4cff0995ab","2e09fe293d96fb3ab4d424681be060bcefd50e6303eed7704f9c530eb385d485","60d71ea3904bd0134238ea0cdca364b092c13f9c12f9e1e407bc21b98d59e6fd","c48eb8de66261597b1b7b8553b669bdc5b4dbfb1af800ad54f70996cac43174b","20fbacd47db4362415836a8d7089336d18b0f5e8526eeba0b8463dffdbbe368c","c85f4c8478727dbb9c0431792f8f5205bc2b04bd4998cecd66c45953239c1613","eeaad4ddf388e399399f43fc09b89dfa32127b2484302a4d24cf9e7ac323aa40","4af75e3a5d5304b9875a06684735266fa1cd1ef19908ef9d47e7e59d97281105","49868568593901defee4575a84083858ca5695144e21332c996a93e4b825b2d2","828132d583ad4c1a40a243cc62663fbe080b94fa14af3535f7f047ba842276dc","275c5c148b166a0e96f493eb292ab1c6af50cb1d86e9e86db2057864ce938ed7","8bc14b00ef11c97fd93d355d7dbe8d8fdf4fa1e9b2f82203fb105127617754e1","cbf2c1ead68bf9a0b4c99569490dfad9bc1c50ccd3efcfeb57f32dedcda312e1","c77e25e4ced0e3e1b6759046c79d08f20995df25fd75660cca9105a5e513d731","45a6b8226a8746fd4c52f9968ec3b86d13a947fe3dece8a8584d58c09e6acd39","85ccc5085e56993414c74ad65886ffe12b94c118ffa784627853024c6386a060","7fd3a72e0e13ac2122079d2020567a3e211aa40cc5854552afdba0fa9ea528ce","cb779cc51eda54fbbed527aa24861cc923626cab72fea58dd485ee6c43a6bc25","ec0b5a1333faf48e0f9484990e4a3c5e606db791465ef1deba168ed3f75d9843","697edf38339219525de573bc350174be98ec54b0d04966bdab6f6de76b8eb7d1","8acd30251e15bb635704f89e35437d71de3e794c5bc8d0f08a1c8915a4ad9653","4bc2631f8e30164ed429d2742957493f8430a332292eca89e2a64b38a7c5c1a3","30dabfba8b39e9b961ec1b84ad751eba6b3d915c0450378cf12161ce229aa69d","c79d5752ae8847fd36c8045811e341bc4c1d14ff4f84ec5d6cea59ab3da5f639","6ad8aa21c25d40aa758e53c63c421724099aad33bb5f4676ea5a06730967e933","479b4544522043378f2b5ce1f815d3dcac91941c60e3268c695d1cb5730d28a4","4eb3e9d8620d5ef098db2a377362c233f9014ce274ff021983080b811d11fe95","f1066c7c6bc1095a29020dbc21edffb5e27e24d92b088fae91abbc5cb9b2786f","5435f7dbed3090928eb8808f1d14c7dd87f709b245c1d259dceaa2bbedbe4524","18eca8a2b50905b6ad168b0d95c1af7b885461cb18234ef91c0bedc203158798","65537dc8669666eca3e297039cf5b0c975e56bc44351edd02e05ba59582fc454","75f658978b875d697216c96584d1ba0d79489a4248f557f5c026405822a2388a","02b62ebc85d258e2fea637c697b4109f88de8f98c3398b40d46fccd5ac7ff8c3","45eb758b08ccbcf4c5d4a3e1fcfac2209052e645154667a88ba94354d09914bc","48d33a020e9b649c618c346d88207d67ee7ab2e458438d828b18d45bb9d16a18","7f96e1e1fa23ca00fe576a002d500401e53dacaaa8db2d717660b22f4b1222ee","e3311283f5b756768ba9469e1009e2a8f510a35a0e4dda5789264d8ddd6b54fd","cd99f7b48b382227bd707f983d193deb0fc22259fc8eb7f1aa45e3ce9578052e","3c21017ee5cb591d3abd7e3c1e72ede887468111f178deeaf70418651a360327","a73a39c548d64573656b5cc5af404120384ef73fff7a69af57668631d4eebc98","fd9e5682562e836622fd3cdda3bbc203641f66667ba67601d9fa78cf6784c148","dedc15b8316f9f69310ff6fca917f403e37c9e0a4c2bcb6a2810c2dc0d3085aa","f61c29e03365523f532fabdc330b0dde9717dedff6de2e9236ecb385c8fd683d","f6bb1a019d0a0f9dc18b29c7833037a1732c42ed17f9bf4ee7224bb906f93933","881b4e4bbf4ec8cf182a69a72fba25ee0179a5bf4df7b0117056ade139dd1153","fceefd20108f52ef94fe44188e7272dc229ebe7f6f008a4d09230b2cc3d5fded","27ce8adaeaa136e09454164b1205ceb6e91d0b12b46169402694a09b2ebd1f6d","d9f9f4ad90904d0780742efaa0c7c0f898f6c7c01794efae5a0918fc83979d8e","fb03589c48d5524b91fb4d6a86a3789f2cde427d1c534c058aafa1f5ee614ff5","8fe3ae8d52a791e65ab3ceeeea829469b0435753f5937928699a0bd12a937e99","9c285ca27b7c51682793829f36bd3bb46aea0769e440d6753fec341c33ea2353","d9f86b04e2cc17f7a57cf51f88f2aac731f65c8846927cf3cccea46a5979987d","bc300961e7be7320cb073384a969430e2d5e5cd02449100895819ce5b4e83ad1","c4fd18a68586222e8e5474cf2a60e500531a530c8c399e730333bef1d6407d3e","ebdfe834727d8243807ee92852dc66495507ed4b7356bc0401928698485a5cc3","0a206378420452c4981cd7c0b3048cf9e987c4f2967f76810842d2673250a469","f5358e61d2bbbade70b784d5a4b285c6d0652adb2711c0054a8eda5271ea578f","ddbbfff7caba49a6e41a0005c26d75d3fad32e8540fa4fa26b1971a603883b8f","2ea2a28a7f604561664dc246d4e10d4ba8aa9c4013f24df7112e8705b31b6c85","72a1b53607af1200da8a86d154ca6ec214fc856eb7b9425672c3e3e578cffc46","f159926b02ff6c8451675e6eeae511fe7a6223f8d4a820131b24d5d85ec0eae6","dc0f92cae5f2844dd46e97c8b4d4337c06a79bc7bf9b2fc5d385d3b5dd558a30","adb134de66b14842493bf8d7cf7f66bc6d85e3ec5f04bb7598fa4d1448ac84e7","7ead8be0848c467e691b2b76b78eb94450942b32b22759dcecd7eb3529707fd5","321e3c2f2d47e1fd3ef209b1fb360427dea97c2915caa7e048b7fe115a72ecfb","61588b65497d30a6f4ab9abc4f119ebf03c1ae08dccfecf86606516b7a9f0168","c27e896e2859c87f86fad888ba940c491b1b4c6c31b1a518044c9315f655e2bb","6168f4437e2f2dcdff10a488bcddcd1cc627535c76420d2c94a21bfd2641fab6","dc205c3f856ad34d48d734631e614c2c9daab65a62eb1c8c5202e44150b1d45c","628b09d4d5d793607b1c7466f9cd5ad8e605db214f9d601808880a5da2d89e9c","7c680cb26ba9e001639c59278c0563642f2d55369869255027e4dabc4b91d004","8c9c46fbc70d1aa8f88197dc893a2bb73e0b5d1cfb08973945e61f6aa77a8b90","75b8c3594d7b2a829fc6a4d5e0f43e661c8bec018fe5a558aa3187c71301218e","33f42abc9404b7a11619edad808a9a4688ff295a10cf961a5eaa20492d98811c","2d8ce69d8db608661cd00af67d70cb7e9cb241fe88785625ccaf026ec2b33d45","04f8dcdf63ea81a140076b3f7d6dea066e5f1bb9a9849b7f8b8bbc12566c7b42","5cd04d4dab1665240471715fe65495e6edef713d8c6a605d7d231010469ec967","e11161d3d5cd8b058417d3d67d72276b14e46ac3524af099da8742d5b840ebe8","026524f65ea93cc800f9ec9baac22039c6fd8bdd77956ff7286624800af8d890","b8674fb56fe0f8acbf6eebb0d701df499dd106c87e8070acfeb27bf0a648020e","a779f410984106d83fa9645db7f5470d1a8761318b03196dc5d69476802f4736","562165d04391e6fe73171697c0e66f5a2fcd2b6dbba218d4b5c93a44c56f0bb2","5e1041488a1ea228446f574c085546c44d8ebb8d6cfa811669622e0ebe940b99","ab440373c8f3faf0b39e5db4f8a05e8185d459a95243af3d86af92f5d204033a","a0a270f7cae698f1317eb74bbb12ec855e1d83eb2523a05dc8e61dad9ae12f13","0a64714a232a414ee339f189a2fa9a5c4227da27d3e0fa9c44736e22e7c48149","8c09a2ca5884adcf78eda927912fa866e999e7f6ba3642ec75a8521c88be6f10","3a5286604c034454ad6e303f7d6d3dd1787cf86811d0b7318468e41ff83e736b","e63e57874a0eb9eb4b1fcb1f0f30781c5fe341a5a9d7ed44b9f21cf78b2aa880","6e828902ee12e40743e7e5303064bc4f2b39a618b998d2c4a96e0be0e443d177","e9a1da7443b6684ed93db3d9e564c366c6e4316750ca04025e8dd888aeb0b122","746b845b1689a0871189519a319d33810a900c609f0a16c5b253f38caf4ad378","1884c86e83bfc2e3dde7ba3d9cd23894098238ba303aa6841a0760a71a979ca9","c3d0836f17ff96dc473d436870efbcc9adeb2481bff1d52e9ee0bc90b6378785","f69e90484ba9ab98d83db77eb42ead4fbcb370a699a1d9e39ad7eaff06d8cb8a","6044748f68384cb9d8f36249ab867754f99c8abb30861607c4201e23d2859543","db3e0e7ba1179372ec5a0cf06513e0e29a912cf431bb80d68cafeb48508c5639","3e2754f8604fe26b618fb3c43fb01e9dc0c43f0182876256bc1c0efa1b7c610e","08de7c6bd7b59174bbbaf2b99755e712c3b478c09cc0e137e781cf8f3c1faf18","e54d1fe12c16899b8d3b686e013f1f7dadbb5b99997d4e0646f050ca36fae2a8","9155bda46b701adb803e658cf9488b3a41965bad39b1216d71be3253b03c1b71","9fadca390c38fc885bfadd012aa9b9ffec7003a4ec00101504acd66ae89c3249","1297ef6378a4e180886918b4b0cc294a2973fcd10dd0d077dff97a6e57dc04db","ba0fb6b831314e9f742f84288310db9d6456a3dc53b29557a10efc8729f50d25","66010a41c7f0b82e2dbac68452e612a8759dd5fb0b8cf00706890a9333f61db1","7dcf8d479f40eebf55aaf0b2a6dbdb60f5f2f79e00f8a9cd22337440b0e499ca","cd1b5fe76d5a68c75e5c4351d3ef49e28f212d355e01bc76d33f7eb54488c0e5","557e321c7fba3a80d1e26da2562df21be57a862c1f5d13cb8ad184b245d76649","d85813cfe0f4e4a5f4c5b31d5bf540a37a0db43ec7214163296fc4dbeb8bac1a","2d9a6b2293a7759299b455339854436653a811f6fc83e1874ccc43595a99de98","7a525224317455cc85b0cc96e92d341e9e007ef21422c16ed37f9aa4f20abda1","e2d1775d16d0a89594ec7f385febb43e10c606f6b5b095905549d86a72e89e33","22cf54c71a2a2d1fdb3d02992d24d61d9c3f3bc97e0dc7da4cf6ff94d13f5662","c8f9eb773cf31a7ca1c88e19d7fbbee3cc31d513538165a55fbddef13ccbf908","f01eb32319c58e333df8caa02cceafad4ccfa6ab491184b7e6f9ba186770485d","dcea7cb72e9a990fa0e587b0e5f07777270c181b0fbb71a344a3e81e292be6f8","9320cdf28db794c48cc89b329d95a8541875a3711c682ab6ff06d9916b183469","84854478047b86b02927d11922fd7b36f23a18e3cf2f5f4e4347d3a6e0e967f0","fa5a4d1e8bfa150b2c4171a99b8cf48150800227266a6ac91fda34d2944eaa8f","0de4d746d4a3b2a00d26ee4d69382f54564fd6ec2714a7351cd1da2526c30cc8","51fc1b6ec7da4cfbf4c02dbb5fe488c1d990f9ea3606b05b4d1091cbc933a090","9c1fe769049d14ce3d35c4a129f045ab552e3b804e4e1eb09f18ce1a654c084d","d72d410c9cea64b7e30c86639cc8b2714518dfc2889f4bb63792170b23e880d5","9ec3db404b8f456e245ba6dd8c86492e7662539de2dd520174545504162b8301","17edad877c80f0911207133a535970f08e6fec334543c439d10bd42cd215764a","3f8c7e52b0c9ec69417776bdb1663df5eed131219003cc7c021fa96d54fc3ca7","d1c36b833908c3025428cf3fd6faa61fe79adaafe156499d0804896d3b2b75ee","a7bc75a8185e5d3b5808871ef5f0e57596e80365d8ba5ffc811aee06c5b291a5","f8ed7eb9556d8b2e858eeab6871ed17e07ed3034f255f528a8fa2de647d2299d","33220135870b040e4734648ed4f8b1a7015ab0ff308109bee01a792f3feae83a","059f7151ff2c65aea89dc72fdf21d4759874aa6b99b07317b45478005426512a","88167d6c1f2e6b5aae92b7f510a331e008e16a66e7d674faf5d3b59521f6c945","19ad477da7467bb00fcf29944be183292c6e618cc21b129471177cfe75cd70c0","fbed945a6ba475aa5d759652a43611141632d001568a1b873e8dc5b72825e128","79a090722e505d39f68a29d491d563d981d8974f3aebe56ad0b95da1ea2db0d0","c83c75484c9cfa31bb1756f795a1a51b48fa83865d4bfc757abb4dc0869b7909","1c2a88715a95c9ca0b01181a75555ca8198520e55ce8c096e02bc4dfa3b77da4","82e5ca0fae96ea318d51d3174f7cc6013ae871d56abb37e47ed912dae36b4d23","dc549ce79d4e2a76164fa67453540ab154dce73120846fc5e2a22fa3e228c497","8b1987e4a3e95a4381662e9e03ed3fe426f0c2c90038f642e215d748b99d98b5","6a7acc2b2bc5b31f63177ea128c6c5162452a2f4f3dd39996a8b19341a9fd8ac","2df9023546d4cbfa6acd7780925e92222bc9dbebc8e860f44abc00f93fd184e9","e13fd1d759b8fb9f77553eb53f4115996340f4c018a032f049885ef1b9b3c8a7","072af27ba6d4db90a1f9c6759df3637b952121240ca6e9460646d4766488b8d1","7756853effb59172bf8bd7acd0e8f764a8165919785d634233e4e9832b784e54","deb6bfe246cd8d418f5536d741bd604eafc802317505a722febc8cad173f64b2","07b6651d3e03b7f3da29727ca148aba806e2e8086df0ab157c0278ab57e66df6","c57ebbf67a73388cef48b23e4f3b57354f67d7db48210181c297e4fb9fa0f39d","a8b12d10fa07f282b14e82c66109cb54be3aa838416f24f61d82bde60431180b","945a13bcbddea6e53773f6cef72b4119fdb02dfb472e4777149cad4e4e9b068e","aa645047fae4732574ca2c05768a3d2b070930174641a5bd97ec8d258b797109","e4171ace3fed099e355d64ae03473dfb3df48770b6a009764e420c49c082dbc8","6e9e0cdc11bccdfb575d5940335600b7a0f226c21c10e175ea1c2a228241cc8a","9209bb96b78e75b65a4b4d5a971e40fcc9cc3d3d1a911371188e8b1e9441d740","14f4b5ac427fa84ba717331ee4f62ee363562c4f46f0e43b88f94f2701f85448","cf1e3c00b0cc65bf9066369ca8041f4dc7133c87d9f28a9c0037a36a86497241","e40538644175ac56b3a509466c2d0fa5a170834cacb5ccb94189d602c2c29cb3","e859b54e2ddafed097076ea33b6fe17fa8bfa4ed082901f9bff8a5fba5365189","a00c087420dac6bf78a2a095571963a08ec71b6de6c147d661f406f0211efead","46f318bfbae417fabc141c99bc365f24df235fd72f99a4b8e625c9269cb52d0f","7d024c80e48f389c5eaa61c91bd6f941c1d6af7549141f571ae6524ae0185898","41c2df2974b2628d2701930e7ca103c78d092cc4a843e3cabc94b350d0e95271","cec38cd7e59603ebff3530bcc4c16442ef221de64baada579d674d2e9d55ac3b","a3442d013a7c93dab02b4d107181ee6bdb52c0688966ea4b8c59c542f1624dd4","78e57087e7389f581a551a97332c0264d3e573ab820cc7190d81e5b48c86366a","cb2b67f9d5bb3c422aee00c98dc96951dda858bb0ceb74397ab5dcfe1da03f1d","107014fe70abe93e612a6c1721d03d6449296160a2a4997feec0841474ef4a36","486085ca8a854d75afdfc0679eb1932e43f73767d1a308bf73dea67234555379","0cdf16187ef1c120133711c0556b91e4e728bc78512036ef3134f392b9f935ae","b9e49f7620c6048df3ea131701eff35d05981fcd9177647d211a078774534f00","be2336d3ced6b35fe328eda089e6546dc3c1b1e15c2a0c0e93c14f82eac59c68","50b11697e61c94f3ee830bd7d56e9fff3397f038c3db3c7b838bc2abdac3cebf","af28a150436b7b87a1b170f45dcbcd34aca3b0843f44475f702b0e26b587ef81","6e18835de390dfa453a8ce921b86e8a1743b18984535e28ab50e5a842148d8c0","19854331a846d8f03d740fb8adaf3eb7298faa97f4f2449f2c3c4e7fb571f333","bf2b0321d7dc1c013279fa23bad7ab3351aae3185421927f29c624166184d624","5b237cb01bf80be5f515cfde6672c1e0b936262d2ae6975be90fd56209c7a71c","1d061d84f4e8ce7659a885c56ad3904fe6922a8d96f9cf333a889bc2db3235c4","e90ab48d4c01457283df9e3f483ba41a419edb206d89d69ba70e7e8cb834de76","3fc811bf382b9d9f39cb828d99636ef34e0903f1d6031ffc985069622507aff3","efd06676ff8b104ec65129326671e3580a38942fdca79c655aa27bbe12d9ca67","517e0b9a3a070f4be9c4b8383373ad9836d9a244dbd93864d90d4fcb77499ee9","290e9c5a7c71b6c7a6231eb2020823341c3812062ee6982b2d8323c80157d01a","216e54f2ae298251bba98527eb6c8094343822b4666a7d49fb6fcb25486d63fa"]}
+    </script>
+    <script>
+      "use strict";
+const Toll = (() => {
+  function check(value, msg) {
+    if (!value) throw Error(msg);
+  }
+  function integer(value, min, max) {
+    return Number.isSafeInteger(value) && value >= min && value <= max;
+  }
+  const han = (c) => c === 0x3007 || integer(c, 0x3400, 0x4dbf) || integer(c, 0x4e00, 0x9fff);
+  const sha = (v) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
+  function validate(p) {
+    check(p?.schema === "glyphtoll/1" && sha(p.font), "请选择 glyphtoll.py 生成的测量文件。");
+    check(
+      Array.isArray(p.routes) &&
+        integer(p.routes.length, 2, 6) &&
+        new Set(p.routes).size === p.routes.length &&
+        p.routes.every((v) => typeof v === "string" && v.trim() && Array.from(v).length <= 32),
+      "页面名称或数量无效。",
+    );
+    check(Array.isArray(p.atoms) && integer(p.atoms.length, 1, 8), "需要 1 到 8 个用字组。");
+    const codes = new Set(),
+      max = (1 << p.routes.length) - 1;
+    let used = 0;
+    for (const a of p.atoms) {
+      check(
+        integer(a.mask, 1, max) && Array.isArray(a.codes) && a.codes.length,
+        "用字组为空或包含无效页面。",
+      );
+      used |= a.mask;
+      for (const c of a.codes) {
+        check(han(c) && !codes.has(c), "请检查重复或超出支持范围的汉字。");
+        codes.add(c);
+      }
+    }
+    check(used === max, "存在没有用字的页面。");
+    const n = 1 << p.atoms.length;
+    check(
+      Array.isArray(p.sizes) &&
+        p.sizes.length === n &&
+        p.sizes[0] === 0 &&
+        p.sizes.slice(1).every((k) => integer(k, 1, 1e9)) &&
+        Array.isArray(p.hashes) &&
+        p.hashes.length === n &&
+        p.hashes[0] === "" &&
+        p.hashes.slice(1).every(sha),
+      "缺少实测大小或文件摘要。",
+    );
+    return codes.size;
+  }
+  function partitions(n) {
+    const all = [],
+      parts = [];
+    function next(j) {
+      if (j === n) {
+        all.push(parts.slice());
+        return;
+      }
+      for (let k = 0; k < parts.length; k++) {
+        parts[k] |= 1 << j;
+        next(j + 1);
+        parts[k] ^= 1 << j;
+      }
+      parts.push(1 << j);
+      next(j + 1);
+      parts.pop();
+    }
+    next(0);
+    return all;
+  }
+  function compile(p) {
+    const count = validate(p);
+    const reach = p.sizes.map((_, part) =>
+      p.atoms.reduce((m, a, j) => (part & (1 << j) ? m | a.mask : m), 0),
+    );
+    const plans = partitions(p.atoms.length).map((parts) => {
+      const peak = Math.max(...p.routes.map((_, j) => parts.filter((k) => reach[k] & (1 << j)).length));
+      const storage = parts.reduce((a, k) => a + p.sizes[k], 0);
+      return { parts, peak, storage };
+    });
+    return { p, count, reach, plans };
+  }
+  function usage({ p, reach }, parts, mask, overhead) {
+    const fetched = parts.filter((part) => reach[part] & mask);
+    const bytes = fetched.reduce((s, k) => s + p.sizes[k], 0);
+    return { fetched, bytes, cost: bytes + overhead * fetched.length };
+  }
+  function solve(model, sessions, cap, overhead) {
+    const { p, plans, reach } = model;
+    check(integer(cap, 1, 8) && integer(overhead, 0, 65536), "请检查请求上限与开销。");
+    check(
+      Array.isArray(sessions) &&
+        integer(sessions.length, 1, 20) &&
+        sessions.every(
+          (s) => integer(s.mask, 1, (1 << p.routes.length) - 1) && integer(s.weight, 0, 10000),
+        ),
+      "场景需勾选页面，权重应为 0 到 10000 的整数。",
+    );
+    const total = sessions.reduce((v, s) => v + s.weight, 0);
+    check(total > 0, "至少一个访问场景的权重需大于零。");
+    // A part is fetched once per session that touches any of its pages.
+    const demand = reach.map((m) => sessions.reduce((v, s) => v + (m & s.mask ? s.weight : 0), 0));
+    const frontier = Array.from({ length: p.atoms.length }, () => null);
+    let allowed = 0;
+    for (const plan of plans) {
+      const bytes = plan.parts.reduce((v, k) => v + p.sizes[k] * demand[k], 0);
+      const requests = plan.parts.reduce((v, k) => v + demand[k], 0);
+      const cost = bytes + requests * overhead;
+      if (plan.peak <= cap) allowed++;
+      for (let index = plan.peak - 1; index < frontier.length; index++) {
+        const old = frontier[index];
+        if (
+          !old ||
+          cost < old.cost ||
+          (cost === old.cost &&
+            (requests < old.requests || (requests === old.requests && plan.storage < old.storage)))
+        ) {
+          frontier[index] = { ...plan, bytes, requests, cost };
+        }
+      }
+    }
+    const best = frontier[Math.min(cap, frontier.length) - 1];
+    const baseline = (p.sizes.at(-1) + overhead) * total;
+    return {
+      total,
+      frontier,
+      best,
+      allowed,
+      baseline,
+      saving: 1 - best.cost / baseline,
+      rows: sessions.map((s) => usage(model, best.parts, s.mask, overhead)),
+    };
+  }
+  function plan(model, sessions, cap, overhead) {
+    const { best } = solve(model, sessions, cap, overhead);
+    return { schema: "glyphtoll-plan/1", profile: model.p, sessions, cap, overhead, parts: best.parts };
+  }
+  return { validate, compile, partitions, usage, solve, plan };
+})();
+if (typeof module !== "undefined") module.exports = Toll;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id);
+const sample = JSON.parse($("sample").textContent);
+const size = (bytes) => (bytes / 1024).toFixed(1) + " KiB";
+const pad = (n) => String(n).padStart(2, "0");
+const escapeText = (s) =>
+  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+let model, sessions, selected;
+function error(text = "") {
+  $("error").textContent = text;
+  $("error").hidden = !text;
+  $("export").disabled = !!text;
+}
+function loadProfile(p) {
+  model = Toll.compile(p);
+  const demo = p === sample;
+  const n = p.routes.length;
+  $("caption").textContent =
+    `${demo ? "城南漫游 · 样例" : "本地实测"}　/　${n} 页　${model.count} 字　${p.sizes.length - 1} 次打包`;
+  $("meta").textContent = `${demo ? "Ma Shan Zheng　·　" : ""}SHA-256　${p.font.slice(0, 12)}…`;
+  $("cap").innerHTML = p.atoms.map((_, j) => `<option>${j + 1}</option>`).join("");
+  $("cap").value = String(Math.min(3, p.atoms.length));
+  $("overhead").value = "650";
+  const unique = p.atoms.flatMap((a) => a.codes);
+  const poster = demo
+    ? "城南漫游"
+    : Array.from({ length: 4 }, (_, k) => String.fromCodePoint(unique[k % unique.length]));
+  $("specimen").innerHTML = Array.from(poster, (s) => `<i>${s}</i>`).join("");
+  selected = undefined;
+  sessions = p.routes.map((_, i) => ({ mask: 1 << i, weight: demo ? [40, 16, 16, 12, 10][i] : 10 }));
+  if (demo) sessions.push({ mask: 19, weight: 6 });
+  render();
+}
+function render() {
+  const routes = model.p.routes;
+  $("sessions").style.setProperty("--n", routes.length);
+  $("sessions").innerHTML =
+    `<div class="line head">${routes.map((r) => `<span title="${escapeText(r)}">${escapeText(r)}</span>`).join("")}<span>权重</span><span>总量 KiB</span><span></span></div>` +
+    sessions
+      .map(
+        (s, i) =>
+          `<div class="line">${routes.map((r, j) => `<button data-row="${i}" data-page="${j}" aria-pressed="${!!(s.mask & (1 << j))}" title="${escapeText(r)}" aria-label="第${i + 1}行 ${escapeText(r)}"><i></i></button>`).join("")}
+ <input data-weight="${i}" type="number" min="0" max="10000" step="1" value="${s.weight}" aria-label="第${i + 1}行权重">
+ <output id="cost${i}"></output><button data-remove="${i}" aria-label="删除第${i + 1}行" ${sessions.length === 1 ? "disabled" : ""}>×</button></div>`,
+      )
+      .join("");
+  $("add").disabled = sessions.length >= 20;
+  calculate();
+}
+function codes(mask) {
+  return model.p.atoms.flatMap((a, j) => (mask & (1 << j) ? a.codes : [])).sort((a, b) => a - b);
+}
+function detail(part) {
+  selected = part;
+  const { p, reach } = model;
+  const titles = p.routes.filter((_, i) => reach[part] & (1 << i)).map(escapeText);
+  const glyphs = codes(part);
+  $("detail").innerHTML = `<strong>han-${part.toString(16).padStart(2, "0")}.woff2</strong>
+ <span>${p.sizes[part].toLocaleString("en-US")} B　·　${titles.join(" / ")}</span>
+ <p>${glyphs.map((c) => String.fromCodePoint(c)).join("")}</p>`;
+  document
+    .querySelectorAll("[data-part]")
+    .forEach((el) => el.setAttribute("aria-pressed", Number(el.dataset.part) === part));
+}
+function calculate() {
+  try {
+    const cap = Number($("cap").value),
+      overhead = $("overhead").valueAsNumber;
+    const { best, allowed, total, baseline, saving, rows, frontier } = Toll.solve(
+      model,
+      sessions,
+      cap,
+      overhead,
+    );
+    const { p, reach, plans } = model;
+    error();
+    $("saving").textContent = (saving * 100).toFixed(1) + "%";
+    $("comparison").textContent = `单包 ${size(baseline / total)}　→　分包 ${size(best.cost / total)}`;
+    $("costbar").style.width = 100 * (1 - saving) + "%";
+    $("facts").innerHTML = [
+      ["字体净量", size(best.bytes / total)],
+      ["平均请求", (best.requests / total).toFixed(2) + " 次"],
+      ["部署总量", size(best.storage)],
+    ]
+      .map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`)
+      .join("");
+    rows.forEach(({ cost, fetched }, i) => {
+      $("cost" + i).textContent = size(cost).replace(" KiB", "");
+      $("cost" + i).title = `${fetched.length} 次请求，合计 ${cost} 字节`;
+    });
+    $("count").textContent = `／ ${pad(best.parts.length)}`;
+    $("tested").textContent =
+      `${plans.length.toLocaleString("en-US")} 种分法，${allowed.toLocaleString("en-US")} 种满足上限`;
+    $("cards").innerHTML = best.parts
+      .map((part, i) => {
+        const chars = codes(part);
+        const label = p.routes.filter((_, j) => reach[part] & (1 << j)).map(escapeText);
+        return `<button data-part="${part}">
+       <small>${pad(i + 1)}　/　${chars.length} 字</small>
+       <div class="type">${chars
+         .slice(0, 3)
+         .map((c) => String.fromCodePoint(c))
+         .join("")}</div>
+       <span>${label.length === p.routes.length ? "所有页面" : label.join(" · ")}</span>
+       <strong>${size(p.sizes[part])}</strong>
+     </button>`;
+      })
+      .join("");
+    detail(best.parts.includes(selected) ? selected : best.parts[0]);
+    $("frontier").innerHTML = frontier
+      .map(
+        (item, i) =>
+          `<button data-cap="${i + 1}" aria-pressed="${cap === i + 1}"><span>最多 ${i + 1} 包</span><i><b style="width:${(100 * item.cost) / baseline}%"></b></i><strong>${size(item.cost / total)}</strong></button>`,
+      )
+      .join("");
+  } catch (e) {
+    error(e.message + " 保留上次有效结果。");
+  }
+}
+$("sessions").onclick = (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const { row, page, remove } = btn.dataset;
+  if (remove !== undefined) {
+    sessions.splice(Number(remove), 1);
+    render();
+    return;
+  }
+  const s = sessions[Number(row)];
+  const next = s.mask ^ (1 << Number(page));
+  if (!next) {
+    btn.animate?.([{ opacity: 0.26 }, { opacity: 1 }], 220);
+    return;
+  }
+  s.mask = next;
+  btn.setAttribute("aria-pressed", !!(s.mask & (1 << Number(page))));
+  calculate();
+};
+$("sessions").oninput = (e) => {
+  const { weight } = e.target.dataset;
+  if (weight === undefined) return;
+  sessions[Number(weight)].weight = e.target.valueAsNumber;
+  calculate();
+};
+$("add").onclick = () => {
+  sessions.push({ mask: (1 << model.p.routes.length) - 1, weight: 1 });
+  render();
+};
+$("cards").onclick = (e) => {
+  const item = e.target.closest("[data-part]");
+  if (item) detail(Number(item.dataset.part));
+};
+$("frontier").onclick = (e) => {
+  const item = e.target.closest("[data-cap]");
+  if (item) {
+    $("cap").value = item.dataset.cap;
+    calculate();
+  }
+};
+$("cap").onchange = $("overhead").oninput = calculate;
+$("reset").onclick = () => loadProfile(model.p);
+$("guide").onclick = () => $("dialog").showModal();
+$("close").onclick = () => $("dialog").close();
+$("demo").onclick = () => {
+  loadProfile(sample);
+  $("dialog").close();
+};
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 1000000) throw Error("文件超过 1 MB。");
+    loadProfile(JSON.parse(await file.text()));
+  } catch (ex) {
+    const disabled = $("export").disabled;
+    error("导入失败，保留原方案。" + (ex instanceof SyntaxError ? "请检查 JSON 格式。" : ex.message));
+    $("export").disabled = disabled;
+  } finally {
+    $("file").value = "";
+  }
+};
+$("export").onclick = () => {
+  const plan = Toll.plan(model, sessions, Number($("cap").value), $("overhead").valueAsNumber);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(plan)], { type: "application/json" }));
+  link.download = "GlyphToll.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 20000);
+};
+loadProfile(sample);
+
+    </script>
+  </body>
+</html>
