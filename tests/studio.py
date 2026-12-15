@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     page.locator("#matches p").wait_for()
     search.press("Escape")
     assert page.locator("#matches").is_hidden()
-    for keyword,project in [("音效定位","CuePollen"),("双色套印","TrapToucan"),("分卷行囊","ShardSatchel"),("水波时间","TideMirror"),("后台换麦","WingRelay"),("共享内存","BankFugue"),("长曝光","LumaSweep"),("响应式遮挡","PinchScope"),("显存规划","ReplayContour"),("钟琴","PearlCanon"),("字渡","GlyphToll"),("纸背","VersoVeil"),("印章","RillRoll"),("歌单","OrderCoda"),("动作连拍","KickTrace"),("硬链接","LinkLedger"),("缓存排程","PrefixFerry"),("蓝晒","IndigoHours"),("盲评","CupLattice"),("双模式 FIR","BandDuet"),("手摇","ShoalCrank"),("竖版","ReelWeft"),("比色","LampSieve"),("扫描补拍","OrbitPatch"),("透明还原","MattePrism"),("报表","CountQuill"),("漂流邮局","SlipPost"),("跑分","BenchTandem"),("晨鸣","DawnRoster"),("投影","MuralDock"),("clock order","SkewAtlas"),("拼豆","BeadReserve"),("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
+    for keyword,project in [("旋转判卷","QuarterKey"),("LoRA 合并","RankHarrier"),("风中花邮","MallowMoor"),("杯中刻度","PourGlyph"),("音效定位","CuePollen"),("双色套印","TrapToucan"),("分卷行囊","ShardSatchel"),("水波时间","TideMirror"),("后台换麦","WingRelay"),("共享内存","BankFugue"),("长曝光","LumaSweep"),("响应式遮挡","PinchScope"),("显存规划","ReplayContour"),("钟琴","PearlCanon"),("字渡","GlyphToll"),("纸背","VersoVeil"),("印章","RillRoll"),("歌单","OrderCoda"),("动作连拍","KickTrace"),("硬链接","LinkLedger"),("缓存排程","PrefixFerry"),("蓝晒","IndigoHours"),("盲评","CupLattice"),("双模式 FIR","BandDuet"),("手摇","ShoalCrank"),("竖版","ReelWeft"),("比色","LampSieve"),("扫描补拍","OrbitPatch"),("透明还原","MattePrism"),("报表","CountQuill"),("漂流邮局","SlipPost"),("跑分","BenchTandem"),("晨鸣","DawnRoster"),("投影","MuralDock"),("clock order","SkewAtlas"),("拼豆","BeadReserve"),("预缓存","SeekShelter"),("留位","FolioRoom"),("music box","TineOrbit"),("观星","SillSky"),("补版","InkRejoin"),("texture layer","MipHarbor"),("微批次","StepQuilt"),("双曲线","TraceFork"),("陶片","ArcWitness"),("notebook swap","CellTuck"),("GPX","RiseLedger")]:
         search.fill(keyword)
         page.locator("#matches a[href='#"+project+"']").wait_for()
         if keyword=="投影":
@@ -50,7 +50,8 @@ with sync_playwright() as pw:
             assert page.locator("#matches a[href='#VersoVeil']").count()==1
         search.press("Enter")
         page.locator('#download[download="'+project+'.html"]').wait_for()
-    for name,ready in [("CuePollen","#hits [data-frame='60']"),("TrapToucan","#saved"),("ShardSatchel","#plot [data-loss='2']"),("TideMirror","#gain[data-ready]"),
+    for name,ready in [("QuarterKey","#card [data-question='0']"),("RankHarrier","#rows [data-i='0']"),("MallowMoor","#progress .current"),("PourGlyph","#glass svg"),
+                       ("CuePollen","#hits [data-frame='60']"),("TrapToucan","#saved"),("ShardSatchel","#plot [data-loss='2']"),("TideMirror","#gain[data-ready]"),
                        ("WingRelay","#board [data-role='0']"),("BankFugue","#wires .cell.selected"),("LumaSweep","#view"),("PinchScope","#picks [data-pick='374']"),
                        ("ReplayContour","#bands [data-block='0']"),("PearlCanon","#instrument [data-row='0'][data-slot='1']"),("GlyphToll","#cards [data-part='1']"),("VersoVeil","#download:enabled"),
                        ("RillRoll","#result strong"),("OrderCoda","#tracks .list1 button:first-child"),("KickTrace","#levels button:first-child"),("LinkLedger","#blocks button[data-tile='0']"),

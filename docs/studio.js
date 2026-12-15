@@ -1,6 +1,74 @@
 "use strict";
 const works = [
   [
+    "QuarterKey",
+    "#284ebf",
+    "#e3ecff",
+    [
+      "旋转判卷卡",
+      "CLASSROOM",
+      "给四个版本的选择题生成一张可旋转的透明判卷卡，对齐批改并核对 A4 输出。",
+      "点一个答题格，转动 90°，观察同一张教师透明片怎样批改不同版本。",
+    ],
+    [
+      "Rotating answer key",
+      "CLASSROOM",
+      "Balance four exam variants around a single transparent grading overlay and verify the A4 output.",
+      "Select an answer and rotate the key by 90° to see how one overlay grades a different version.",
+    ],
+  ],
+  [
+    "RankHarrier",
+    "#191921",
+    "#ccfa73",
+    [
+      "LoRA 合并预算",
+      "GPU",
+      "在给定字节上限下压缩两组适配器，比较逐层秩、两组校准数据和未见输入上的误差。",
+      "拖动存储上限，再点「下一档」，看两组输入里较大的误差怎样变化。",
+    ],
+    [
+      "LoRA merge budget",
+      "GPU",
+      "Compress two signed adapters under a byte limit and compare layer ranks, calibration error and holdout results.",
+      "Drag the storage limit and advance to the next budget that reduces the worse of the two calibration errors.",
+    ],
+  ],
+  [
+    "MallowMoor",
+    "#252f4a",
+    "#ffca72",
+    [
+      "风中花邮",
+      "GAME",
+      "驾驶飞艇托着种子拜访六条航线，在横风中控制吊篮摆动，保存和回看航程。",
+      "点击第一朵亮花，接近时按住空格减摆。稳住 0.6 秒，再前往下一朵。",
+    ],
+    [
+      "Airship seed courier",
+      "GAME",
+      "Pilot a swinging seed basket through six floating gardens, match moving flowers and replay each flight.",
+      "Click the bright flower. Hold Space as the basket approaches and stay steady for 0.6 seconds.",
+    ],
+  ],
+  [
+    "PourGlyph",
+    "#41212b",
+    "#ffd29c",
+    [
+      "杯中刻度",
+      "KITCHEN",
+      "给异形杯制作配方刻度尺，计算累计误差，找出下一次最值得量水的高度。",
+      "在建议的 88 mm 处录入 296 mL，比较最上方刻度和新的误差上限。",
+    ],
+    [
+      "Recipe ruler",
+      "KITCHEN",
+      "Turn a glass profile into a printable recipe ruler and choose one more water measurement to reduce uncertainty.",
+      "Enter 296 mL at the suggested 88 mm. Check the new top mark and worst cumulative error.",
+    ],
+  ],
+  [
     "CuePollen",
     "#292638",
     "#ffd667",

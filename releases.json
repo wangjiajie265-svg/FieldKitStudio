@@ -1,5 +1,33 @@
 [
   {
+    "name": "QuarterKey",
+    "version": "0.1.0",
+    "revision": "11454b7da084e258e3cd63d142b796d70e101b0a",
+    "sha256": "250063893bcb6eaf5f6df3db99b3248b97c6a12072b16f8ac6d262cb311db4e8",
+    "preview": "3d55d938806866195783d11b14e457736239d027037a40ac6009ad7612128483"
+  },
+  {
+    "name": "RankHarrier",
+    "version": "0.1.0",
+    "revision": "6a52a02d1448e56d3fe5f30c4c8ac4bdf788110e",
+    "sha256": "73e1ea226624532b6ee07793b5be7f8cd8b0721ff3e4d8e1d01da2905af2f056",
+    "preview": "5dbb836bf9703ca354783cd1bce5113d49011954dff24e8d40a9526413a86cb7"
+  },
+  {
+    "name": "MallowMoor",
+    "version": "0.1.0",
+    "revision": "cf634514e1f71518b2a18c4c76beda18403204de",
+    "sha256": "5c4d2f628a06bb3a70f8b4f05ce0aa7fef414c726f0a7a75b1f1d88c655b7cc3",
+    "preview": "e2d6cb183637e1926afae343e3e752a2fb87b3c2eb1b544fcdc9351d1ec7ec41"
+  },
+  {
+    "name": "PourGlyph",
+    "version": "0.1.0",
+    "revision": "3e1b26f61cbbf3fc873ef1e2e5dd0b7727824ab0",
+    "sha256": "2f73e997ce56698e53d525bbf4b649c9796d2d5802bc8787f6e18725c459dff4",
+    "preview": "86ee1ecef48c191c223364e9301feb4862fdee08ca55e98fe9740c6ae3a2f368"
+  },
+  {
     "name": "CuePollen",
     "version": "0.1.0",
     "revision": "0ae915191352bd0a90dc4bdc71903bfd1c631d65",

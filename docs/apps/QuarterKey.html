@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>QuarterKey · 旋转判卷卡</title>
+    <style>
+      :root {
+  --paper: #f4f4ed;
+  --ink: #192e54;
+  --soft: #59718b;
+  --blue: #2e51ca;
+  --line: #e1e6ef;
+  --rose: #cc333e;
+  font:
+    15px/1.55 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+header,
+.brand,
+nav,
+.line,
+.intro,
+#switches,
+.outputs,
+#other,
+#hist,
+.bottom label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header,
+main {
+  max-width: 1220px;
+  margin: auto;
+  padding: 18px 25px;
+}
+header {
+  border-bottom: 1px solid #dce0e0;
+}
+.brand {
+  font-weight: 750;
+  letter-spacing: -1px;
+  font-size: 24px;
+}
+nav {
+  gap: 4px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  font-weight: 640;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 14px;
+  padding: 10px 15px;
+}
+button:hover {
+  background: #12305c0b;
+}
+:focus-visible {
+  outline: 3px solid #7593ef;
+  outline-offset: 2px;
+}
+.ink {
+  background: var(--blue);
+  color: white;
+}
+.ink:hover {
+  background: #1c3eb3;
+}
+.intro {
+  align-items: flex-end;
+  margin: 6px 0 20px;
+}
+small,
+#tag,
+.info b,
+#tip,
+code {
+  font:
+    600 13px/1.5 Consolas,
+    monospace;
+}
+.intro small {
+  font-size: 11px;
+  letter-spacing: 1.7px;
+  color: #415baf;
+}
+h1 {
+  font-size: 35px;
+  line-height: 1.32;
+  letter-spacing: -1.3px;
+}
+h2 {
+  font-size: 18px;
+  letter-spacing: -0.6px;
+}
+.intro span {
+  font-size: 14px;
+  color: var(--soft);
+  padding-bottom: 6px;
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(354px, 1fr);
+  gap: 21px;
+  align-items: start;
+}
+article {
+  border: 1px solid #becde7;
+  background-color: #dce7f8;
+  background-image:
+    linear-gradient(#6083b315 1px, transparent 1px), linear-gradient(90deg, #6083b315 1px, transparent 1px);
+  background-size: 20px 20px;
+  border-radius: 22px;
+  padding: 18px 23px;
+}
+#switches {
+  padding: 4px;
+  border-radius: 12px;
+  background: #ffffffaf;
+  gap: 3px;
+}
+#switches button {
+  padding: 7px 20px;
+}
+#switches [aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+#rotate {
+  background: #f9fbff;
+  box-shadow: 0 2px 5px #16377211;
+}
+.stage {
+  display: flex;
+  justify-content: center;
+  margin: 21px 0 17px;
+}
+#card {
+  width: min(100%, 574px);
+  padding: 8px;
+  background: white;
+  box-shadow:
+    0 10px 26px #1d396824,
+    0 2px 4px #243b660d;
+}
+#card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#card g[data-question] {
+  cursor: pointer;
+}
+#card g[data-question]:hover rect {
+  fill: #eaf1ff;
+  stroke: #214cce;
+  stroke-width: 0.5;
+}
+#stencil {
+  pointer-events: none;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.54s cubic-bezier(0.22, 0.7, 0.22, 1),
+    opacity 0.25s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #stencil {
+    transition: none;
+  }
+}
+.bottom {
+  font-size: 14px;
+  color: #36537c;
+}
+.bottom label {
+  font-weight: 630;
+  cursor: pointer;
+  gap: 6px;
+}
+input[type="checkbox"] {
+  accent-color: var(--rose);
+  width: 17px;
+  height: 17px;
+}
+#tip {
+  font-size: 12px;
+  font-weight: 500;
+}
+aside {
+  display: grid;
+  gap: 14px;
+}
+section,
+dialog {
+  background: white;
+  padding: 19px 22px;
+  border: 1px solid #e2e6eb;
+  border-radius: 19px;
+}
+#title {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+#tag {
+  font-weight: 560;
+  color: #607397;
+  border-radius: 6px;
+  padding: 5px 9px;
+  background: #f1f5fa;
+  letter-spacing: 0.5px;
+}
+.info {
+  margin: 15px 0 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+}
+.info b {
+  display: block;
+  color: var(--blue);
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+#stem {
+  font-weight: 600;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+#choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#choices > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid #dbe3ef;
+  border-radius: 11px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#choices b {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #eef2fb;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+#choices .correct {
+  background: #fff3f1;
+  border-color: #f0a39f;
+  color: #ba3342;
+  font-weight: 620;
+}
+#choices .correct b {
+  background: #e04d55;
+  color: white;
+}
+p,
+footer {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--soft);
+}
+.answers {
+  margin: 14px 0 6px;
+}
+#other {
+  gap: 6px;
+}
+#other button {
+  flex: 1;
+  background: #f3f6fb;
+  font-size: 13px;
+  color: var(--soft);
+  font-weight: 500;
+  padding: 7px 0;
+}
+#other b {
+  font-size: 15px;
+  color: var(--ink);
+  margin-left: 4px;
+}
+#other button[aria-pressed="true"] {
+  background: #e2eaff;
+  color: var(--blue);
+}
+#save,
+#shuffle {
+  padding: 5px;
+  color: var(--blue);
+  font-size: 13px;
+}
+#hist {
+  margin: 12px 0 10px;
+  gap: 17px;
+}
+#hist div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  font-weight: 580;
+  font-size: 13px;
+}
+#hist i {
+  flex: 1;
+  background: #e6ebf5;
+  height: 7px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+#hist i:before {
+  content: "";
+  display: block;
+  width: var(--p);
+  height: 100%;
+  background: #526edb;
+  border-radius: 6px;
+}
+.outputs {
+  margin: 12px 0;
+  gap: 8px;
+}
+.outputs button:not(.ink),
+select {
+  border-radius: 9px;
+  background: #f5f7fc;
+  padding: 9px 12px;
+  font-weight: 550;
+  font-size: 14px;
+  border: 1px solid #e0e5f2;
+  flex: 1;
+  min-width: 0;
+}
+.outputs button:not(.ink):hover {
+  background: #eaf0ff;
+}
+footer {
+  text-align: center;
+  margin: 20px 0;
+}
+dialog {
+  max-width: min(94vw, 660px);
+  width: 650px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #1b2c485e;
+}
+dialog p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+dialog h3 {
+  font-size: 15px;
+  margin: 12px 0 3px;
+}
+dialog input,
+textarea {
+  padding: 9px;
+  width: 100%;
+  border: 1px solid #ced7eb;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+textarea {
+  font-size: 14px;
+  line-height: 1.7;
+}
+code {
+  display: block;
+  color: var(--blue);
+  font-size: 13px;
+}
+#error {
+  color: var(--rose);
+}
+#paper {
+  display: none;
+}
+@media (max-width: 1000px) {
+  article {
+    padding: 14px;
+    position: sticky;
+    top: 9px;
+  }
+  section {
+    padding: 16px;
+  }
+  #switches button {
+    padding: 7px 12px;
+  }
+  .desk {
+    gap: 14px;
+  }
+  header,
+  main {
+    padding: 15px 19px;
+  }
+}
+@media (max-width: 800px) {
+  .desk {
+    grid-template-columns: 100%;
+  }
+  article {
+    position: static;
+  }
+  #card {
+    width: min(100%, 510px);
+  }
+  aside {
+    grid-template-columns: 1fr 1fr;
+  }
+  .summary {
+    grid-row: 1/3;
+  }
+  #hist {
+    gap: 9px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  nav button {
+    padding: 9px 11px;
+  }
+}
+@media (max-width: 670px) {
+  aside {
+    grid-template-columns: 1fr;
+  }
+  header {
+    flex-wrap: wrap;
+  }
+  nav {
+    width: 100%;
+  }
+  header,
+  main {
+    padding: 13px;
+  }
+  .intro {
+    display: block;
+    margin: 0 0 13px;
+  }
+  .intro span {
+    font-size: 13px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  .brand svg {
+    width: 34px;
+    height: 34px;
+  }
+  .stage {
+    margin: 14px 0;
+  }
+  #card {
+    padding: 5px;
+  }
+  #switches button {
+    font-size: 13px;
+    padding: 7px 11px;
+  }
+  #rotate {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  article {
+    padding: 10px;
+  }
+  #tip {
+    font-size: 11px;
+  }
+  .bottom {
+    font-size: 13px;
+  }
+}
+@media (max-width: 390px) {
+  header,
+  main {
+    padding: 10px;
+  }
+  #switches button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  #rotate {
+    font-size: 12px;
+    padding: 9px;
+  }
+  #tip {
+    font-size: 10px;
+  }
+  .bottom label {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .outputs button:not(.ink) {
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+  .line {
+    gap: 5px;
+  }
+  section {
+    padding: 14px;
+  }
+}
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+@media print {
+  :root,
+  body {
+    background: white;
+    color: #172e4b;
+    font-family: Arial, "Microsoft YaHei", sans-serif;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .screen {
+    display: none;
+  }
+  #paper {
+    display: block;
+  }
+  .page {
+    width: 210mm;
+    height: 296.5mm;
+    padding: 16mm 18mm 13mm;
+    break-after: page;
+    break-inside: avoid;
+    position: relative;
+  }
+  .page:last-child {
+    break-after: auto;
+  }
+  .head {
+    border-bottom: 0.54mm solid #18385b;
+    padding-bottom: 4mm;
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+    align-items: center;
+  }
+  .head b {
+    font-size: 15pt;
+    font-weight: 700;
+    display: block;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+  .head span {
+    display: block;
+    font-size: 12pt;
+    line-height: 1.45;
+    color: #365b8a;
+    margin-top: 1mm;
+  }
+  .head small {
+    white-space: nowrap;
+    font-size: 9pt;
+  }
+  .sub {
+    font-size: 10pt;
+    margin: 5mm 0 7mm;
+  }
+  .physical {
+    width: 168mm;
+    height: 168mm;
+    margin: 10mm auto;
+  }
+  .physical svg {
+    display: block;
+  }
+  .ruler {
+    margin: 13mm auto 0;
+    width: 100mm;
+    border-top: 0.28mm solid #142841;
+    text-align: center;
+    position: relative;
+    font:
+      10pt/2.5 Consolas,
+      monospace;
+  }
+  .ruler:before,
+  .ruler:after {
+    content: "";
+    position: absolute;
+    top: -2mm;
+    width: 0.27mm;
+    height: 4mm;
+    background: #142841;
+  }
+  .ruler:before {
+    left: 0;
+  }
+  .ruler:after {
+    right: 0;
+  }
+  .foot {
+    position: absolute;
+    bottom: 13mm;
+    left: 18mm;
+    right: 18mm;
+    border-top: 0.28mm solid #a8b4c2;
+    padding-top: 3mm;
+    font-size: 10pt;
+    color: #425e81;
+  }
+  .problems {
+    display: grid;
+    gap: 2mm;
+  }
+  .problem {
+    min-height: 31mm;
+    border-top: 0.22mm solid #c3cede;
+    padding: 4mm 0 1.3mm;
+    line-height: 1.4;
+    font-size: 11pt;
+    overflow-wrap: anywhere;
+  }
+  .problem > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1mm 6mm;
+    margin-top: 2mm;
+    font-size: 10.2pt;
+  }
+  .keyGrid {
+    display: flex;
+    gap: 4mm;
+  }
+  .keyGrid > div {
+    flex: 1;
+    max-width: 74mm;
+  }
+  .answerRow {
+    display: grid;
+    grid-template-columns: 1.25fr repeat(4, 1fr);
+    text-align: center;
+    padding: 2.15mm 0;
+    border-bottom: 0.2mm solid #c3cede;
+    font-size: 10pt;
+  }
+  .answerRow:first-child {
+    background: #ecf2fa;
+    font-weight: 700;
+    font-size: 9pt;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="screen">
+      <header>
+        <div class="brand">
+          <svg width="41" height="41" viewBox="0 0 42 42">
+            <rect width="42" height="42" rx="11" fill="#2e51ca" />
+            <path d="M11 11H19V19H11ZM23 11H31V19H23ZM11 23H19V31H11Z" fill="white" />
+            <circle cx="27" cy="27" r="4.7" fill="#ffbe99" /></svg
+          >QuarterKey
+        </div>
+        <nav>
+          <button id="help">使用说明</button><button id="sample">恢复样例</button
+          ><button id="edit" class="ink">编辑题库 ↗</button>
+        </nav>
+      </header>
+      <main>
+        <div class="intro">
+          <div>
+            <small>CLASSROOM　 /　 04 FORMS</small>
+            <h1>旋转判卷卡</h1>
+          </div>
+          <span>同一套题，四版选项，共用一张透明判卷卡。</span>
+        </div>
+        <div class="desk">
+          <article>
+            <div class="line">
+              <div id="switches"></div>
+              <button id="rotate">转动 90° ↻</button>
+            </div>
+            <div class="stage"><div id="card"></div></div>
+            <div class="line bottom">
+              <label><input type="checkbox" checked id="overlay" /> 叠加判卷卡</label><span id="tip"></span>
+            </div>
+          </article>
+          <aside>
+            <section class="summary">
+              <div class="line"><b id="title"></b><span id="tag"></span></div>
+              <div class="info"><b id="question"></b><span id="stem"></span></div>
+              <div id="choices"></div>
+              <p class="answers">同一道题在四版的正确选项</p>
+              <div id="other"></div>
+            </section>
+            <section>
+              <div class="line">
+                <h2>正确选项分布</h2>
+                <button id="shuffle">换一组排法 ↻</button>
+              </div>
+              <div id="hist"></div>
+              <p id="note"></p>
+            </section>
+            <section>
+              <div class="line">
+                <h2>打印与导出</h2>
+                <button id="save">保存题库 ↓</button>
+              </div>
+              <div class="outputs">
+                <select id="what" aria-label="打印内容">
+                  <option value="all">全部材料</option>
+                  <option value="exam">四版试题</option>
+                  <option value="one">当前版试题</option>
+                  <option value="blank">空白答题卡</option>
+                  <option value="film">透明判卷卡</option>
+                  <option value="key">教师答案表</option></select
+                ><button id="print" class="ink">打印 A4</button>
+              </div>
+              <div class="outputs">
+                <button id="blankSVG">答题卡 SVG ↓</button><button id="filmSVG">判卷卡 SVG ↓</button>
+              </div>
+              <p>纸张和透明片都按 100% 比例输出。先比对 100 mm 标尺和四角十字。</p>
+            </section>
+          </aside>
+        </div>
+        <footer>本机生成 · 关闭页面前请保存题库。教师答案与透明卡请单独保管。</footer>
+      </main>
+      <dialog id="editor">
+        <div class="line">
+          <h2>编辑单选题</h2>
+          <button data-close>取消</button>
+        </div>
+        <label>练习标题<input id="heading" type="text" maxlength="22" /></label>
+        <p>
+          每行一题，用半角竖线分开，第一项始终为正确答案。支持 4 至 64 题，题数为 4 的倍数。题干限 50
+          字，每个选项限 15 字。
+        </p>
+        <code>题干 | 正确项 | 干扰项 | 干扰项 | 干扰项</code>
+        <textarea id="questions" rows="12" spellcheck="false" aria-label="题库"></textarea>
+        <p>
+          避免使用「以上皆是」或引用其他选项字母的内容。请先核对答案和题目。导入已保存的 JSON
+          将替换当前题库。
+        </p>
+        <p id="error" role="alert"></p>
+        <div class="line">
+          <button id="load">导入 JSON</button
+          ><input type="file" hidden accept="application/json,.json" id="json" /><button
+            id="apply"
+            class="ink"
+          >
+            生成四版
+          </button>
+        </div>
+      </dialog>
+      <dialog id="guide">
+        <div class="line">
+          <h2>同一张透明卡，四种朝向</h2>
+          <button data-close>关闭</button>
+        </div>
+        <h3>01　课前</h3>
+        <p>
+          输入同一组四选一题目。各版本保持题号一致，四个选项分别轮换到四个字母。点答题格查看某题的内容，切换甲、乙、丙、丁，观察红圈如何移到对应的正确答案。
+        </p>
+        <h3>02　打印</h3>
+        <p>
+          把试题和空白答题卡按 A4
+          纵向、实际大小打印。答题卡按人数复印，学生在上方勾选卷别。请留意每格中的字母按顺时针排列。判卷卡另印在打印机兼容的透明片上，沿
+          168 mm 方框裁成正方形。关掉浏览器页眉与页脚。
+        </p>
+        <h3>03　对齐</h3>
+        <p>
+          核对批次编号、100 mm
+          标尺和四角十字。让对应卷别的字朝上，红圈就是正确答案。若比例不同请重新打印。每换一次排法，四版试卷、答案表和判卷卡都要重新生成。建议先用教师答案表试批一张。
+        </p>
+        <h3>04　适用范围</h3>
+        <p>
+          这是课堂练习工具。圈出的选项只代表预设答案，空白或多选需人工核对。每题四个选项的顺序必须允许互换。字母均衡不代表难度均衡，等价性需要出题人复查。
+        </p>
+      </dialog>
+    </div>
+    <div id="paper"></div>
+    <script>
+      "use strict";
+const Quarter = (() => {
+  const letters = "ABCD",
+    versions = "甲乙丙丁";
+  const range = (n) => Array.from({ length: n }, (_, i) => i);
+  const mod = (x) => ((x % 4) + 4) % 4;
+  function rotate(i, m) {
+    return (i % m) * m + (m - 1 - Math.floor(i / m));
+  }
+  function rand(seed) {
+    let s = 2166136261;
+    for (const ch of seed) s = Math.imul(s ^ ch.codePointAt(0), 16777619) >>> 0;
+    return (n) => {
+      s = (s + 0x6d2b79f5) | 0;
+      let x = Math.imul(s ^ (s >>> 15), s | 1);
+      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+      return Math.floor((((x ^ (x >>> 14)) >>> 0) / 4294967296) * n);
+    };
+  }
+  function shuffle(a, rng) {
+    const copy = [...a];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = rng(i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  function layout(n) {
+    if (!Number.isInteger(n) || n < 4 || n > 64 || n % 4) throw Error("题量须为 4 到 64 之间的 4 的倍数。");
+    const m = 2 * Math.ceil(Math.sqrt(n) / 2),
+      seen = new Set(),
+      orbits = [];
+    for (let i = 0; i < m * m; i++) {
+      if (seen.has(i)) continue;
+      const cells = [i];
+      for (let k = 1; k < 4; k++) cells.push(rotate(cells[k - 1], m));
+      cells.forEach((c) => seen.add(c));
+      const r = (i % m) - (m - 1) / 2,
+        s = Math.floor(i / m) - (m - 1) / 2;
+      orbits.push({ cells, d: r * r + s * s });
+    }
+    orbits.sort((a, b) => a.d - b.d || a.cells[0] - b.cells[0]);
+    const selected = orbits.slice(0, n / 4).map((o) => o.cells);
+    const cells = selected.flat().sort((a, b) => a - b);
+    const ids = range(m * m).map((i) => cells.indexOf(i));
+    return { n, m, cells, ids, orbits: selected.map((g) => g.map((i) => ids[i])) };
+  }
+  // For orbit index j, let z[j]=answer[j]-j mod 4. All z must be distinct.
+  const candidates = [[], [], [], []];
+  function enumerate(prefix, left) {
+    if (!left.length) {
+      const y = prefix.map((x, i) => mod(x + i));
+      const counts = range(4).map((i) => y.filter((v) => v === i).length);
+      if (counts.includes(1) && counts.includes(2)) candidates[counts.indexOf(2)].push(y);
+      return;
+    }
+    for (const v of left)
+      enumerate(
+        [...prefix, v],
+        left.filter((x) => x !== v),
+      );
+  }
+  enumerate([], range(4));
+  function keys(board, base) {
+    const answers = range(4).map(() => range(board.n));
+    for (const o of board.orbits)
+      for (let k = 0; k < 4; k++)
+        for (let v = 0; v < 4; v++) answers[v][o[k]] = mod(base[o[mod(k - v)]] + v);
+    return answers;
+  }
+  function quality(matrix) {
+    let max = 1,
+      repeats = 0;
+    for (const version of matrix) {
+      let run = 1;
+      for (let i = 1; i < version.length; i++) {
+        if (version[i] === version[i - 1]) {
+          run++;
+          repeats++;
+          max = Math.max(max, run);
+        } else run = 1;
+      }
+    }
+    return { max, repeats, penalty: max * 1000 + repeats };
+  }
+  function create(n, seed) {
+    const board = layout(n),
+      rng = rand(String(seed)),
+      groups = board.orbits.length;
+    let best;
+    for (let trial = 0; trial < 600; trial++) {
+      const high = [];
+      for (let i = 0; i < Math.floor(groups / 2); i++) {
+        const j = rng(4);
+        high.push(j, mod(j + 2));
+      }
+      if (groups % 2) high.push(rng(4));
+      const assignment = shuffle(high, rng),
+        base = range(n);
+      for (const [j, o] of board.orbits.entries()) {
+        const choices = candidates[assignment[j]],
+          y = choices[rng(choices.length)];
+        for (let k = 0; k < 4; k++) base[o[k]] = y[k];
+      }
+      const answers = keys(board, base),
+        q = quality(answers);
+      if (!best || q.penalty < best.q.penalty) best = { base, answers, q };
+      if (q.max === 1) break;
+    }
+    const hist = best.answers.map((row) => range(4).map((i) => row.filter((k) => k === i).length));
+    return { ...board, ...best, hist, order: range(n).map(() => [0, ...shuffle([1, 2, 3], rng)]) };
+  }
+  function parse(text) {
+    if (text.length > 24000) throw Error("题库文本过长。");
+    const questions = [];
+    for (const [i, line] of text.split(/\r?\n/).entries()) {
+      if (!line.trim()) continue;
+      const parts = line.split("|").map((s) => s.trim());
+      if (parts.length !== 5 || parts.some((s) => !s))
+        throw Error("第 " + (i + 1) + " 行需要题干、正确项和三个干扰项，以 | 分隔。");
+      if (Array.from(parts[0]).length > 50 || parts.slice(1).some((s) => Array.from(s).length > 15))
+        throw Error("第 " + (i + 1) + " 行过长。题干最多 50 字，每项最多 15 字。");
+      if (new Set(parts.slice(1)).size !== 4) throw Error("第 " + (i + 1) + " 行含重复选项。");
+      if (parts.some((x) => /[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/u.test(x)))
+        throw Error("第 " + (i + 1) + " 行含不支持的控制字符。");
+      questions.push({ stem: parts[0], options: parts.slice(1) });
+    }
+    layout(questions.length);
+    return questions;
+  }
+  function options(q, b, i, v) {
+    return range(4).map((letter) => q.options[b.order[i][mod(letter - b.answers[v][i])]]);
+  }
+  // All dimensions are millimetres in a 168 mm square.
+  function geometry(board) {
+    const side = 144 / board.m,
+      r = Math.min(4.3, side * 0.129);
+    const centers = board.cells.map((cell) => [
+      12 + side * ((cell % board.m) + 0.5),
+      12 + side * (Math.floor(cell / board.m) + 0.5),
+    ]);
+    const delta = Math.min(10, side * 0.252);
+    function spot(i, k) {
+      const [x, y] = centers[i];
+      return [x + [-1, 1, 1, -1][k] * delta, y + [-1, -1, 1, 1][k] * delta];
+    }
+    return { side, r, centers, spot };
+  }
+  function code(text, seed) {
+    let a = 2166136261;
+    for (const c of text.trim() + "\n" + String(seed)) a = Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0;
+    return a.toString(16).padStart(8, "0").toUpperCase();
+  }
+  return { versions, letters, rotate, layout, keys, quality, create, parse, options, geometry, code };
+})();
+if (typeof module !== "undefined") module.exports = Quarter;
+
+    </script>
+    <script>
+      "use strict";
+const Q = Quarter,
+  $ = (id) => document.getElementById(id),
+  { letters: L, versions: V } = Q;
+const demo = `37 + 48 的结果是多少？|85|75|84|95
+96 ÷ 8 的商是多少？|12|11|13|14
+一个正方形边长 7 厘米，周长是多少？|28 厘米|49 厘米|14 厘米|21 厘米
+把 0.75 化成最简分数。|3/4|2/3|4/5|1/4
+一本书有 120 页，已读四分之一。还剩几页？|90|30|60|80
+3 小时 15 分钟等于多少分钟？|195|185|165|205
+哪一个数既是 3 的倍数又是 5 的倍数？|45|25|33|49
+一个长方形长 9 米，宽 6 米，面积是多少？|54 平方米|30 平方米|15 平方米|45 平方米
+2.4 × 5 的积是多少？|12|1.2|120|10
+下列哪个数最接近 1？|1.02|0.9|0.95|1.1
+如果 4 × 某数 + 3 = 31，这个数是多少？|7|6|8|9
+5 千克减去 800 克还剩多少克？|4200|4800|3200|5800
+一辆车每小时行驶 60 千米，行驶 45 分钟共走多少千米？|45|40|50|55
+12 和 18 的最大公因数是多少？|6|3|9|12
+把 72 个球平均放进 9 个盒子，每盒几个球？|8|7|9|6
+一件商品原价 80 元，打八折后售价是多少？|64 元|16 元|72 元|60 元`;
+let board,
+  questions,
+  title,
+  text,
+  seed,
+  stamp,
+  version = 0,
+  chosen = 0,
+  degrees = 0;
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+const idx = [0, 1, 2, 3];
+const circle = (x, y, r, style) => `<circle cx="${x}" cy="${y}" r="${r}" ${style}/>`;
+const svgText = (x, y, s, size, color = "#203356", weight = 600) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" dy=".35em" fill="${color}" font-weight="${weight}" font-size="${size}">${s}</text>`;
+function marks(color) {
+  return [
+    [7, 7],
+    [161, 7],
+    [7, 161],
+    [161, 161],
+  ]
+    .map(([x, y]) => `<path stroke="${color}" stroke-width=".4" d="M${x - 3} ${y}h6M${x} ${y - 3}v6"/>`)
+    .join("");
+}
+function overlay(color) {
+  const { spot, r } = Q.geometry(board);
+  const circles = board.base
+    .map((k, i) => {
+      const [x, y] = spot(i, k);
+      return circle(x, y, r + 0.6, `data-ring="${i}" fill="none" stroke="${color}" stroke-width=".73"`);
+    })
+    .join("");
+  const names = idx
+    .map(
+      (v) =>
+        `<g transform="rotate(${-90 * v} 84 84)">${svgText(84, 6.6, "▲　" + V[v] + " 卷　▲", 3.5, color, 780)}${svgText(32, 6.7, stamp, 2.5, color, 500)}</g>`,
+    )
+    .join("");
+  return marks(color) + circles + names;
+}
+function student(preview) {
+  const { side, r, centers, spot } = Q.geometry(board);
+  let body = `<rect width="168" height="168" fill="#fff"/>` + marks("#21375a");
+  if (!preview) body += svgText(125, 6.6, "▲　此边向上　▲", 3.15) + svgText(53, 6.7, stamp, 2.5);
+  for (let i = 0; i < board.n; i++) {
+    const [x, y] = centers[i],
+      dim = side - 0.85;
+    body += `<g data-question="${i}" ${preview ? 'role="button" tabindex="0" aria-label="第 ' + (i + 1) + ' 题"' : ""}><rect x="${x - dim / 2}" y="${y - dim / 2}" width="${dim}" height="${dim}" rx="${dim * 0.08}" fill="${preview && chosen === i ? "#e4eeff" : "white"}" stroke="${preview && chosen === i ? "#2d56d9" : "#bfcbda"}" stroke-width="${preview && chosen === i ? 0.55 : 0.24}"/>`;
+    body += svgText(x, y, String(i + 1).padStart(2, "0"), Math.min(3.6, side * 0.132), "#31456b", 720);
+    for (const k of idx) {
+      const [u, v] = spot(i, k);
+      body +=
+        circle(u, v, r, 'fill="none" stroke="#647693" stroke-width=".28"') +
+        svgText(u, v, L[k], r * 1.04, "#61728d", 500);
+    }
+    body += "</g>";
+  }
+  return body;
+}
+function pageSVG(which) {
+  const show = which === "preview",
+    printingFilm = which === "film";
+  let body = printingFilm ? overlay("#db3139") : student(show);
+  if (show)
+    body += `<g id="stencil" style="transform:rotate(${degrees}deg);opacity:${$("overlay").checked ? 1 : 0}">${overlay("#e73e46")}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="168mm" height="168mm" viewBox="0 0 168 168" font-family="Arial,Microsoft YaHei,sans-serif">${body}<rect x=".22" y=".22" width="167.56" height="167.56" fill="none" stroke="${printingFilm ? "#d53f44" : "#1b3862"}" stroke-width=".34" pointer-events="none"/></svg>`;
+}
+function renderBoard() {
+  $("card").innerHTML = pageSVG("preview");
+  $("tip").textContent = board.n + " 题 · 任选一格查看选项";
+}
+function detail() {
+  $("title").textContent = title;
+  $("tag").textContent = stamp;
+  $("question").textContent = `${V[version]} 卷　/　第 ${chosen + 1} 题`;
+  const q = questions[chosen];
+  $("stem").textContent = q.stem;
+  const key = board.answers[version][chosen];
+  $("choices").innerHTML = Q.options(q, board, chosen, version)
+    .map((s, j) => `<div class="${key === j ? "correct" : ""}"><b>${L[j]}</b><span>${esc(s)}</span></div>`)
+    .join("");
+  $("other").innerHTML = idx
+    .map(
+      (j) =>
+        `<button data-v="${j}" aria-pressed="${version === j}">${V[j]} <b>${L[board.answers[j][chosen]]}</b></button>`,
+    )
+    .join("");
+  document
+    .querySelectorAll("#switches [data-v]")
+    .forEach((el) => el.setAttribute("aria-pressed", String(+el.dataset.v === version)));
+  const hist = board.hist[version];
+  $("hist").innerHTML = hist
+    .map((x, i) => `<div>${L[i]}<i style="--p:${(x / Math.max(...hist)) * 100}%"></i><b>${x}</b></div>`)
+    .join("");
+  $("note").textContent =
+    (board.n % 8 === 0
+      ? "四版的正确字母次数都相等。"
+      : "四次旋转的限制使完全均衡不可行，当前分布与均分最多相差 1 题。") +
+    "同一题的正确选项在四版中各占一个位置。";
+}
+function select(v) {
+  degrees += ((v - version + 4) % 4 === 3 ? -1 : (v - version + 4) % 4) * 90;
+  version = v;
+  $("stencil").style.transform = "rotate(" + degrees + "deg)";
+  detail();
+}
+function install(name, raw, id) {
+  const clean = name.trim(),
+    content = raw.trim().replace(/\r\n?/g, "\n");
+  if (!clean || Array.from(clean).length > 22 || /[\x00-\x1f\u202a-\u202e\u2066-\u2069]/u.test(clean))
+    throw Error("请输入不超过 22 字的标题。");
+  if (!Number.isInteger(id) || id < 0 || id > 4294967295) throw Error("排版编号无效。");
+  const data = Q.parse(content);
+  const layout = Q.create(data.length, id);
+  title = clean;
+  text = content;
+  seed = id;
+  board = layout;
+  questions = data;
+  stamp = Q.code(text, seed);
+  chosen = 0;
+  version = 0;
+  degrees = 0;
+  $("overlay").checked = true;
+  renderBoard();
+  detail();
+}
+function chooseQuestion(e) {
+  const el = e.target.closest("[data-question]");
+  if (!el) return;
+  chosen = +el.dataset.question;
+  renderBoard();
+  detail();
+  if (e.type === "keydown") $("card").querySelector(`[data-question="${chosen}"]`).focus();
+}
+$("switches").innerHTML = idx.map((i) => `<button data-v="${i}">${V[i]} 卷</button>`).join("");
+for (const id of ["switches", "other"])
+  $(id).onclick = (e) => {
+    const el = e.target.closest("[data-v]");
+    if (el) select(+el.dataset.v);
+  };
+$("rotate").onclick = () => select((version + 1) % 4);
+$("card").onclick = chooseQuestion;
+$("card").onkeydown = (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    chooseQuestion(e);
+  }
+};
+$("overlay").onchange = () => ($("stencil").style.opacity = $("overlay").checked ? 1 : 0);
+const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+$("shuffle").onclick = () => install(title, text, newSeed());
+$("edit").onclick = () => {
+  $("error").textContent = "";
+  $("heading").value = title;
+  $("questions").value = text;
+  $("editor").showModal();
+};
+$("apply").onclick = () => {
+  try {
+    const input = $("questions").value;
+    install($("heading").value, input, input.trim() === text ? seed : newSeed());
+    $("editor").close();
+  } catch (e) {
+    $("error").textContent = e.message;
+  }
+};
+$("help").onclick = () => $("guide").showModal();
+for (const el of document.querySelectorAll("[data-close]")) el.onclick = () => el.closest("dialog").close();
+function download(name, content, mime) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = "QuarterKey-" + stamp + "-" + name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$("save").onclick = () =>
+  download(
+    "teacher.json",
+    JSON.stringify({ schema: "quarterkey/1", title, text, seed }, null, 2),
+    "application/json",
+  );
+$("blankSVG").onclick = () => download("blank.svg", pageSVG("blank"), "image/svg+xml");
+$("filmSVG").onclick = () => download("film.svg", pageSVG("film"), "image/svg+xml");
+$("load").onclick = () => $("json").click();
+$("json").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = "";
+  try {
+    if (file.size > 100000) throw Error("题库文件太大。");
+    const data = JSON.parse(await file.text());
+    if (data?.schema !== "quarterkey/1" || typeof data.title !== "string" || typeof data.text !== "string")
+      throw Error("请选择 QuarterKey 题库。");
+    if (!$("editor").open) return;
+    install(data.title, data.text, data.seed);
+    $("editor").close();
+  } catch (err) {
+    $("error").textContent = err instanceof SyntaxError ? "JSON 格式错误。" : err.message;
+  }
+};
+function sheet(heading, sub, body, footer, kind) {
+  return `<div class="page ${kind}"><div class="head"><div><b>${esc(title)}</b><span>${heading}</span></div><small>QuarterKey　/　${stamp}</small></div><div class="sub">${sub}</div>${body}<div class="foot">${footer}</div></div>`;
+}
+function testPages(v) {
+  let result = "";
+  const pages = Math.ceil(board.n / 6);
+  for (let page = 0; page < pages; page++) {
+    let body = '<div class="problems">';
+    for (let q = page * 6; q < Math.min(page * 6 + 6, board.n); q++) {
+      const current = questions[q],
+        opts = Q.options(current, board, q, v);
+      body += `<div class="problem"><b>${q + 1}.　${esc(current.stem)}</b><div>${opts.map((s, i) => `<span>${L[i]}.　${esc(s)}</span>`).join("")}</div></div>`;
+    }
+    body += "</div>";
+    result += sheet(
+      V[v] + " 卷",
+      "姓名 __________________　　班级 ______________　　 每题只选一项",
+      body,
+      `${V[v]} 卷　　共 ${board.n} 题　　　第 ${page + 1} / ${pages} 页`,
+      "exam",
+    );
+  }
+  return result;
+}
+function answerPage() {
+  let body = '<div class="keyGrid">';
+  for (let j = 0; j < 4; j++) {
+    body += '<div><div class="answerRow"><b>题号</b><b>甲</b><b>乙</b><b>丙</b><b>丁</b></div>';
+    for (let i = j * 16; i < Math.min(board.n, j * 16 + 16); i++)
+      body += `<div class="answerRow"><b>${i + 1}</b>${idx.map((k) => `<span>${L[board.answers[k][i]]}</span>`).join("")}</div>`;
+    body += "</div>";
+    if ((j + 1) * 16 >= board.n) break;
+  }
+  return sheet(
+    "教师答案表",
+    "保密材料　　请核对试卷、答题卡与判卷卡的批次编号。",
+    body + "</div>",
+    "透明卡对应卷别朝上，四角十字对齐后逐题检查。",
+    "keys",
+  );
+}
+function cardPage(film) {
+  const ruler = `<div class="ruler">100 mm</div>`;
+  return sheet(
+    film ? "教师判卷卡" : "答题卡",
+    film
+      ? "透明片打印。沿正方形外框裁切，批改时将相应卷别朝上。"
+      : "姓名 ______________　　 班级 __________　　 卷别　□ 甲　□ 乙　□ 丙　□ 丁",
+    `<div class="physical">${pageSVG(film ? "film" : "blank")}</div>${ruler}`,
+    film
+      ? "请先核对标尺与角标。方框尺寸为 168 mm × 168 mm。"
+      : "每题只涂一个圆，注意 A、B、C、D 按顺时针排列。请勾选卷别。",
+    film ? "foil" : "sheet",
+  );
+}
+function prepare() {
+  const which = $("what").value;
+  let html = "";
+  if (which === "all" || which === "exam") html += idx.map(testPages).join("");
+  if (which === "one") html += testPages(version);
+  if (which === "all" || which === "blank") html += cardPage(false);
+  if (which === "all" || which === "film") html += cardPage(true);
+  if (which === "all" || which === "key") html += answerPage();
+  $("paper").innerHTML = html;
+}
+window.addEventListener("beforeprint", prepare);
+$("print").onclick = () => {
+  prepare();
+  window.print();
+};
+$("sample").onclick = () => install("数学 · 课前小练习", demo, 708);
+$("sample").click();
+
+    </script>
+  </body>
+</html>

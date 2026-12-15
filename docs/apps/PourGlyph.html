@@ -1,0 +1,1604 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PourGlyph · 杯中刻度</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #f7f4ec;
+  --ink: #361c22;
+  --rule: #e4dcd0;
+  --fresh: #e65023;
+  --sky: #ffdfac;
+  --glow: #ffaf67;
+  --on: #fffdf7;
+}
+body[data-theme="1"] {
+  --sky: #fbd8d7;
+  --glow: #df8d9b;
+  --fresh: #b83665;
+}
+body[data-theme="2"] {
+  --sky: #edeabc;
+  --glow: #b2ce71;
+  --fresh: #4f7428;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    15px/1.55 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+button,
+input {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 50px;
+  transition: background 0.15s;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--fresh);
+  outline-offset: 2px;
+}
+button:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+input {
+  width: 100%;
+  border-radius: 7px;
+}
+input[type="number"] {
+  appearance: textfield;
+}
+input::-webkit-inner-spin-button {
+  appearance: none;
+}
+input:hover,
+input:focus-visible {
+  background: #ffffff75;
+}
+header,
+footer,
+main {
+  width: min(1200px, 94%);
+  margin: auto;
+}
+header,
+footer,
+nav,
+.brand,
+.presets,
+.title,
+.caption,
+.smallrow,
+.exports,
+.recommend,
+.action,
+.ingredient,
+.more,
+#wet label {
+  display: flex;
+  align-items: center;
+}
+header,
+footer,
+.caption,
+.smallrow,
+.exports,
+.recommend,
+.more {
+  justify-content: space-between;
+}
+header {
+  padding: 22px 3px 19px;
+  margin-bottom: 23px;
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  font:
+    700 34px/1 Georgia,
+    serif;
+  letter-spacing: -1.7px;
+  gap: 8px;
+}
+.brand span {
+  border-left: 1px solid #c7bdb0;
+  padding: 4px 0 4px 17px;
+  margin-left: 10px;
+  font: 600 15px sans-serif;
+  letter-spacing: 2px;
+}
+nav {
+  gap: 6px;
+}
+nav button,
+dialog button {
+  padding: 10px 18px;
+  font-size: 14px;
+}
+nav button:hover {
+  background: #ede6dc;
+}
+.outline {
+  border: 1px solid var(--ink);
+}
+main {
+  display: grid;
+  grid-template-columns: 1.13fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+section {
+  border-radius: 26px;
+  overflow: hidden;
+}
+#scene {
+  background:
+    radial-gradient(ellipse at 15% 2%, #ffffff75, transparent 65%),
+    linear-gradient(144deg, var(--sky) 32%, var(--glow) 115%);
+  position: relative;
+  isolation: isolate;
+  padding: 30px 0 24px;
+}
+#scene:before {
+  position: absolute;
+  content: "";
+  width: 114%;
+  height: 99%;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #ffffff2c 30%, transparent 65%);
+  left: -35%;
+  top: 31%;
+  z-index: -1;
+}
+.presets,
+.title,
+.caption {
+  margin: 0 6%;
+}
+.presets {
+  gap: 9px;
+}
+.presets button {
+  background: #ffffff47;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  font-size: 13px;
+}
+.presets button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.presets i {
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  background: #ff824a;
+}
+.presets button:nth-child(2) i {
+  background: #d25e85;
+}
+.presets button:nth-child(3) i {
+  background: #819449;
+}
+.title {
+  margin-top: 22px;
+  gap: 12px;
+}
+#name {
+  font-size: clamp(26px, 3.15vw, 43px);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  flex: 1;
+  line-height: 1.25;
+}
+#total {
+  font: italic 38px/1 Georgia;
+  white-space: nowrap;
+  letter-spacing: -1.2px;
+}
+#total small {
+  font-size: 0.57em;
+  letter-spacing: 0;
+}
+#glass {
+  margin: 2px auto;
+  max-width: 590px;
+  aspect-ratio: 560/462;
+  display: grid;
+  align-items: center;
+}
+svg {
+  display: block;
+}
+#glass svg {
+  width: 100%;
+  fill: var(--ink);
+}
+.invalid,
+.empty {
+  text-align: center;
+}
+.caption {
+  border-top: 1px solid #663b2738;
+  padding-top: 18px;
+}
+.caption > div {
+  display: grid;
+  gap: 4px;
+}
+.caption b {
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.caption small {
+  color: #603f34;
+}
+.workspace {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.station {
+  background: var(--on);
+  border: 1px solid var(--rule);
+  padding: 20px 29px 25px;
+}
+#tabs {
+  display: flex;
+  gap: 25px;
+  border-bottom: 1px solid var(--rule);
+}
+#tabs button {
+  border-bottom: 3px solid transparent;
+  padding: 8px 0 14px;
+  font-size: 16px;
+  color: #816e63;
+  border-radius: 0;
+}
+#tabs [aria-pressed="true"] {
+  border-color: var(--fresh);
+  color: var(--ink);
+}
+#panel {
+  margin-top: 7px;
+  min-height: 313px;
+}
+.row,
+.pair {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) 17% 15% 18% 5%;
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+  min-height: 56px;
+  font-size: 16px;
+}
+.pair {
+  grid-template-columns: 1fr 25% 25% 10%;
+}
+.head {
+  font-size: 13px;
+  min-height: 42px;
+  color: #816e63;
+}
+.row > :first-child,
+.pair > :first-child {
+  text-align: left;
+}
+.row b {
+  font-size: 19px;
+}
+.row > span[id] {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  color: #745c50;
+}
+.row > button {
+  font-size: 19px;
+  padding-bottom: 7px;
+}
+.row > button:hover,
+.remove:hover {
+  color: var(--fresh);
+}
+.ingredient {
+  gap: 10px;
+  font-weight: 600;
+}
+.ingredient i {
+  font:
+    600 13px/28px "Segoe UI",
+    sans-serif;
+  border-radius: 100%;
+  text-align: center;
+  flex: 0 0 28px;
+  color: #30171b;
+  border: 1px solid #0001;
+}
+body[data-theme="1"] .row:nth-child(2) i,
+body[data-theme="2"] .row:nth-child(2) i {
+  color: white;
+}
+#panel input[type="number"],
+#wet input {
+  background: #f4f0e7;
+  padding: 5px 9px;
+  text-align: right;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+#panel input[type="number"]:hover {
+  border-color: #cdbbae;
+}
+.smallrow {
+  padding: 13px 0 9px;
+  gap: 4px;
+}
+.smallrow button {
+  color: var(--fresh);
+  font-size: 14px;
+}
+.smallrow input {
+  width: 70px;
+}
+.smallrow small,
+.station p {
+  color: #816e63;
+}
+.more {
+  font-size: 13px;
+  padding: 5px 1px;
+  background: #faf5ef;
+  gap: 5px;
+}
+.remove {
+  font-size: 21px;
+  color: #a84529;
+  padding: 1px 7px;
+}
+.empty {
+  padding: 55px 0;
+  font-size: 15px;
+  line-height: 2.1;
+}
+.station p {
+  font-size: 13px;
+}
+.exports {
+  gap: 12px;
+  margin-top: 15px;
+}
+.exports button,
+.action {
+  border: 1px solid var(--rule);
+  padding: 13px 9px;
+  justify-content: center;
+  gap: 9px;
+}
+#csv {
+  flex: 1;
+}
+.action {
+  background: var(--fresh);
+  color: white;
+  border-color: transparent !important;
+  flex: 1.5;
+}
+.recommend {
+  background: #38202a;
+  color: #fff4dc;
+  gap: 16px;
+  padding: 25px 30px;
+  min-height: 200px;
+}
+.tip {
+  max-width: 61%;
+}
+.tip small {
+  color: #ffd29a;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+}
+.tip h2 {
+  font-size: 23px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  margin: 10px 0;
+}
+.tip strong {
+  font: italic 48px/1 Georgia;
+  color: #ffb472;
+}
+.tip p {
+  font-size: 14px;
+  line-height: 1.68;
+  color: #f3dbd1;
+  margin: 0;
+}
+.plot {
+  flex: 1;
+  max-width: 175px;
+}
+#curve {
+  margin-bottom: 13px;
+}
+.plot button {
+  background: #ffe2b1;
+  color: #321b23;
+  font-size: 14px;
+  padding: 10px 8px;
+  width: 100%;
+}
+footer {
+  padding: 20px 4px 29px;
+  color: #816e63;
+  font-size: 13px;
+}
+dialog {
+  border: 0;
+  border-radius: 22px;
+  background: var(--on);
+  color: var(--ink);
+  padding: 28px 35px;
+  width: min(94%, 600px);
+  max-height: 85vh;
+}
+dialog::backdrop {
+  background: #2c071860;
+  backdrop-filter: blur(6px);
+}
+dialog h2 {
+  margin-top: 0;
+}
+dialog h3 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+dialog p {
+  margin-top: 0;
+  line-height: 1.8;
+  color: #724f49;
+}
+dialog form:first-child {
+  float: right;
+}
+dialog form:first-child button {
+  padding: 4px;
+}
+#entry {
+  max-width: 410px;
+}
+#wet label {
+  margin: 12px 0;
+  justify-content: space-between;
+}
+#wet input {
+  width: 52%;
+}
+#wet button {
+  width: 100%;
+}
+#notice,
+#feedback {
+  color: #a02f14;
+  font-size: 14px;
+}
+#notice {
+  padding: 9px;
+  margin: 12px 0;
+  background: #fff1dc;
+  border-radius: 8px;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  border-radius: 14px;
+  background: var(--ink);
+  color: white;
+  padding: 13px 25px;
+  width: max-content;
+  max-width: 93%;
+  box-shadow: 0 7px 25px #62201523;
+  pointer-events: none;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1060px) {
+  main {
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  .station,
+  .recommend {
+    padding: 17px;
+  }
+  #panel {
+    min-height: 270px;
+  }
+  .row,
+  .pair {
+    min-height: 50px;
+  }
+  .head {
+    min-height: 38px;
+  }
+  #scene {
+    padding: 20px 0;
+  }
+  .tip h2 {
+    font-size: 19px;
+  }
+  .tip strong {
+    font-size: 35px;
+  }
+  #total {
+    font-size: 29px;
+  }
+  .caption b {
+    font-size: 15px;
+  }
+}
+@media (max-width: 895px) {
+  header,
+  main,
+  footer {
+    max-width: 590px;
+  }
+  main {
+    grid-template-columns: 100%;
+  }
+  .brand span {
+    display: none;
+  }
+  header {
+    padding-top: 13px;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 15px;
+  }
+  .brand {
+    font-size: 28px;
+  }
+  nav button {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  #name {
+    font-size: 31px;
+  }
+  footer {
+    display: block;
+  }
+  footer span {
+    display: block;
+  }
+}
+@media (max-width: 520px) {
+  header {
+    padding: 9px 0 11px;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .brand {
+    font-size: 25px;
+  }
+  .brand svg {
+    width: 28px;
+    height: 34px;
+  }
+  nav {
+    gap: 5px;
+  }
+  nav button {
+    padding: 6px 13px;
+  }
+  section {
+    border-radius: 19px;
+  }
+  .presets {
+    justify-content: center;
+    gap: 6px;
+  }
+  .presets button {
+    font-size: 12px;
+    padding: 7px 10px;
+    gap: 4px;
+  }
+  .title {
+    margin-top: 16px;
+  }
+  #name {
+    font-size: 25px;
+  }
+  #total {
+    font-size: 26px;
+  }
+  .caption {
+    padding-top: 13px;
+  }
+  .caption b {
+    font-size: 13px;
+  }
+  .caption small {
+    font-size: 11px;
+  }
+  #scene {
+    padding: 15px 0;
+  }
+  #tabs {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  #tabs button {
+    font-size: 14px;
+  }
+  .station,
+  .recommend {
+    padding: 13px;
+  }
+  .row,
+  .pair {
+    gap: 4px;
+    font-size: 13px;
+    min-height: 46px;
+  }
+  .head {
+    font-size: 11px;
+    min-height: 32px;
+  }
+  .row > span[id] {
+    font-size: 12px;
+  }
+  .row b {
+    font-size: 15px;
+  }
+  .ingredient {
+    gap: 5px;
+  }
+  .ingredient i {
+    flex-basis: 21px;
+    line-height: 21px;
+    font-size: 11px;
+  }
+  #panel input[type="number"] {
+    padding: 5px 2px;
+  }
+  #panel {
+    min-height: 0;
+  }
+  .exports,
+  .recommend {
+    gap: 8px;
+  }
+  .exports button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .tip small {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .tip p {
+    font-size: 12px;
+  }
+  .tip strong {
+    font-size: 29px;
+  }
+  .smallrow {
+    font-size: 13px;
+  }
+  .smallrow small {
+    font-size: 11px;
+  }
+  dialog {
+    padding: 17px;
+  }
+}
+
+#scene,
+.workspace,
+.tip,
+.plot {
+  min-width: 0;
+}
+#total,
+.tip strong {
+  overflow-wrap: anywhere;
+}
+#total {
+  max-width: 60%;
+  white-space: normal;
+  text-align: right;
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 44 48" width="39" height="43" aria-hidden="true">
+          <path
+            d="M3 6H41L36 39Q35 44 30 44H14Q9 44 8 39Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.5"
+            stroke-linejoin="round"
+          />
+          <path d="M8 14Q15 9 22 16T36 17L33 36Q32 41 26 40H16Q11 40 11 36Z" fill="#eb522e" />
+          <path d="M23 22H40M28 30H38" stroke="#fff6df" stroke-width="2.8" />
+        </svg>
+        PourGlyph<span>杯中刻度</span>
+      </div>
+      <nav>
+        <button id="help">怎么用</button><button id="import">打开方案</button
+        ><input type="file" id="file" hidden accept=".json,application/json" /><button
+          id="save"
+          class="outline"
+        >
+          保存方案 ↓
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="scene">
+        <div class="presets" id="presets" aria-label="切换杯型与配方"></div>
+        <div class="title">
+          <input id="name" maxlength="24" aria-label="配方标题" /><span id="total"></span>
+        </div>
+        <div id="glass"></div>
+        <div class="caption">
+          <div><small>杯口内径</small><b id="rim"></b></div>
+          <div><small>内部高度</small><b id="height"></b></div>
+          <div><small>预计整杯容量</small><b id="volume"></b></div>
+        </div>
+      </section>
+      <div class="workspace">
+        <section class="station">
+          <div id="tabs">
+            <button data-tab="0">配方刻度</button><button data-tab="1">编辑杯型</button
+            ><button data-tab="2" id="measurements">实测记录</button>
+          </div>
+          <div id="notice" role="alert" hidden></div>
+          <div id="panel"></div>
+          <div class="exports">
+            <button id="csv">导出表格</button
+            ><button class="action" id="strip">
+              <svg width="23" height="20" viewBox="0 0 24 20" aria-hidden="true">
+                <path
+                  d="M1 4H23V16H1ZM6 4V9M10 4V11M14 4V9M18 4V11"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  fill="none"
+                /></svg
+              >下载等比刻度尺
+            </button>
+          </div>
+        </section>
+        <section class="recommend">
+          <div class="tip">
+            <small>下一次量水　 /　 CALIBRATE</small>
+            <h2 id="best"></h2>
+            <p id="summary"></p>
+          </div>
+          <div class="plot">
+            <div id="curve"></div>
+            <button id="addreading">录入水量　↗</button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <span>以杯内最低点为 0 mm，按 1 mm 间距选刻度。色块表示加料顺序。</span
+      ><span>本地运行　·　不上传配方</span>
+    </footer>
+    <dialog id="manual">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>给你的杯子做一把尺</h2>
+      <h3>01　先量空杯</h3>
+      <p>
+        适合竖直放置、内壁绕中心轴旋转对称的杯子。测内部高度，在底部、杯口和弯折处量内径，录入「编辑杯型」。各点之间按直线连接，直径误差要覆盖这条轮廓沿途的偏差。顶部的三款示例会整体替换当前方案，切换前可先保存。
+      </p>
+      <h3>02　按顺序加料</h3>
+      <p>
+        输入每次单独加入的体积。右侧的刻度与误差对应截至该步的累计量。点开行尾的箭头可查看单独一份的可能范围。模型假定体积可相加，忽略泡沫、冰块、吸附、温度变化和液面读数偏差。杯上的颜色仅帮助区分顺序。
+      </p>
+      <h3>03　用水缩小范围</h3>
+      <p>
+        从空杯开始，加水到建议高度，用量具读取总水量并记录，或在「实测记录」输入其他高度。量水误差按毫升计算，请把液面定位的不确定性一并折入。系统会遍历每个整数高度，比较测得任意可行水量后重新排尺的最大累计误差。
+      </p>
+      <h3>04　打印与复核</h3>
+      <p>
+        下载 A4 SVG 后按实际尺寸打印，关闭缩放与页眉页脚，用直尺核对 50 mm
+        参考线。将刻度尺竖直放在杯旁，对准内部底面，不要沿倾斜杯壁贴。用清水复核后再使用。仅供饮品制作参考。
+      </p>
+    </dialog>
+    <dialog id="entry">
+      <form method="dialog"><button>取消 ×</button></form>
+      <h2>记录一次量水</h2>
+      <p>从空杯加水，录入液面离杯内底面的高度和此时的总水量。</p>
+      <form id="wet">
+        <label>高度　mm<input id="waterheight" type="number" required min="1" step="1" /></label
+        ><label>总水量　mL<input id="water" type="number" min="0" step="any" max="9000" required /></label>
+        <p id="feedback"></p>
+        <button class="action">保存读数并重新计算</button>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      "use strict";
+const Pour = (() => {
+  const recipes = [
+    {
+      name: "日落柚子",
+      profile: [
+        [0, 54],
+        [24, 58],
+        [75, 75],
+        [125, 82],
+      ],
+      tolerance: 2,
+      error: 1.5,
+      layers: [
+        ["红柚浓缩", 55],
+        ["鲜橙汁", 105],
+        ["气泡水", 185],
+        ["桂花茶", 70],
+      ],
+      readings: [],
+    },
+    {
+      name: "莓果燕麦",
+      profile: [
+        [0, 46],
+        [24, 76],
+        [56, 81],
+        [94, 61],
+        [126, 64],
+        [144, 76],
+      ],
+      tolerance: 2.5,
+      error: 2,
+      layers: [
+        ["蓝莓汁", 72],
+        ["燕麦奶", 200],
+        ["草莓奶", 124],
+        ["椰浆", 60],
+      ],
+      readings: [],
+    },
+    {
+      name: "海盐抹茶",
+      profile: [
+        [0, 79],
+        [50, 82],
+        [98, 86],
+      ],
+      tolerance: 1.5,
+      error: 1,
+      layers: [
+        ["抹茶液", 75],
+        ["牛奶", 175],
+        ["椰子水", 112],
+        ["淡奶", 50],
+      ],
+      readings: [],
+    },
+  ];
+  function parse(raw) {
+    const check = (ok, msg) => {
+      if (!ok) throw Error(msg);
+    };
+    const num = (n, l, h) => Number.isFinite(n) && n >= l && n <= h;
+    const mm = (n, l, h) => Number.isInteger(n) && num(n, l, h);
+    const str = (v) =>
+      typeof v === "string" && v.trim() !== "" && v.length <= 24 && !/[\u0000-\u001f\u007f]/.test(v);
+    check(raw && typeof raw === "object" && str(raw.name), "请填写名称，最长 24 个字符。");
+    const p = { name: raw.name, tolerance: raw.tolerance, error: raw.error };
+    check(
+      num(raw.tolerance, 0, 12) && num(raw.error, 0, 100),
+      "直径误差须在 0–12 mm，量水误差须在 0–100 mL。",
+    );
+    function pairs(k, low, high, fn, msg) {
+      const arr = raw[k];
+      check(Array.isArray(arr) && arr.length >= low && arr.length <= high, msg);
+      p[k] = arr.map((a) => {
+        check(Array.isArray(a) && a.length === 2 && fn(...a), msg);
+        return [...a];
+      });
+    }
+    pairs(
+      "profile",
+      2,
+      12,
+      (z, d) => mm(z, 0, 220) && num(d, 14, 190),
+      "需要 2–12 组杯型数据，高度为 0–220 的整数，内径为 14–190 mm。",
+    );
+    const H = p.profile.at(-1)[0];
+    check(
+      p.profile[0][0] === 0 && H >= 40 && p.profile.every(([z], i) => i === 0 || z > p.profile[i - 1][0]),
+      "请从底部 0 mm 开始，高度严格递增，杯口高度至少 40 mm。",
+    );
+    pairs(
+      "layers",
+      1,
+      6,
+      (name, v) => str(name) && num(v, 1, 8000),
+      "请输入 1–6 层，名称最多 24 个字符，每份 1–8000 mL。",
+    );
+    pairs(
+      "readings",
+      0,
+      24,
+      (z, v) => mm(z, 1, H) && num(v, 0, 9000),
+      "最多 24 条实测。高度为杯底至杯口之间的正整数，水量 0–9000 mL。",
+    );
+    p.readings.sort((a, b) => a[0] - b[0]);
+    check(
+      p.readings.every(([z], i) => i === 0 || z !== p.readings[i - 1][0]),
+      "同一高度请保留一条记录。",
+    );
+    return p;
+  }
+  function diameter(profile, z) {
+    let i = 1;
+    while (i + 1 < profile.length && profile[i][0] < z) i++;
+    const [a, x] = profile[i - 1],
+      [b, y] = profile[i];
+    return x + ((y - x) * (z - a)) / (b - a);
+  }
+  function frustum(d1, d2, h = 1) {
+    return (Math.PI * h * (d1 * d1 + d1 * d2 + d2 * d2)) / 12000;
+  }
+  function bounds(p) {
+    const H = p.profile.at(-1)[0],
+      A = [0],
+      B = [0],
+      N = [0];
+    const d = p.tolerance;
+    let x = diameter(p.profile, 0);
+    for (let z = 1; z <= H; z++) {
+      const y = diameter(p.profile, z);
+      A.push(A[z - 1] + frustum(x - d, y - d));
+      B.push(B[z - 1] + frustum(x + d, y + d));
+      N.push(N[z - 1] + frustum(x, y));
+      x = y;
+    }
+    const L = A.slice(),
+      U = B.slice();
+    for (const [z, v] of p.readings) {
+      L[z] = Math.max(L[z], v - p.error);
+      U[z] = Math.min(U[z], v + p.error);
+    }
+    for (let z = 1; z <= H; z++) {
+      L[z] = Math.max(L[z], L[z - 1] + (A[z] - A[z - 1]));
+      U[z] = Math.min(U[z], U[z - 1] + (B[z] - B[z - 1]));
+    }
+    for (let z = H; z > 0; z--) {
+      L[z - 1] = Math.max(L[z - 1], L[z] - (B[z] - B[z - 1]));
+      U[z - 1] = Math.min(U[z - 1], U[z] - (A[z] - A[z - 1]));
+    }
+    for (let z = 0; z <= H; z++) {
+      if (L[z] > U[z] + 1e-8) throw Error("实测与杯型或其他记录矛盾。请核对内径、量水读数及误差范围。");
+      if (L[z] > U[z]) L[z] = U[z] = (L[z] + U[z]) / 2;
+    }
+    return { H, A, B, N, L, U };
+  }
+  function choose(b, v) {
+    let best = { risk: Infinity };
+    for (let z = 0; z <= b.H; z++) {
+      const low = b.L[z],
+        high = b.U[z],
+        risk = Math.max(v - low, high - v);
+      if (risk < best.risk) best = { z, v, low, high, risk };
+    }
+    return best;
+  }
+  // Worst recalibrated error across any admissible reading at k.
+  // A split after j witnesses simultaneous underfill at j and overfill at j+1
+  // in two possible cups consistent with the SAME future water reading.
+  function plan(b, marks, e) {
+    const { H, A, B, L, U } = b;
+    const splits = [];
+    for (let j = 0; j < H; j++) {
+      let worst = -Infinity;
+      for (const { v } of marks) worst = Math.max(worst, Math.min(v - L[j], U[j + 1] - v));
+      splits.push(worst);
+    }
+    const floor = Math.max(0, ...marks.map(({ v }) => Math.max(v - L[H], U[0] - v)));
+    const curve = [];
+    let best = null;
+    for (let k = 1; k <= H; k++) {
+      let risk = floor;
+      for (let j = 0; j < H; j++) {
+        if (splits[j] <= risk) continue;
+        const gap = k <= j ? B[j + 1] - B[k] - (A[j] - A[k]) : A[j + 1] - A[k] - (B[j] - B[k]);
+        risk = Math.max(risk, Math.min(splits[j], e + gap / 2));
+      }
+      const entry = { z: k, risk, from: Math.max(0, L[k] - e), to: U[k] + e };
+      curve.push(entry);
+      if (!best || risk < best.risk - 1e-10) best = entry;
+    }
+    return { best, curve };
+  }
+  function solve(raw) {
+    const p = parse(raw),
+      b = bounds(p);
+    let v = 0,
+      prev = 0;
+    const marks = p.layers.map(([label, ml]) => {
+      v += ml;
+      const m = choose(b, v);
+      const i = prev,
+        j = m.z;
+      m.portion = [Math.max(b.A[j] - b.A[i], b.L[j] - b.U[i]), Math.min(b.B[j] - b.B[i], b.U[j] - b.L[i])];
+      m.label = label;
+      m.ml = ml;
+      prev = j;
+      return m;
+    });
+    const risk = Math.max(...marks.map((m) => m.risk));
+    const capacity = b.L[b.H] >= v - 1e-8;
+    const distinct = marks.every((m, i) => m.z > (marks[i - 1]?.z || 0));
+    const next = plan(b, marks, p.error);
+    return { p, b, marks, risk, capacity, distinct, ...next, improves: next.best.risk < risk - 1e-8 };
+  }
+  function report(r) {
+    return {
+      format: "pourglyph/1",
+      input: r.p,
+      check: { risk: r.risk, curve: r.curve.map((i) => i.risk) },
+      marks: r.marks,
+    };
+  }
+  return { report, recipes, parse, diameter, frustum, bounds, choose, plan, solve };
+})();
+if (typeof module !== "undefined") module.exports = Pour;
+
+    </script>
+    <script>
+      "use strict";
+const Art = (() => {
+  const palettes = [
+    ["#e63927", "#fc7926", "#ffbc31", "#ffde6c", "#f45839", "#ee9a54"],
+    ["#883762", "#f8d5ac", "#ec7188", "#ffeccc", "#d894a7", "#bc465e"],
+    ["#446c38", "#ffffdc", "#a9c658", "#fff3bc", "#62924a", "#f5c488"],
+  ];
+  function escape(s) {
+    return String(s)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+  function grad(id, stops, x2 = "100%", y2 = "0%") {
+    return `<linearGradient id="${id}" x2="${x2}" y2="${y2}">${stops.map(([pos, c, a]) => `<stop offset="${pos}%" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient>`;
+  }
+  function ellipse(x, y, rx, ry, fill, attr = "") {
+    return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${attr}/>`;
+  }
+  function glass(r, c, edit = false) {
+    const { p, b, marks } = r,
+      P = p.profile,
+      H = b.H,
+      x = 256;
+    const scale = Math.min(340 / H, 268 / Math.max(...P.map((t) => t[1])));
+    const y = (z) => 230 + (H / 2 - z) * scale;
+    const w = (z) => (scale * Pour.diameter(P, z)) / 2;
+    const top = y(H),
+      base = y(0),
+      rw = w(H),
+      bw = w(0);
+    const arc = (z, side) => `A${w(z)} ${w(z) * 0.157} 0 0 ${side > 0 ? 0 : 1} ${x + side * w(z)} ${y(z)}`;
+    function shell(a, d) {
+      const mid = P.map((t) => t[0]).filter((z) => z > a && z < d);
+      return (
+        `M${x - w(a)} ${y(a)}` +
+        arc(a, 1) +
+        [...mid, d].map((z) => `L${x + w(z)} ${y(z)}`).join("") +
+        arc(d, -1) +
+        mid
+          .reverse()
+          .map((z) => `L${x - w(z)} ${y(z)}`)
+          .join("") +
+        "Z"
+      );
+    }
+    const outline = shell(0, H);
+    let svg = `<svg role="img" aria-label="杯型、累计刻度和量水位置示意" viewBox="0 0 560 462" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ ${grad("shine", [
+   [0, "#fff", 0.72],
+   [2, "#fff", 0.26],
+   [6, "#69200e", 0.19],
+   [11, "#fff", 0.25],
+   [15, "#fff", 0.1],
+   [25, "#fff", 0.02],
+   [49, "#fff", 0],
+   [72, "#f4a74d", 0.13],
+   [85, "#681410", 0.14],
+   [92, "#571609", 0.25],
+   [96, "#fff", 0.25],
+   [100, "#fff", 0.82],
+ ])}
+ ${grad(
+   "depth",
+   [
+     [0, "#fff", 0.14],
+     [18, "#fff", 0],
+     [85, "#811412", 0.12],
+     [100, "#711513", 0.23],
+   ],
+   "0%",
+   "100%",
+ )}
+ ${grad("thick", [
+   [0, "#fff", 0.78],
+   [12, "#763b28", 0.3],
+   [18, "#fff", 0.86],
+   [37, "#fff", 0.47],
+   [80, "#bc6237", 0.24],
+   [92, "#fff", 0.84],
+   [100, "#793118", 0.26],
+ ])}
+ <radialGradient id="shade"><stop stop-color="#742109" stop-opacity=".39"/><stop offset="1" stop-color="#7a2814" stop-opacity="0"/></radialGradient>
+ <clipPath id="vessel"><path d="${outline}"/></clipPath></defs>
+ ${ellipse(x + 32, base + 18, bw + 94, bw * 0.25 + 18, "url(#shade)")}
+ ${ellipse(x, base + 12, bw + 9, bw * 0.17 + 3, "url(#thick)", 'stroke="#fff9ee" stroke-width="2"')}
+ <path d="${outline}" fill="#fff9dc" fill-opacity=".34" stroke="#fffcf1" stroke-width="11" stroke-opacity=".72"/>
+ ${ellipse(x, top, rw, rw * 0.157, "#ffe7c966", 'stroke="#fffded" stroke-width="9"')}
+ <g clip-path="url(#vessel)">`;
+    let prev = 0,
+      seed = 24;
+    const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (const [i, m] of marks.entries()) {
+      const z = m.z;
+      if (z <= prev) continue;
+      const path = shell(prev, z);
+      svg += `<path fill="${c[i]}" d="${path}"/><path fill="url(#depth)" d="${path}"/>`;
+      for (let n = 0; n < (z - prev) * 1.4; n++) {
+        const h = prev + (z - prev) * rand();
+        const dx = rand() * 1.94 - 0.97,
+          a = 0.6 + rand() ** 4 * 2.9;
+        const cy = y(h) + w(h) * 0.157 * Math.sqrt(1 - dx * dx);
+        svg += ellipse(x + w(h) * dx, cy, a, a, "#fff6d4", `opacity="${rand() * 0.46 + 0.09}"`);
+      }
+      prev = z;
+    }
+    svg += `<path fill="url(#shine)" d="${outline}"/>`;
+    function stripe(t, low, high, width, alpha) {
+      const arr = Array.from({ length: 32 }, (_, i) => {
+        const z = H * (low + ((high - low) * i) / 31);
+        return [x + w(z) * t, y(z) + w(z) * 0.15 * Math.sqrt(1 - t * t)];
+      });
+      return `<polyline points="${arr.join(" ")}" fill="none" stroke="white" stroke-opacity="${alpha}" stroke-width="${width}" stroke-linecap="round"/>`;
+    }
+    svg +=
+      stripe(-0.79, 0.13, 0.87, 8, 0.65) +
+      stripe(-0.69, 0.57, 0.87, 3, 0.7) +
+      stripe(0.89, 0.045, 0.93, 3, 0.58) +
+      "</g>";
+    const z = marks.at(-1).z;
+    if (z > 0) {
+      svg +=
+        ellipse(x, y(z), w(z), w(z) * 0.157, c[marks.length - 1], 'stroke="#fff7e1" stroke-width="1.4"') +
+        ellipse(x, y(z), w(z) - 0.1, w(z) * 0.157, "#fff9dc50");
+      for (let n = 0; n < 28; n++) {
+        const angle = rand() * 6.283,
+          dist = Math.sqrt(rand()) * 0.88,
+          a = 1 + rand() * 3;
+        svg += ellipse(
+          x + Math.cos(angle) * dist * w(z),
+          y(z) + Math.sin(angle) * dist * w(z) * 0.157,
+          a,
+          a * 0.55,
+          "#fffada8a",
+        );
+      }
+    }
+    svg +=
+      `<path d="${outline}" fill="none" stroke="#803612" stroke-opacity=".25" stroke-width="1.4"/>` +
+      ellipse(x, top, rw + 3, rw * 0.157 + 2, "none", 'stroke="#fffef6" stroke-width="4"') +
+      ellipse(x, top, rw, rw * 0.157, "none", 'stroke="#743212" stroke-opacity=".32" stroke-width="1.4"');
+    const step = H > 160 ? 40 : H > 75 ? 20 : 10;
+    for (let j = 0; j <= H; j += step / 4) {
+      const major = j % step === 0;
+      svg += `<path d="M68 ${y(j)}h${major ? 18 : 8}" stroke="#613920" stroke-opacity="${major ? 0.78 : 0.4}"/>`;
+      if (major && (!r.improves || Math.abs(y(j) - y(r.best.z)) > 23))
+        svg += `<text x="59" y="${y(j) + 5}" font-size="14" text-anchor="end">${j}</text>`;
+    }
+    svg += `<text x="58" y="${top - 26}" font-size="14" text-anchor="end">mm</text>`;
+    if (r.improves) {
+      const yy = y(r.best.z);
+      svg += `<path d="M67 ${yy}H${x + w(r.best.z)}" stroke="#4b202b" stroke-dasharray="5 5" stroke-width="1.8"/>
+   <rect x="20" y="${yy - 14}" width="47" height="28" rx="14" fill="#46212d"/><text x="43.5" y="${yy + 5}" font-size="16" text-anchor="middle" font-weight="bold" fill="#fff2d9">${r.best.z}</text>`;
+    }
+    const rows = edit ? P.map(([z, d]) => ({ z, d })) : marks;
+    const ys = rows.map((m) => y(m.z));
+    const gap = edit ? 31 : 49;
+    for (let i = 1; i < ys.length; i++) ys[i] = Math.min(ys[i], ys[i - 1] - gap);
+    ys[ys.length - 1] = Math.max(ys.at(-1), 31);
+    for (let i = ys.length - 2; i >= 0; i--) ys[i] = Math.max(ys[i], ys[i + 1] + gap);
+    for (const [i, m] of rows.entries()) {
+      const yy = ys[i],
+        zz = m.z,
+        xx = x + w(zz);
+      svg +=
+        `<path d="M${xx} ${y(zz)} H397 L425 ${yy}H440" fill="none" stroke="#582219" stroke-opacity=".62" stroke-width="1.2"/>` +
+        ellipse(xx, y(zz), 5, 5, edit ? "#46212d" : c[i], 'stroke="#fff9e9" stroke-width="2.3"');
+      if (edit) svg += `<text x="451" y="${yy + 6}" font-size="17">Ø ${+m.d.toFixed(2)}</text>`;
+      else
+        svg += `<text x="453" y="${yy + 1}" font-size="25" font-weight="600">${zz}<tspan font-size="14" font-weight="400"> mm</tspan></text>
+     <text x="454" y="${yy + 21}" font-size="15" opacity=".74">${+m.v.toFixed(2)} mL</text>`;
+    }
+    return svg + "</svg>";
+  }
+  function chart(r) {
+    const H = r.b.H;
+    const y = (v) => 64 - (54 * v) / Math.max(0.001, r.risk);
+    const x = (v) => 5 + ((v - 1) / (H - 1)) * 190;
+    const points = r.curve.map((k) => [x(k.z), y(k.risk)]).join(" ");
+    return `<svg viewBox="0 0 200 72" role="img" aria-label="横轴为量水高度，纵轴为测后最大误差，越低越好">
+ <path d="M5 10H195M5 37H195M5 64H195" stroke="#fff3df40" stroke-dasharray="4 4"/>
+ <polygon points="5,64 ${points} 195,64" fill="#ffab581f"/>
+ <polyline points="${points}" fill="none" stroke="#ffb865" stroke-width="2.8" stroke-linejoin="round"/>
+ ${ellipse(x(r.best.z), y(r.best.risk), 5, 5, "#fff1d7", 'stroke="#f08341" stroke-width="2.5"')}</svg>`;
+  }
+
+  function ruler(r, c) {
+    if (!r.capacity || !r.distinct) throw Error("请先调整配方，使刻度可用。");
+    const { p, b, marks } = r;
+    const y = (z) => 251 - z;
+    const fmt = (v) => String(+v.toFixed(2));
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+ <rect width="210" height="297" fill="white"/>
+ <g font-family="Arial,Microsoft YaHei,sans-serif" fill="#291923">
+ <path d="M16 18H86V266H16Z" stroke="#8e8074" fill="none" stroke-width=".25" stroke-dasharray="2 1"/>
+ <text x="22" y="25" font-size="3.5">PourGlyph　/　毫米刻度</text>
+ <path d="M28 ${y(b.H)}V251" stroke="#231a15" stroke-width=".35"/>`;
+    for (let z = 0; z <= b.H; z++) {
+      svg += `<path data-mm="${z}" d="M28 ${y(z)}h${z % 10 === 0 ? 10 : z % 5 === 0 ? 7 : 4}" stroke="#271821" stroke-width="${z % 5 === 0 ? 0.33 : 0.18}"/>`;
+      if (z % 10 === 0) svg += `<text x="26" y="${y(z) + 1}" text-anchor="end" font-size="3.3">${z}</text>`;
+    }
+    svg += `<text x="20" y="260" font-size="3.5">将 0 mm 对准杯内底面</text>
+ <text x="97" y="31" font-size="10" font-weight="bold">PourGlyph</text>
+ <text x="97" y="47" font-size="5.3">${escape([...p.name].slice(0, 16).join(""))}</text>
+ <text x="97" y="59" font-size="3.7">内高 ${b.H} mm　/　直径 ±${fmt(p.tolerance)} mm</text>
+ <text x="97" y="66" font-size="3.7">量水 ±${fmt(p.error)} mL　/　已测 ${p.readings.length} 条</text>
+ <path d="M97 74H194" stroke="#281921" stroke-width=".4"/>`;
+    let last = 264;
+    const ys = marks.map((m) => (last = Math.min(y(m.z), last - 10)));
+    ys[ys.length - 1] = Math.max(ys.at(-1), 33);
+    for (let i = ys.length - 2; i >= 0; i--) ys[i] = Math.max(ys[i], ys[i + 1] + 10);
+    for (const [i, m] of marks.entries()) {
+      const a = 84 + 20 * i;
+      svg += `<path data-stop="${i + 1}" d="M28 ${y(m.z)}H41L50 ${ys[i]}H53" fill="none" stroke="#3a1d11" stroke-width=".55"/>
+    <text x="54" y="${ys[i] + 1.4}" font-size="3.6" font-weight="bold">${i + 1} · ${m.z} mm</text>
+    <circle cx="99" cy="${a - 1.5}" r="2.2" fill="${c[i]}" stroke="#392011" stroke-width=".25"/>
+    <text x="104" y="${a}" font-size="4">${i + 1}　${escape([...m.label].slice(0, 11).join(""))}</text>
+    <text x="194" y="${a}" font-size="4" text-anchor="end">+${fmt(m.ml)} mL</text>
+    <text x="98" y="${a + 7}" font-size="3.6">至 ${m.z} mm　累计 ${fmt(m.v)} mL　误差 ≤ ${Math.ceil(m.risk * 100) / 100} mL</text>`;
+    }
+    return (
+      svg +
+      `<path d="M97 201H194" stroke="#281921" stroke-width=".4"/>
+ <g font-size="3.6"><text x="97" y="213">A4 实际尺寸打印，关闭页眉页脚。</text>
+ <text x="97" y="221">检查下方横线实长后，沿虚线裁下左侧标尺。</text>
+ <text x="97" y="229">请竖直放在杯旁，切勿沿斜面贴合。</text>
+ <text x="97" y="237">误差基于录入的内壁与量水范围。</text>
+ <text x="97" y="245">用清水检验。泡沫、冰块会影响液面。</text>
+ <text x="122" y="267" text-anchor="middle">50 mm</text></g>
+ <path d="M97 258H147M97 255V261M147 255V261" stroke="#151515" stroke-width=".35"/></g></svg>`
+    );
+  }
+  function csv(r) {
+    const rows = [
+      [
+        "step",
+        "ingredient",
+        "add_ml",
+        "height_mm",
+        "total_ml",
+        "min_total_ml",
+        "max_total_ml",
+        "max_error_ml",
+        "min_add_ml",
+        "max_add_ml",
+      ],
+    ];
+    for (const [i, m] of r.marks.entries()) {
+      const label = (/^\s*[=+\-@＝＋－＠]/.test(m.label) ? "'" : "") + m.label;
+      rows.push([i + 1, label, m.ml, m.z, m.v, m.low, m.high, m.risk, ...m.portion]);
+    }
+    return (
+      "\ufeff" +
+      rows
+        .map((row) =>
+          row
+            .map((v) =>
+              typeof v === "number" ? String(+v.toFixed(8)) : '"' + v.replaceAll('"', '""') + '"',
+            )
+            .join(","),
+        )
+        .join("\r\n") +
+      "\r\n"
+    );
+  }
+  return { glass, chart, palettes, escape, ruler, csv };
+})();
+
+if (typeof module !== "undefined") module.exports = Art;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  esc = Art.escape;
+const fmt = (n) => String(+n.toFixed(2));
+const ceil = (n) => String(Math.ceil(n * 100) / 100);
+let p,
+  r,
+  theme = 0,
+  tab = 0,
+  expanded = -1,
+  changed = false,
+  timer;
+function notify(msg) {
+  $("toast").hidden = false;
+  $("toast").textContent = msg;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("toast").hidden = true), 4200);
+}
+function loadRecipe(data, palette) {
+  p = Pour.parse(data);
+  theme = palette;
+  tab = 0;
+  expanded = -1;
+  changed = false;
+  $("name").value = p.name;
+  document.body.dataset.theme = theme;
+  [...$("presets").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === theme)));
+  refresh(true);
+}
+function field(path, val, label, type = "number", lock = false) {
+  return `<input type="${type}" ${type === "text" ? 'maxlength="24"' : 'step="any"'} data-path="${path}" value="${esc(val)}" aria-label="${label}" ${lock ? "readonly" : ""}>`;
+}
+function remove(key, i, disable = false) {
+  return `<button class="remove" title="移除" aria-label="移除第 ${i + 1} 行" data-delete="${key}.${i}" ${disable ? "disabled" : ""}>×</button>`;
+}
+function showPanel() {
+  const c = Art.palettes[theme];
+  [...$("tabs").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === tab)));
+  let h = "";
+  if (!tab) {
+    h = `<div class="row head"><span>从底部开始</span><span>加入 mL</span><span>至 mm</span><span>误差 mL</span></div>`;
+    for (const [i, [label, ml]] of p.layers.entries()) {
+      h += `<div class="row"><label class="ingredient"><i style="background:${c[i]}">${i + 1}</i>${field("layers." + i + ".0", label, "原料 " + (i + 1), "text")}</label>${field("layers." + i + ".1", ml, "加入 " + (i + 1))}
+     <b id="z${i}"></b><span id="risk${i}"></span><button data-more="${i}" aria-label="第 ${i + 1} 层范围" aria-expanded="${expanded === i}">${expanded === i ? "⌃" : "⌄"}</button></div>
+     <div class="more" id="detail${i}" ${i === expanded ? "" : "hidden"}><span id="part${i}"></span>${remove("layers", i, p.layers.length === 1)}</div>`;
+    }
+    h += `<div class="smallrow"><button data-add="layers" ${p.layers.length >= 6 ? "disabled" : ""}>＋ 添加一层</button><small>误差按累计量计算</small></div>`;
+  } else if (tab === 1) {
+    h = `<div class="smallrow"><label>内径误差　± ${field("tolerance", p.tolerance, "内径误差")} mm</label><button data-add="profile" ${p.profile.length >= 12 ? "disabled" : ""}>＋ 加测点</button></div>
+   <div class="pair head"><span>位置</span><span>高度 mm</span><span>内径 mm</span></div>`;
+    for (const [i, [height, d]] of p.profile.entries()) {
+      const end = i === p.profile.length - 1;
+      h += `<div class="pair"><b>${i === 0 ? "杯底" : end ? "杯口" : "测点 " + i}</b>${field("profile." + i + ".0", height, "高度 " + i, "number", !i)}${field("profile." + i + ".1", d, "内径 " + i)}${remove("profile", i, !i || end)}</div>`;
+    }
+    h += "<p>从杯内底面向上测量，高度取整数。点间内径按直线变化。</p>";
+  } else {
+    h = `<div class="smallrow"><label>量水误差　± ${field("error", p.error, "量水误差")} mL</label><button data-add="readings" ${p.readings.length >= 24 ? "disabled" : ""}>＋ 加记录</button></div>`;
+    if (p.readings.length) {
+      h += '<div class="pair head"><span>编号</span><span>高度 mm</span><span>水量 mL</span></div>';
+      for (const [i, [height, ml]] of p.readings.entries()) {
+        h += `<div class="pair"><b>${String(i + 1).padStart(2, "0")}</b>${field("readings." + i + ".0", height, "实测高度 " + i)}${field("readings." + i + ".1", ml, "实测水量 " + i)}${remove("readings", i)}</div>`;
+      }
+    } else h += '<div class="empty">还没有量水记录<br>按下方提示加水，可缩小刻度的误差范围。</div>';
+    h += "<p>每次从空杯开始测。调整杯型后，请检查已有读数是否仍适用。</p>";
+  }
+  $("panel").innerHTML = h;
+}
+function refresh(panel = false) {
+  if (panel) showPanel();
+  $("measurements").textContent = "实测记录" + (p.readings.length ? " · " + p.readings.length : "");
+  let msg = "";
+  try {
+    r = Pour.solve(p);
+    if (!r.capacity) msg = "这份配方可能超过杯口，请减少用量后再制尺。";
+    else if (!r.distinct) msg = "有刻度落在同一高度或杯底，请增大单份量。";
+  } catch (err) {
+    r = null;
+    msg = err.message;
+  }
+  $("notice").hidden = !msg;
+  $("notice").textContent = msg;
+  $("save").disabled = !r;
+  $("strip").disabled = $("csv").disabled = !!msg;
+  $("addreading").disabled = !r || p.readings.length >= 24;
+  $("addreading").textContent = p.readings.length >= 24 ? "已满 24 条" : "录入水量　↗";
+  if (!r) {
+    $("glass").innerHTML = '<p class="invalid">请检查输入</p>';
+    for (const id of ["total", "volume", "height", "rim", "summary", "curve"]) $(id).textContent = "";
+    $("best").textContent = "需要有效杯型和读数";
+    if (!tab)
+      for (const i of p.layers.keys())
+        for (const prefix of ["risk", "z", "part"]) $(prefix + i).textContent = "—";
+    return;
+  }
+  const { b, marks, best, risk } = r;
+  $("glass").innerHTML = Art.glass(r, Art.palettes[theme], tab === 1);
+  $("total").innerHTML = fmt(marks.at(-1).v) + " <small>mL</small>";
+  $("height").textContent = b.H + " mm";
+  $("volume").textContent = Math.floor(b.L[b.H]) + "–" + Math.ceil(b.U[b.H]) + " mL";
+  $("rim").textContent = fmt(p.profile.at(-1)[1]) + " mm";
+  if (!tab)
+    for (const [i, m] of marks.entries()) {
+      $("z" + i).textContent = m.z;
+      $("risk" + i).textContent = "±" + ceil(m.risk);
+      const range = (l, h) => Math.floor(l * 100) / 100 + "–" + ceil(h) + " mL";
+      $("part" + i).textContent = "单份 " + range(...m.portion) + "　累计 " + range(m.low, m.high);
+    }
+  $("curve").innerHTML = Art.chart(r);
+  $("curve").title = "量水高度与测后最大误差的关系，越低越好";
+  $("best").innerHTML = r.improves ? `加水到 <strong>${best.z}</strong> mm` : "暂无更优量水点";
+  $("summary").textContent = r.improves
+    ? `重排刻度后，最大累计误差上限从 ${ceil(risk)} 降至 ${ceil(best.risk)} mL。`
+    : `当前误差上限为 ${ceil(risk)} mL。再量一次无法保证进一步缩小。`;
+}
+function onEdit(e) {
+  const el = e.target;
+  if (el === $("name")) p.name = el.value;
+  else if (el.dataset.path) {
+    const path = el.dataset.path.split(".");
+    let obj = p;
+    while (path.length > 1) obj = obj[path.shift()];
+    obj[path[0]] = el.type === "number" ? el.valueAsNumber : el.value;
+  } else return;
+  changed = true;
+  refresh();
+}
+$("name").oninput = $("panel").oninput = onEdit;
+$("tabs").onclick = (e) => {
+  if (e.target.dataset.tab !== undefined) {
+    tab = +e.target.dataset.tab;
+    refresh(true);
+  }
+};
+function reading() {
+  if (!r) return notify("请先检查输入。");
+  $("waterheight").max = r.b.H;
+  $("waterheight").value = r.improves ? r.best.z : "";
+  $("water").value = "";
+  $("feedback").textContent = "";
+  $("entry").showModal();
+  if (r.improves) $("water").focus();
+}
+$("addreading").onclick = reading;
+$("wet").onsubmit = (e) => {
+  e.preventDefault();
+  try {
+    const temp = Pour.solve({
+      ...p,
+      readings: [...p.readings, [$("waterheight").valueAsNumber, $("water").valueAsNumber]],
+    });
+    p = temp.p;
+    changed = true;
+    tab = 2;
+    $("entry").close();
+    refresh(true);
+    notify("已按实测水量更新刻度");
+  } catch (err) {
+    $("feedback").textContent = err.message;
+  }
+};
+$("panel").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.more !== undefined) expanded = expanded === +d.more ? -1 : +d.more;
+  else if (d.delete) {
+    const [k, i] = d.delete.split(".");
+    p[k].splice(+i, 1);
+    expanded = -1;
+    changed = true;
+  } else if (d.add === "readings") return reading();
+  else if (d.add === "layers") {
+    changed = true;
+    p.layers.push(["新原料", 20]);
+  } else if (d.add === "profile") {
+    if (!r) return notify("请先检查现有测点。");
+    let k = 1,
+      gap = 0;
+    for (let i = 1; i < p.profile.length; i++) {
+      const dist = p.profile[i][0] - p.profile[i - 1][0];
+      if (dist > gap) {
+        gap = dist;
+        k = i;
+      }
+    }
+    const z = p.profile[k - 1][0] + Math.floor(gap / 2);
+    p.profile.splice(k, 0, [z, +Pour.diameter(p.profile, z).toFixed(3)]);
+    changed = true;
+  } else return;
+  refresh(true);
+};
+function send(name, type, data) {
+  const u = URL.createObjectURL(new Blob([data], { type }));
+  const a = document.createElement("a");
+  a.href = u;
+  a.download = "PourGlyph." + name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+$("csv").onclick = () => send("csv", "text/csv;charset=utf-8", Art.csv(r));
+$("save").onclick = () => {
+  send("json", "application/json", JSON.stringify({ ...Pour.report(r), theme }, null, 2));
+  notify("已生成方案文件，打开它可以继续编辑");
+};
+$("strip").onclick = () => {
+  send("svg", "image/svg+xml", Art.ruler(r, Art.palettes[theme]));
+  notify("A4 原尺寸打印，请用直尺核对 50 mm 参考线");
+};
+const replaceOK = () => !changed || confirm("要替换当前编辑的方案吗？如需保留，请先保存方案。");
+$("import").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 100000) throw Error("文件超过 100 KB。");
+    const data = JSON.parse(await file.text());
+    if (data?.format !== "pourglyph/1") throw Error("请打开 PourGlyph 方案文件。");
+    const temp = Pour.solve(data.input);
+    if (replaceOK()) loadRecipe(temp.p, [0, 1, 2].includes(data.theme) ? data.theme : 0);
+  } catch (err) {
+    notify(err instanceof SyntaxError ? "文件不是有效 JSON。" : err.message);
+  }
+};
+$("help").onclick = () => $("manual").showModal();
+$("presets").innerHTML = Pour.recipes
+  .map((_, i) => `<button data-index="${i}"><i></i>${["高身杯", "束腰杯", "矮口杯"][i]}</button>`)
+  .join("");
+$("presets").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b && replaceOK()) loadRecipe(Pour.recipes[+b.dataset.index], +b.dataset.index);
+};
+loadRecipe(Pour.recipes[0], 0);
+
+    </script>
+  </body>
+</html>
