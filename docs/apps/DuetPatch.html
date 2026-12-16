@@ -1,0 +1,1308 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DuetPatch · 双轨补音室</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #261e2a;
+  --paper: #fcf9f4;
+  --line: #e7e0dd;
+  --rose: #ff633e;
+  --muted: #786d78;
+  --mono: Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: #f2eee9;
+  color: var(--ink);
+  font:
+    15px/1.6 "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  padding: 10px 15px;
+}
+button:hover:not(:disabled) {
+  background: #e8e1e0;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.dark {
+  background: var(--ink);
+  color: white;
+  padding: 12px 20px;
+}
+button.dark:hover:not(:disabled) {
+  background: #49384d;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 1px;
+}
+header,
+main {
+  margin: auto;
+  width: min(1200px, 94%);
+}
+header,
+.brand,
+nav,
+.title,
+.line,
+#events,
+.time,
+.legend,
+.legend span,
+.player,
+.tabs,
+.key,
+.analysis,
+.summary,
+.exports {
+  display: flex;
+  align-items: center;
+}
+header,
+.title,
+.line,
+.time,
+.player,
+.analysis,
+.summary {
+  justify-content: space-between;
+}
+header {
+  padding: 18px 0;
+  border-bottom: 1px solid #dcd6d5;
+}
+.brand {
+  font-size: 28px;
+  font-weight: 780;
+  letter-spacing: -1.3px;
+  gap: 10px;
+}
+nav {
+  gap: 6px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+.title {
+  margin: 24px 1px;
+  align-items: flex-end;
+  gap: 10px;
+}
+.title small {
+  font: 700 12px var(--mono);
+  color: #bb4937;
+  letter-spacing: 0.12em;
+}
+h1 {
+  font-size: 35px;
+  letter-spacing: -1.2px;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+.source {
+  text-align: right;
+  overflow-wrap: anywhere;
+  max-width: 50%;
+}
+.source span,
+.summary span {
+  display: block;
+  font: 13px var(--mono);
+  color: var(--muted);
+  margin-top: 4px;
+}
+h2 {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.14fr) minmax(310px, 1fr);
+  gap: 18px;
+}
+section,
+#empty {
+  background: var(--paper);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  padding: 22px 25px;
+  min-width: 0;
+}
+.deck {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+.line {
+  gap: 8px;
+}
+#events {
+  gap: 5px;
+}
+#events button {
+  font-size: 18px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+}
+select {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font: 600 14px var(--mono);
+  padding: 9px;
+}
+.waves {
+  color: #fff5eb;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #251f2b;
+  padding: 16px 0;
+}
+.time {
+  padding: 0 20px 13px;
+  font: 14px var(--mono);
+  color: #f9e7db;
+}
+.time b {
+  font-weight: 400;
+}
+.time strong {
+  font:
+    600 14px "Segoe UI",
+    sans-serif;
+  color: #ff9a72;
+}
+#wave {
+  display: block;
+  width: 100%;
+}
+.legend {
+  justify-content: center;
+  gap: 24px;
+  margin-top: 13px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #e9dcf1;
+}
+.legend span {
+  gap: 7px;
+}
+.legend i {
+  width: 11px;
+  height: 9px;
+  border-radius: 2px;
+  background: linear-gradient(0deg, #83dbce 50%, #f8ddbd 50%);
+}
+.legend span:nth-child(2) i {
+  background: #ff9861;
+}
+.legend span:nth-child(3) i {
+  background: #70557f;
+}
+.player {
+  gap: 14px;
+}
+#play {
+  background: var(--rose);
+  color: #281e27;
+  padding: 13px 28px;
+}
+#play:hover {
+  background: #ff8060;
+}
+.tabs {
+  gap: 4px;
+  background: #ede9e5;
+  border-radius: 12px;
+  padding: 4px;
+}
+.tabs button {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 8px 15px;
+}
+.tabs [aria-pressed="true"] {
+  color: #27202a;
+  background: white;
+  box-shadow: 0 1px 4px #57414728;
+}
+#region {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+aside {
+  display: grid;
+  gap: 15px;
+  align-content: start;
+}
+.audit {
+  padding: 23px 24px;
+}
+#result {
+  border-radius: 20px;
+  color: #216452;
+  background: #d3efdf;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 4px 11px;
+}
+#result.deny {
+  color: #a94431;
+  background: #ffe4d8;
+}
+.audit p {
+  margin: 12px 0 15px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.errorbars small {
+  font-size: 13px;
+  color: #574c56;
+}
+.errorbars > div + div {
+  margin-top: 14px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 1fr 61px;
+  align-items: center;
+  gap: 9px;
+  margin: 3px 0;
+}
+.bar > div {
+  height: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ece6e2;
+}
+.bar i {
+  background: #b9a4c9;
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+.bar:last-child i {
+  background: #258272;
+}
+.bar code {
+  font: 14px var(--mono);
+  text-align: right;
+}
+.key {
+  font-size: 12px;
+  color: var(--muted);
+  gap: 19px;
+  margin: 15px 0 18px;
+}
+.key span:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 6px;
+  background: #b9a4c9;
+  display: inline-block;
+}
+.key span + span:before {
+  background: #258272;
+}
+.analysis {
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  gap: 5px;
+}
+.analysis div {
+  display: grid;
+}
+.analysis small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.analysis b {
+  font: 600 16px/1.8 var(--mono);
+}
+.queue {
+  padding: 18px 22px;
+}
+#reason {
+  font-size: 14px;
+  min-height: 23px;
+}
+#take {
+  background: #fcd6c7;
+  width: 100%;
+  padding: 11px;
+  margin-top: 12px;
+  color: #833013;
+}
+#take.accepted {
+  background: #c3ecd8;
+  color: #1a5746;
+}
+#take:disabled {
+  background: #e6e2e2;
+  color: #555;
+}
+.summary {
+  margin: 18px 0;
+  gap: 12px;
+}
+.summary span {
+  font:
+    14px "Segoe UI",
+    sans-serif;
+  line-height: 1.55;
+}
+.exports {
+  gap: 9px;
+}
+.exports button:first-child {
+  border: 1px solid #d1c7ca;
+}
+footer {
+  padding: 0 0 26px;
+  color: var(--muted);
+  font-size: 13px;
+}
+dialog {
+  width: min(95%, 560px);
+  padding: 30px;
+  border-radius: 20px;
+  border: none;
+  background: var(--paper);
+  color: var(--ink);
+  max-height: 86vh;
+}
+dialog form {
+  float: right;
+}
+dialog form button {
+  padding: 6px;
+}
+dialog h3 {
+  font-size: 15px;
+  margin-bottom: 7px;
+}
+dialog p {
+  font-size: 14px;
+  line-height: 1.82;
+  color: #625763;
+  margin: 10px 0;
+}
+dialog::backdrop {
+  background: #23152dbb;
+  backdrop-filter: blur(6px);
+}
+#toast {
+  position: fixed;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #231c29;
+  color: white;
+  border-radius: 13px;
+  box-shadow: 0 3px 22px #0003;
+  padding: 15px 25px;
+  width: max-content;
+  max-width: 94%;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1080px) {
+  .grid {
+    gap: 13px;
+    grid-template-columns: minmax(0, 1.8fr) minmax(287px, 1fr);
+  }
+  section,
+  .queue,
+  .audit {
+    padding: 18px;
+  }
+  .deck {
+    justify-content: center;
+  }
+  #region {
+    display: none;
+  }
+  #play {
+    padding: 12px 22px;
+  }
+  .player {
+    gap: 6px;
+  }
+}
+@media (max-width: 820px) {
+  .grid {
+    grid-template-columns: 100%;
+  }
+  header,
+  main {
+    max-width: 695px;
+  }
+  .summary {
+    flex-wrap: wrap;
+  }
+  header {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  nav {
+    gap: 1px;
+  }
+  nav button,
+  nav button.dark {
+    padding: 9px 13px;
+  }
+}
+@media (max-width: 560px) {
+  header {
+    padding: 12px 0;
+    justify-content: center;
+  }
+  .brand {
+    font-size: 25px;
+  }
+  .brand svg {
+    width: 35px;
+    height: 35px;
+  }
+  nav button,
+  nav button.dark {
+    font-size: 13px;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  .title {
+    margin: 15px 0;
+  }
+  .title small {
+    font-size: 10px;
+  }
+  .source {
+    font-size: 12px;
+    max-width: 45%;
+  }
+  .source span {
+    font-size: 11px;
+  }
+  section,
+  .queue,
+  .audit {
+    padding: 14px;
+  }
+  .deck {
+    gap: 13px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  #events button {
+    padding: 3px 6px;
+    font-size: 15px;
+  }
+  #events select {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .waves {
+    padding: 11px 0;
+    border-radius: 10px;
+  }
+  .time,
+  .time strong {
+    font-size: 11px;
+  }
+  .time {
+    padding: 0 10px 8px;
+  }
+  .legend {
+    gap: 12px;
+    font-size: 10px;
+    margin-top: 8px;
+  }
+  #play {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .tabs {
+    padding: 3px;
+    gap: 0;
+  }
+  .tabs button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .line {
+    flex-wrap: wrap;
+  }
+  .exports {
+    width: 100%;
+  }
+  .exports button {
+    flex: 1;
+    font-size: 13px;
+    padding: 10px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="43" height="43" viewBox="0 0 44 44" aria-hidden="true">
+          <rect width="44" height="44" fill="#ff643f" rx="14" />
+          <path
+            d="M8 22H13L17 10L22 34L27 10L31 22H36"
+            fill="none"
+            stroke="#271e2a"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >DuetPatch
+      </div>
+      <nav>
+        <button id="help">使用说明</button><button id="demo">示例录音</button
+        ><button id="open" class="dark">打开 WAV　↑</button>
+      </nav>
+      <input id="file" type="file" accept=".wav,audio/wav" hidden />
+    </header>
+    <main>
+      <div class="title">
+        <div>
+          <small>AUDIO REPAIR　/　STEREO</small>
+          <h1>双轨补音室</h1>
+        </div>
+        <div class="source"><strong id="name"></strong><span id="meta"></span></div>
+      </div>
+      <div class="grid">
+        <section class="deck">
+          <div class="line">
+            <h2>单侧静音</h2>
+            <div id="events">
+              <button id="prev" aria-label="上一个">←</button
+              ><select id="event" aria-label="选择缺口"></select
+              ><button id="next" aria-label="下一个">→</button>
+            </div>
+          </div>
+          <div class="waves">
+            <div class="time"><b id="start"></b><strong id="length"></strong><b id="end"></b></div>
+            <canvas
+              width="1600"
+              height="650"
+              id="wave"
+              aria-label="左右声道波形，突出显示选中缺口与邻近检验区间"
+            ></canvas>
+            <div class="legend">
+              <span><i></i>原声</span><span><i></i>补音估计</span><span><i></i>检验区间</span>
+            </div>
+          </div>
+          <div class="player">
+            <button id="play">▶　试听</button>
+            <div class="tabs">
+              <button data-mode="raw">原始</button><button data-mode="donor">另一侧</button
+              ><button data-mode="fixed">修补后</button>
+            </div>
+            <span id="region">缺口前后各 0.6 s</span>
+          </div>
+        </section>
+        <aside>
+          <section class="audit">
+            <div class="line">
+              <h2>两侧盲测</h2>
+              <span id="result"></span>
+            </div>
+            <p>在缺口前后各遮住一段原声，比较重建误差。越低越好。</p>
+            <div class="errorbars" id="errors"></div>
+            <div class="key"><span>直接复制</span><span>拟合滤波器</span></div>
+            <div class="analysis">
+              <div><small>相对偏移</small><b id="lag"></b></div>
+              <div><small>滤波长度</small><b id="taps"></b></div>
+              <div><small>每段检验</small><b id="block"></b></div>
+            </div>
+          </section>
+          <section class="queue">
+            <div id="reason"></div>
+            <button id="take">＋　采用此处修补</button>
+          </section>
+        </aside>
+      </div>
+      <section class="summary">
+        <div>
+          <h2 id="total"></h2>
+          <span id="explain"></span>
+        </div>
+        <div class="exports">
+          <button id="report">分析 JSON</button><button id="save" class="dark">保存 WAV ↓</button>
+        </div>
+      </section>
+      <div id="empty" hidden></div>
+      <footer>仅分析双声道 PCM16 WAV。识别单侧连续 4–160 毫秒的全零采样。全程离线处理。</footer>
+    </main>
+    <dialog id="info">
+      <form method="dialog"><button>关闭 ×</button></form>
+      <h2>先试听，再采用</h2>
+      <h3>01　适用录音</h3>
+      <p>
+        左右麦克风录到同一声源，其中一侧短暂断音时，另一侧常含有相似内容。程序只找一侧连续 4–160
+        毫秒的全零样本，且另一侧能量足够。自然停顿、独立分轨或硬声像也可能产生这种形状。请逐处判断。
+      </p>
+      <h3>02　检验方法</h3>
+      <p>
+        从缺口前后各取四段。用四段估计两个声道之间的时差并拟合滤波器，两段选择长度和正则化系数。剩下最近的两段留到最后检验。显示的百分数是误差信号与原声的均方根之比。任一选择或检验段超过
+        32%，就保留静音。
+      </p>
+      <p>
+        检验衡量附近录音能否重建，不能保证缺口内的内容。偏移为负表示从另一个声道较早的采样开始对齐。直接复制的误差按不对齐、不调音量计算。
+      </p>
+      <h3>03　输出范围</h3>
+      <p>
+        支持 8–96 kHz、128 MiB 以内的双声道 PCM16 RIFF
+        WAV。试听「另一侧」把参考声道送往双耳。试听「修补后」只播放当前候选的估计。保存 WAV
+        仅替换已采用的全零样本，其他音频字节及原文件元数据一并保留，分享前请检查。分析 JSON
+        包含看过的候选的滤波系数和统计量。
+      </p>
+      <p>
+        示例为合成录音。最后一处的两个声道内容不同，可用来检验拒绝修补的行为。打开新文件会清空现有选择。
+      </p>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      "use strict";
+const Wave = (() => {
+  function parse(bytes) {
+    if (!(bytes instanceof Uint8Array) || bytes.length < 44 || bytes.length > 128 * 1024 * 1024)
+      throw Error("请选择不超过 128 MiB 的双声道 PCM16 WAV。");
+    const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+    const four = (i) => String.fromCharCode(...bytes.subarray(i, i + 4));
+    if (four(0) !== "RIFF" || four(8) !== "WAVE" || v.getUint32(4, true) + 8 !== bytes.length)
+      throw Error("RIFF 文件长度或标识无效。");
+    let pos = 12,
+      fmt,
+      offset,
+      length;
+    while (pos < bytes.length) {
+      if (pos + 8 > bytes.length) throw Error("WAV 区块不完整。");
+      const type = four(pos),
+        size = v.getUint32(pos + 4, true),
+        start = pos + 8;
+      pos = start + size + (size % 2);
+      if (pos > bytes.length) throw Error("WAV 区块越界。");
+      if (type === "fmt ") {
+        if (fmt || size < 16) throw Error("WAV 格式区块无效。");
+        fmt = start;
+      }
+      if (type === "data") {
+        if (offset || size % 4 || !size) throw Error("需要单个非空双声道数据区。");
+        offset = start;
+        length = size / 4;
+      }
+    }
+    if (!fmt || !offset) throw Error("缺少格式或音频数据。");
+    const rate = v.getUint32(fmt + 4, true);
+    if (
+      rate < 8000 ||
+      rate > 96000 ||
+      v.getUint16(fmt, true) !== 1 ||
+      v.getUint16(fmt + 2, true) !== 2 ||
+      v.getUint16(fmt + 14, true) !== 16 ||
+      v.getUint16(fmt + 12, true) !== 4 ||
+      v.getUint32(fmt + 8, true) !== rate * 4
+    )
+      throw Error("仅支持 8–96 kHz 双声道 PCM16 WAV。");
+    const read = (i, ch) => v.getInt16(offset + 4 * i + ch * 2, true);
+    return { rate, offset, bytes, length, read };
+  }
+  function make(rate, n, fn) {
+    const bytes = new Uint8Array(44 + n * 4),
+      v = new DataView(bytes.buffer);
+    const txt = (i, s) => Array.from(s, (c, j) => v.setUint8(i + j, c.charCodeAt(0)));
+    const u = (i, x) => v.setUint32(i, x, true),
+      s = (i, x) => v.setUint16(i, x, true);
+    txt(0, "RIFF");
+    u(4, bytes.length - 8);
+    txt(8, "WAVEfmt ");
+    u(16, 16);
+    s(20, 1);
+    s(22, 2);
+    u(24, rate);
+    u(28, 4 * rate);
+    s(32, 4);
+    s(34, 16);
+    txt(36, "data");
+    u(40, 4 * n);
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < 2; j++)
+        v.setInt16(44 + 4 * i + 2 * j, Math.max(-32768, Math.min(32767, Math.round(fn(i, j)))), true);
+    return bytes;
+  }
+  function gaps(w) {
+    const events = [],
+      min = Math.ceil(0.004 * w.rate),
+      max = Math.floor(0.16 * w.rate);
+    for (let ch = 0; ch < 2; ch++) {
+      let start = -1;
+      for (let i = 0; i < w.length; i++) {
+        if (w.read(i, ch) === 0) {
+          if (start < 0) start = i;
+        } else if (start >= 0) {
+          if (start > 0 && i - start >= min && i - start <= max) {
+            let energy = 0;
+            for (let j = start; j < i; j++) energy += w.read(j, 1 - ch) ** 2;
+            if (energy / (i - start) > 96 ** 2) events.push({ start, end: i, ch });
+          }
+          start = -1;
+        }
+        if (events.length > 300) throw Error("候选超过 300 段，请先截取较短的片段。");
+      }
+    }
+    return events.sort((a, b) => a.start - b.start || a.ch - b.ch);
+  }
+  function demo() {
+    const rate = 24000,
+      n = 8 * rate,
+      tau = 2 * Math.PI;
+    let state = 789;
+    const rand = () => (state = (state * 16807) % 2147483647) / 2147483647 - 0.5;
+    const tone = new Float64Array(n);
+    const notes = [0, 7, 12, 14, 16, 7, 11, 9, 5, 9, 12, 16, 14, 12, 7, 4];
+    for (let i = 0; i < n; i++) {
+      const t = i / rate;
+      let s = 0;
+      for (let j = 0; j < 4; j++) {
+        const hit = Math.floor(t * 4) - j;
+        if (hit < 0) continue;
+        const u = t - hit / 4,
+          f = 220 * 2 ** (notes[hit % notes.length] / 12);
+        const angle = tau * f * u;
+        s +=
+          Math.min(1, u * 110) *
+          Math.exp(-u * 5.8) *
+          (Math.sin(angle) + 0.26 * Math.sin(angle * 2.01) + 0.19 * Math.sin(angle * 3.002));
+      }
+      tone[i] =
+        (11900 * s + 2600 * Math.sin(tau * 110 * t) + rand() * 2400) * Math.min(1, t * 50, (8 - t) * 10);
+    }
+    const clean = make(rate, n, (i, ch) => {
+      if (ch) return tone[i];
+      if (i >= 5 * rate)
+        return (
+          (11000 * Math.sin((tau * (317 + 16 * Math.sin((i / rate) * 5)) * i) / rate) + rand() * 5600) *
+          Math.min(1, (n - i) / 1000)
+        );
+      return (
+        0.72 * (tone[i - 9] || 0) - 0.21 * (tone[i - 14] || 0) + 0.28 * (tone[i - 5] || 0) + rand() * 150
+      );
+    });
+    const broken = clean.slice(),
+      v = new DataView(broken.buffer);
+    for (const [ms, duration, ch] of [
+      [1220, 48, 0],
+      [3420, 72, 1],
+      [6380, 84, 0],
+    ]) {
+      for (let i = ms * 24; i < (ms + duration) * 24; i++) v.setInt16(44 + 4 * i + ch * 2, 0, true);
+    }
+    return { clean, broken };
+  }
+  return { parse, make, gaps, demo };
+})();
+if (typeof module !== "undefined") module.exports = Wave;
+
+    </script>
+    <script>
+      "use strict";
+const Patch = (() => {
+  const radius = 32,
+    size = 2 * radius + 1;
+  function evaluate(w, g) {
+    const { start, end, ch } = g,
+      n = end - start;
+    const block = Math.max(n, Math.ceil(0.018 * w.rate)),
+      search = Math.round(0.0025 * w.rate),
+      pad = search + radius;
+    if (
+      !Number.isInteger(start) ||
+      !Number.isInteger(end) ||
+      ![0, 1].includes(ch) ||
+      start < 1 ||
+      end > w.length ||
+      n < Math.ceil(w.rate * 0.004) ||
+      n > Math.floor(w.rate * 0.16)
+    )
+      throw Error("无效的缺口边界。");
+    const reject = (why, meta = {}) => ({ g, ok: false, why, block, ...meta });
+    const begin = start - 4 * block,
+      finish = end + 4 * block;
+    if (begin < pad || finish + pad > w.length) return reject("前后录音不足，无法对称检验。");
+    const left = new Float64Array(finish - begin + pad * 2),
+      right = new Float64Array(left.length);
+    let quiet = 0,
+      quietOther = 0;
+    for (let i = begin - pad; i < finish + pad; i++) {
+      const a = w.read(i, ch),
+        b = w.read(i, 1 - ch),
+        t = i - begin + pad;
+      if (i >= start && i < end && a !== 0) return reject("选中区间含非零样本。");
+      left[t] = a;
+      right[t] = b;
+      quiet = a || (i >= start && i < end) ? 0 : quiet + 1;
+      quietOther = b ? 0 : quietOther + 1;
+      if (Math.max(quiet, quietOther) >= Math.ceil(0.004 * w.rate))
+        return reject("相邻片段还存在静音区，无法独立复核。");
+    }
+    const tests = [1, 3, 6, 8].map((i) => pad + (i - 1) * block + (i > 4 ? n : 0));
+    const tune = [2, 7].map((i) => pad + (i - 1) * block + (i > 4 ? n : 0));
+    const audit = [pad + 3 * block, pad + 4 * block + n];
+    const step = Math.max(1, Math.ceil((4 * block) / 6144)),
+      indices = [];
+    for (const pos of tests) for (let i = pos; i < pos + block; i += step) indices.push(i);
+    let top = 0,
+      lag = 0,
+      energy = 0;
+    for (const i of indices) energy += left[i] ** 2;
+    if (energy < indices.length * 96 ** 2) return reject("训练片段能量过低。");
+    for (let d = -search; d <= search; d++) {
+      let ab = 0,
+        bb = 0;
+      for (const i of indices) {
+        const b = right[i + d];
+        ab += left[i] * b;
+        bb += b * b;
+      }
+      const score = bb > 0 ? Math.abs(ab) / Math.sqrt(bb * energy) : 0;
+      if (score > top) {
+        top = score;
+        lag = d;
+      }
+    }
+    const gram = new Float64Array(size * size),
+      rhs = new Float64Array(size);
+    for (const i of indices) {
+      const k = i + lag - radius;
+      for (let j = 0; j < size; j++) {
+        const v = right[k + j];
+        rhs[j] += v * left[i];
+        for (let t = 0; t <= j; t++) gram[j * size + t] += v * right[k + t];
+      }
+    }
+    const bank = [];
+    for (const taps of [1, 9, 33, 65])
+      for (const ridge of [0.00001, 0.003]) {
+        const base = (size - taps) >> 1;
+        const reg = gram[radius * size + radius] * ridge + 1;
+        const l = new Float64Array(taps * taps),
+          v = new Float64Array(taps);
+        for (let i = 0; i < taps; i++) {
+          for (let j = 0; j <= i; j++) {
+            let z = gram[(base + i) * size + base + j] + (i === j ? reg : 0);
+            for (let k = 0; k < j; k++) z -= l[i * taps + k] * l[j * taps + k];
+            l[i * taps + j] = i === j ? Math.sqrt(z) : z / l[j * taps + j];
+          }
+          let z = rhs[base + i];
+          for (let k = 0; k < i; k++) z -= v[k] * l[i * taps + k];
+          v[i] = z / l[i * taps + i];
+        }
+        for (let i = taps - 1; i >= 0; i--) {
+          for (let k = i + 1; k < taps; k++) v[i] -= l[k * taps + i] * v[k];
+          v[i] /= l[i * taps + i];
+        }
+        const offset = lag - (taps >> 1);
+        const tuneError = tune.map((i) => loss(left, right, i, block, offset, v));
+        bank.push({ taps, ridge, offset, coef: [...v], tuneError });
+      }
+    const best = bank.reduce((a, b) => (Math.max(...a.tuneError) <= Math.max(...b.tuneError) ? a : b));
+    const errors = audit.map((i) => loss(left, right, i, block, best.offset, best.coef));
+    const copy = audit.map((i) => loss(left, right, i, block, 0, [1]));
+    const info = { errors, copy, bank, choice: bank.indexOf(best), lag, correlation: top };
+    if (Math.max(...errors, ...best.tuneError) > 0.32 || !errors.every(Number.isFinite))
+      return reject("附近录音的盲测未通过，保留静音。", info);
+    const prediction = new Int16Array(n);
+    let total = 0;
+    for (let i = 0; i < n; i++) {
+      const value = Math.round(dot(right, pad + 4 * block + i + best.offset, best.coef));
+      if (!Number.isFinite(value) || Math.abs(value) > 32767)
+        return reject("预测可能溢出，保留静音。", info);
+      prediction[i] = value;
+      total += value * value;
+    }
+    if (total < n * 64 ** 2) return reject("估计信号太弱，保留静音。", info);
+    return { g, ok: true, why: "通过两侧盲测，可试听后采用。", block, prediction, ...info };
+  }
+  function dot(values, start, coef) {
+    let v = 0;
+    for (let i = 0; i < coef.length; i++) v += values[start + i] * coef[i];
+    return v;
+  }
+  function loss(a, b, pos, n, offset, coef) {
+    let err = 0,
+      energy = 0;
+    for (let i = pos; i < pos + n; i++) {
+      const z = a[i] - dot(b, i + offset, coef);
+      err += z * z;
+      energy += a[i] * a[i];
+    }
+    return energy > n * 96 ** 2 ? Math.sqrt(err / energy) : 1;
+  }
+  function write(w, events) {
+    const out = new Uint8Array(w.bytes),
+      v = new DataView(out.buffer);
+    for (const e of events) {
+      if (!e.ok || !e.prediction || e.prediction.length !== e.g.end - e.g.start)
+        throw Error("请只选择通过检验的片段。");
+      const { g } = e;
+      for (let i = g.start; i < g.end; i++) {
+        const k = w.offset + 4 * i + g.ch * 2;
+        if (v.getInt16(k, true) !== 0) throw Error("只可填补未被改动的静音采样。");
+        v.setInt16(k, e.prediction[i - g.start], true);
+      }
+    }
+    return out;
+  }
+  function report(w, items) {
+    return {
+      format: "duetpatch/1",
+      rate: w.rate,
+      length: w.length,
+      events: items.map(({ prediction, ...meta }) => meta),
+    };
+  }
+  return { evaluate, write, report };
+})();
+if (typeof module !== "undefined") module.exports = Patch;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  wcan = $("wave"),
+  ctx = wcan.getContext("2d");
+let w,
+  gaps = [],
+  cache = new Map(),
+  chosen = new Set(),
+  index = 0,
+  item,
+  mode,
+  audio,
+  playing,
+  active,
+  timer,
+  playId = 0;
+const pad = (n) => String(n).padStart(2, "0");
+const percent = (x) => (100 * x).toFixed(1) + "%";
+const stamp = (i) => (i / w.rate).toFixed(3) + " s";
+function msg(s) {
+  $("toast").hidden = false;
+  $("toast").textContent = s;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("toast").hidden = true), 4800);
+}
+function line(x, y, to, bottom, color, width = 1, dash = []) {
+  ctx.beginPath();
+  ctx.setLineDash(dash);
+  ctx.moveTo(x, y);
+  ctx.lineTo(to, bottom);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+function draw(cursor = -1) {
+  if (!item) return;
+  const { g, block } = item,
+    n = g.end - g.start;
+  const lo = Math.max(0, g.start - block * 3),
+    hi = Math.min(w.length, g.end + block * 3);
+  const project = (i) => (1600 * (i - lo)) / (hi - lo),
+    a = project(g.start),
+    b = project(g.end);
+  const fill = (x, y, width, height, c) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(x, y, width, height);
+  };
+  ctx.clearRect(0, 0, 1600, 650);
+  fill(0, 0, 1600, 650, "#251f2b");
+  for (let k = 0; k <= 40; k++) line(k * 40, 0, k * 40, 650, k % 5 ? "#39313e" : "#463b4b", 1);
+  for (let y = 5; y < 650; y += 40) line(0, y, 1600, y, "#39313e");
+  const y0 = g.ch * 325;
+  fill(a, y0, b - a, 325, "#fc6a4238");
+  for (const i of [g.start - block, g.end])
+    fill(project(i), y0, project(i + block) - project(i), 325, "#c78df329");
+  line(0, 325, 1600, 325, "#584858", 2);
+  for (const x of [a, b]) line(x, 0, x, 650, "#fc7449", 2, [7, 7]);
+  let peak = 2000;
+  for (let i = lo; i < hi; i++) peak = Math.max(peak, Math.abs(w.read(i, 0)), Math.abs(w.read(i, 1)));
+  if (item.ok) for (const v of item.prediction) peak = Math.max(peak, Math.abs(v));
+  for (let ch = 0; ch < 2; ch++) {
+    const base = ch * 325 + 170;
+    line(0, base, 1600, base, "#948498", 1);
+    for (let x = 0; x < 1600; x += 2) {
+      const start = lo + Math.floor((x / 1600) * (hi - lo)),
+        end = lo + Math.floor(((x + 2) / 1600) * (hi - lo));
+      let low = 0,
+        high = 0;
+      const patch = item.ok && mode === "fixed" && ch === g.ch && start >= g.start && start < g.end;
+      for (let i = start; i < Math.min(hi, Math.max(end, start + 1)); i++) {
+        const v = patch && i < g.end ? item.prediction[i - g.start] : w.read(i, ch);
+        low = Math.min(low, v);
+        high = Math.max(high, v);
+      }
+      fill(
+        x,
+        base - (high / peak) * 124,
+        2,
+        Math.max(1.6, ((high - low) / peak) * 124),
+        patch ? "#ff9861" : ch === g.ch ? "#f8ddbd" : "#83dbce",
+      );
+    }
+    const compact = wcan.clientWidth < 510;
+    fill(10, ch * 325 + 7, compact ? 283 : 195, compact ? 59 : 41, "#251f2bf0");
+    ctx.fillStyle = ch === g.ch ? "#f8ddbd" : "#83dbce";
+    ctx.font = compact ? "600 45px sans-serif" : "600 30px sans-serif";
+    ctx.fillText(
+      (ch ? "R" : "L") + (ch === g.ch ? "  /  目标" : "  /  参考"),
+      22,
+      ch * 325 + (compact ? 52 : 39),
+    );
+  }
+  if (cursor >= lo && cursor < hi) line(project(cursor), 0, project(cursor), 650, "#fff", 3);
+}
+function stop() {
+  playId++;
+  if (playing) {
+    playing.onended = null;
+    playing.stop();
+    playing = null;
+  }
+  cancelAnimationFrame(active);
+  $("play").textContent = "▶　试听";
+  draw();
+}
+function swap(to) {
+  stop();
+  mode = to;
+  document
+    .querySelectorAll("[data-mode]")
+    .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === to)));
+  draw();
+}
+async function play() {
+  if (playing) return stop();
+  const id = ++playId;
+  try {
+    audio ??= new AudioContext();
+    await audio.resume();
+    if (id !== playId) return;
+    const { g } = item;
+    const start = Math.max(0, g.start - Math.round(0.6 * w.rate)),
+      end = Math.min(w.length, g.end + Math.round(0.6 * w.rate));
+    const buffer = audio.createBuffer(2, end - start, w.rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const a = buffer.getChannelData(ch);
+      for (let i = start; i < end; i++) {
+        const v =
+          mode === "fixed" && ch === g.ch && i >= g.start && i < g.end
+            ? item.prediction[i - g.start]
+            : w.read(i, mode === "donor" ? 1 - g.ch : ch);
+        a[i - start] =
+          (v / 32768) * Math.min(1, (i - start) / (0.006 * w.rate), (end - 1 - i) / (0.006 * w.rate));
+      }
+    }
+    const node = audio.createBufferSource();
+    node.buffer = buffer;
+    node.connect(audio.destination);
+    playing = node;
+    const t = audio.currentTime;
+    node.onended = () => {
+      if (playing === node) {
+        playing = null;
+        $("play").textContent = "▶　试听";
+        cancelAnimationFrame(active);
+        draw();
+      }
+    };
+    node.start();
+    $("play").textContent = "■　停止";
+    function tick() {
+      if (playing !== node) return;
+      draw(start + (audio.currentTime - t) * w.rate);
+      active = requestAnimationFrame(tick);
+    }
+    tick();
+  } catch {
+    stop();
+    msg("此设备无法播放该采样率，请尝试另一个浏览器。");
+  }
+}
+function summary() {
+  const marked = chosen.has(index);
+  $("take").disabled = !item?.ok;
+  $("take").textContent = marked ? "✓　已采用，点此撤回" : item?.ok ? "＋　采用此处修补" : "保留原样";
+  $("take").classList.toggle("accepted", marked);
+  $("save").disabled = chosen.size === 0;
+  $("report").disabled = !item;
+  $("total").textContent = `已采用 ${chosen.size} / ${gaps.length} 处`;
+  const duration = [...chosen].reduce((s, i) => s + gaps[i].end - gaps[i].start, 0) / w.rate;
+  $("explain").textContent = chosen.size
+    ? `合计 ${(duration * 1000).toFixed(2)} ms，仅改动已采用的目标采样。`
+    : "试听后选择需要修补的位置，原文件保持不变。";
+  $("event").innerHTML = gaps
+    .map(
+      (g, i) =>
+        `<option value="${i}">${chosen.has(i) ? "✓ " : ""}${pad(i + 1)}　${g.ch ? "R" : "L"}　${stamp(g.start)}</option>`,
+    )
+    .join("");
+  $("event").value = index;
+}
+function select(i) {
+  stop();
+  index = i;
+  if (!cache.has(i)) cache.set(i, Patch.evaluate(w, gaps[i]));
+  item = cache.get(i);
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === gaps.length - 1;
+  $("start").textContent = stamp(item.g.start);
+  $("end").textContent = stamp(item.g.end);
+  $("length").textContent =
+    `${item.g.ch ? "右" : "左"}声道 · ${(((item.g.end - item.g.start) / w.rate) * 1000).toFixed(1)} ms`;
+  $("lag").textContent = item.bank ? item.lag + " 点" : "—";
+  $("taps").textContent = item.bank ? item.bank[item.choice].taps + " 点" : "—";
+  $("block").textContent = ((1000 * item.block) / w.rate).toFixed(1) + " ms";
+  $("result").textContent = item.ok ? "可试听" : "不建议";
+  $("result").classList.toggle("deny", !item.ok);
+  const top = Math.max(1, ...(item.copy || []), ...(item.errors || []));
+  $("errors").innerHTML = item.errors
+    ? ["缺口前", "缺口后"]
+        .map(
+          (label, j) =>
+            `<div><small>${label}</small>${[item.copy[j], item.errors[j]].map((v) => `<div class="bar"><div><i style="width:${(100 * v) / top}%"></i></div><code>${percent(v)}</code></div>`).join("")}</div>`,
+        )
+        .join("")
+    : "<p>没有足够的连续样本。</p>";
+  $("reason").textContent = item.why;
+  document.querySelector('[data-mode="fixed"]').disabled = !item.ok;
+  swap(item.ok ? "fixed" : "raw");
+  summary();
+}
+function load(bytes, name) {
+  const parsed = Wave.parse(bytes),
+    found = Wave.gaps(parsed);
+  if (chosen.size && !confirm("切换录音会清空当前选择，是否继续？")) return;
+  stop();
+  w = parsed;
+  gaps = found;
+  cache.clear();
+  chosen.clear();
+  item = null;
+  $("name").textContent = name;
+  $("meta").textContent = `${(w.length / w.rate).toFixed(2)} s　/　${w.rate / 1000} kHz　/　16 bit`;
+  document.querySelector(".grid").hidden = !found.length;
+  $("empty").hidden = found.length > 0;
+  if (found.length) select(0);
+  else {
+    $("empty").textContent = "未找到符合条件的单侧静音。请检查是否为 4–160 ms 的全零缺口。";
+    summary();
+  }
+}
+function save(data, name, type) {
+  const a = document.createElement("a"),
+    url = URL.createObjectURL(new Blob([data], { type }));
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function demo() {
+  load(Wave.demo().broken, "岛屿练习曲 · 合成示例");
+}
+$("help").onclick = () => {
+  stop();
+  $("info").showModal();
+};
+$("open").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 128 * 1024 * 1024) throw Error("请选择 128 MiB 以内的录音。");
+    load(new Uint8Array(await file.arrayBuffer()), file.name);
+  } catch (err) {
+    msg(err.message);
+  }
+};
+$("demo").onclick = demo;
+$("prev").onclick = () => select(index - 1);
+$("next").onclick = () => select(index + 1);
+$("event").onchange = (e) => select(+e.target.value);
+$("play").onclick = play;
+for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => swap(b.dataset.mode);
+$("take").onclick = () => {
+  if (!item.ok) return;
+  if (chosen.has(index)) chosen.delete(index);
+  else chosen.add(index);
+  summary();
+};
+$("save").onclick = () =>
+  save(
+    Patch.write(
+      w,
+      [...chosen].map((i) => cache.get(i)),
+    ),
+    "DuetPatch.wav",
+    "audio/wav",
+  );
+$("report").onclick = () => {
+  const rows = [...cache]
+    .sort((a, b) => a[0] - b[0])
+    .map(([i, e]) => ({ ...e, number: i + 1, selected: chosen.has(i) }));
+  save(JSON.stringify(Patch.report(w, rows), null, 2), "DuetPatch.json", "application/json");
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stop();
+});
+new ResizeObserver(() => {
+  if (!playing) draw();
+}).observe(wcan);
+demo();
+
+    </script>
+  </body>
+</html>

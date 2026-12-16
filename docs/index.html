@@ -13,7 +13,7 @@
     />
     <link rel="icon" href="data:," />
     <title>FieldKit Studio · 开源应用展</title>
-    <link rel="stylesheet" href="studio.css?v=19" />
+    <link rel="stylesheet" href="studio.css?v=20" />
   </head>
   <body>
     <header>
@@ -31,15 +31,17 @@
     <main>
       <div class="intro">
         <div>
-          <small id="volume">OPEN SOURCE COLLECTION　 /　 19</small>
-          <h1 id="title">68 个应用，打开即用。</h1>
+          <small id="volume">OPEN SOURCE COLLECTION　 /　 20</small>
+          <h1 id="title">72 个应用，打开即用。</h1>
         </div>
-        <p id="line">
-          可在线试用，也可下载一个 HTML 文件离线使用。<br />应用在你的浏览器里处理文件和输入。
-        </p>
+        <p id="line">可在线试用，也可下载一个 HTML 文件离线使用。<br />应用在你的浏览器里处理文件和输入。</p>
       </div>
       <div class="navline">
-        <nav id="editions" aria-label="Editions"></nav>
+        <div class="issueStrip">
+          <button id="moreRecent" aria-controls="editions" aria-label="较新期数">‹</button>
+          <nav id="editions" aria-label="Editions"></nav>
+          <button id="older" aria-controls="editions" aria-label="较早期数">›</button>
+        </div>
         <div class="lookup">
           <div class="finder">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
@@ -58,7 +60,47 @@
         </div>
       </div>
       <div class="picks" aria-label="Apps">
-        <a href="#HaloDrift" data-n="0"
+        <a href="#DuetPatch" data-n="0"
+          ><svg viewBox="0 0 40 40">
+            <path
+              fill-rule="evenodd"
+              fill="currentColor"
+              d="M1 17H5V23H1ZM8 10H12V30H8ZM15 3H19V37H15ZM22 12H26V28H22ZM29 7H33V33H29ZM36 16H40V24H36Z"
+            /></svg
+          ><span>DuetPatch<b>双轨补音室</b></span
+          ><i>01</i></a
+        >
+        <a href="#PetalProof" data-n="1"
+          ><svg viewBox="0 0 40 40">
+            <path
+              fill-rule="evenodd"
+              fill="currentColor"
+              d="M20 14C4 -2 36 -2 20 14ZM26 20C42 4 42 36 26 20ZM20 26C36 42 4 42 20 26ZM14 20C-2 36 -2 4 14 20ZM20 15A5 5 0 1 1 19.99 15Z"
+            /></svg
+          ><span>PetalProof<b>微距选片台</b></span
+          ><i>02</i></a
+        >
+        <a href="#LineLantern" data-n="2"
+          ><svg viewBox="0 0 40 40">
+            <path
+              fill-rule="evenodd"
+              fill="currentColor"
+              d="M2 6H38V31H25L16 38V31H2ZM6 10V27H34V10ZM10 14H30V17H10ZM10 20H24V23H10Z"
+            /></svg
+          ><span>LineLantern<b>追词灯台</b></span
+          ><i>03</i></a
+        >
+        <a href="#ByteMarquee" data-n="3"
+          ><svg viewBox="0 0 40 40">
+            <path
+              fill-rule="evenodd"
+              fill="currentColor"
+              d="M2 4H38V32H2ZM6 8V28H34V8ZM10 12H15V17H10ZM18 12H23V17H18ZM26 12H31V17H26ZM10 20H23V25H10ZM13 34H27V38H13Z"
+            /></svg
+          ><span>ByteMarquee<b>OLED 动画编译台</b></span
+          ><i>04</i></a
+        >
+        <a href="#HaloDrift" data-n="4"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -68,7 +110,7 @@
           ><span>HaloDrift<b>横纹校正台</b></span
           ><i>01</i></a
         >
-        <a href="#MossCensus" data-n="1"
+        <a href="#MossCensus" data-n="5"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -78,7 +120,7 @@
           ><span>MossCensus<b>两访名录</b></span
           ><i>02</i></a
         >
-        <a href="#FoldUlp" data-n="2"
+        <a href="#FoldUlp" data-n="6"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -88,7 +130,7 @@
           ><span>FoldUlp<b>求和分岔台</b></span
           ><i>03</i></a
         >
-        <a href="#DappleDial" data-n="3"
+        <a href="#DappleDial" data-n="7"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -98,7 +140,7 @@
           ><span>DappleDial<b>九格动卡</b></span
           ><i>04</i></a
         >
-        <a href="#QuarterKey" data-n="4"
+        <a href="#QuarterKey" data-n="8"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -108,7 +150,7 @@
           ><span>QuarterKey<b>旋转判卷卡</b></span
           ><i>01</i></a
         >
-        <a href="#RankHarrier" data-n="5"
+        <a href="#RankHarrier" data-n="9"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -118,7 +160,7 @@
           ><span>RankHarrier<b>LoRA 合并预算</b></span
           ><i>02</i></a
         >
-        <a href="#MallowMoor" data-n="6"
+        <a href="#MallowMoor" data-n="10"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -128,7 +170,7 @@
           ><span>MallowMoor<b>风中花邮</b></span
           ><i>03</i></a
         >
-        <a href="#PourGlyph" data-n="7"
+        <a href="#PourGlyph" data-n="11"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -138,7 +180,7 @@
           ><span>PourGlyph<b>杯中刻度</b></span
           ><i>04</i></a
         >
-        <a href="#CuePollen" data-n="8"
+        <a href="#CuePollen" data-n="12"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -148,7 +190,7 @@
           ><span>CuePollen<b>音效定位台</b></span
           ><i>01</i></a
         >
-        <a href="#TrapToucan" data-n="9"
+        <a href="#TrapToucan" data-n="13"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -158,7 +200,7 @@
           ><span>TrapToucan<b>双色套印预检</b></span
           ><i>02</i></a
         >
-        <a href="#ShardSatchel" data-n="10"
+        <a href="#ShardSatchel" data-n="14"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -168,7 +210,7 @@
           ><span>ShardSatchel<b>分卷行囊</b></span
           ><i>03</i></a
         >
-        <a href="#TideMirror" data-n="11"
+        <a href="#TideMirror" data-n="15"
           ><svg viewBox="0 0 40 40">
             <path
               fill-rule="evenodd"
@@ -178,7 +220,7 @@
           ><span>TideMirror<b>水波时间反演</b></span
           ><i>04</i></a
         >
-        <a href="#WingRelay" data-n="12"
+        <a href="#WingRelay" data-n="16"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -187,7 +229,7 @@
           ><span>WingRelay<b>后台换麦表</b></span
           ><i>01</i></a
         >
-        <a href="#BankFugue" data-n="13"
+        <a href="#BankFugue" data-n="17"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -196,7 +238,7 @@
           ><span>BankFugue<b>共享内存布局</b></span
           ><i>02</i></a
         >
-        <a href="#LumaSweep" data-n="14"
+        <a href="#LumaSweep" data-n="18"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -205,7 +247,7 @@
           ><span>LumaSweep<b>长曝光光绘</b></span
           ><i>03</i></a
         >
-        <a href="#PinchScope" data-n="15"
+        <a href="#PinchScope" data-n="19"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -214,7 +256,7 @@
           ><span>PinchScope<b>响应式遮挡检查</b></span
           ><i>04</i></a
         >
-        <a href="#ReplayContour" data-n="16"
+        <a href="#ReplayContour" data-n="20"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -223,7 +265,7 @@
           ><span>ReplayContour<b>训练显存规划</b></span
           ><i>01</i></a
         >
-        <a href="#PearlCanon" data-n="17"
+        <a href="#PearlCanon" data-n="21"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -232,7 +274,7 @@
           ><span>PearlCanon<b>潮汐钟琴</b></span
           ><i>02</i></a
         >
-        <a href="#GlyphToll" data-n="18"
+        <a href="#GlyphToll" data-n="22"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -241,7 +283,7 @@
           ><span>GlyphToll<b>字渡</b></span
           ><i>03</i></a
         >
-        <a href="#VersoVeil" data-n="19"
+        <a href="#VersoVeil" data-n="23"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -250,7 +292,7 @@
           ><span>VersoVeil<b>纸背</b></span
           ><i>04</i></a
         >
-        <a href="#RillRoll" data-n="20"
+        <a href="#RillRoll" data-n="24"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -259,7 +301,7 @@
           ><span>RillRoll<b>滚筒印章工坊</b></span
           ><i>01</i></a
         >
-        <a href="#OrderCoda" data-n="21"
+        <a href="#OrderCoda" data-n="25"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -268,7 +310,7 @@
           ><span>OrderCoda<b>歌单合并室</b></span
           ><i>02</i></a
         >
-        <a href="#KickTrace" data-n="22"
+        <a href="#KickTrace" data-n="26"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -277,7 +319,7 @@
           ><span>KickTrace<b>动作连拍合成</b></span
           ><i>03</i></a
         >
-        <a href="#LinkLedger" data-n="23"
+        <a href="#LinkLedger" data-n="27"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -286,7 +328,7 @@
           ><span>LinkLedger<b>硬链接空间账本</b></span
           ><i>04</i></a
         >
-        <a href="#PrefixFerry" data-n="24"
+        <a href="#PrefixFerry" data-n="28"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -295,7 +337,7 @@
           ><span>PrefixFerry<b>提示词缓存排程</b></span
           ><i>01</i></a
         >
-        <a href="#IndigoHours" data-n="25"
+        <a href="#IndigoHours" data-n="29"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -304,7 +346,7 @@
           ><span>IndigoHours<b>蓝晒花时</b></span
           ><i>02</i></a
         >
-        <a href="#CupLattice" data-n="26"
+        <a href="#CupLattice" data-n="30"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -313,7 +355,7 @@
           ><span>CupLattice<b>盲评复核台</b></span
           ><i>03</i></a
         >
-        <a href="#BandDuet" data-n="27"
+        <a href="#BandDuet" data-n="31"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -322,7 +364,7 @@
           ><span>BandDuet<b>双模式 FIR 设计</b></span
           ><i>04</i></a
         >
-        <a href="#ShoalCrank" data-n="28"
+        <a href="#ShoalCrank" data-n="32"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -331,13 +373,13 @@
           ><span>ShoalCrank<b>鲸游手摇剧场</b></span
           ><i>01</i></a
         >
-        <a href="#ReelWeft" data-n="29"
+        <a href="#ReelWeft" data-n="33"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M4 6h12v27H4ZM19 3h17v16H19ZM19 22h17v15H19Z" /></svg
           ><span>ReelWeft<b>录屏转竖版</b></span
           ><i>02</i></a
         >
-        <a href="#LampSieve" data-n="30"
+        <a href="#LampSieve" data-n="34"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -346,7 +388,7 @@
           ><span>LampSieve<b>换灯比色实验室</b></span
           ><i>03</i></a
         >
-        <a href="#OrbitPatch" data-n="31"
+        <a href="#OrbitPatch" data-n="35"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -355,13 +397,13 @@
           ><span>OrbitPatch<b>三维扫描补拍</b></span
           ><i>04</i></a
         >
-        <a href="#MattePrism" data-n="32"
+        <a href="#MattePrism" data-n="36"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M20 2L1 36H39ZM20 10L32 32H8Z M20 17L13 29H27Z" /></svg
           ><span>MattePrism<b>双底色透明还原</b></span
           ><i>01</i></a
         >
-        <a href="#CountQuill" data-n="33"
+        <a href="#CountQuill" data-n="37"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -370,7 +412,7 @@
           ><span>CountQuill<b>报表追问单</b></span
           ><i>02</i></a
         >
-        <a href="#SlipPost" data-n="34"
+        <a href="#SlipPost" data-n="38"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -379,7 +421,7 @@
           ><span>SlipPost<b>漂流邮局</b></span
           ><i>03</i></a
         >
-        <a href="#BenchTandem" data-n="35"
+        <a href="#BenchTandem" data-n="39"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -388,7 +430,7 @@
           ><span>BenchTandem<b>跑分顺序实验室</b></span
           ><i>04</i></a
         >
-        <a href="#DawnRoster" data-n="36"
+        <a href="#DawnRoster" data-n="40"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -397,7 +439,7 @@
           ><span>DawnRoster<b>晨鸣排班</b></span
           ><i>01</i></a
         >
-        <a href="#MuralDock" data-n="37"
+        <a href="#MuralDock" data-n="41"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -406,7 +448,7 @@
           ><span>MuralDock<b>墙面投影校准</b></span
           ><i>02</i></a
         >
-        <a href="#SkewAtlas" data-n="38"
+        <a href="#SkewAtlas" data-n="42"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -415,7 +457,7 @@
           ><span>SkewAtlas<b>跨设备时序复核</b></span
           ><i>03</i></a
         >
-        <a href="#BeadReserve" data-n="39"
+        <a href="#BeadReserve" data-n="43"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -424,7 +466,7 @@
           ><span>BeadReserve<b>拼豆余量工坊</b></span
           ><i>04</i></a
         >
-        <a href="#SeekShelter" data-n="40"
+        <a href="#SeekShelter" data-n="44"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -433,13 +475,13 @@
           ><span>SeekShelter<b>片段预缓存</b></span
           ><i>01</i></a
         >
-        <a href="#FolioRoom" data-n="41"
+        <a href="#FolioRoom" data-n="45"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M3 5H10V35H3ZM13 10H20V35H13ZM22 7 29 5 37 33 30 35Z" /></svg
           ><span>FolioRoom<b>藏书留位</b></span
           ><i>02</i></a
         >
-        <a href="#TineOrbit" data-n="42"
+        <a href="#TineOrbit" data-n="46"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -448,7 +490,7 @@
           ><span>TineOrbit<b>环形纸带作曲</b></span
           ><i>03</i></a
         >
-        <a href="#SillSky" data-n="43"
+        <a href="#SillSky" data-n="47"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -457,7 +499,7 @@
           ><span>SillSky<b>窗前观星计划</b></span
           ><i>04</i></a
         >
-        <a href="#MipHarbor" data-n="44"
+        <a href="#MipHarbor" data-n="48"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -466,7 +508,7 @@
           ><span>MipHarbor<b>图集分层工坊</b></span
           ><i>01</i></a
         >
-        <a href="#TraceFork" data-n="45"
+        <a href="#TraceFork" data-n="49"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -475,22 +517,19 @@
           ><span>TraceFork<b>双曲线取数</b></span
           ><i>02</i></a
         >
-        <a href="#InkRejoin" data-n="46"
+        <a href="#InkRejoin" data-n="50"
           ><svg viewBox="0 0 40 40">
-            <path
-              fill="currentColor"
-              d="M3 6H26V13H10V30H3ZM14 17H37V35H14ZM9 2V13H7V2ZM1 7H15V9H1Z"
-            /></svg
+            <path fill="currentColor" d="M3 6H26V13H10V30H3ZM14 17H37V35H14ZM9 2V13H7V2ZM1 7H15V9H1Z" /></svg
           ><span>InkRejoin<b>双版漏印</b></span
           ><i>03</i></a
         >
-        <a href="#StepQuilt" data-n="47"
+        <a href="#StepQuilt" data-n="51"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M3 3H18V18H3ZM22 18V3H37ZM3 37V22H18ZM22 22H37V37H22Z" /></svg
           ><span>StepQuilt<b>微批次规划</b></span
           ><i>04</i></a
         >
-        <a href="#CellTuck" data-n="48"
+        <a href="#CellTuck" data-n="52"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -499,7 +538,7 @@
           ><span>CellTuck<b>笔记本重排</b></span
           ><i>01</i></a
         >
-        <a href="#TwinTreat" data-n="49"
+        <a href="#TwinTreat" data-n="53"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -508,7 +547,7 @@
           ><span>TwinTreat<b>双份甜点</b></span
           ><i>02</i></a
         >
-        <a href="#PhaseParcel" data-n="50"
+        <a href="#PhaseParcel" data-n="54"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -517,7 +556,7 @@
           ><span>PhaseParcel<b>单声道补偿台</b></span
           ><i>03</i></a
         >
-        <a href="#RiseLedger" data-n="51"
+        <a href="#RiseLedger" data-n="55"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -526,13 +565,13 @@
           ><span>RiseLedger<b>累计爬升复核</b></span
           ><i>04</i></a
         >
-        <a href="#MoireRail" data-n="52"
+        <a href="#MoireRail" data-n="56"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M2 5h36v5H2zM6 14h28v5H6zM10 23h20v5H10zM14 32h12v5H14z" /></svg
           ><span>MoireRail<b>LED 屏机位预演</b></span
           ><i>01</i></a
         >
-        <a href="#WrapTreaty" data-n="53"
+        <a href="#WrapTreaty" data-n="57"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -541,13 +580,13 @@
           ><span>WrapTreaty<b>网页换行校准</b></span
           ><i>02</i></a
         >
-        <a href="#PlaidSpare" data-n="54"
+        <a href="#PlaidSpare" data-n="58"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M7 2h6v36H7zM27 2h6v36h-6zM2 8h36v6H2zM2 26h36v6H2z" /></svg
           ><span>PlaidSpare<b>格纹余地</b></span
           ><i>03</i></a
         >
-        <a href="#ArcWitness" data-n="55"
+        <a href="#ArcWitness" data-n="59"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -556,13 +595,13 @@
           ><span>ArcWitness<b>陶片口径比对</b></span
           ><i>04</i></a
         >
-        <a href="#TapLoom" data-n="56"
+        <a href="#TapLoom" data-n="60"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M1 24h6V8h11v20h5V14h16v5H28v14H13V13h-1v16H1z" /></svg
           ><span>TapLoom<b>逻辑探针规划</b></span
           ><i>01</i></a
         >
-        <a href="#HemAgain" data-n="57"
+        <a href="#HemAgain" data-n="61"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -571,24 +610,24 @@
           ><span>HemAgain<b>双面绣续针</b></span
           ><i>02</i></a
         >
-        <a href="#HoldoutCut" data-n="58"
+        <a href="#HoldoutCut" data-n="62"
           ><svg viewBox="0 0 40 40"><path fill="currentColor" d="M1 2h37L21 19H1zM39 38H2l17-17h20z" /></svg
           ><span>HoldoutCut<b>图像划分审查</b></span
           ><i>03</i></a
         >
-        <a href="#BarHinge" data-n="59"
+        <a href="#BarHinge" data-n="63"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M1 5h7v30H1zm10 0h7v30h-7zm10 0h7v30h-7zm10 0h7v30h-7z" /></svg
           ><span>BarHinge<b>钢琴翻页规划</b></span
           ><i>04</i></a
         >
-        <a href="#UmbraTile" data-n="60"
+        <a href="#UmbraTile" data-n="64"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M3 32V17l9-4v19zm13 0V4l9 6v22zm13 0V15l8 5v12z" /></svg
           ><span>UmbraTile<b>双影浮雕</b></span
           ><i>01</i></a
         >
-        <a href="#SortStitch" data-n="61"
+        <a href="#SortStitch" data-n="65"
           ><svg viewBox="0 0 40 40">
             <path
               fill="currentColor"
@@ -597,25 +636,25 @@
           ><span>SortStitch<b>错列复原</b></span
           ><i>02</i></a
         >
-        <a href="#RoomSlate" data-n="62"
+        <a href="#RoomSlate" data-n="66"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M2 10h5v20H2zm8-7h5v34h-5zm12 10h5v14h-5zm8-6h5v26h-5z" /></svg
           ><span>RoomSlate<b>断录对齐</b></span
           ><i>03</i></a
         >
-        <a href="#AislePact" data-n="63"
+        <a href="#AislePact" data-n="67"
           ><svg viewBox="0 0 40 40">
             <path fill="currentColor" d="M1 35 19 3l19 32H22l-4-6h10L19 15 8 35z" /></svg
           ><span>AislePact<b>拣货预案</b></span
           ><i>04</i></a
         >
-        <a href="#FoldGap" data-n="64"
+        <a href="#FoldGap" data-n="68"
           ><svg viewBox="0 0 40 40">
             <g fill="currentColor"><path d="M2 2h16v36H2zM22 2h16v16H22zM22 22h11v11H22z" /></g></svg
           ><span>FoldGap<b>海报避缝</b></span
           ><i>05</i></a
         >
-        <a href="#DriftSplice" data-n="65"
+        <a href="#DriftSplice" data-n="69"
           ><svg viewBox="0 0 40 40">
             <path
               stroke="currentColor"
@@ -626,12 +665,12 @@
           ><span>DriftSplice<b>定长循环</b></span
           ><i>06</i></a
         >
-        <a href="#CourtPatch" data-n="66"
+        <a href="#CourtPatch" data-n="70"
           ><svg viewBox="0 0 40 40"><path fill="currentColor" d="M10 5h29l-8 13H3ZM8 23h27l-8 13H1Z" /></svg
           ><span>CourtPatch<b>球局补位</b></span
           ><i>07</i></a
         >
-        <a href="#OhmPair" data-n="67"
+        <a href="#OhmPair" data-n="71"
           ><svg viewBox="0 0 40 40">
             <path
               stroke="currentColor"
@@ -658,29 +697,30 @@
             <p id="detail"></p>
           </div>
           <div class="actions">
-            <a class="run" href="apps/HaloDrift.html" id="go"></a
-            ><a id="download" href="apps/HaloDrift.html" download>离线下载 ↓</a>
+            <a class="run" href="apps/DuetPatch.html" id="go"></a
+            ><a id="download" href="apps/DuetPatch.html" download>离线下载 ↓</a>
           </div>
-          <a class="source" id="repo" href="https://github.com/wangjiajie265-svg/HaloDrift">查看源码 ↗</a>
+          <a class="source" id="repo" href="https://github.com/wangjiajie265-svg/DuetPatch">查看源码 ↗</a>
           <a class="source" id="bundle" href="https://github.com/wangjiajie265-svg/FieldKitStudio/releases"
             >整辑下载 ↓</a
           >
         </div>
-        <a class="preview" id="view" href="apps/HaloDrift.html"
-          ><img id="shot" src="images/HaloDrift.png" alt="HaloDrift"
+        <a class="preview" id="view" href="apps/DuetPatch.html"
+          ><img id="shot" src="images/DuetPatch.png" alt="DuetPatch"
         /></a>
       </section>
       <noscript
         ><p>
+          <a href="apps/DuetPatch.html">DuetPatch</a> · <a href="apps/PetalProof.html">PetalProof</a> ·
+          <a href="apps/LineLantern.html">LineLantern</a> · <a href="apps/ByteMarquee.html">ByteMarquee</a> ·
           <a href="apps/HaloDrift.html">HaloDrift</a> · <a href="apps/MossCensus.html">MossCensus</a> ·
           <a href="apps/FoldUlp.html">FoldUlp</a> · <a href="apps/DappleDial.html">DappleDial</a> ·
           <a href="apps/QuarterKey.html">QuarterKey</a> · <a href="apps/RankHarrier.html">RankHarrier</a> ·
           <a href="apps/MallowMoor.html">MallowMoor</a> · <a href="apps/PourGlyph.html">PourGlyph</a> ·
           <a href="apps/CuePollen.html">CuePollen</a> · <a href="apps/TrapToucan.html">TrapToucan</a> ·
-          <a href="apps/ShardSatchel.html">ShardSatchel</a> ·
-          <a href="apps/TideMirror.html">TideMirror</a> · <a href="apps/WingRelay.html">WingRelay</a> ·
-          <a href="apps/BankFugue.html">BankFugue</a> · <a href="apps/LumaSweep.html">LumaSweep</a> ·
-          <a href="apps/PinchScope.html">PinchScope</a> ·
+          <a href="apps/ShardSatchel.html">ShardSatchel</a> · <a href="apps/TideMirror.html">TideMirror</a> ·
+          <a href="apps/WingRelay.html">WingRelay</a> · <a href="apps/BankFugue.html">BankFugue</a> ·
+          <a href="apps/LumaSweep.html">LumaSweep</a> · <a href="apps/PinchScope.html">PinchScope</a> ·
           <a href="apps/ReplayContour.html">ReplayContour</a> ·
           <a href="apps/PearlCanon.html">PearlCanon</a> · <a href="apps/GlyphToll.html">GlyphToll</a> ·
           <a href="apps/VersoVeil.html">VersoVeil</a> · <a href="apps/RillRoll.html">RillRoll</a> ·
@@ -693,21 +733,21 @@
           <a href="apps/CountQuill.html">CountQuill</a> · <a href="apps/SlipPost.html">SlipPost</a> ·
           <a href="apps/BenchTandem.html">BenchTandem</a> · <a href="apps/DawnRoster.html">DawnRoster</a> ·
           <a href="apps/MuralDock.html">MuralDock</a> · <a href="apps/SkewAtlas.html">SkewAtlas</a> ·
-          <a href="apps/BeadReserve.html">BeadReserve</a> ·
-          <a href="apps/SeekShelter.html">SeekShelter</a> · <a href="apps/FolioRoom.html">FolioRoom</a> ·
-          <a href="apps/TineOrbit.html">TineOrbit</a> · <a href="apps/SillSky.html">SillSky</a> ·
-          <a href="apps/MipHarbor.html">MipHarbor</a> · <a href="apps/TraceFork.html">TraceFork</a> ·
-          <a href="apps/InkRejoin.html">InkRejoin</a> · <a href="apps/StepQuilt.html">StepQuilt</a> ·
-          <a href="apps/CellTuck.html">CellTuck</a> · <a href="apps/TwinTreat.html">TwinTreat</a> ·
-          <a href="apps/PhaseParcel.html">PhaseParcel</a> · <a href="apps/RiseLedger.html">RiseLedger</a> ·
-          <a href="apps/MoireRail.html">MoireRail</a> · <a href="apps/WrapTreaty.html">WrapTreaty</a> ·
-          <a href="apps/PlaidSpare.html">PlaidSpare</a> · <a href="apps/ArcWitness.html">ArcWitness</a> ·
-          <a href="apps/TapLoom.html">TapLoom</a> · <a href="apps/HemAgain.html">HemAgain</a> ·
-          <a href="apps/HoldoutCut.html">HoldoutCut</a> · <a href="apps/BarHinge.html">BarHinge</a> ·
-          <a href="apps/UmbraTile.html">UmbraTile</a> · <a href="apps/SortStitch.html">SortStitch</a> ·
-          <a href="apps/RoomSlate.html">RoomSlate</a> · <a href="apps/AislePact.html">AislePact</a> ·
-          <a href="apps/FoldGap.html">FoldGap</a> · <a href="apps/DriftSplice.html">DriftSplice</a> ·
-          <a href="apps/CourtPatch.html">CourtPatch</a> · <a href="apps/OhmPair.html">OhmPair</a>
+          <a href="apps/BeadReserve.html">BeadReserve</a> · <a href="apps/SeekShelter.html">SeekShelter</a> ·
+          <a href="apps/FolioRoom.html">FolioRoom</a> · <a href="apps/TineOrbit.html">TineOrbit</a> ·
+          <a href="apps/SillSky.html">SillSky</a> · <a href="apps/MipHarbor.html">MipHarbor</a> ·
+          <a href="apps/TraceFork.html">TraceFork</a> · <a href="apps/InkRejoin.html">InkRejoin</a> ·
+          <a href="apps/StepQuilt.html">StepQuilt</a> · <a href="apps/CellTuck.html">CellTuck</a> ·
+          <a href="apps/TwinTreat.html">TwinTreat</a> · <a href="apps/PhaseParcel.html">PhaseParcel</a> ·
+          <a href="apps/RiseLedger.html">RiseLedger</a> · <a href="apps/MoireRail.html">MoireRail</a> ·
+          <a href="apps/WrapTreaty.html">WrapTreaty</a> · <a href="apps/PlaidSpare.html">PlaidSpare</a> ·
+          <a href="apps/ArcWitness.html">ArcWitness</a> · <a href="apps/TapLoom.html">TapLoom</a> ·
+          <a href="apps/HemAgain.html">HemAgain</a> · <a href="apps/HoldoutCut.html">HoldoutCut</a> ·
+          <a href="apps/BarHinge.html">BarHinge</a> · <a href="apps/UmbraTile.html">UmbraTile</a> ·
+          <a href="apps/SortStitch.html">SortStitch</a> · <a href="apps/RoomSlate.html">RoomSlate</a> ·
+          <a href="apps/AislePact.html">AislePact</a> · <a href="apps/FoldGap.html">FoldGap</a> ·
+          <a href="apps/DriftSplice.html">DriftSplice</a> · <a href="apps/CourtPatch.html">CourtPatch</a> ·
+          <a href="apps/OhmPair.html">OhmPair</a>
         </p></noscript
       >
     </main>
@@ -715,6 +755,6 @@
       <span id="note"></span
       ><a href="https://github.com/wangjiajie265-svg/FieldKitStudio/blob/main/releases.json">SHA-256 ↗</a>
     </footer>
-    <script src="studio.js?v=19"></script>
+    <script src="studio.js?v=20"></script>
   </body>
 </html>

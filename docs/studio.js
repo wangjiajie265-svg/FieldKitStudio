@@ -1,6 +1,75 @@
 "use strict";
 const works = [
   [
+    "DuetPatch",
+    "#251f2b",
+    "#ffad8b",
+    [
+      "双轨补音室",
+      "AUDIO",
+      "用另一声道重建短暂断音，遮住附近的完好录音检验效果，试听后逐处采用。",
+      "试听第一段修补，再切到第三处，查看它为何保留原样。",
+    ],
+    [
+      "Stereo dropout repair",
+      "AUDIO",
+      "Use the intact channel to estimate a short dropout. Validate on nearby audio and approve each edit.",
+      "Audition the first repair. Jump to the third gap to see why it was left untouched.",
+    ],
+  ],
+  [
+    "PetalProof",
+    "#142f2c",
+    "#ff9666",
+    [
+      "微距选片台",
+      "PHOTO",
+      "框选微距照片里的主体，挑出能保住最弱区域细节的几帧，逐块查看清晰度上限。",
+      "把预算调到八张，打开上限证明，再框选花芯比较结果。",
+    ],
+    [
+      "Macro focus planner",
+      "PHOTO",
+      "Select a compact focus stack for a marked area and inspect the tiles that limit its weakest retained detail.",
+      "Set the budget to eight, open the proof and then mark just the center of the flower.",
+    ],
+  ],
+  [
+    "LineLantern",
+    "#191a25",
+    "#ffaf80",
+    [
+      "追词灯台",
+      "STAGE",
+      "演出跳词后用重复台词的下一句找回进度，确认后送到观众屏，并记录排练字幕。",
+      "点击「追听下一句」，输入「把蓝色的」，确认后按回车。",
+    ],
+    [
+      "Live caption recovery",
+      "STAGE",
+      "Find the right repeated line after a skipped scene. Advance a separate audience window and record rehearsal timings.",
+      "Click the follow button, type 把蓝色的 and press Enter to send the matching cue.",
+    ],
+  ],
+  [
+    "ByteMarquee",
+    "#192624",
+    "#def48f",
+    [
+      "OLED 动画编译台",
+      "HARDWARE",
+      "给单色 OLED 规划每帧要写的区域，限定随机跳帧字节数，导出能直接编译的 C99 头文件。",
+      "打开写入窗口，切到行驶模式，再拖动跳帧上限观察全帧位置。",
+    ],
+    [
+      "OLED loop compiler",
+      "HARDWARE",
+      "Choose OLED write windows and a cyclic keyframe schedule for a seek budget, then export C99.",
+      "Show write windows and switch to the moving train. Drag the seek budget to move the keyframes.",
+    ],
+  ],
+
+  [
     "HaloDrift",
     "#182121",
     "#c6fa81",
@@ -1204,9 +1273,14 @@ function render() {
     a.setAttribute("aria-current", String(Math.floor(selected / 4) === i / 4));
     $("editions").append(a);
   }
-  $("browse").replaceChildren(new Option(label("全部项目", "All projects"), ""));
+  $("browse").replaceChildren(
+    new Option(label(`全部 ${works.length} 个应用`, `All ${works.length} apps`), ""),
+  );
   works.forEach((v) => $("browse").add(new Option(v[0] + " · " + v[k][0], v[0])));
-  $("browse").value = n;
+  $("browse").value = "";
+  $("moreRecent").setAttribute("aria-label", label("较新期数", "Newer editions"));
+  $("older").setAttribute("aria-label", label("较早期数", "Older editions"));
+  syncPaging();
   $("search").placeholder = label("搜索全部应用", "Search all apps");
   $("search").setAttribute("aria-label", $("search").placeholder);
   $("matches").hidden = true;
@@ -1244,6 +1318,25 @@ $("browse").onchange = (e) => {
   if (e.target.value) location.hash = e.target.value;
   else render();
 };
+function syncPaging() {
+  const strip = $("editions");
+  $("moreRecent").disabled = strip.scrollLeft <= 1;
+  $("older").disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+}
+function pageIssues(direction) {
+  const strip = $("editions");
+  const anchors = Array.from(strip.children),
+    left = strip.getBoundingClientRect().left;
+  const i = anchors.findIndex((a) => a.getBoundingClientRect().left >= left - 1);
+  const page = Math.max(1, Math.floor(strip.clientWidth / (anchors[0].offsetWidth + 7)));
+  const target = anchors[Math.max(0, Math.min(anchors.length - 1, i + direction * page))];
+  strip.scrollLeft += target.getBoundingClientRect().left - left;
+  syncPaging();
+}
+$("moreRecent").onclick = () => pageIssues(-1);
+$("older").onclick = () => pageIssues(1);
+$("editions").addEventListener("scroll", syncPaging);
+window.addEventListener("resize", syncPaging);
 window.addEventListener("hashchange", render);
 $("lang").onclick = () => {
   en = !en;

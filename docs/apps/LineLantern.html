@@ -1,0 +1,1597 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LineLantern · 追词灯台</title>
+    <style>
+      :root {
+  color-scheme: dark;
+  --text: #f9f5ed;
+  --dark: #101019;
+  --panel: #191a25;
+  --edge: #2e303f;
+  --muted: #a9abbd;
+  --accent: #ffaf80;
+  --green: #7cdab9;
+  background: var(--dark);
+  color: var(--text);
+  font:
+    14px system-ui,
+    "Microsoft Yahei",
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  min-width: 0;
+}
+button {
+  padding: 0;
+  cursor: pointer;
+  font-weight: 550;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+button:hover {
+  color: var(--accent);
+}
+button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button svg {
+  flex-shrink: 0;
+}
+.shell {
+  margin: auto;
+  width: min(1192px, 92%);
+}
+header {
+  border-bottom: 1px solid var(--edge);
+}
+header .shell,
+.brand,
+nav,
+.top,
+.heading,
+.clock,
+#record,
+.stagebar,
+.transport,
+.send,
+.meta,
+#box,
+.toggle,
+footer,
+.edbar {
+  display: flex;
+  align-items: center;
+}
+header .shell,
+.top,
+.heading,
+.send,
+.meta,
+footer,
+.edbar {
+  justify-content: space-between;
+}
+header .shell {
+  height: 74px;
+}
+.brand {
+  font:
+    700 26px Georgia,
+    serif;
+  letter-spacing: -1.1px;
+  gap: 10px;
+}
+nav {
+  gap: 28px;
+  font-size: 13px;
+}
+nav #project {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.outline,
+.accent {
+  border-radius: 10px;
+  padding: 11px 17px;
+}
+.outline {
+  border: 1px solid #3c3d4e;
+  background: #20212e;
+}
+.accent {
+  background: var(--accent);
+  color: #341c18;
+  font-weight: 700;
+}
+.accent:hover {
+  background: #ffc4a1;
+  color: #27131b;
+}
+.top {
+  padding: 26px 0 21px;
+  gap: 18px;
+  align-items: flex-end;
+}
+.top > div:first-child {
+  min-width: 0;
+}
+h1 {
+  font-size: 32px;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.micro,
+.stagebar,
+#where,
+.num,
+time,
+.goto,
+kbd {
+  font:
+    500 12px "Cascadia Mono",
+    Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+.micro {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.7px;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+.micro b {
+  margin: 0 6px;
+  color: #935e54;
+}
+.clock {
+  gap: 15px;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+#record {
+  gap: 8px;
+}
+i {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  border-radius: 20px;
+  background: #ff7d78;
+  box-shadow: 0 0 0 4px #ff6c621a;
+}
+#record[data-rec="yes"] i {
+  border-radius: 2px;
+}
+time {
+  color: #d0cddc;
+}
+#export {
+  padding-left: 16px;
+  border-left: 1px solid #414152;
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(375px, 1fr);
+  gap: 24px;
+}
+.live,
+.finder {
+  min-width: 0;
+}
+.stage {
+  aspect-ratio: 800/398;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #070810;
+  box-shadow: 0 9px 32px #0002;
+}
+#art,
+#art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stagebar {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  justify-content: space-between;
+  color: white;
+}
+.stagebar span {
+  padding: 6px 11px;
+  background: #0d1025ad;
+  backdrop-filter: blur(8px);
+  border-radius: 6px;
+}
+#onair {
+  color: #d2d5e4;
+}
+#onair[data-on="yes"] {
+  color: var(--green);
+}
+#lamp:before {
+  display: inline-block;
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 10px;
+  margin-right: 8px;
+}
+#lamp[data-blank="yes"]:before {
+  background: #a2a5ba;
+}
+#line {
+  position: absolute;
+  bottom: 8%;
+  left: 5%;
+  right: 5%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: white;
+  text-align: center;
+  font-size: 24px;
+  line-height: 1.45;
+  font-weight: 650;
+  text-shadow:
+    0 2px 10px #0009,
+    0 1px 3px #000;
+}
+.transport {
+  gap: 12px;
+  margin: 15px 0 20px;
+}
+#prev {
+  width: 61px;
+}
+#next {
+  flex: 1;
+}
+#black {
+  flex: 0.55;
+}
+.transport button {
+  height: 48px;
+}
+kbd {
+  border: 1px solid #404152;
+  border-radius: 5px;
+  padding: 2px 6px;
+  letter-spacing: 0;
+  font-size: 11px;
+  color: #b9bbc8;
+  background: #ffffff05;
+}
+button kbd {
+  margin-left: 10px;
+  color: inherit;
+  opacity: 0.78;
+}
+.accent kbd {
+  background: #ffffff26;
+  border-color: #b47555;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  padding: 22px 24px;
+}
+h2 {
+  font-size: 17px;
+}
+.heading {
+  gap: 8px;
+}
+.queue .heading {
+  margin-bottom: 12px;
+}
+#where {
+  color: var(--muted);
+}
+.track {
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  width: 100%;
+  text-align: left;
+  border-radius: 8px;
+}
+.track .cut,
+.goto {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.track .cut {
+  flex: 1;
+}
+.track[data-cursor="yes"] {
+  background: #193431;
+  color: #a9efd5;
+}
+.num {
+  font-size: 12px;
+  color: var(--muted);
+}
+.track[data-cursor="yes"] .num,
+.track em {
+  color: var(--green);
+}
+.track em {
+  font: 600 11px system-ui;
+}
+.finder {
+  display: flex;
+  flex-direction: column;
+}
+.toggle {
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  gap: 6px;
+}
+.toggle input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+#box {
+  margin-top: 17px;
+  padding: 0 14px;
+  gap: 10px;
+  color: var(--muted);
+  background: var(--dark);
+  border: 1px solid #444557;
+  border-radius: 11px;
+}
+#box:focus-within {
+  border-color: var(--accent);
+}
+#query {
+  outline: 0;
+  flex: 1;
+  font-size: 16px;
+  color: var(--text);
+  padding: 13px 0;
+}
+#clear,
+dialog form button {
+  font: 22px system-ui;
+  color: var(--muted);
+}
+.meta {
+  gap: 8px;
+  margin: 16px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.meta button {
+  color: var(--accent);
+}
+.meta span {
+  margin-right: auto;
+}
+#results {
+  flex: 1;
+  height: 0;
+  min-height: 314px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #494959 transparent;
+}
+.option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px 15px;
+  border-radius: 12px;
+  background: #232432;
+  border: 1px solid transparent;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+.option .heading {
+  font-size: 11px;
+  color: var(--muted);
+}
+.option[aria-selected="true"] {
+  border-color: var(--accent);
+  background: #312729;
+}
+.option[aria-selected="true"] .heading,
+.option[aria-selected="true"] .num {
+  color: var(--accent);
+}
+.cue {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 7px 0 8px;
+  line-height: 1.5;
+}
+.ahead {
+  font-size: 13px;
+  color: #bbbdcc;
+  line-height: 1.6;
+}
+mark {
+  background: #ffd49b1f;
+  color: #ffbb87;
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+.send {
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+  margin-top: 12px;
+  gap: 8px;
+}
+.send button {
+  flex-shrink: 0;
+}
+.goto {
+  color: var(--accent);
+  font-size: 13px;
+}
+#dest {
+  min-width: 0;
+}
+#tip,
+footer,
+.empty {
+  font-size: 12px;
+  color: var(--muted);
+}
+#tip {
+  margin-top: 13px;
+  line-height: 1.65;
+}
+.empty {
+  padding: 14px 0;
+}
+footer {
+  gap: 15px;
+  padding: 20px 0 34px;
+}
+dialog {
+  background: var(--panel);
+  border: 1px solid #393a4a;
+  border-radius: 20px;
+  color: var(--text);
+  padding: 28px;
+  width: min(550px, 94vw);
+}
+dialog form {
+  float: right;
+}
+dialog::backdrop {
+  background: #020411bc;
+}
+dialog p {
+  margin: 16px 0;
+  line-height: 1.85;
+  color: #c9c9d7;
+}
+.edbar {
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-size: 13px;
+}
+#text,
+#name {
+  width: 100%;
+  border: 1px solid var(--edge);
+  background: #12121d;
+  padding: 12px;
+  border-radius: 8px;
+}
+#text {
+  margin: 10px 0;
+  height: 34vh;
+  line-height: 1.8;
+  resize: vertical;
+}
+#problem {
+  color: #ffab92;
+  margin: 0 0 10px;
+}
+#notice {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 17px;
+  padding: 14px 18px;
+  background: #fff4e3;
+  color: #362528;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #0004;
+}
+@media (max-width: 1020px) {
+  .desk {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(350px, 1fr);
+  }
+  .panel {
+    padding: 18px;
+  }
+  .shell {
+    width: 95%;
+  }
+  .option {
+    padding: 11px 13px;
+  }
+  .transport {
+    gap: 8px;
+  }
+  .transport button {
+    padding: 10px;
+  }
+  #results {
+    min-height: 300px;
+  }
+}
+@media (max-width: 820px) {
+  .desk {
+    display: flex;
+    flex-direction: column;
+  }
+  .live {
+    display: contents;
+  }
+  .stage {
+    order: 1;
+  }
+  .transport {
+    order: 2;
+    margin: 0;
+  }
+  .finder {
+    order: 3;
+  }
+  .queue {
+    order: 4;
+  }
+  .shell {
+    width: 93%;
+  }
+  #results {
+    flex: auto;
+    min-height: 0;
+    height: auto;
+    max-height: 400px;
+  }
+  .top {
+    padding: 17px 0;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  nav {
+    gap: 15px;
+  }
+  .stagebar {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+  }
+  footer {
+    flex-direction: column;
+  }
+}
+@media (max-width: 610px) {
+  header .shell {
+    height: auto;
+    flex-direction: column;
+    padding: 10px;
+    gap: 10px;
+  }
+  .top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .clock {
+    margin-left: 5px;
+  }
+  h1 {
+    font-size: 26px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  nav {
+    font-size: 12px;
+    gap: 18px;
+  }
+  .outline,
+  .accent {
+    padding: 10px 12px;
+  }
+  .stagebar span {
+    font-size: 10px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  #black {
+    flex: 0.7;
+  }
+  button kbd {
+    display: none;
+  }
+  .track {
+    gap: 10px;
+    padding: 11px 6px;
+  }
+  .track .cut {
+    font-size: 13px;
+  }
+  .option {
+    padding: 12px;
+  }
+  footer {
+    font-size: 11px;
+  }
+  .brand svg {
+    height: 30px;
+  }
+  dialog {
+    padding: 20px;
+  }
+  #notice {
+    width: 88vw;
+  }
+  .edbar {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  nav {
+    gap: 12px;
+    font-size: 11px;
+  }
+  .panel {
+    padding: 12px;
+  }
+  #prev {
+    width: 41px;
+  }
+  .transport button {
+    font-size: 13px;
+  }
+  #results {
+    max-height: 330px;
+  }
+  .meta {
+    font-size: 11px;
+  }
+  #tip {
+    font-size: 11px;
+  }
+  .send button {
+    font-size: 12px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <div class="brand">
+          <svg width="39" height="39" viewBox="0 0 40 40" fill="none">
+            <rect
+              x="3"
+              y="9"
+              width="34"
+              height="23"
+              rx="8"
+              stroke="#ffae78"
+              stroke-width="2.5"
+            />
+            <path
+              d="M12 17H28M12 23H21"
+              stroke="#ffae78"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <path
+              fill="#ffae78"
+              d="M29 1L31 7L37 9L31 11L29 17L27 11L21 9L27 7Z"
+            /></svg
+          >LineLantern
+        </div>
+        <nav>
+          <button id="guide">操作指南</button><button id="edit">剧本管理</button
+          ><button id="project" class="outline">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 18 18"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.5"
+            >
+              <rect x="1" y="2" width="16" height="11" rx="2" />
+              <path d="M9 14V16M5 16H13" /></svg
+            ><span>打开观众屏</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="top">
+        <div>
+          <div class="micro">SURTITLE DESK <b>/</b> 追词灯台</div>
+          <h1 id="title"></h1>
+        </div>
+        <div class="clock">
+          <button id="record"><i></i><span id="recText">开始记录</span></button
+          ><time id="elapsed">00:00:00</time
+          ><button id="export" disabled>导出 SRT ↓</button>
+        </div>
+      </div>
+      <div class="desk">
+        <section class="live">
+          <div class="stage">
+            <div id="art"><svg viewBox="0 0 800 398" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#172140"/><stop offset=".6" stop-color="#675275"/><stop offset="1" stop-color="#ee836d"/></linearGradient>
+ <linearGradient id="haze" x2="0" y2="1"><stop stop-color="#fbd39b"/><stop offset="1" stop-color="#ff7864"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#534260"/><stop offset=".56" stop-color="#232140"/><stop offset="1" stop-color="#0f1729"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffac69" stop-opacity=".55"/><stop offset="1" stop-color="#ff8063" stop-opacity="0"/></radialGradient>
+ <linearGradient id="beam"><stop stop-color="#ffc778" stop-opacity="0"/><stop offset="1" stop-color="#fff0c0" stop-opacity=".8"/></linearGradient>
+ <pattern id="spark" width="223" height="133" patternUnits="userSpaceOnUse">
+  <g fill="#ffeccc"><circle cx="36" cy="13" r=".81"/><circle cx="14" cy="101" r="1.15"/><circle cx="81" cy="45" r="1.3"/><circle cx="175" cy="8" r=".66"/><circle cx="191" cy="68" r="1"/><circle cx="164" cy="103" r=".75"/><circle cx="60" cy="85" r=".6"/><circle cx="125" cy="26" r=".8"/></g>
+ </pattern>
+ <path id="bird" d="M-9 2Q-4-4 0 0Q3-5 9-4Q4-3 0 3Q-4-1-9 2" fill="#1c213b"/>
+ <path id="pine" d="M0 0L-3 11L-1 10L-6 19L-3 18L-8 28L8 28L3 18L6 19L1 10L3 11Z" fill="#161c35"/>
+ <path id="wave" d="M0 0Q32-3 55 0T130 0T198 0T260 0" stroke="#ffddaa" stroke-linecap="round" fill="none"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V244H0Z"/>
+<path fill="url(#spark)" opacity=".65" d="M0 0H800V165H0Z"/>
+<circle cx="304" cy="165" r="184" fill="url(#glow)"/><circle cx="304" cy="165" r="78" fill="url(#haze)"/>
+<g opacity=".26" fill="#ffba90">
+<path d="M0 120L121 119L142 113L172 114L191 105L217 111L223 118L269 124H0Z"/>
+<path d="M566 76L703 73L735 64L755 71L784 68L800 72V78Z"/>
+<path d="M70 155L204 153L213 150L249 150L262 153L373 155Z"/>
+<path d="M321 171L443 169L487 158L508 163L524 161L548 170L644 173Z"/>
+</g>
+<use href="#bird" transform="translate(352 122) scale(1.15)"/><use href="#bird" transform="translate(379 109) scale(.72)"/><use href="#bird" transform="translate(397 124) scale(.44)"/>
+<path fill="#71516b" d="M0 195L44 172L113 186L146 201L180 204L238 213L295 221L343 212L395 219L501 199L538 201L640 175L725 187L780 155L800 141V250H0Z"/>
+<path fill="#383456" d="M0 178L84 190L136 208L184 216L203 223L265 230L405 231L513 218L629 202L694 182L753 165L800 165V244H0Z"/>
+<path fill="url(#sea)" d="M0 231H800V398H0Z"/>
+<g fill="#ee937b" opacity=".86"><path d="M183 232H421L352 236H246L316 240L234 243L218 241L278 238Z"/><path d="M302 242H375L332 244L363 246L258 249L238 247L319 245Z"/><path d="M212 254L318 251L384 253L315 255L356 258H233L319 256Z"/><path opacity=".65" d="M262 264L365 261L348 265L276 266L392 270L245 269L272 267Z"/><path opacity=".4" d="M245 280L332 274L374 279L354 282L323 278Z"/></g>
+<g opacity=".23"><use href="#wave" x="6" y="239"/><use href="#wave" x="405" y="242"/><use href="#wave" x="287" y="253"/><use href="#wave" x="179" y="273"/><use href="#wave" x="55" y="257"/><use href="#wave" x="486" y="267"/><use href="#wave" x="403" y="281"/></g>
+<path fill="#171c35" d="M0 164L47 183L63 183L85 202L122 211L142 226L185 234L163 240L0 248Z"/>
+<g><use href="#pine" transform="translate(38 127) scale(2.3)"/><use href="#pine" transform="translate(61 154) scale(1.3)"/><use href="#pine" transform="translate(90 160) scale(1.65)"/><use href="#pine" transform="translate(117 186)"/><use href="#pine" transform="translate(745 113) scale(2.8)"/><use href="#pine" transform="translate(714 133) scale(2.2)"/><use href="#pine" transform="translate(680 171)"/><use href="#pine" transform="translate(781 84) scale(3.5)"/></g>
+<path fill="#191e36" d="M800 157L712 185L660 191L636 202L594 199L552 215L514 217L483 232L452 237L504 243L800 253Z"/>
+<path fill="#10172b" d="M800 184L745 196L699 221L638 218L620 231L546 250L800 266Z"/>
+<path fill="url(#beam)" d="M124 43L604 94L604 99L124 151Z"/>
+<path fill="#24213d" d="M578 202L594 107L612 107L627 202Z"/>
+<path fill="#ca7661" d="M578 202L594 107H601L596 199Z"/>
+<path fill="#29233c" d="M583 173L587 151L608 146L615 166Z"/>
+<path fill="#11182a" d="M584 102H622V110H584ZM590 85H616V102H590ZM585 86L602 72L621 86Z"/>
+<path fill="#ffeab6" d="M593 89H604V101H593ZM607 89H612V101H607ZM597 128H601V138H597ZM590 180H595V192H590Z"/>
+<path d="M602 72V63M584 104V97H621V104" fill="none" stroke="#181633" stroke-width="2"/>
+<circle cx="601" cy="96" r="42" fill="url(#glow)"/>
+<path fill="#11182a" d="M607 200V175H645V203ZM601 177L626 158L651 177Z"/><path fill="#efa975" d="M619 181H623V189H619ZM632 181H636V189H632Z"/>
+<path d="M383 249H448L430 259H393Z" fill="#181c35"/><path fill="#28223a" d="M416 189V247H385Z"/><path fill="#de9874" d="M419 204V246H443Z"/>
+<path d="M416 249L418 188" stroke="#201832" stroke-width="2"/>
+<path fill="#0d1326" opacity=".42" d="M0 284Q105 278 197 307T509 301T800 275V398H0Z"/>
+</svg></div>
+            <div class="stagebar">
+              <span id="lamp"></span><span id="onair">仅预览</span>
+            </div>
+            <div id="line" aria-live="polite"></div>
+          </div>
+          <div class="transport">
+            <button id="prev" class="outline" aria-label="上一句">|◀</button>
+            <button id="next" class="accent">下一句 <kbd>Space</kbd></button>
+            <button id="black" class="outline">清屏 <kbd>Esc</kbd></button>
+          </div>
+          <div class="queue panel">
+            <div class="heading">
+              <h2>顺场台词</h2>
+              <span id="where"></span>
+            </div>
+            <div id="queue"></div>
+          </div>
+        </section>
+        <section class="panel finder">
+          <div class="heading">
+            <h2>听词定位</h2>
+            <label class="toggle"
+              ><input id="fuzzy" type="checkbox" checked /> 容许错 1 字</label
+            >
+          </div>
+          <div id="box">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <circle cx="8" cy="8" r="6" />
+              <path d="M13 13L18 18" /></svg
+            ><input
+              id="query"
+              aria-label="搜索演员说的台词"
+              maxlength="120"
+              placeholder="键入刚听到的片段…"
+              autocomplete="off"
+            /><button id="clear" aria-label="回到全剧搜索">×</button>
+          </div>
+          <div class="meta">
+            <span id="count"></span><button id="back" hidden>← 上轮</button
+            ><button id="follow">追听下一句 →</button>
+          </div>
+          <div id="results" role="listbox" aria-label="候选台词"></div>
+          <div class="send">
+            <div id="dest"></div>
+            <button class="accent" id="take">切到所选 <kbd>↵</kbd></button>
+          </div>
+          <div id="tip">选中候选只做预备。按回车才会切换。</div>
+        </section>
+      </div>
+      <footer>
+        <div>
+          <kbd>/</kbd> 搜索　<kbd>↑</kbd> <kbd>↓</kbd> 选候选　<kbd>Enter</kbd>
+          切换
+        </div>
+        <span>离线运行 · 键入台词即可，无需麦克风</span>
+      </footer>
+    </main>
+    <dialog id="editor">
+      <form method="dialog"><button aria-label="关闭">×</button></form>
+      <h2>剧本管理</h2>
+      <p>
+        粘贴纯文本，每行一句。双语演出可用一个制表符分隔听到的原文和观众看到的字幕。支持
+        UTF-8 的 TXT、TSV、SRT 和基础 WebVTT，导入时忽略原时间轴。
+      </p>
+      <input id="file" type="file" accept=".txt,.srt,.tsv,.vtt" hidden />
+      <div class="edbar">
+        <button id="read">从文件载入</button
+        ><button id="sample">内置示例</button
+        ><button id="save">保存文本 ↓</button>
+      </div>
+      <input
+        type="text"
+        id="name"
+        maxlength="54"
+        placeholder="剧目名称"
+        aria-label="剧目名称"
+      />
+      <textarea id="text" spellcheck="false" aria-label="台词内容"></textarea>
+      <div id="problem" role="alert"></div>
+      <button class="accent" id="apply">应用剧本并清屏</button>
+    </dialog>
+    <dialog id="help">
+      <form method="dialog"><button aria-label="关闭">×</button></form>
+      <h2>第一次跟场</h2>
+      <p>
+        示例剧《海雾来信》三次出现「等雾散了」。输入这四个字，读一读候选里标亮的下一句开头。听到「把蓝色的」时，可以点「追听下一句」，再输入「把蓝色的」筛选。你要把字幕送出去时，再按回车或切换按钮。
+      </p>
+      <p>
+        开启容错后，至少输入三个字才允许一次增、删或替换。提示会比较每个候选的紧邻下句和其他候选的紧邻下句，假定演员按剧本继续。标亮的前缀与其他分支的任意片段相差超过两倍容错量。若再遇跳句，请点搜索框右侧的
+        × 回到全剧。
+      </p>
+      <p>
+        点左侧顺场台词可预选。空格在搜索框外推进一句，Esc
+        清空观众屏并保留位置。按 /
+        聚焦搜索。输入法组词时先确认文字，再按一次回车切换。
+      </p>
+      <p>
+        打开观众屏后，拖到副屏并双击全屏。观众只收到字幕，示例插画仅在控制台显示。脚本和记录保存在当前页面内存，离开页面前请下载。记录按实际手动切换时间生成
+        SRT，清屏期间留白。导出进行中的记录只截取到按下按钮的时刻。
+      </p>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <script>
+      "use strict";
+const Lantern = (() => {
+  const units = (s) =>
+    Array.from(s.normalize("NFKC").toLowerCase()).filter((c) =>
+      /[\p{L}\p{N}\p{M}]/u.test(c),
+    );
+  const stamp =
+    /^(?:\d+:)?\d\d:\d\d[,.]\d{3}\s+-->\s+(?:\d+:)?\d\d:\d\d[,.]\d{3}(?:\s+.*)?$/;
+  function parse(text) {
+    if (text.length > 500000) throw Error("脚本超过 50 万字符");
+    const s = text
+      .replace(/^\uFEFF/, "")
+      .replace(/\r\n?/g, "\n")
+      .replace(/^\n+|\n+$/g, "");
+    let pairs = [];
+    if (
+      /^WEBVTT(?:[ \t].*)?\n/.test(s) ||
+      s.split("\n").some((line) => stamp.test(line.trim()))
+    ) {
+      for (const block of s.split(/\n[ \t]*\n+/)) {
+        const lines = block.split("\n").map((l) => l.trim());
+        if (/^(WEBVTT|NOTE|STYLE|REGION)(?:\s|$)/.test(lines[0])) continue;
+        const i = lines.findIndex((l) => stamp.test(l));
+        if (i < 0 || i > 1 || i === lines.length - 1)
+          throw Error("无法读懂字幕块，请检查时间行和空行");
+        const line = lines
+          .slice(i + 1)
+          .join(" ")
+          .replace(/\t/g, " ")
+          .replace(/<\/?(?:i|b|u|c|v|lang|ruby|rt)(?:[. ][^>]*)?>/gi, "")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&amp;/g, "&");
+        pairs.push([line, line]);
+      }
+    } else
+      for (const row of s.split("\n")) {
+        if (!row.trim()) continue;
+        const pieces = row.split("\t").map((s) => s.trim());
+        if (pieces.length > 2)
+          throw Error("请每行写一句，最多两列，用一个制表符分开");
+        pairs.push([pieces[0], pieces[1] ?? pieces[0]]);
+      }
+    if (!pairs.length || pairs.length > 3000)
+      throw Error("请输入 1–3000 句台词");
+    let total = 0;
+    const script = pairs.map(([cue, caption], id) => {
+      const tokens = units(cue);
+      if (
+        !cue ||
+        !caption ||
+        Array.from(cue).length > 200 ||
+        Array.from(caption).length > 200
+      )
+        throw Error(`第 ${id + 1} 句缺少文字或超过 200 字符`);
+      total += tokens.length;
+      return { cue, caption, tokens, id };
+    });
+    if (total > 160000) throw Error("搜索文本超过 16 万字，请按场次拆分");
+    return script;
+  }
+  // D[i,j] is the cheapest edit from needle[:i] to a suffix of text[:j].
+  // D[0,j] = 0 allows the suffix to begin anywhere. Keep all prefix minima.
+  function distances(needle, text) {
+    const n = needle.length,
+      m = text.length;
+    let prev = new Uint16Array(m + 1),
+      cur = new Uint16Array(m + 1);
+    const minima = new Uint16Array(n);
+    for (let i = 1; i <= n; i++) {
+      let best = i;
+      cur[0] = i;
+      for (let j = 1; j <= m; j++) {
+        const d = Math.min(
+          cur[j - 1] + 1,
+          prev[j] + 1,
+          prev[j - 1] + Number(needle[i - 1] !== text[j - 1]),
+        );
+        cur[j] = d;
+        if (d < best) best = d;
+      }
+      minima[i - 1] = best;
+      [prev, cur] = [cur, prev];
+    }
+    return minima;
+  }
+  function search(script, ids, query, allow) {
+    const q = units(query);
+    if (q.length > 48) throw Error("搜索最多 48 个字母、数字或汉字");
+    if (!q.length && query.trim()) throw Error("请键入台词文字");
+    const hits = [],
+      errors = allow && q.length >= 3 ? 1 : 0;
+    for (const id of ids) {
+      const d = q.length ? distances(q, script[id].tokens)[q.length - 1] : 0;
+      if (d <= errors) hits.push({ id, d });
+    }
+    return hits.sort((a, b) => a.d - b.d || a.id - b.id);
+  }
+  // Earliest prefix of the following cue separated from *all substrings*
+  // of other candidates' immediate successors by strictly more than 2e.
+  function hint(script, hits, id, errors) {
+    if (!script[id + 1]) return { kind: "last" };
+    const rivals = hits.filter((h) => h.id !== id && script[h.id + 1]);
+    if (!rivals.length) return { kind: "only" };
+    const prefix = script[id + 1].tokens.slice(0, 48),
+      safe = Array(prefix.length).fill(true);
+    for (const h of rivals) {
+      const d = distances(prefix, script[h.id + 1].tokens);
+      for (let i = 0; i < d.length; i++)
+        if (d[i] <= 2 * errors) safe[i] = false;
+      if (!safe.some(Boolean)) return { kind: "repeat" };
+    }
+    const at = safe.indexOf(true);
+    return at === -1
+      ? { kind: "repeat" }
+      : {
+          kind: "prefix",
+          text: prefix.slice(0, at + 1).join(""),
+          length: at + 1,
+        };
+  }
+  function forward(script, hits) {
+    return hits
+      .map((h) => h.id + 1)
+      .filter((id) => id < script.length)
+      .sort((a, b) => a - b);
+  }
+  const fmt = (ms) => {
+    const two = (x) => String(x).padStart(2, "0");
+    return `${two(Math.floor(ms / 3600000))}:${two(Math.floor(ms / 60000) % 60)}:${two(Math.floor(ms / 1000) % 60)},${String(ms % 1000).padStart(3, "0")}`;
+  };
+  function event(log, id, ms) {
+    ms = Math.floor(ms);
+    if (
+      !Number.isSafeInteger(ms) ||
+      ms < 0 ||
+      (log.length && ms < log.at(-1).ms)
+    )
+      throw Error("Clock must be monotonic");
+    if (log.length && log.at(-1).id === id) return;
+    if (log.length && log.at(-1).ms === ms) log.pop();
+    if ((log.at(-1)?.id ?? -1) !== id) log.push({ ms, id });
+  }
+  function srt(log, script, now) {
+    let out = [];
+    log.forEach(({ ms, id }, i) => {
+      const end = log[i + 1]?.ms ?? Math.floor(now);
+      if (id < 0 || end <= ms) return;
+      const line = script[id].caption
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+      out.push(`${out.length + 1}\n${fmt(ms)} --> ${fmt(end)}\n${line}`);
+    });
+    return out.length ? out.join("\n\n") + "\n" : "";
+  }
+  return { units, parse, distances, search, hint, forward, fmt, event, srt };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = Lantern;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  L = Lantern,
+  no = (i) => String(i + 1).padStart(3, "0");
+const demoTitle = "海雾来信",
+  demo = `今晚的风从旧码头吹来。
+你看，灯塔亮了。
+等雾散了，我们就出发。
+把白帆升起来，让风带路。
+那封信呢？
+我藏在潮水找不到的地方。
+快看，有一只船在绕过礁石。
+别担心，海鸟认得回家的航线。
+等雾散了，我们就出发。
+把蓝色的信交给守灯人。
+他会把灯点上一整夜。
+如果明天的船还是没有来呢？
+那就让晚风替我们送一程。
+我听见远处有钟声。
+等雾散了，我们就出发。
+沿着月光走，别回头。
+你看，灯塔亮了。
+原来我们已经到家了。`;
+let script = L.parse(demo),
+  title = demoTitle,
+  sample = true,
+  cursor = 1,
+  live = 1;
+let scope = null,
+  trail = [],
+  hits = [],
+  focus = 0,
+  viewer = null,
+  viewerText = null;
+let log = [],
+  since = null,
+  spent = 0,
+  dirty = false,
+  timer,
+  limit = 30,
+  composing = false;
+const elapsed = () => spent + (since === null ? 0 : performance.now() - since);
+const make = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  e.className = cls;
+  e.textContent = text;
+  return e;
+};
+function say(message) {
+  clearTimeout(timer);
+  $("notice").hidden = false;
+  $("notice").textContent = message;
+  timer = setTimeout(() => ($("notice").hidden = true), 3600);
+}
+function fit(e, h, px) {
+  let low = 4,
+    high = Math.max(low, Math.floor(px));
+  while (low < high) {
+    const size = Math.ceil((low + high) / 2);
+    e.style.fontSize = size + "px";
+    if (e.scrollHeight <= h && e.scrollWidth <= e.clientWidth + 1) low = size;
+    else high = size - 1;
+  }
+  e.style.fontSize = low + "px";
+}
+function connected() {
+  try {
+    return (
+      !!viewer &&
+      !viewer.closed &&
+      viewer.document.body === viewerText?.parentNode
+    );
+  } catch {
+    return false;
+  }
+}
+function indicator() {
+  $("onair").textContent = connected() ? "观众屏已连接" : "仅预览";
+  $("onair").dataset.on = connected() ? "yes" : "no";
+  $("project").lastElementChild.textContent = connected()
+    ? "查看观众屏"
+    : "打开观众屏";
+}
+function project() {
+  if (connected()) {
+    viewer.focus();
+    return;
+  }
+  viewer = window.open("", "_blank", "popup,width=1024,height=576");
+  if (!viewer) {
+    say("浏览器拦截了弹窗，请允许此文件打开观众屏。");
+    return;
+  }
+  const doc = viewer.document;
+  doc.title = "LineLantern";
+  const style = doc.createElement("style");
+  style.textContent =
+    "html,body{margin:0;background:black;height:100%;overflow:hidden}main{position:absolute;left:5%;right:5%;bottom:10%;font:600 50px/1.4 system-ui,sans-serif;color:white;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap}";
+  doc.head.append(style);
+  viewerText = doc.createElement("main");
+  doc.body.replaceChildren(viewerText);
+  doc.addEventListener("dblclick", async () => {
+    try {
+      if (doc.fullscreenElement) await doc.exitFullscreen();
+      else await doc.documentElement.requestFullscreen();
+    } catch {
+      say("可在观众屏按 F11 全屏。");
+    }
+  });
+  viewer.addEventListener("resize", mirror);
+  mirror();
+  indicator();
+}
+function mirror() {
+  if (!connected()) return;
+  viewerText.textContent = live === -1 ? "" : script[live].caption;
+  fit(
+    viewerText,
+    viewer.innerHeight * 0.76,
+    Math.min(viewer.innerHeight * 0.097, viewer.innerWidth * 0.058),
+  );
+}
+function show() {
+  $("title").textContent = title;
+  $("art").hidden = !sample;
+  $("lamp").textContent = live < 0 ? "已清屏" : `字幕  ${no(live)}`;
+  $("lamp").dataset.blank = live < 0 ? "yes" : "no";
+  $("line").textContent = live < 0 ? "" : script[live].caption;
+  fit(
+    $("line"),
+    $("art").parentElement.clientHeight * 0.68,
+    $("line").clientWidth * 0.039,
+  );
+  $("prev").disabled = cursor <= 0;
+  $("next").disabled = cursor + 1 >= script.length;
+  $("black").disabled = live === -1;
+  $("where").textContent =
+    `${cursor < 0 ? "—" : no(cursor)} / ${script.length}`;
+  const q = $("queue");
+  q.replaceChildren();
+  const begin = Math.max(0, Math.min(cursor - 1, script.length - 5));
+  for (let id = begin; id < Math.min(begin + 5, script.length); id++) {
+    const b = make("button", "track", "");
+    b.dataset.cursor = id === cursor ? "yes" : "no";
+    b.append(make("span", "num", no(id)), make("span", "cut", script[id].cue));
+    b.title = script[id].cue;
+    if (id === cursor)
+      b.append(make("em", "", live === -1 ? "已清屏" : "当前"));
+    b.onclick = () => {
+      reset(false);
+      focus = id;
+      paint(true);
+      b.blur();
+    };
+    q.append(b);
+  }
+  mirror();
+}
+function take(id) {
+  if (!Number.isInteger(id) || id < -1 || id >= script.length) return;
+  if (id >= 0) cursor = id;
+  live = id;
+  if (since !== null) {
+    L.event(log, live, elapsed());
+    dirty = true;
+  }
+  show();
+  clock();
+  if (id >= 0) {
+    reset();
+    $("query").blur();
+    if (document.activeElement instanceof HTMLButtonElement)
+      document.activeElement.blur();
+  }
+}
+function reset(repaint = true) {
+  trail = [];
+  scope = null;
+  $("query").value = "";
+  lookup(repaint);
+}
+function lookup(repaint = true) {
+  const ids = scope ?? script.map((r) => r.id);
+  let err = "";
+  try {
+    hits = L.search(script, ids, $("query").value, $("fuzzy").checked);
+  } catch (e) {
+    err = e.message;
+    hits = [];
+  }
+  focus =
+    !scope && !$("query").value.trim()
+      ? Math.min(cursor + 1, hits.length - 1)
+      : 0;
+  limit = 30;
+  if (repaint) paint(true, err);
+}
+function choose(i) {
+  if (!hits.length) return;
+  focus = Math.max(0, Math.min(hits.length - 1, i));
+  if (!$("hit-" + focus)) {
+    paint(true);
+    return;
+  }
+  for (const b of $("results").querySelectorAll(".option"))
+    b.setAttribute("aria-selected", b.id === "hit-" + focus);
+  aim();
+  scrollFocus();
+}
+function scrollFocus() {
+  const row = $("hit-" + focus),
+    box = $("results");
+  if (!row) return;
+  const dy = row.getBoundingClientRect().top - box.getBoundingClientRect().top;
+  if (dy < 0) box.scrollTop += dy;
+  else if (dy + row.offsetHeight > box.clientHeight)
+    box.scrollTop += dy + row.offsetHeight - box.clientHeight;
+}
+function aim() {
+  $("take").disabled = !hits.length;
+  $("dest").replaceChildren(
+    make(
+      "div",
+      "goto",
+      hits.length ? `预备  /  ${no(hits[focus].id)}` : "暂无候选",
+    ),
+  );
+  if (hits.length)
+    $("query").setAttribute("aria-activedescendant", "hit-" + focus);
+  else $("query").removeAttribute("aria-activedescendant");
+}
+function paint(scroll, error = "") {
+  const box = $("results"),
+    filter = !!$("query").value.trim() || scope !== null;
+  box.replaceChildren();
+  $("count").textContent =
+    `${scope ? "追听 " + trail.length + " · " : filter ? "全剧 · " : ""}${hits.length} ${filter ? "个候选" : "句台词"}`;
+  $("back").hidden = trail.length === 0;
+  $("follow").disabled = !filter || !L.forward(script, hits).length;
+  $("tip").textContent =
+    hits.length > 24
+      ? "候选较多，继续键入可查看辨认提示。"
+      : filter && hits.length > 1
+        ? "标亮下一句中最短的辨认前缀。只在确认后切换。"
+        : "点击候选只做预备。按回车才会切换。";
+  if (!hits.length)
+    box.append(
+      make(
+        "div",
+        "empty",
+        error || "没有匹配。试试少输入几个字，或点 × 回到全剧。",
+      ),
+    );
+  const start = Math.max(0, Math.min(focus - 8, hits.length - limit));
+  function more(dir) {
+    const b = make("button", "empty", dir < 0 ? "↑ 前一页" : "↓ 后一页");
+    b.onclick = () => {
+      focus = dir < 0 ? Math.max(0, start - 1) : start + limit;
+      paint(true);
+    };
+    box.append(b);
+  }
+  if (start > 0) more(-1);
+  for (let i = start; i < Math.min(hits.length, start + limit); i++) {
+    const hit = hits[i],
+      id = hit.id,
+      row = script[id],
+      next = script[id + 1];
+    const b = make("button", "option", "");
+    b.id = "hit-" + i;
+    b.setAttribute("role", "option");
+    b.setAttribute("aria-selected", i === focus);
+    const head = make("div", "heading", "");
+    head.append(
+      make("span", "num", "№ " + no(id)),
+      make(
+        "span",
+        "",
+        id === live
+          ? "当前字幕"
+          : !$("query").value.trim()
+            ? "预备"
+            : hit.d
+              ? "相差 1 字"
+              : "完全匹配",
+      ),
+    );
+    b.append(head, make("div", "cue", row.cue));
+    if (row.caption !== row.cue)
+      b.append(make("div", "ahead", "字幕 · " + row.caption));
+    const a = make("div", "ahead", "");
+    if (next) {
+      const h =
+        filter && hits.length > 1 && hits.length <= 24
+          ? L.hint(script, hits, id, +$("fuzzy").checked)
+          : {};
+      if (h.kind === "prefix") {
+        a.append(
+          "接着听  ",
+          make("mark", "", h.text),
+          next.tokens.slice(h.length, h.length + 14).join(""),
+          next.tokens.length > h.length + 14 ? "…" : "",
+        );
+        a.title = next.cue;
+      } else {
+        a.textContent =
+          (h.kind === "repeat" ? "仍有歧义 · " : "下句  ") + next.cue;
+      }
+    } else a.textContent = "全剧结束";
+    b.append(a);
+    b.onclick = () => {
+      choose(i);
+      b.blur();
+    };
+    box.append(b);
+  }
+  if (start + limit < hits.length) more(1);
+  aim();
+  if (scroll) scrollFocus();
+}
+function clock() {
+  $("elapsed").textContent = L.fmt(Math.floor(elapsed())).slice(0, -4);
+  $("recText").textContent =
+    since === null ? (spent ? "重新记录" : "开始记录") : "结束记录";
+  $("record").dataset.rec = since !== null ? "yes" : "no";
+  $("export").disabled = !log.some((r) => r.id >= 0);
+}
+function discard() {
+  return !dirty || confirm("记录尚未导出，确定舍弃这段记录吗？");
+}
+function save(text, name) {
+  const file = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const link = make("a", "", "");
+  link.href = URL.createObjectURL(file);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+$("record").onclick = () => {
+  if (since === null) {
+    if (!discard()) return;
+    spent = 0;
+    since = performance.now();
+    log = [];
+    dirty = true;
+    L.event(log, live, 0);
+  } else {
+    spent = elapsed();
+    since = null;
+    dirty = log.some((r) => r.id >= 0);
+  }
+  clock();
+  $("record").blur();
+};
+$("export").onclick = () => {
+  const text = L.srt(log, script, elapsed());
+  if (!text) return say("还没有可导出的字幕时段。");
+  save(text, "LineLantern.srt");
+  dirty = since !== null;
+};
+$("query").oncompositionstart = () => (composing = true);
+$("query").oncompositionend = () => {
+  composing = false;
+  lookup();
+};
+$("query").oninput = () => {
+  if (!composing) lookup();
+};
+$("fuzzy").onchange = () => lookup();
+$("clear").onclick = () => {
+  reset();
+  $("query").focus();
+};
+$("follow").onclick = () => {
+  trail.push({ scope, value: $("query").value, focus });
+  scope = L.forward(script, hits);
+  $("query").value = "";
+  lookup();
+  $("query").focus();
+};
+$("back").onclick = () => {
+  const last = trail.pop();
+  scope = last.scope;
+  $("query").value = last.value;
+  lookup();
+  choose(last.focus);
+  $("query").focus();
+};
+$("take").onclick = () => take(hits[focus]?.id);
+$("black").onclick = () => take(-1);
+$("prev").onclick = () => {
+  if (cursor > 0) take(cursor - 1);
+};
+$("next").onclick = () => take(cursor + 1);
+$("project").onclick = project;
+$("guide").onclick = () => $("help").showModal();
+$("edit").onclick = () => {
+  $("problem").textContent = "";
+  $("name").value = title;
+  $("text").value = script
+    .map((r) => (r.cue === r.caption ? r.cue : r.cue + "\t" + r.caption))
+    .join("\n");
+  $("editor").showModal();
+};
+$("save").onclick = () => save($("text").value, "LineLantern.txt");
+$("sample").onclick = () => {
+  $("name").value = demoTitle;
+  $("text").value = demo;
+  $("problem").textContent = "";
+};
+$("read").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  if (!f) return;
+  try {
+    if (f.size > 2000000) throw Error("文件上限为 2 MB");
+    $("text").value = new TextDecoder("utf-8", { fatal: true }).decode(
+      await f.arrayBuffer(),
+    );
+    $("name").value = f.name;
+    $("problem").textContent = "";
+  } catch (e) {
+    $("problem").textContent = e.message;
+  }
+  $("file").value = "";
+};
+$("apply").onclick = () => {
+  try {
+    const replacement = L.parse($("text").value);
+    if (!discard()) return;
+    script = replacement;
+    sample = $("text").value === demo;
+    title = $("name").value.trim() || "未命名剧本";
+    live = cursor = -1;
+    log = [];
+    spent = 0;
+    since = null;
+    dirty = false;
+    $("editor").close();
+    clock();
+    show();
+    reset();
+  } catch (e) {
+    $("problem").textContent = e.message;
+  }
+};
+document.addEventListener("keydown", (e) => {
+  if (
+    e.isComposing ||
+    composing ||
+    e.keyCode === 229 ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey ||
+    document.querySelector("dialog[open]")
+  )
+    return;
+  const k = e.key,
+    typing = e.target === $("query");
+  if (e.repeat && !["ArrowDown", "ArrowUp"].includes(k)) {
+    if (k === "Enter" || (k === " " && !typing)) e.preventDefault();
+    return;
+  }
+  if (k === "Escape") {
+    take(-1);
+    if (!typing && document.activeElement instanceof HTMLButtonElement)
+      document.activeElement.blur();
+  } else if (k === "/" && !typing) {
+    $("query").focus();
+    $("query").select();
+  } else if (k === "ArrowDown" || k === "ArrowUp")
+    choose(focus + (k === "ArrowDown" ? 1 : -1));
+  else if (k === "Enter" && (typing || e.target === document.body))
+    take(hits[focus]?.id);
+  else if (k === " " && e.target === document.body) take(cursor + 1);
+  else return;
+  e.preventDefault();
+});
+window.addEventListener("resize", () =>
+  fit(
+    $("line"),
+    $("art").parentElement.clientHeight * 0.68,
+    $("line").clientWidth * 0.039,
+  ),
+);
+window.addEventListener("beforeunload", (e) => {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
+window.addEventListener("pagehide", () => {
+  if (connected()) viewer.close();
+});
+setInterval(() => {
+  indicator();
+  if (since !== null) clock();
+}, 350);
+show();
+$("query").value = "等雾散了";
+lookup();
+clock();
+
+    </script>
+  </body>
+</html>

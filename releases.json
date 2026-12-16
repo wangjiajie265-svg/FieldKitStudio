@@ -1,5 +1,33 @@
 [
   {
+    "name": "DuetPatch",
+    "version": "0.1.0",
+    "revision": "4c5d0297d1809f6ac23ab5b15e0b9c56eab74482",
+    "sha256": "2218ca5257db7f0aad675430f0029c840cc7028a427b4ceaae1d63144cc31709",
+    "preview": "44a62cc331cadacca9fcf1f95619a716e99a0568bc5284278d581677e7425896"
+  },
+  {
+    "name": "PetalProof",
+    "version": "0.1.0",
+    "revision": "a1b2875b46e0c8a955465f91ad03e73f8f6db4f1",
+    "sha256": "fe9a4a20b1b75cd35575734791a96a45f39a41be783ef43ee82fbf3cff045847",
+    "preview": "b124974c5a9d29442ac83697df9c91b1ab8acf6e0d58b84a935a9732a53f14b6"
+  },
+  {
+    "name": "LineLantern",
+    "version": "0.1.0",
+    "revision": "c91b8b9aba82776ff29aa9547bf2217fc9ed588a",
+    "sha256": "5d98f77c1e873caff3deee334b97bc6dd73fea0be60f740bcb273eaa21591b28",
+    "preview": "ec71122b80a6d83013daea6837ac2fc2977292a2ac12b0c56af9077a13dd35b7"
+  },
+  {
+    "name": "ByteMarquee",
+    "version": "0.1.0",
+    "revision": "b398e0101c937cc946881c830757ac6e52e9bed6",
+    "sha256": "1a363d8ff0d67199ee8cb560a61931f235b0ab5e90c705551936ecfb23dd132b",
+    "preview": "e0cd6b857182b3f86988c3c8ac751cd4302f7a8b35dbcd975be6ca93ccde0a69"
+  },
+  {
     "name": "HaloDrift",
     "version": "0.1.0",
     "revision": "6853f5cb44b0ac3f52f1eb461beda61a7464b4c9",

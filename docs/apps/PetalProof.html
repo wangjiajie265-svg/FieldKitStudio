@@ -1,0 +1,1836 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PetalProof · 微距选片台</title>
+    <style>
+      :root {
+  --paper: #f6f5ee;
+  --ink: #142f2c;
+  --jade: #126452;
+  --mint: #dcebdd;
+  --accent: #e05932;
+  --dim: #63716b;
+  --line: #dfdfd4;
+  color: var(--ink);
+  font:
+    14px system-ui,
+    "Microsoft Yahei",
+    sans-serif;
+  background: var(--paper);
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-weight: 600;
+  transition:
+    color 0.12s,
+    background 0.12s;
+}
+button:hover {
+  color: var(--accent);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ef8253;
+  outline-offset: 2px;
+}
+.shell {
+  width: min(1192px, 92%);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+header .shell,
+.brand,
+nav,
+.title,
+.heading,
+.toolbar,
+.foot,
+.labels,
+.green,
+.modes,
+.bottom,
+.eyebrow,
+.legend span {
+  display: flex;
+  align-items: center;
+}
+header .shell,
+.title,
+.heading,
+.toolbar,
+.labels,
+.foot {
+  justify-content: space-between;
+}
+header .shell {
+  height: 76px;
+}
+.brand {
+  font: bold 29px Georgia;
+  letter-spacing: -1.4px;
+  gap: 9px;
+}
+.brand svg {
+  color: #df552f;
+}
+nav {
+  gap: 27px;
+  font-size: 13px;
+}
+.green {
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  gap: 9px;
+  padding: 12px 18px;
+  justify-content: center;
+}
+.green:hover {
+  background: var(--jade);
+  color: #fff;
+}
+.title {
+  padding: 26px 0 20px;
+  align-items: flex-end;
+  gap: 12px;
+}
+.eyebrow,
+.mono,
+small,
+.badge,
+#source {
+  font:
+    600 12px "Cascadia Mono",
+    Consolas,
+    monospace;
+}
+.eyebrow {
+  color: #b84d29;
+  font-size: 11px;
+  letter-spacing: 1.7px;
+  gap: 8px;
+}
+i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+h1 {
+  font-size: 34px;
+  letter-spacing: -1.4px;
+  line-height: 1.25;
+  margin-top: 6px;
+}
+#source {
+  color: var(--dim);
+  font-weight: 400;
+  margin-bottom: 5px;
+}
+h2 {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+h3 {
+  font-size: 14px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(335px, 1fr);
+  gap: 22px;
+}
+aside,
+.left,
+.strip {
+  background: #fffef9;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  min-width: 0;
+}
+.left {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.screen {
+  position: relative;
+  background: #122421;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+#preview {
+  width: 100%;
+  max-height: 640px;
+  display: block;
+  cursor: crosshair;
+  object-fit: contain;
+}
+.badge,
+#pin {
+  position: absolute;
+  background: #102821b8;
+  color: white;
+  backdrop-filter: blur(12px);
+  top: 16px;
+  border-radius: 20px;
+  border: 1px solid #fbfff440;
+}
+.badge {
+  left: 16px;
+  max-width: 73%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding: 7px 13px;
+  pointer-events: none;
+  font-weight: 500;
+}
+#pin {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  right: 16px;
+}
+#pin:hover {
+  background: #124d46;
+}
+.toolbar {
+  padding: 13px 19px;
+  font-size: 13px;
+}
+.modes {
+  gap: 3px;
+  background: #efefe7;
+  padding: 4px;
+  border-radius: 12px;
+}
+.modes button {
+  padding: 7px 17px;
+  border-radius: 8px;
+  color: var(--dim);
+}
+.modes button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #18392b25;
+  color: var(--ink);
+}
+#png,
+#reset,
+#why {
+  color: var(--jade);
+  font-size: 12px;
+}
+#png:hover,
+#reset:hover,
+#why:hover {
+  text-decoration: underline;
+}
+aside {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 11px;
+}
+#budget {
+  font-size: 17px;
+  color: var(--jade);
+}
+#limit {
+  width: 100%;
+  accent-color: var(--jade);
+  margin: 5px 0 0;
+}
+.labels,
+.foot,
+footer {
+  font-size: 12px;
+  color: var(--dim);
+  gap: 8px;
+}
+.metrics {
+  background: #e6f0e6;
+  border-radius: 14px;
+  padding: 17px 19px;
+  margin: 5px 0 9px;
+}
+.metrics .heading {
+  font-size: 13px;
+  font-weight: 600;
+}
+.chip {
+  background: #fffef9;
+  border-radius: 20px;
+  padding: 4px 9px;
+  font-size: 11px;
+  color: #176450;
+  white-space: nowrap;
+}
+.score {
+  font: 32px Georgia;
+  color: #115946;
+  margin: 2px 0 10px;
+}
+.score strong {
+  font: 60px Georgia;
+  letter-spacing: -3px;
+}
+.rule {
+  background: #cddfd5;
+  position: relative;
+  height: 7px;
+  border-radius: 8px;
+  margin: 0 0 12px;
+}
+.rule b {
+  display: block;
+  background: #1d735e;
+  height: 100%;
+  border-radius: 8px;
+}
+.rule em {
+  position: absolute;
+  width: 3px;
+  top: -3px;
+  height: 13px;
+  background: #e76c39;
+  box-shadow: 0 0 0 1.5px #e6f0e6;
+}
+#even:before {
+  content: "";
+  background: var(--accent);
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+#trace {
+  width: 100%;
+  height: 78px;
+  cursor: pointer;
+}
+.legend i {
+  background: #257b62;
+  margin-right: 6px;
+}
+.bottom {
+  gap: 9px;
+  margin-top: 8px;
+}
+#list {
+  flex: 1;
+  padding: 14px 5px;
+  background: var(--jade);
+}
+#list:hover {
+  background: #144938;
+}
+#json {
+  border: 1px solid #cdd6cb;
+  border-radius: 10px;
+  padding: 14px 19px;
+  font:
+    600 14px Consolas,
+    monospace;
+}
+.strip {
+  margin-top: 20px;
+  padding: 20px 24px 16px;
+}
+small {
+  margin-left: 8px;
+  color: var(--jade);
+}
+#frames {
+  display: flex;
+  gap: 7px;
+  overflow: auto;
+  padding: 5px 2px;
+  margin: 12px -2px 8px;
+}
+.frame {
+  flex: 1 0 53px;
+  max-width: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.shot {
+  position: relative;
+  display: block;
+}
+.shot canvas {
+  display: block;
+  width: 100%;
+  border-radius: 7px;
+}
+.shot span {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  color: #fff;
+  background: #16352baf;
+  font: 11px monospace;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.frame[data-on="0"] .shot {
+  opacity: 0.54;
+}
+.frame[data-on="1"] .shot canvas {
+  outline: 2px solid #1d8168;
+  outline-offset: 1px;
+}
+.frame .shot[aria-current="true"] canvas {
+  outline: 3px solid #ea783d;
+  outline-offset: 1px;
+}
+.flag {
+  background: #f3f2ec;
+  color: #65766a;
+  font-size: 11px;
+  padding: 4px 0;
+  border-radius: 5px;
+}
+.frame[data-on="1"] .flag {
+  color: var(--jade);
+  background: #ddf0e7;
+}
+.frame .flag[data-t="-1"] {
+  color: #af3b1e;
+  background: #f9e5d9;
+}
+footer {
+  text-align: center;
+  padding: 20px 0 30px;
+}
+dialog {
+  border: 0;
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 27px;
+  width: min(515px, 94vw);
+  line-height: 1.8;
+  background: #fffef9;
+}
+dialog form {
+  float: right;
+}
+dialog form button {
+  font-size: 24px;
+  line-height: 1;
+  padding: 4px;
+}
+dialog::backdrop {
+  background: #0d2923aa;
+}
+dialog p {
+  color: #445c52;
+}
+#evidence button {
+  display: block;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  padding: 7px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  color: white;
+  background: #182e23;
+  padding: 14px 18px;
+  max-width: 90vw;
+}
+@media (max-width: 1000px) {
+  .shell {
+    width: 95%;
+  }
+  aside {
+    padding: 18px;
+    gap: 8px;
+  }
+  .layout {
+    gap: 12px;
+  }
+  .strip {
+    padding: 16px;
+  }
+  .modes button {
+    padding: 8px 10px;
+  }
+  .score strong {
+    font-size: 50px;
+  }
+}
+@media (max-width: 800px) {
+  .shell {
+    width: 93%;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    padding: 22px;
+    gap: 12px;
+  }
+  .strip {
+    margin-top: 12px;
+  }
+  .title {
+    padding-top: 20px;
+  }
+  h1 {
+    font-size: 29px;
+  }
+  nav {
+    gap: 16px;
+  }
+  .foot {
+    align-items: start;
+    flex-direction: column;
+  }
+  .metrics {
+    padding: 16px;
+  }
+  #trace {
+    height: 95px;
+  }
+}
+@media (max-width: 580px) {
+  header .shell {
+    height: auto;
+    padding: 12px 0;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .brand {
+    font-size: 25px;
+  }
+  .brand svg {
+    height: 31px;
+  }
+  nav {
+    gap: 22px;
+    font-size: 12px;
+  }
+  nav .green {
+    padding: 8px 11px;
+  }
+  .title {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 11px;
+  }
+  .toolbar {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .modes button {
+    padding: 6px 9px;
+  }
+  #png {
+    font-size: 11px;
+  }
+  aside {
+    padding: 17px;
+  }
+  #frames {
+    gap: 9px;
+  }
+  .badge {
+    top: 10px;
+    left: 10px;
+    font-size: 11px;
+  }
+  #pin {
+    top: 9px;
+    right: 9px;
+    width: 30px;
+    height: 30px;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  .score strong {
+    font-size: 52px;
+  }
+  .screen,
+  .left,
+  .strip,
+  aside {
+    border-radius: 15px;
+  }
+  .screen {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  #source {
+    font-size: 11px;
+  }
+  .chip {
+    font-size: 10px;
+  }
+  .strip {
+    padding: 13px;
+  }
+  .flag {
+    padding: 8px 0;
+  }
+}
+@media (max-width: 360px) {
+  .modes button {
+    padding: 6px;
+  }
+  .labels,
+  #why {
+    font-size: 11px;
+  }
+  aside {
+    padding: 13px;
+  }
+  .metrics {
+    padding: 12px;
+  }
+  .strip h2 {
+    font-size: 15px;
+  }
+}
+
+#region {
+  font-size: 12px;
+  color: var(--jade);
+}
+#region[data-on="1"] {
+  color: var(--accent);
+}
+@media (max-width: 490px) {
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 9px;
+    justify-content: space-around;
+  }
+  .modes {
+    width: 100%;
+  }
+  .modes button {
+    flex: 1;
+  }
+  #png,
+  #region {
+    padding: 6px;
+    font-size: 12px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <div class="brand">
+          <svg
+            width="38"
+            height="38"
+            viewBox="-21 -21 42 42"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <g id="petal"><path d="M1 0C-4-7-8-13-4-18Q4-24 5-12L1 0" /></g>
+            <use href="#petal" transform="rotate(45)" />
+            <use href="#petal" transform="rotate(90)" />
+            <use href="#petal" transform="rotate(135)" />
+            <use href="#petal" transform="rotate(180)" />
+            <use href="#petal" transform="rotate(225)" />
+            <use href="#petal" transform="rotate(270)" />
+            <use href="#petal" transform="rotate(315)" />
+            <circle r="4" fill="#fff8ef" />
+          </svg>
+          PetalProof
+        </div>
+        <nav>
+          <button id="help">选片原理</button><button id="demo">载入示例</button>
+          <button id="open" class="green">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            >
+              <path d="M2 12v5h16v-5M10 13V2m-5 5 5-5 5 5" /></svg
+            >导入照片
+          </button>
+          <input
+            id="files"
+            type="file"
+            multiple
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+          />
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="title">
+        <div>
+          <div class="eyebrow"><i></i> FOCUS STACK PLANNER</div>
+          <h1>微距选片台</h1>
+        </div>
+        <div id="source">正在生成焦点序列…</div>
+      </div>
+      <section class="layout">
+        <div class="left">
+          <div class="screen">
+            <canvas
+              id="preview"
+              width="960"
+              height="640"
+              aria-label="图像预览，点击取样局部清晰度"
+            ></canvas>
+            <div class="badge" id="tag"></div>
+            <button id="pin" title="定位最弱区域" aria-label="定位最弱区域">
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 22 22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="M11 0v6M11 16v6M0 11h6M16 11h6" />
+                <circle cx="11" cy="11" r="1" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          <div class="toolbar">
+            <div class="modes">
+              <button data-mode="mix">选片合成</button
+              ><button data-mode="single">单帧</button
+              ><button data-mode="loss">薄弱区</button>
+            </div>
+            <button id="region">框选主体</button
+            ><button id="png">保存预览 ↓</button>
+          </div>
+        </div>
+        <aside>
+          <div class="heading">
+            <h2>选片预算</h2>
+            <span class="mono" id="budget"></span>
+          </div>
+          <input
+            id="limit"
+            type="range"
+            min="1"
+            max="17"
+            value="8"
+            aria-label="最多保留张数"
+          />
+          <div class="labels">
+            <span id="min">1 张</span><span id="max"></span>
+          </div>
+          <div class="metrics">
+            <div class="heading">
+              <span>最弱区域清晰度</span><span class="chip" id="gain"></span>
+            </div>
+            <div class="score"><strong id="floor">—</strong><span>%</span></div>
+            <div class="rule"><b id="fill"></b><em id="mark"></em></div>
+            <div class="labels">
+              <span id="even"></span><button id="why">查看上限证明 ↗</button>
+            </div>
+          </div>
+          <div class="heading">
+            <h3 id="tile">局部焦点曲线</h3>
+            <span class="mono" id="position"></span>
+          </div>
+          <canvas
+            id="trace"
+            width="720"
+            height="152"
+            aria-label="所选区域逐帧清晰度，点击查看源图"
+          ></canvas>
+          <div class="labels legend">
+            <span><i></i>本次入选</span><span id="peak"></span>
+          </div>
+          <div class="bottom">
+            <button class="green" id="list">下载选片清单 ↓</button
+            ><button id="json">JSON</button>
+          </div>
+        </aside>
+      </section>
+      <section class="strip">
+        <div class="heading">
+          <h2>对焦序列 <small id="kept"></small></h2>
+          <button id="reset">重置标记 ↺</button>
+        </div>
+        <div id="frames"></div>
+        <div class="foot">
+          <span>点照片看单帧，点下方标记切换「自动 → 必选 → 排除」。</span
+          ><span id="stat"></span>
+        </div>
+      </section>
+      <footer>
+        仅在本机处理 ·
+        请导入已对齐、按焦平面顺序命名的照片。建议将清单中的原图交给专业软件做最终合成。
+      </footer>
+    </main>
+    <dialog id="info">
+      <form method="dialog"><button aria-label="关闭">×</button></form>
+      <h2>如何选出这几张</h2>
+      <p>
+        一次导入 2–64 张同尺寸的 PNG、JPEG 或
+        WebP，按文件名中的数字排序。请先对齐，保持光线一致，并让焦点从近到远或从远到近单向移动。程序会缩小大图用于分析。
+      </p>
+      <p>
+        每块的清晰度以最清晰一帧的亮度梯度均方根为
+        100%。从峰值向两边走，取沿途最低分，减少孤立峰值的影响。低于纹理门槛的块不参加计算。点图取样，橙色柱顶表示峰值之外的回升，计算时已扣除。点「框选主体」后依次点两个对角，只有框内分块参与选片。
+      </p>
+      <p>
+        在张数上限内，程序让所有参与块中最低的分数尽可能高，再用尽量少的帧达到它。薄弱区以洋红色表示，颜色越浓，损失越大。灰蓝色表示未计分。点靶心回到最弱块。
+      </p>
+      <p>
+        得分仅反映分析尺寸下的样本。噪点、反光和运动都可能抬高分数。合成预览使用局部择优与边缘过渡，可能出现重影。清单和
+        JSON 会包含文件名。
+      </p>
+    </dialog>
+    <dialog id="proof">
+      <form method="dialog"><button aria-label="关闭">×</button></form>
+      <h2>下一档为什么做不到</h2>
+      <div id="evidence"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      "use strict";
+const Petal = (() => {
+  // Integer luma and a squared central difference keep measurements reproducible.
+  function measure(rgba, w, h, side) {
+    if (rgba.length !== 4 * w * h || !Number.isInteger(side) || side < 4)
+      throw Error("Invalid raster");
+    const cols = Math.ceil(w / side),
+      rows = Math.ceil(h / side),
+      out = new Float64Array(cols * rows),
+      counts = new Uint32Array(out.length);
+    const y = new Uint8Array(w * h);
+    for (let i = 0; i < y.length; i++)
+      y[i] =
+        (54 * rgba[i * 4] +
+          183 * rgba[i * 4 + 1] +
+          19 * rgba[i * 4 + 2] +
+          128) >>
+        8;
+    for (let i = 1; i < h - 1; i++)
+      for (let j = 1; j < w - 1; j++) {
+        const at = i * w + j,
+          k = Math.floor(i / side) * cols + Math.floor(j / side);
+        out[k] += (y[at - 1] - y[at + 1]) ** 2 + (y[at - w] - y[at + w]) ** 2;
+        counts[k]++;
+      }
+    return out.map((x, k) =>
+      counts[k] >= side * side * 0.12 ? Math.sqrt(x / counts[k]) : 0,
+    );
+  }
+  // Sweep out from the first maximum. A second peak beyond a valley is
+  // only as trustworthy as the weakest measurement on the way there.
+  function envelope(values) {
+    const high = Math.max(...values),
+      peak = values.indexOf(high);
+    if (
+      !Number.isFinite(high) ||
+      values.some((x) => x < 0 || !Number.isFinite(x))
+    )
+      throw Error("Invalid energy");
+    const raw = Array.from(values, (x) =>
+        high ? Math.floor((1000 * x) / high + 1e-9) : 0,
+      ),
+      scores = raw.slice();
+    for (let i = peak - 1; i >= 0; i--)
+      scores[i] = Math.min(scores[i], scores[i + 1]);
+    for (let i = peak + 1; i < scores.length; i++)
+      scores[i] = Math.min(scores[i], scores[i - 1]);
+    return { raw, scores, peak, high };
+  }
+  function tiles(energies) {
+    return Array.from(energies[0], (_, id) => ({
+      id,
+      ...envelope(energies.map((row) => row[id])),
+    }));
+  }
+  function best(row, selected) {
+    let b = 0;
+    for (const i of selected) b = Math.max(b, row.scores[i]);
+    return b;
+  }
+  function worst(rows, selected) {
+    let value = 1001,
+      id = -1;
+    for (const row of rows) {
+      const s = best(row, selected);
+      if (s < value) {
+        id = row.id;
+        value = s;
+      }
+    }
+    return { value, id };
+  }
+  // state -1 means blocked, 1 mandatory. Only optional frames are compressed.
+  function split(state) {
+    const fixed = [],
+      free = [];
+    state.forEach((v, i) => {
+      if (v === 1) fixed.push(i);
+      else if (v === 0) free.push(i);
+      else if (v !== -1) throw Error("Bad frame state");
+    });
+    return { fixed, free };
+  }
+  function cover(rows, state, level) {
+    const { fixed, free } = split(state),
+      selected = fixed.slice();
+    const proof = [],
+      buckets = Array(free.length).fill(null);
+    for (const row of rows) {
+      if (best(row, fixed) >= level && fixed.length) continue;
+      let l = 0,
+        r = free.length - 1;
+      while (l <= r && row.scores[free[l]] < level) l++;
+      while (r >= l && row.scores[free[r]] < level) r--;
+      if (l > r) return { count: Infinity, impossible: row.id, proof: [] };
+      if (!buckets[r] || l > buckets[r].l) buckets[r] = { l, r, id: row.id };
+    }
+    let last = -1;
+    for (const it of buckets) {
+      if (!it || it.l <= last) continue;
+      last = it.r;
+      selected.push(free[last]);
+      proof.push({ tile: it.id, choices: free.slice(it.l, it.r + 1) });
+    }
+    selected.sort((a, b) => a - b);
+    return { count: selected.length, selected, proof };
+  }
+  function baseline(state, limit) {
+    const { fixed, free } = split(state),
+      q = limit - fixed.length;
+    return fixed
+      .concat(
+        Array.from(
+          { length: q },
+          (_, i) =>
+            free[Math.round((free.length - 1) * (q === 1 ? 0.5 : i / (q - 1)))],
+        ),
+      )
+      .sort((a, b) => a - b);
+  }
+  function solve(rows, state, limit) {
+    const { fixed, free } = split(state);
+    if (
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit < fixed.length ||
+      limit > free.length + fixed.length ||
+      !rows.length
+    )
+      throw Error("No feasible input");
+    let lo = 0,
+      hi = 1001;
+    while (hi > lo + 1) {
+      const mid = (lo + hi) >> 1;
+      if (cover(rows, state, mid).count <= limit) lo = mid;
+      else hi = mid;
+    }
+    const result = cover(rows, state, lo),
+      uniform = baseline(state, limit);
+    return {
+      ...result,
+      level: lo,
+      upper: lo === 1000 ? null : cover(rows, state, lo + 1),
+      weak: worst(rows, result.selected).id,
+      uniform,
+      even: worst(rows, uniform).value,
+    };
+  }
+  return { measure, envelope, tiles, split, best, worst, cover, solve };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = Petal;
+
+    </script>
+    <script>
+      "use strict";
+// Original procedural botanical plate. A depth painting drives the defocus,
+// so the demo never requires a network, a bundled photograph, or EXIF.
+function garden() {
+  const w = 960,
+    h = 640,
+    n = 17;
+  const sheet = () => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c.getContext("2d", { willReadFrequently: true });
+  };
+  const g = sheet(),
+    depth = sheet(),
+    temp = sheet();
+  let seed = 87;
+  function rand() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const TAU = 2 * Math.PI;
+  function dot(x, y, r, color) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(x, y, r, 0, TAU);
+    g.fill();
+  }
+  function ramp(grad, colors) {
+    colors.forEach((c, i) => grad.addColorStop(i / (colors.length - 1), c));
+    return grad;
+  }
+  function gray(t) {
+    const c = Math.round(Math.max(0, Math.min(1, t)) * 255);
+    return `rgb(${c},${c},${c})`;
+  }
+  g.fillStyle = ramp(g.createRadialGradient(850, 0, 5, 730, 180, 800), [
+    "#a5a567",
+    "#43604c",
+    "#173f3b",
+    "#112d2b",
+    "#071a1d",
+  ]);
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 170; i++) {
+    const x = rand() * w,
+      y = rand() * h,
+      r = 3 + rand() ** 2 * 68;
+    dot(
+      x,
+      y,
+      r,
+      ramp(g.createRadialGradient(x, y, r * 0.62, x, y, r), [
+        "#ffeb980e",
+        "#ffeba21a",
+        "#f7eaab00",
+      ]),
+    );
+  }
+  function local(x, y, angle, fn) {
+    for (const c of [g, depth]) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(angle);
+    }
+    fn();
+    g.restore();
+    depth.restore();
+  }
+  function leaf(x, y, a, l, r, z) {
+    local(x, y, a, () => {
+      const shape = new Path2D();
+      shape.moveTo(0, 0);
+      shape.bezierCurveTo(-r, -l * 0.4, -r * 0.72, -l * 0.7, 0, -l);
+      shape.bezierCurveTo(r * 0.55, -l * 0.58, r, -l * 0.5, 0, 0);
+      depth.fillStyle = gray(z);
+      depth.fill(shape);
+      g.fillStyle = ramp(g.createLinearGradient(-r * 0.65, 0, r * 0.65, 0), [
+        "#bcb958",
+        "#5e7e44",
+        "#1e5341",
+        "#102e31",
+        "#356244",
+        "#7c9554",
+      ]);
+      g.fill(shape);
+      g.clip(shape);
+      for (let s of [1, -1])
+        for (let i = 1; i < 75; i++) {
+          const y = (-l * i) / 75;
+          g.strokeStyle = i % 5 ? "#e7eb9418" : "#f6e8904d";
+          g.beginPath();
+          g.moveTo(0, y);
+          g.quadraticCurveTo(s * r * 0.4, y - 25, s * r, y - l * 0.33);
+          g.stroke();
+        }
+      g.fillStyle = "#dedf814a";
+      g.fillRect(-1, -l, 2, l);
+    });
+  }
+  leaf(675, 632, 1.15, 488, 160, 0.11);
+  leaf(765, 78, -1.5, 540, 109, 0.2);
+  leaf(215, 490, -0.6, 370, 120, 0.12);
+  leaf(115, 720, -0.25, 290, 120, 0.04);
+  leaf(172, 506, -1.42, 330, 130, 0.32);
+  function bead(x, y, r) {
+    dot(x + 1, y + r * 0.3, r * 1.02, "#59102f54");
+    dot(
+      x,
+      y,
+      r,
+      ramp(g.createRadialGradient(x - r * 0.38, y - r * 0.42, 0, x, y, r), [
+        "#ffeacb88",
+        "#92203633",
+        "#5f001833",
+        "#ffe7b580",
+      ]),
+    );
+    dot(x - r * 0.32, y - r * 0.46, r * 0.18, "#fff6e6ee");
+    dot(x + r * 0.37, y + r * 0.6, r * 0.1, "#fffac7");
+  }
+  function petal(x, y, a, l, r, z, k) {
+    local(x, y, a, () => {
+      const tilt = (rand() - 0.5) * r * 0.72;
+      const shape = new Path2D();
+      shape.moveTo(0, 0);
+      shape.bezierCurveTo(
+        -r * 0.3,
+        -l * 0.25,
+        -r * 1.45,
+        -l * 0.78,
+        tilt - r * 0.51,
+        -l * 0.94,
+      );
+      shape.bezierCurveTo(
+        tilt - r * 0.27,
+        -l,
+        tilt - r * 0.08,
+        -l * 0.974,
+        tilt,
+        -l,
+      );
+      shape.bezierCurveTo(
+        tilt + r * 0.68,
+        -l * 0.975,
+        r,
+        -l * 0.82,
+        r * 0.74,
+        -l * 0.57,
+      );
+      shape.quadraticCurveTo(r * 0.7, -l * 0.36, 0, 0);
+      const hue = rand();
+      depth.fillStyle = ramp(depth.createLinearGradient(0, 0, 0, -l), [
+        gray(z - 0.06),
+        gray(z + 0.02),
+        gray(z + 0.128 + 0.062 * Math.sin(a)),
+      ]);
+      depth.fill(shape);
+      g.fillStyle = ramp(
+        g.createLinearGradient(0, 0, tilt, -l),
+        k < 2
+          ? [
+              "#380d27",
+              "#6b1435",
+              "#a11744",
+              "#e94154",
+              hue > 0.5 ? "#fba081" : "#ff8472",
+            ]
+          : k < 5
+            ? ["#691033", "#bd153c", "#ed3e42", "#ff8651", "#ffce8a"]
+            : ["#942131", "#ea5334", "#ff9447", "#ffbe59", "#fff4a1"],
+      );
+      g.fill(shape);
+      g.strokeStyle = "#ffdb998a";
+      g.lineWidth = 1.4;
+      g.stroke(shape);
+      g.clip(shape);
+      let sh = g.createLinearGradient(-r, 0, r, 0);
+      g.fillStyle = ramp(sh, [
+        "#ffd98cad",
+        "#ffd3990d",
+        "#83153666",
+        "#52062680",
+        "#81062c55",
+        "#ffd27521",
+        "#fff5a8aa",
+      ]);
+      g.fillRect(-r * 2, -l, 4 * r, l);
+      for (let j = 0; j < 65; j++) {
+        const t = rand() * 2 - 1,
+          end = tilt + t * r * (0.55 + rand() * 0.5);
+        g.lineWidth = rand() * 1.35 + 0.18;
+        g.strokeStyle = j % 3 ? "#ffeaab32" : "#8c152d49";
+        g.beginPath();
+        g.moveTo(t * r * 0.06, 0);
+        g.bezierCurveTo(
+          t * r * 0.58,
+          -l * 0.39,
+          t * r * 1.26,
+          -l * 0.7,
+          end,
+          -l * (0.72 + rand() * 0.39),
+        );
+        g.stroke();
+      }
+      for (let i = 0; i < l * 1.7; i++)
+        dot(
+          (rand() - 0.5) * 1.6 * r,
+          -l * (0.35 + 0.68 * rand()),
+          rand() * 0.9,
+          i % 3 ? "#fff0b04f" : "#6006213a",
+        );
+      if (rand() < 0.33)
+        bead(
+          (rand() - 0.45) * r * 0.94,
+          -l * (0.6 + rand() * 0.24),
+          r * (0.04 + rand() * 0.13),
+        );
+      g.beginPath();
+      g.moveTo(tilt, -l);
+      g.bezierCurveTo(
+        tilt + r * 0.55,
+        -l * 0.85,
+        tilt - r * 0.48,
+        -l * 0.74,
+        tilt * 0.3,
+        -l * 0.45,
+      );
+      g.quadraticCurveTo(tilt - r * 0.13, -l * 0.78, tilt, -l);
+      g.fillStyle = "#fff3b449";
+      g.fill();
+    });
+  }
+  const cx = 454,
+    cy = 317;
+  for (let k = 0; k < 8; k++) {
+    let count = [23, 21, 19, 18, 16, 15, 13, 11][k];
+    for (let i = 0; i < count; i++) {
+      const a = ((i + k * 0.465 + rand() * 0.13) * TAU) / count,
+        l = [308, 263, 221, 180, 148, 115, 88, 67][k] * (0.93 + rand() * 0.14);
+      petal(
+        cx + Math.sin(a) * 10,
+        cy - Math.cos(a) * 10,
+        a + k * 0.055,
+        l,
+        ((Math.PI * l) / count) * 1.56,
+        0.095 + k * 0.102 + 0.056 * Math.sin(a * 2),
+        k,
+      );
+    }
+  }
+  for (let i = 0; i < 420; i++) {
+    const a = i * 2.39996323,
+      r = 2.27 * Math.sqrt(i),
+      x = cx + r * Math.cos(a),
+      y = cy + r * Math.sin(a);
+    dot(x, y, 3.5, "#973930");
+    dot(
+      x - 1,
+      y - 1.7,
+      2.75,
+      ["#feb038", "#ffdb60", "#ff8549", "#fdb545"][i % 4],
+    );
+    dot(x - 1.55, y - 2.4, 0.99, "#ffffb3");
+  }
+  depth.fillStyle = gray(0.98);
+  depth.beginPath();
+  depth.arc(cx, cy, 48, 0, TAU);
+  depth.fill();
+  const map = depth.getImageData(0, 0, w, h).data,
+    levels = [0, 1, 2, 3, 5, 8, 13];
+  const pyr = levels.map((r) => {
+    temp.clearRect(0, 0, w, h);
+    temp.filter = r ? `blur(${r}px)` : "none";
+    temp.drawImage(g.canvas, 0, 0);
+    return temp.getImageData(0, 0, w, h).data;
+  });
+  const pictures = [];
+  for (let frame = 0; frame < n; frame++) {
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let j = 0; j < data.length; j += 4) {
+      const dist = Math.abs(frame / (n - 1) - map[j] / 255),
+        blur = Math.min(12.99, Math.max(0, dist - 0.021) * 14);
+      let l = 0;
+      while (blur > levels[l + 1]) l++;
+      const t = (blur - levels[l]) / (levels[l + 1] - levels[l]);
+      for (let i = 0; i < 3; i++)
+        data[j + i] = pyr[l][j + i] * (1 - t) + pyr[l + 1][j + i] * t;
+      data[j + 3] = 255;
+    }
+    pictures.push({
+      name: `Dahlia-${String(frame + 1).padStart(2, "0")}.png`,
+      data,
+    });
+  }
+  return { w, h, pictures, demo: true };
+}
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  pad = (i) => String(i + 1).padStart(2, "0"),
+  percent = (v) => (v / 10).toFixed(1);
+const picture = $("preview"),
+  ctx = picture.getContext("2d"),
+  plot = $("trace").getContext("2d"),
+  gate = 6;
+let src,
+  rows,
+  active,
+  states,
+  plan,
+  choice,
+  mode,
+  frame,
+  side,
+  cols,
+  cache,
+  timer;
+let region = null,
+  picking = false,
+  corner = -1;
+function inside(id) {
+  const x = id % cols,
+    y = Math.floor(id / cols);
+  return (
+    !region ||
+    (x >= region[0] && x <= region[2] && y >= region[1] && y <= region[3])
+  );
+}
+function regionUI() {
+  $("region").textContent = picking
+    ? "取消框选"
+    : region
+      ? "恢复全图"
+      : "框选主体";
+  $("region").dataset.on = Number(!!region || picking);
+  $("stat").textContent =
+    side + " px 分块 · " + active.length + " / " + rows.length + " 块参与";
+}
+$("region").onclick = () => {
+  if (region) {
+    region = null;
+    active = rows.filter((r) => r.high >= gate);
+    regionUI();
+    update();
+    return;
+  }
+  picking = !picking;
+  corner = -1;
+  regionUI();
+  draw();
+};
+function message(s) {
+  clearTimeout(timer);
+  $("toast").hidden = !s;
+  $("toast").textContent = s;
+  if (s) timer = setTimeout(() => message(""), 4800);
+}
+function baseImage() {
+  if (mode === "single")
+    return new ImageData(src.pictures[frame].data, src.w, src.h);
+  if (cache) return cache;
+  const { w, h, pictures } = src,
+    out = ctx.createImageData(w, h);
+  const winners = rows.map((row) =>
+    plan.selected.reduce((a, b) => (row.scores[b] > row.scores[a] ? b : a)),
+  );
+  // Feather over a narrow border using separable linear weights.
+  function axis(i, size) {
+    const k = Math.min(size - 1, Math.floor(i / side)),
+      t = (i + 0.5) / side - k;
+    return t < 0.18 && k > 0
+      ? [k, k - 1, (0.18 - t) / 0.36]
+      : t > 0.82 && k + 1 < size
+        ? [k, k + 1, (t - 0.82) / 0.36]
+        : [k, k, 0];
+  }
+  const X = Array.from({ length: w }, (_, i) => axis(i, cols));
+  for (let y = 0; y < h; y++) {
+    const [top, bot, v] = axis(y, Math.ceil(h / side));
+    for (let x = 0; x < w; x++) {
+      const [l, r, u] = X[x],
+        a = pictures[winners[top * cols + l]].data,
+        b = pictures[winners[top * cols + r]].data,
+        c = pictures[winners[bot * cols + l]].data,
+        d = pictures[winners[bot * cols + r]].data,
+        at = 4 * (y * w + x);
+      for (let j = at; j < at + 3; j++)
+        out.data[j] =
+          (a[j] * (1 - u) + b[j] * u) * (1 - v) +
+          (c[j] * (1 - u) + d[j] * u) * v;
+      out.data[at + 3] = 255;
+    }
+  }
+  return (cache = out);
+}
+function draw(to = ctx, annotate = true) {
+  to.putImageData(baseImage(), 0, 0);
+  if (mode === "loss")
+    for (const row of rows) {
+      to.fillStyle =
+        row.high >= gate
+          ? `rgba(231,0,98,${(1 - Petal.best(row, plan.selected) / 1000) * 2})`
+          : "rgba(72,112,151,.56)";
+      to.fillRect(
+        (row.id % cols) * side,
+        Math.floor(row.id / cols) * side,
+        side,
+        side,
+      );
+    }
+  if (!annotate) return;
+  if (region) {
+    const [l, t, r, b] = region;
+    to.lineWidth = 2;
+    to.strokeStyle = "#fffbac";
+    to.strokeRect(
+      l * side + 1,
+      t * side + 1,
+      Math.min((r + 1) * side, src.w) - l * side - 2,
+      Math.min((b + 1) * side, src.h) - t * side - 2,
+    );
+  }
+  const x = (choice % cols) * side,
+    y = Math.floor(choice / cols) * side;
+  to.strokeStyle = "#011d20aa";
+  to.lineWidth = 5;
+  to.strokeRect(
+    x + 2.5,
+    y + 2.5,
+    Math.min(side, src.w - x) - 5,
+    Math.min(side, src.h - y) - 5,
+  );
+  to.strokeStyle = "#fffbe4";
+  to.lineWidth = 2;
+  to.strokeRect(
+    x + 2.5,
+    y + 2.5,
+    Math.min(side, src.w - x) - 5,
+    Math.min(side, src.h - y) - 5,
+  );
+  $("tag").textContent =
+    mode === "single"
+      ? `${pad(frame)} / ${src.pictures[frame].name}`
+      : mode === "mix"
+        ? `合成预览   ·   ${plan.count} 帧`
+        : "洋红 · 损失  /  灰蓝 · 未计分";
+  if (picking)
+    $("tag").textContent =
+      corner < 0 ? "点选主体的一个角" : "再点对角，完成框选";
+  document
+    .querySelectorAll("[data-mode]")
+    .forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  Array.from($("frames").children).forEach((f, i) =>
+    f.firstChild.setAttribute("aria-current", mode === "single" && i === frame),
+  );
+  const row = rows[choice],
+    step = 720 / row.raw.length;
+  plot.clearRect(0, 0, 720, 152);
+  plot.fillStyle = "#dde5dc";
+  for (const y of [8, 76, 145]) plot.fillRect(0, y, 720, 1.5);
+  row.raw.forEach((v, i) => {
+    const l = (i + 0.13) * step,
+      w = step * 0.74;
+    plot.fillStyle = "#f2b484";
+    plot.fillRect(l, 145 - v * 0.136, w, v * 0.136);
+    plot.fillStyle =
+      states[i] === -1
+        ? "#ecb699"
+        : plan.selected.includes(i)
+          ? "#21745e"
+          : "#cad8cb";
+    plot.fillRect(l, 145 - row.scores[i] * 0.136, w, row.scores[i] * 0.136);
+    if (mode === "single" && i === frame) {
+      plot.strokeStyle = "#dc6532";
+      plot.lineWidth = 3;
+      plot.strokeRect(l, 4, w, 144);
+    }
+  });
+  $("tile").textContent =
+    choice === plan.weak
+      ? "最弱块 · 焦点曲线"
+      : !inside(row.id)
+        ? "框外 · 焦点曲线"
+        : row.high < gate
+          ? "未计分 · 焦点曲线"
+          : "取样块 · 焦点曲线";
+  $("peak").textContent =
+    row.high < gate
+      ? "纹理不足"
+      : `峰值 ${pad(row.peak)}  ·  保留 ${percent(Petal.best(row, plan.selected))}%`;
+  $("position").textContent = `X ${x}  Y ${y}`;
+}
+function single(i) {
+  mode = "single";
+  frame = i;
+  draw();
+}
+function update() {
+  const { fixed, free } = Petal.split(states),
+    n = fixed.length + free.length,
+    lim = $("limit");
+  lim.min = Math.max(1, fixed.length);
+  lim.max = n;
+  const k = +lim.value;
+  $("min").textContent = lim.min + " 张";
+  $("max").textContent = n + " 张";
+  lim.disabled = +lim.min === n;
+  $("budget").textContent = `${k} / ${states.length}`;
+  plan = Petal.solve(active, states, k);
+  cache = null;
+  choice = plan.weak;
+  frame = plan.selected[0];
+  mode = "mix";
+  $("floor").textContent = percent(plan.level);
+  $("even").textContent = `等间隔 ${percent(plan.even)}%`;
+  $("gain").textContent = `+${percent(plan.level - plan.even)} 个百分点`;
+  $("fill").style.width = percent(plan.level) + "%";
+  $("mark").style.left = percent(plan.even) + "%";
+  $("kept").textContent = `已选 ${plan.count} / ${states.length}`;
+  Array.from($("frames").children).forEach((f, i) => {
+    const on = plan.selected.includes(i);
+    f.dataset.on = Number(on);
+    const flag = f.lastChild;
+    flag.dataset.t = states[i];
+    flag.textContent =
+      states[i] === 1
+        ? "◆ 必选"
+        : states[i] === -1
+          ? "× 排除"
+          : on
+            ? "✓ 自动"
+            : "自动";
+    flag.setAttribute(
+      "aria-label",
+      `第 ${i + 1} 帧 ${flag.textContent}，切换标记`,
+    );
+  });
+  draw();
+}
+function strip() {
+  const root = $("frames");
+  root.replaceChildren();
+  const thumb = document.createElement("canvas");
+  thumb.width = src.w;
+  thumb.height = src.h;
+  src.pictures.forEach((p, i) => {
+    const f = document.createElement("div"),
+      shot = document.createElement("button"),
+      flag = document.createElement("button"),
+      c = document.createElement("canvas"),
+      num = document.createElement("span");
+    f.className = "frame";
+    shot.className = "shot";
+    flag.className = "flag";
+    shot.title = p.name;
+    shot.setAttribute("aria-label", `查看 ${p.name}`);
+    num.textContent = pad(i);
+    c.width = c.height = 128;
+    thumb
+      .getContext("2d")
+      .putImageData(new ImageData(p.data, src.w, src.h), 0, 0);
+    const a = Math.min(src.w, src.h);
+    c.getContext("2d").drawImage(
+      thumb,
+      (src.w - a) / 2,
+      (src.h - a) / 2,
+      a,
+      a,
+      0,
+      0,
+      128,
+      128,
+    );
+    shot.append(c, num);
+    shot.onclick = () => single(i);
+    flag.onclick = () => {
+      if (states[i] === 1 && states.filter((v) => v !== -1).length === 1) {
+        message("至少需要一张可用照片，已切回自动");
+        states[i] = 0;
+      } else states[i] = states[i] === 0 ? 1 : states[i] === 1 ? -1 : 0;
+      update();
+    };
+    f.append(shot, flag);
+    root.append(f);
+  });
+}
+function setup(source) {
+  const { w, h, pictures } = source,
+    s = Math.max(12, Math.round(Math.max(w, h) / 30)),
+    data = Petal.tiles(pictures.map((p) => Petal.measure(p.data, w, h, s)));
+  const good = data.filter((r) => r.high >= gate);
+  if (!good.length)
+    throw Error("没有足够的纹理，请换一组曝光和细节正常的照片。");
+  src = source;
+  side = s;
+  cols = Math.ceil(w / s);
+  rows = data;
+  active = good;
+  states = Array(pictures.length).fill(0);
+  picture.width = w;
+  picture.height = h;
+  $("source").textContent =
+    `${src.demo ? "大丽花 · 合成示例" : "本地图组"}  /  ${states.length} 帧  /  ${w} × ${h}`;
+  $("stat").textContent =
+    `${side} px 分块 · ${active.length} / ${rows.length} 块参与`;
+  $("limit").min = 1;
+  $("limit").max = pictures.length;
+  $("limit").value = src.demo ? 8 : Math.ceil(pictures.length / 2);
+  region = null;
+  picking = false;
+  corner = -1;
+  regionUI();
+  strip();
+  update();
+  message("");
+}
+function proof() {
+  const e = $("evidence"),
+    u = plan.upper;
+  e.replaceChildren();
+  function add(t) {
+    let p = document.createElement("p");
+    p.textContent = t;
+    e.append(p);
+  }
+  function jump(id, t) {
+    let b = document.createElement("button");
+    b.textContent = `(${(id % cols) * side}, ${Math.floor(id / cols) * side})    ${t} ↗`;
+    b.onclick = () => {
+      choice = id;
+      mode = "mix";
+      draw();
+      $("proof").close();
+      picture.scrollIntoView({ block: "center" });
+    };
+    e.append(b);
+  }
+  if (!u) add("已达到 100%，每一块都有一张峰值图。");
+  else if (u.impossible !== undefined) {
+    add(
+      `要达到 ${percent(plan.level + 1)}%，下面这块的候选帧全部被排除。点击坐标查看。`,
+    );
+    jump(u.impossible, "无可用帧");
+  } else {
+    const m = Petal.split(states).fixed.length;
+    add(
+      `要达到 ${percent(plan.level + 1)}%，已标为必选的 ${m} 张之外，还需要至少 ${u.proof.length} 张，共 ${u.count} 张，超过了 ${$("limit").value} 张预算。`,
+    );
+    add(
+      "下列每块都需要右侧至少一帧。各行的候选帧互不重复，且均未被必选帧覆盖。点任意一行回到对应区域。",
+    );
+    for (const r of u.proof)
+      jump(r.tile, `帧 ${r.choices.map(pad).join("、")}`);
+  }
+  $("proof").showModal();
+}
+
+async function load(files) {
+  const list = Array.from(files).sort((a, b) =>
+    a.name.localeCompare(b.name, "en", { numeric: true }),
+  );
+  if (
+    list.length < 2 ||
+    list.length > 64 ||
+    list.some(
+      (f) =>
+        f.size > 50 * 1024 * 1024 ||
+        !["image/jpeg", "image/png", "image/webp"].includes(f.type),
+    )
+  )
+    throw Error("请选择 2–64 张 JPEG、PNG 或 WebP，每张不超过 50 MiB。");
+  const canvas = document.createElement("canvas"),
+    c = canvas.getContext("2d", { willReadFrequently: true }),
+    pictures = [];
+  let original;
+  for (const f of list) {
+    const im = await createImageBitmap(f);
+    try {
+      if (!original) {
+        if (
+          Math.min(im.width, im.height) < 64 ||
+          Math.max(im.width, im.height) > 10 * Math.min(im.width, im.height)
+        )
+          throw Error("短边需至少 64 像素，边长比不能超过 10。");
+        original = [im.width, im.height];
+        const scale = Math.min(
+          1,
+          1440 / Math.max(...original),
+          Math.sqrt(24000000 / (list.length * im.width * im.height)),
+        );
+        canvas.width = Math.round(im.width * scale);
+        canvas.height = Math.round(im.height * scale);
+      }
+      if (im.width !== original[0] || im.height !== original[1])
+        throw Error("图片尺寸不一致，请先对齐并统一裁剪。");
+      c.fillStyle = "#fff";
+      c.fillRect(0, 0, canvas.width, canvas.height);
+      c.imageSmoothingQuality = "high";
+      c.drawImage(im, 0, 0, canvas.width, canvas.height);
+      pictures.push({
+        name: f.name,
+        data: c.getImageData(0, 0, canvas.width, canvas.height).data,
+      });
+    } finally {
+      im.close();
+    }
+  }
+  setup({ pictures, w: canvas.width, h: canvas.height, original, demo: false });
+}
+function save(blob, name) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+function report() {
+  return {
+    schema: 1,
+    sample: [src.w, src.h],
+    original: src.original || [src.w, src.h],
+    tile: side,
+    gate,
+    demo: src.demo,
+    region,
+    names: src.pictures.map((p) => p.name),
+    states,
+    limit: +$("limit").value,
+    plan,
+    rows: active.map(({ id, raw }) => ({ id, raw })),
+  };
+}
+$("list").onclick = () =>
+  save(
+    new Blob(
+      [
+        plan.selected
+          .map((i) => src.pictures[i].name.replace(/[\r\n]/g, " "))
+          .join("\n") + "\n",
+      ],
+      { type: "text/plain;charset=utf-8" },
+    ),
+    "PetalProof.txt",
+  );
+$("json").onclick = () =>
+  save(
+    new Blob([JSON.stringify(report())], { type: "application/json" }),
+    "PetalProof.json",
+  );
+$("png").onclick = () => {
+  const shot = document.createElement("canvas");
+  shot.width = src.w;
+  shot.height = src.h;
+  draw(shot.getContext("2d"), false);
+  shot.toBlob((b) => save(b, "PetalProof.png"));
+};
+$("trace").onclick = (e) =>
+  single(
+    Math.min(
+      states.length - 1,
+      Math.floor((e.offsetX * states.length) / $("trace").clientWidth),
+    ),
+  );
+picture.onclick = (e) => {
+  const r = picture.getBoundingClientRect(),
+    scale = Math.min(r.width / src.w, r.height / src.h),
+    x = (e.clientX - r.left - r.width / 2) / scale + src.w / 2,
+    y = (e.clientY - r.top - r.height / 2) / scale + src.h / 2;
+  if (x >= 0 && x < src.w && y >= 0 && y < src.h) {
+    choice = Math.floor(x / side) + Math.floor(y / side) * cols;
+    if (picking) {
+      if (corner === -1) {
+        corner = choice;
+        draw();
+        return;
+      }
+      const u = corner % cols,
+        v = Math.floor(corner / cols),
+        i = choice % cols,
+        j = Math.floor(choice / cols);
+      region = [Math.min(u, i), Math.min(v, j), Math.max(u, i), Math.max(v, j)];
+      const a = rows.filter((r) => r.high >= gate && inside(r.id));
+      picking = false;
+      corner = -1;
+      if (a.length) {
+        active = a;
+        regionUI();
+        update();
+        return;
+      }
+      region = null;
+      regionUI();
+      message("框内没有可计分纹理，仍使用全图。");
+    }
+    draw();
+  }
+};
+$("pin").onclick = () => {
+  choice = plan.weak;
+  mode = "mix";
+  draw();
+};
+$("reset").onclick = () => {
+  states.fill(0);
+  update();
+};
+$("why").onclick = proof;
+$("limit").oninput = update;
+$("help").onclick = () => $("info").showModal();
+$("open").onclick = () => $("files").click();
+$("files").onchange = async (e) => {
+  if (!e.target.files.length) return;
+  $("open").disabled = $("demo").disabled = true;
+  message("正在本地解码…");
+  try {
+    await load(e.target.files);
+  } catch (err) {
+    message(
+      err.name === "InvalidStateError"
+        ? "无法读取图片，请检查格式。"
+        : err.message,
+    );
+  } finally {
+    $("open").disabled = $("demo").disabled = false;
+    e.target.value = "";
+  }
+};
+$("demo").onclick = () => setup(garden());
+document.querySelectorAll("[data-mode]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      mode = b.dataset.mode;
+      draw();
+    }),
+);
+setup(garden());
+
+    </script>
+  </body>
+</html>

@@ -519,3 +519,52 @@ footer a {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+.issueStrip {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  min-width: 0;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+}
+.issueStrip button {
+  background: #fff;
+  color: #252620;
+  font: 22px/1 system-ui;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid #dcddd4;
+  cursor: pointer;
+}
+.issueStrip button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+.issueStrip button:enabled:hover {
+  background: #23241f;
+  color: white;
+}
+.issueStrip #editions {
+  scrollbar-width: none;
+}
+.issueStrip #editions::-webkit-scrollbar {
+  display: none;
+}
+.lookup #browse {
+  width: 145px;
+}
+@media (min-width: 971px) {
+  .lookup {
+    flex: 0 0 375px;
+  }
+}
+@media (max-width: 410px) {
+  .lookup #browse {
+    width: 41%;
+  }
+  .issueStrip {
+    grid-template-columns: 27px minmax(0, 1fr) 27px;
+    gap: 4px;
+  }
+}

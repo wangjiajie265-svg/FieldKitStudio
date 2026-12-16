@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ByteMarquee · OLED 动画编译台</title>
+    <style>
+      :root {
+  --paper: #ecece8;
+  --line: #d8d8d1;
+  --ink: #222420;
+  --muted: #656861;
+  --orange: #fa5724;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    14px system-ui,
+    "Microsoft Yahei",
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2 {
+  margin: 0;
+}
+input,
+button,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+button {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-weight: 600;
+}
+button:hover {
+  color: #ba3f1b;
+}
+button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #e69341;
+  outline-offset: 3px;
+}
+.shell {
+  width: min(1176px, 92%);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid #cecec6;
+}
+header .shell,
+.logo,
+nav,
+.title,
+.row,
+.switch,
+.buttons,
+.controls,
+.metal,
+.below,
+.legend,
+.legend span,
+.below label {
+  display: flex;
+  align-items: center;
+}
+header .shell,
+.title,
+.row,
+.below,
+.metal {
+  justify-content: space-between;
+}
+header .shell {
+  height: 72px;
+}
+.logo {
+  font-size: 25px;
+  font-weight: 850;
+  letter-spacing: -1.4px;
+  gap: 10px;
+}
+nav {
+  gap: 28px;
+  font-size: 13px;
+}
+.heavy {
+  background: var(--ink);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 9px;
+}
+.heavy:hover {
+  color: white;
+  background: #41433d;
+}
+.heavy span {
+  margin-left: 9px;
+  font-size: 15px;
+}
+.title {
+  padding: 24px 0 19px;
+  gap: 14px;
+  align-items: flex-end;
+}
+.mono,
+.tag,
+.desc,
+.read,
+.performance b,
+#windows {
+  font:
+    600 13px "Cascadia Code",
+    Consolas,
+    monospace;
+}
+.kicker {
+  font-size: 11px;
+  color: #696c64;
+  margin-bottom: 5px;
+  letter-spacing: 1px;
+}
+h1 {
+  font-size: 32px;
+  font-weight: 760;
+  letter-spacing: -1.2px;
+}
+h2 {
+  font-size: 18px;
+}
+.switch {
+  padding: 4px;
+  margin-bottom: 3px;
+  background: #deded7;
+  border-radius: 11px;
+  gap: 4px;
+}
+.switch button {
+  border-radius: 8px;
+  padding: 8px 17px;
+  font-size: 13px;
+}
+.switch button[aria-pressed="true"] {
+  background: #fffefa;
+  box-shadow: 0 1px 3px #15171324;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(354px, 1fr);
+  gap: 20px;
+}
+.panel,
+.device {
+  min-width: 0;
+  background: #fafaf7;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.device {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.slab {
+  border: 1px solid #c4c4ba;
+  padding: 0 29px 23px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #edede5, #d4d3cc);
+  box-shadow:
+    inset 0 3px 2px #ffffffa8,
+    0 4px #b7b7af,
+    0 7px 11px #54554e29;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.metal {
+  height: 49px;
+}
+.metal span {
+  font-size: 11px;
+  letter-spacing: 2.2px;
+  max-width: 80%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #5a5c56;
+  text-shadow: 0 1px white;
+}
+.screw {
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(
+    45deg,
+    #bbbcb4 36%,
+    #76776f 40%,
+    #999b94 52%,
+    #d9d9d2 59%
+  );
+  border-radius: 12px;
+  border: 1px solid #aaa99e;
+  box-shadow: 0 1px #fff;
+}
+.bezel {
+  background: #151d20;
+  border-radius: 15px;
+  padding: 19px 21px;
+  box-shadow:
+    0 2px 2px #fff9,
+    inset 0 0 0 3px #494e48,
+    inset 0 5px 12px #000;
+}
+#oled {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+  image-rendering: pixelated;
+}
+.controls {
+  gap: 23px;
+  margin-top: 24px;
+}
+#play {
+  font-size: 13px;
+  flex-shrink: 0;
+  min-width: 86px;
+  border-radius: 7px;
+  color: #341911;
+  background: #ff7043;
+  padding: 10px;
+  box-shadow:
+    inset 0 2px #ff997e,
+    0 3px #aa4525,
+    0 5px 6px #96492b36;
+}
+#play:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px #aa4525;
+}
+#scrub {
+  accent-color: #373a35;
+  flex: 1;
+}
+#cap {
+  accent-color: var(--orange);
+  width: 100%;
+  margin: 0;
+}
+#index {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.below {
+  gap: 8px;
+  color: #575c53;
+  font-size: 12px;
+  padding: 21px 9px 4px;
+  flex-wrap: wrap;
+}
+.below label {
+  gap: 5px;
+  cursor: pointer;
+}
+#overlay {
+  accent-color: var(--orange);
+  width: 15px;
+  height: 15px;
+}
+#windows {
+  font-size: 12px;
+}
+.panel {
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 13px;
+}
+.tag {
+  background: #eaece6;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  color: #555951;
+  font-size: 12px;
+  margin: 5px 0;
+}
+select {
+  display: block;
+  background: white;
+  border: 1px solid #d1d1ca;
+  border-radius: 8px;
+  padding: 9px;
+  width: 100%;
+  color: var(--ink);
+  font:
+    600 14px Consolas,
+    monospace;
+  margin-top: 7px;
+}
+.budget {
+  font-size: 13px;
+  font-weight: 600;
+}
+#bound {
+  color: #be421d;
+  font-size: 16px;
+}
+.desc {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.metric {
+  padding: 17px 19px;
+  background: #232625;
+  color: #fff7ee;
+  border-radius: 13px;
+  font-size: 13px;
+}
+#reduction {
+  font-size: 12px;
+  color: #ebf1a0;
+}
+.read {
+  font-size: 20px;
+  color: #c3c6b8;
+  margin: 4px 0 11px;
+}
+.read strong {
+  font-size: 45px;
+  font-weight: 650;
+  color: #fff;
+  letter-spacing: -2px;
+}
+.ratio {
+  height: 8px;
+  background: repeating-linear-gradient(
+    135deg,
+    #51544e,
+    #51544e 3px,
+    #434741 3px,
+    #434741 6px
+  );
+  overflow: hidden;
+  border-radius: 4px;
+}
+#paid {
+  height: 100%;
+  background: #e2ed91;
+}
+.metric .desc {
+  color: #c3c6bb;
+  margin-top: 10px;
+}
+.performance {
+  font-size: 12px;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: #585a53;
+}
+.performance b {
+  display: block;
+  color: var(--ink);
+  margin-top: 4px;
+  font-size: 14px;
+}
+.buttons {
+  gap: 8px;
+}
+.buttons button {
+  padding: 13px 14px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.buttons .heavy {
+  flex: 1;
+  background: var(--orange);
+  border-color: transparent;
+  color: #231812;
+}
+.buttons .heavy:hover {
+  background: #ff784b;
+}
+.tape {
+  margin-top: 18px;
+  gap: 14px;
+  padding: 20px 25px;
+}
+.legend {
+  gap: 19px;
+  font-size: 12px;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #646b60;
+  margin-right: 6px;
+}
+.legend span:first-child i {
+  background: var(--orange);
+}
+#timeline {
+  display: flex;
+  gap: clamp(2px, 0.32vw, 5px);
+  overflow: auto;
+  padding: 4px 3px;
+}
+.tick {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  flex: 1 0 13px;
+  min-width: 0;
+  height: 73px;
+  position: relative;
+  background: #efefea;
+  border-radius: 4px;
+  padding: 2px;
+  gap: 6px;
+}
+.tick b {
+  border-radius: 3px;
+  background: #646b60;
+  min-height: 2px;
+  pointer-events: none;
+  max-height: 50px;
+}
+.tick.key b {
+  background: var(--orange);
+}
+.tick[aria-current="true"],
+.tick:hover {
+  outline: 2px solid #20231f;
+  outline-offset: 1px;
+  background: #e2e2d8;
+}
+.tick span {
+  font: 10px monospace;
+  line-height: 14px;
+}
+footer {
+  color: #666861;
+  text-align: center;
+  font-size: 12px;
+  padding: 18px 0 26px;
+}
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  width: min(520px, 94vw);
+  border: 0;
+  border-radius: 18px;
+  padding: 27px;
+  line-height: 1.7;
+}
+dialog::backdrop {
+  background: #181b19aa;
+}
+dialog form {
+  float: right;
+  font-size: 22px;
+}
+pre {
+  background: #191e20;
+  color: #dfeda5;
+  padding: 14px;
+  overflow: auto;
+  font-size: 12px;
+  border-radius: 10px;
+}
+#toast {
+  position: fixed;
+  bottom: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #272925;
+  color: white;
+  border-radius: 10px;
+  padding: 15px;
+  max-width: 95vw;
+}
+@media (max-width: 1100px) {
+  .grid {
+    gap: 13px;
+  }
+  .shell {
+    width: 95%;
+  }
+  .panel {
+    padding: 20px;
+    gap: 10px;
+  }
+  .slab {
+    padding: 0 18px 20px;
+  }
+  .bezel {
+    padding: 15px;
+  }
+  .controls {
+    gap: 13px;
+  }
+  .metric {
+    padding: 15px;
+  }
+}
+@media (max-width: 880px) {
+  .shell {
+    width: 93%;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .slab {
+    padding: 0 24px 24px;
+  }
+  .panel {
+    gap: 15px;
+  }
+  .controls {
+    gap: 16px;
+  }
+  .tick {
+    flex-basis: 21px;
+  }
+}
+@media (max-width: 610px) {
+  header .shell {
+    height: auto;
+    padding: 11px 0;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .logo {
+    font-size: 23px;
+  }
+  .logo svg {
+    width: 31px;
+    height: 31px;
+  }
+  nav {
+    gap: 20px;
+    font-size: 12px;
+  }
+  .heavy {
+    padding: 8px 14px;
+  }
+  .title {
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+    padding: 18px 0 10px;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  .kicker {
+    font-size: 10px;
+  }
+  .device {
+    padding: 8px;
+  }
+  .slab {
+    padding: 0 12px 15px;
+  }
+  .metal {
+    height: 36px;
+  }
+  .metal span {
+    font-size: 9px;
+  }
+  .bezel {
+    padding: 10px;
+  }
+  .controls {
+    gap: 9px;
+    margin-top: 13px;
+  }
+  #play {
+    min-width: 64px;
+    font-size: 12px;
+    padding: 8px;
+  }
+  #index,
+  #windows,
+  .below {
+    font-size: 11px;
+  }
+  #index {
+    letter-spacing: -0.6px;
+  }
+  .below {
+    padding: 16px 4px 3px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .tape {
+    margin-top: 13px;
+  }
+  .legend {
+    gap: 12px;
+  }
+  .buttons button {
+    padding: 12px 11px;
+    font-size: 12px;
+  }
+  .performance b {
+    font-size: 13px;
+  }
+  #toast {
+    width: 90vw;
+  }
+  .desc {
+    font-size: 11px;
+  }
+  .read strong {
+    font-size: 39px;
+  }
+}
+@media (max-width: 360px) {
+  .panel {
+    padding: 13px;
+  }
+  .metric {
+    padding: 13px;
+  }
+  .metric .row {
+    font-size: 11px;
+  }
+  #reduction {
+    font-size: 10px;
+  }
+  .buttons button {
+    padding: 12px 9px;
+  }
+  .legend {
+    font-size: 11px;
+  }
+  .performance {
+    font-size: 11px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <div class="logo">
+          <svg
+            width="38"
+            height="38"
+            viewBox="0 0 38 38"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="38" height="38" rx="9" fill="#ff5d2e" />
+            <path
+              fill="#181814"
+              d="M6 9h7v4h4v4h4v5h-4v4h-4v4H6v-6h5v-3h4v-3h-4v-3H6zm15 0h6v4h4v4h3v5h-3v4h-4v4h-6v-6h4v-3h3v-3h-3v-3h-4z"
+            /></svg
+          >ByteMarquee
+        </div>
+        <nav>
+          <button id="help">接入说明</button
+          ><button id="import" class="heavy">导入序列 <span>↑</span></button
+          ><input
+            type="file"
+            id="files"
+            hidden
+            multiple
+            accept="image/png,image/webp,image/jpeg"
+          />
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="title">
+        <div>
+          <div class="mono kicker">
+            SSD1306 &nbsp; / &nbsp; 128 × 64 &nbsp; / &nbsp; 1 BIT
+          </div>
+          <h1>OLED 动画编译台</h1>
+        </div>
+        <div class="switch">
+          <button id="idle">停站</button><button id="move">行驶</button
+          ><button id="own" disabled>我的序列</button>
+        </div>
+      </section>
+      <div class="grid">
+        <section class="device">
+          <div class="slab">
+            <div class="metal">
+              <i class="screw"></i
+              ><span class="mono" id="label">NIGHT EXPRESS</span
+              ><i class="screw"></i>
+            </div>
+            <div class="bezel">
+              <canvas
+                id="oled"
+                width="1024"
+                height="512"
+                aria-label="单色动画预览"
+              ></canvas>
+            </div>
+            <div class="controls">
+              <button id="play">▶ 播放</button>
+              <input
+                id="scrub"
+                aria-label="当前帧"
+                type="range"
+                min="0"
+                max="31"
+                value="3"
+              />
+              <span id="index" class="mono"></span>
+            </div>
+          </div>
+          <div class="below">
+            <label><input type="checkbox" id="overlay" /> 显示写入窗口</label
+            ><span id="windows"></span>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="row">
+            <h2>传输预算</h2>
+            <span class="tag">I²C</span>
+          </div>
+          <div class="fields">
+            <label
+              >单包数据上限<select id="chunk">
+                <option value="7">7 B</option>
+                <option value="15">15 B</option>
+                <option selected value="31">31 B</option>
+                <option value="63">63 B</option>
+                <option value="127">127 B</option>
+              </select></label
+            >
+            <label
+              >总线时钟<select id="freq">
+                <option value="100">100 kHz</option>
+                <option selected value="400">400 kHz</option>
+              </select></label
+            >
+          </div>
+          <div class="row budget">
+            <label for="cap">随机跳帧上限</label
+            ><span id="bound" class="mono"></span>
+          </div>
+          <input
+            type="range"
+            id="cap"
+            min="1100"
+            max="6600"
+            value="2200"
+            step="1"
+          />
+          <div class="row desc">
+            <span id="minimum"></span><span id="delay"></span>
+          </div>
+          <div class="metric">
+            <div class="row">
+              <span>每轮传输量</span><span id="reduction"></span>
+            </div>
+            <div class="read"><strong id="total"></strong> B</div>
+            <div class="ratio"><div id="paid"></div></div>
+            <div class="row desc">
+              <span id="base"></span><span id="keys"></span>
+            </div>
+          </div>
+          <div class="row performance">
+            <span>最慢跳帧 <b id="worst"></b></span
+            ><span>头文件数组 <b id="size"></b></span>
+          </div>
+          <div class="buttons">
+            <button id="export" class="heavy">下载 C 头文件 ↓</button
+            ><button id="report">JSON</button><button id="sprite">PNG</button>
+          </div>
+        </section>
+      </div>
+      <section class="panel tape">
+        <div class="row">
+          <h2>循环时间轴</h2>
+          <div class="legend">
+            <span><i></i>全帧</span><span><i></i>差分帧</span>
+          </div>
+        </div>
+        <div id="timeline"></div>
+        <div class="row desc">
+          <span id="path"></span><span id="wire"></span>
+        </div>
+      </section>
+      <footer>
+        传输时间按每字节 9 个时钟估算，未计起停条件、等待和软件开销。预览按 12
+        帧 / 秒播放。
+      </footer>
+    </main>
+    <dialog id="info">
+      <form method="dialog"><button aria-label="关闭">×</button></form>
+      <h2>从像素到控制器</h2>
+      <p>
+        导入 2–96 张按文件名排序的 128 × 64
+        图片，或一张由等大帧组成的网格图。网格先从左到右，再从上到下。亮度不低于
+        128 的像素点亮，透明区域按黑底合成。PNG 按钮导出黑白帧表。
+      </p>
+      <p>
+        勾选「显示写入窗口」，橙色矩形表示本次传输覆盖的字节。算法可以补写少数未变像素，以节省额外的命令开销。拖动跳帧上限可调整全帧位置。若想减少每帧工作量，先查看时间轴上的全帧开销。
+      </p>
+      <p>
+        适用于 128 × 64 的
+        SSD1306。由宿主完成初始化，并设置水平寻址模式。下载头文件，在 C99
+        工程中实现写回调。每次将控制字和数据放入同一笔 I²C 写事务，成功返回
+        0。单包数据上限不含控制字。
+      </p>
+      <pre>
+int write_packet(uint8_t control,
+  const uint8_t *data, uint8_t length);
+bm_seek(0, write_packet);
+bm_step(1, write_packet);</pre
+      >
+      <p>
+        首次显示、跳转或中断恢复时调用 bm_seek。正常循环对下一帧调用
+        bm_step。帧编号从 0
+        开始。请检查每次返回值。烧录前核对设备、驱动缓存及可用程序存储空间。
+      </p>
+    </dialog>
+    <div id="toast" hidden role="status"></div>
+    <script>
+      "use strict";
+const Marquee = (() => {
+  const FULL = { x: 0, y: 0, w: 128, h: 8 };
+  function wire(area, chunk) {
+    return area ? 8 + area + 2 * Math.ceil(area / chunk) : 0;
+  }
+  function price(rects, chunk) {
+    return rects.reduce((s, r) => s + wire(r.w * r.h, chunk), 0);
+  }
+  function diff(prev, next, chunk, w = 128, h = 8) {
+    if (
+      prev.length !== w * h ||
+      next.length !== w * h ||
+      !Number.isInteger(chunk) ||
+      chunk < 6 ||
+      chunk > 255
+    )
+      throw Error("Invalid frame or chunk");
+    const dirty = Uint8Array.from(prev, (v, i) => (v !== next[i] ? 1 : 0));
+    const count = dirty.reduce((s, b) => s + b, 0);
+    if (!count) return { rects: [], bytes: 0, count };
+    // Outer shortest path partitions the pages. Each band gets a second
+    // shortest path over its occupied columns, with vertical trimming.
+    const total = new Float64Array(h + 1).fill(Infinity),
+      path = Array(h + 1);
+    total[0] = 0;
+    path[0] = [];
+    for (let lo = 0; lo < h; lo++) {
+      const first = new Int16Array(w).fill(h),
+        last = new Int16Array(w).fill(-1);
+      for (let hi = lo; hi < h; hi++) {
+        const xs = [];
+        for (let x = 0; x < w; x++) {
+          if (dirty[hi * w + x]) {
+            first[x] = Math.min(first[x], hi);
+            last[x] = hi;
+          }
+          if (last[x] !== -1) xs.push(x);
+        }
+        const cost = new Float64Array(xs.length + 1).fill(Infinity),
+          take = [];
+        cost[0] = 0;
+        for (let i = 0; i < xs.length; i++) {
+          let bottom = -1,
+            top = h;
+          for (let j = i; j >= 0; j--) {
+            const x = xs[j];
+            bottom = Math.max(bottom, last[x]);
+            top = Math.min(top, first[x]);
+            const width = xs[i] - x + 1,
+              height = bottom - top + 1;
+            const size = cost[j] + wire(width * height, chunk);
+            if (size < cost[i + 1]) {
+              cost[i + 1] = size;
+              take[i + 1] = { j, rect: { x, y: top, w: width, h: height } };
+            }
+          }
+        }
+        const score = total[lo] + cost[xs.length];
+        if (score < total[hi + 1]) {
+          const group = [];
+          for (let p = xs.length; p > 0; p = take[p].j)
+            group.push(take[p].rect);
+          total[hi + 1] = score;
+          path[hi + 1] = path[lo].concat(group.reverse());
+        }
+      }
+    }
+    return { count, bytes: total[h], rects: path[h] };
+  }
+  // An arc i -> j transmits a full frame at i and deltas through j-1.
+  // Nonnegative costs make j-1 the slowest random seek on that arc.
+  function ring(cost, full, cap) {
+    const n = cost.length;
+    if (
+      !n ||
+      !Number.isSafeInteger(full) ||
+      full <= 0 ||
+      !Number.isSafeInteger(cap) ||
+      cap < full ||
+      cost.some((c) => !Number.isSafeInteger(c) || c < 0 || c > full)
+    )
+      throw Error("Infeasible ring");
+    let answer = null;
+    for (let start = 0; start < n; start++) {
+      const d = new Float64Array(n + 1).fill(Infinity),
+        cuts = new Int32Array(n + 1),
+        back = new Int32Array(n + 1);
+      d[0] = 0;
+      for (let i = 0; i < n; i++) {
+        let bytes = full;
+        for (let j = i + 1; j <= n; j++) {
+          if (bytes > cap) break;
+          const v = d[i] + bytes;
+          if (v < d[j] || (v === d[j] && cuts[i] + 1 < cuts[j])) {
+            d[j] = v;
+            back[j] = i;
+            cuts[j] = cuts[i] + 1;
+          }
+          bytes += cost[(start + j) % n];
+        }
+      }
+      if (
+        answer &&
+        (d[n] > answer.total ||
+          (d[n] === answer.total && cuts[n] >= answer.keys.length))
+      )
+        continue;
+      const keys = [],
+        seek = Array(n);
+      for (let j = n; j > 0; j = back[j]) {
+        const i = back[j];
+        keys.push((start + i) % n);
+        let bytes = full;
+        for (let k = i; k < j; k++) {
+          const f = (start + k) % n;
+          if (k > i) bytes += cost[f];
+          seek[f] = bytes;
+        }
+      }
+      answer = {
+        total: d[n],
+        keys: keys.sort((a, b) => a - b),
+        seek,
+        worst: Math.max(...seek),
+      };
+    }
+    return answer;
+  }
+  function analyze(frames, chunk) {
+    if (frames.length < 2 || frames.length > 96)
+      throw Error("Expected 2–96 frames");
+    const delta = frames.map((f, i) =>
+      diff(frames[(i + frames.length - 1) % frames.length], f, chunk),
+    );
+    return { delta, full: wire(1024, chunk), chunk };
+  }
+  function schedule(info, cap) {
+    const plan = ring(
+      info.delta.map((d) => d.bytes),
+      info.full,
+      cap,
+    );
+    const steps = info.delta.map((d, i) =>
+      plan.keys.includes(i)
+        ? { rects: [FULL], bytes: info.full, count: d.count, key: true }
+        : { ...d, key: false },
+    );
+    return { ...plan, steps, cap, chunk: info.chunk, full: info.full };
+  }
+  function encode(frames, plan) {
+    const tape = [],
+      offset = [0],
+      base = [];
+    plan.steps.forEach((s, i) => {
+      let start = i;
+      while (!plan.steps[start].key)
+        start = (start + frames.length - 1) % frames.length;
+      base.push(start);
+      for (const { x, y, w, h } of s.rects) {
+        tape.push(x, y, w, h);
+        for (let p = y; p < y + h; p++)
+          for (let j = x; j < x + w; j++) tape.push(frames[i][p * 128 + j]);
+      }
+      offset.push(tape.length);
+    });
+    return { tape, offset, base };
+  }
+  function header(frames, plan) {
+    const { tape, offset, base } = encode(frames, plan);
+    const lines = [];
+    for (let i = 0; i < tape.length; i += 20)
+      lines.push("  " + tape.slice(i, i + 20).join(",") + ",");
+    return `/* ByteMarquee - generated C99. Set horizontal addressing once before use.
+   Callback sends one transaction with the supplied control byte, then n
+   payload bytes. Return zero on success. The caller provides the address. */
+#ifndef BYTE_MARQUEE_H
+#define BYTE_MARQUEE_H
+#include <stdint.h>
+#define BM_FRAMES ${frames.length}u
+#define BM_CHUNK ${plan.chunk}u
+typedef int (*bm_writer)(uint8_t control, const uint8_t *bytes, uint8_t n);
+static const uint32_t bm_offsets[] = {${offset.join(",")}};
+static const uint8_t bm_base[] = {${base.join(",")}};
+static const uint8_t bm_tape[] = {
+${lines.join("\n")}
+};
+static inline int bm_step(unsigned frame, bm_writer writer) {
+  if (frame >= BM_FRAMES || !writer) return -1;
+  uint32_t at = bm_offsets[frame];
+  while (at < bm_offsets[frame + 1u]) {
+    const uint8_t x=bm_tape[at], p=bm_tape[at+1u];
+    const uint8_t w=bm_tape[at+2u], h=bm_tape[at+3u];
+    const uint8_t window[6]={0x21,x,(uint8_t)(x+w-1),0x22,p,(uint8_t)(p+h-1)};
+    int rc=writer(0x00,window,6);
+    if (rc) return rc;
+    at+=4u;
+    unsigned left=(unsigned)w*h;
+    while(left) {
+      uint8_t n=(uint8_t)(left>BM_CHUNK?BM_CHUNK:left);
+      rc=writer(0x40,bm_tape+at,n);
+      if (rc) return rc;
+      at+=n;
+      left-=n;
+    }
+  }
+  return 0;
+}
+/* Seek from unknown display RAM, including across the loop boundary. */
+static inline int bm_seek(unsigned target, bm_writer writer) {
+  if(target>=BM_FRAMES || !writer) return -1;
+  unsigned f=bm_base[target];
+  for(;;) {
+    int rc=bm_step(f,writer);
+    if(rc || f==target) return rc;
+    f=(f+1u)%BM_FRAMES;
+  }
+}
+#endif
+`;
+  }
+  function pack(pixels) {
+    if (pixels.length !== 8192) throw Error("Expected 128 by 64");
+    const out = new Uint8Array(1024);
+    for (let i = 0; i < pixels.length; i++)
+      if (pixels[i])
+        out[Math.floor(i / 1024) * 128 + (i % 128)] |=
+          1 << Math.floor(i / 128) % 8;
+    return out;
+  }
+  function pixel(frame, x, y) {
+    return (frame[(y >> 3) * 128 + x] >> (y & 7)) & 1;
+  }
+  return {
+    wire,
+    price,
+    diff,
+    ring,
+    analyze,
+    schedule,
+    encode,
+    header,
+    pack,
+    pixel,
+  };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = Marquee;
+
+    </script>
+    <script>
+      "use strict";
+// A 32-frame mechanical postcard drawn on the native monochrome grid.
+function express(rolling = false) {
+  const n = 32;
+  return Array.from({ length: n }, (_, frame) => {
+    const t = (frame / n) * Math.PI * 2,
+      img = new Uint8Array(128 * 64);
+    function pt(x, y, v = 1) {
+      x = Math.round(x);
+      y = Math.round(y);
+      if (x >= 0 && x < 128 && y >= 0 && y < 64) img[y * 128 + x] = v;
+    }
+    function box(x, y, w, h, v = 1) {
+      for (let i = 0; i < h; i++)
+        for (let j = 0; j < w; j++) pt(x + j, y + i, v);
+    }
+    function line(x, y, u, v, c = 1) {
+      const n = Math.max(1, Math.abs(u - x), Math.abs(v - y));
+      for (let i = 0; i <= n; i++)
+        pt(x + ((u - x) * i) / n, y + ((v - y) * i) / n, c);
+    }
+    function circle(x, y, r, c = 1) {
+      for (let j = -r; j <= r; j++)
+        for (let i = -r; i <= r; i++)
+          if (i * i + j * j <= (r + 0.32) ** 2) pt(x + i, y + j, c);
+    }
+    function window(x, y, w, h) {
+      box(x, y, w, h);
+      box(x + 1, y + 1, w - 2, h - 2, 0);
+    }
+    // Moon, stars and distant hills
+    circle(107, 12, 8);
+    circle(104, 9, 7, 0);
+    for (const [x, y] of [
+      [6, 6],
+      [28, 10],
+      [12, 15],
+      [49, 5],
+      [72, 2],
+      [91, 12],
+      [120, 4],
+      [124, 17],
+      [64, 15],
+      [96, 4],
+      [23, 2],
+      [84, 5],
+      [3, 24],
+      [89, 22],
+    ]) {
+      pt(x, y);
+      if ((x + Math.floor(frame / 4)) % 8 === 0) {
+        pt(x, y - 1);
+        pt(x, y + 1);
+        pt(x - 1, y);
+        pt(x + 1, y);
+      }
+    }
+    let last = 30;
+    for (let x = 0; x < 128; x++) {
+      const y = Math.round(
+        29 + 3 * Math.cos(x * 0.29) + 3 * Math.cos(x * 0.19),
+      );
+      line(x - 1, last, x, y);
+      last = y;
+      for (let j = y + 2; j < 42; j++) if ((x + j * 3) % 7 === 2) pt(x, j);
+    }
+    // Pines move to the right on a repeating strip.
+    for (let i = -1; i < 5; i++) {
+      const x = i * 32 + (rolling ? frame : 0);
+      for (let y = 0; y < 17; y++)
+        box(x - Math.floor(y / 4), 26 + y, 1 + 2 * Math.floor(y / 4), 1);
+      box(x, 43, 1, 6);
+    }
+    box(0, 50, 128, 2);
+    box(0, 57, 128, 1);
+    for (let i = -8; i < 128; i += 8) {
+      const x = i + (rolling ? frame % 8 : 0);
+      box(x, 58, 4, 2);
+      pt(x + 1, 62);
+    }
+    // Chimney smoke
+    for (let i = 0; i < 5; i++) {
+      const s = ((i * 8 + frame * 1.25) % 40) / 40,
+        x = Math.round(36 + 44 * s),
+        y = Math.round(
+          18 - 12 * Math.sin((s * Math.PI) / 2) + Math.sin(s * 15),
+        ),
+        r = 1 + Math.round(3 * s);
+      circle(x, y, r);
+      circle(x, y, r - 1, 0);
+    }
+    // Coach with lit windows
+    box(90, 22, 41, 28, 0);
+    box(93, 25, 35, 23);
+    box(95, 27, 33, 19, 0);
+    box(91, 23, 37, 3);
+    for (let x = 98; x < 128; x += 10) {
+      box(x, 30, 7, 8);
+      box(x + 2, 30, 1, 8, 0);
+      if (x === 108) box(x + 3, 36, 4, 2, 0);
+    }
+    box(95, 41, 33, 1);
+    box(80, 44, 14, 2);
+    // Locomotive
+    box(24, 27, 56, 22, 0);
+    box(54, 19, 31, 29, 0);
+    box(28, 30, 45, 15);
+    box(29, 31, 39, 12, 0);
+    box(32, 33, 19, 1);
+    box(31, 20, 10, 11, 0);
+    box(33, 22, 6, 9);
+    box(31, 20, 10, 3);
+    box(30, 19, 12, 1);
+    box(35, 23, 2, 6, 0);
+    box(44, 26, 9, 4);
+    box(46, 24, 5, 3);
+    window(57, 20, 25, 25);
+    box(54, 18, 31, 3);
+    box(56, 17, 26, 1);
+    box(61, 24, 7, 10);
+    box(71, 24, 7, 10);
+    circle(65, 29, 2, 0);
+    box(64, 30, 4, 4, 0);
+    box(60, 38, 19, 2);
+    box(19, 44, 66, 4);
+    box(23, 45, 58, 1, 0);
+    box(25, 32, 4, 10);
+    box(23, 33, 2, 6);
+    box(18, 33, 4, 6, 0);
+    circle(21, 35, 2);
+    line(20, 47, 14, 54);
+    box(14, 54, 13, 1);
+    line(25, 47, 21, 54);
+    for (const x of [32, 49, 66, 99, 119]) {
+      const r = x < 90 ? 7 : 5,
+        y = 55 - r;
+      circle(x, y, r + 1, 0);
+      circle(x, y, r);
+      circle(x, y, r - 1, 0);
+      circle(x, y, 1);
+      for (let j = 0; j < 4; j++) {
+        const a = (rolling ? -2 * t : 0) + (j * Math.PI) / 2;
+        line(
+          x,
+          y,
+          x + Math.round((r - 1) * Math.cos(a)),
+          y + Math.round((r - 1) * Math.sin(a)),
+        );
+      }
+    }
+    const rodX = 3 * Math.cos(rolling ? -2 * t : 0),
+      rodY = 48 + 3 * Math.sin(rolling ? -2 * t : 0);
+    box(32 + rodX, rodY, 35, 2);
+    return Marquee.pack(img);
+  });
+}
+if (typeof module !== "undefined" && module.exports) module.exports = express;
+
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  M = Marquee,
+  canvas = $("oled"),
+  g = canvas.getContext("2d");
+const num = (x) => x.toLocaleString("en-US"),
+  pad = (x) => String(x).padStart(2, "0"),
+  ms = (b) => ((9 * b) / Number($("freq").value)).toFixed(2) + " ms";
+let frames,
+  info,
+  plan,
+  frame = 3,
+  playing = null,
+  toast,
+  loaded,
+  mode = "idle";
+function draw() {
+  const data = frames[frame],
+    step = plan.steps[frame];
+  g.fillStyle = "#101e20";
+  g.fillRect(0, 0, 1024, 512);
+  for (let y = 0; y < 64; y++)
+    for (let x = 0; x < 128; x++) {
+      const on = M.pixel(data, x, y);
+      g.fillStyle = on ? "#e3f78f" : "#1d3032";
+      g.fillRect(x * 8, y * 8, 7, 7);
+    }
+  if ($("overlay").checked)
+    for (const { x, y, w, h } of step.rects) {
+      g.fillStyle = "rgba(255,114,59,.19)";
+      g.fillRect(x * 8, y * 64, w * 8, h * 64);
+      g.strokeStyle = "#ff8755";
+      g.lineWidth = 3;
+      g.strokeRect(x * 8 + 1.5, y * 64 + 1.5, w * 8 - 3, h * 64 - 3);
+    }
+  $("index").textContent = `${pad(frame)} / ${pad(frames.length - 1)}`;
+  $("scrub").value = frame;
+  $("windows").textContent = `${step.rects.length} 窗 · ${num(step.bytes)} B`;
+  Array.from($("timeline").children).forEach((b, i) =>
+    b.setAttribute("aria-current", i === frame),
+  );
+  let a = frame;
+  while (!plan.steps[a].key) a = (a + frames.length - 1) % frames.length;
+  $("path").textContent =
+    `跳帧路径  ${pad(a)} → ${pad(frame)}   /   ${num(plan.seek[frame])} B`;
+  $("wire").textContent =
+    `本帧顺播 ${ms(step.bytes)}  ·  跳转 ${ms(plan.seek[frame])}`;
+}
+function select(i) {
+  pause();
+  frame = i;
+  draw();
+  const box = $("timeline"),
+    b = box.children[frame],
+    d = b.getBoundingClientRect().left - box.getBoundingClientRect().left;
+  if (d < 0) box.scrollLeft += d - 4;
+  else if (d + b.clientWidth >= box.clientWidth)
+    box.scrollLeft += d + b.clientWidth - box.clientWidth + 4;
+}
+function update() {
+  const cap = Number($("cap").value);
+  plan = M.schedule(info, cap);
+  $("bound").textContent = num(cap) + " B";
+  $("delay").textContent = "约 " + ms(cap);
+  $("minimum").textContent = `全帧 ${num(info.full)} B`;
+  $("total").textContent = num(plan.total);
+  $("reduction").textContent =
+    `节省 ${(100 * (1 - plan.total / (plan.full * frames.length))).toFixed(1)}%`;
+  $("base").textContent = `逐帧全刷 ${num(info.full * frames.length)} B`;
+  $("paid").style.width =
+    (plan.total / (plan.full * frames.length)) * 100 + "%";
+  $("keys").textContent = `${plan.keys.length} 个全帧`;
+  $("worst").textContent = ms(plan.worst);
+  $("size").textContent =
+    num(
+      plan.steps.reduce(
+        (total, s) => total + s.rects.reduce((n, r) => n + r.w * r.h + 4, 0),
+        5 * frames.length + 4,
+      ),
+    ) + " B";
+  const track = $("timeline");
+  track.replaceChildren();
+  plan.steps.forEach((s, i) => {
+    const b = document.createElement("button"),
+      bar = document.createElement("b"),
+      index = document.createElement("span");
+    b.className = "tick" + (s.key ? " key" : "");
+    b.title = `帧 ${pad(i)} · ${s.key ? "全帧" : "差分"} · ${s.bytes} B`;
+    b.setAttribute("aria-label", b.title);
+    bar.style.height = (48 * s.bytes) / plan.full + "px";
+    index.textContent = pad(i);
+    b.append(bar, index);
+    b.onclick = () => select(i);
+    track.append(b);
+  });
+  draw();
+}
+function analyze() {
+  info = M.analyze(frames, Number($("chunk").value));
+  $("cap").min = info.full;
+  $("cap").max = Math.max(
+    info.full + 1,
+    info.delta.reduce((s, d) => s + d.bytes, info.full) -
+      Math.min(...info.delta.map((d) => d.bytes)),
+  );
+  update();
+}
+function pause() {
+  clearInterval(playing);
+  playing = null;
+  $("play").textContent = "▶ 播放";
+}
+function loadSource(key) {
+  pause();
+  mode = key;
+  frames = key === "own" ? loaded : express(key === "move");
+  $("label").textContent =
+    key === "own"
+      ? "USER SEQUENCE"
+      : key === "move"
+        ? "NIGHT EXPRESS  /  RUN"
+        : "NIGHT EXPRESS  /  STOP";
+  frame = Math.min(3, frames.length - 1);
+  $("scrub").max = frames.length - 1;
+  for (const id of ["idle", "move", "own"])
+    $(id).setAttribute("aria-pressed", id === key);
+  analyze();
+}
+function save(data, name, type) {
+  const b = document.createElement("a");
+  b.href = URL.createObjectURL(new Blob([data], { type }));
+  b.download = name;
+  b.click();
+  setTimeout(() => URL.revokeObjectURL(b.href), 10000);
+}
+function sprite() {
+  const c = document.createElement("canvas"),
+    ctx = c.getContext("2d");
+  let cols = Math.min(8, frames.length);
+  while (cols > 1 && frames.length % cols !== 0) cols--;
+  c.width = cols * 128;
+  c.height = (frames.length / cols) * 64;
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "white";
+  frames.forEach((pixels, i) => {
+    const dx = (i % cols) * 128,
+      dy = Math.floor(i / cols) * 64;
+    for (let y = 0; y < 64; y++)
+      for (let x = 0; x < 128; x++)
+        if (M.pixel(pixels, x, y)) ctx.fillRect(dx + x, dy + y, 1, 1);
+  });
+  c.toBlob((b) => save(b, "ByteMarquee.png", "image/png"));
+}
+async function read(files) {
+  if (files.length > 96) throw Error("最多 96 帧");
+  const tmp = document.createElement("canvas"),
+    ctx = tmp.getContext("2d", { willReadFrequently: true });
+  tmp.width = 128;
+  tmp.height = 64;
+  const sequence = [];
+  for (const f of files.sort((a, b) =>
+    a.name.localeCompare(b.name, "en", { numeric: true }),
+  )) {
+    if (
+      f.size > 8 * 1024 * 1024 ||
+      !["image/png", "image/webp", "image/jpeg"].includes(f.type)
+    )
+      throw Error("只支持 8 MiB 以内的 PNG、WebP 或 JPEG。");
+    const img = await createImageBitmap(f);
+    try {
+      const n = img.width / 128,
+        m = img.height / 64;
+      if (
+        !Number.isInteger(n) ||
+        !Number.isInteger(m) ||
+        n * m > (files.length > 1 ? 1 : 96)
+      )
+        throw Error("请使用 128 × 64 的单帧图片或等尺寸格子组成的一张帧表。");
+      for (let y = 0; y < m; y++)
+        for (let x = 0; x < n; x++) {
+          ctx.fillStyle = "black";
+          ctx.fillRect(0, 0, 128, 64);
+          ctx.drawImage(img, x * 128, y * 64, 128, 64, 0, 0, 128, 64);
+          const d = ctx.getImageData(0, 0, 128, 64).data,
+            pixels = new Uint8Array(8192);
+          for (let i = 0; i < 8192; i++)
+            pixels[i] =
+              54 * d[4 * i] + 183 * d[4 * i + 1] + 19 * d[4 * i + 2] >= 32768;
+          sequence.push(M.pack(pixels));
+        }
+    } finally {
+      img.close();
+    }
+  }
+  if (sequence.length < 2) throw Error("请至少导入两帧。");
+  return sequence;
+}
+$("files").onchange = async () => {
+  if (!$("files").files.length) return;
+  $("import").disabled = true;
+  try {
+    loaded = await read(Array.from($("files").files));
+    $("own").disabled = false;
+    loadSource("own");
+    $("toast").hidden = true;
+  } catch (e) {
+    clearTimeout(toast);
+    $("toast").textContent = e.message;
+    $("toast").hidden = false;
+    toast = setTimeout(() => ($("toast").hidden = true), 4500);
+  } finally {
+    $("import").disabled = false;
+    $("files").value = "";
+  }
+};
+$("import").onclick = () => $("files").click();
+$("help").onclick = () => {
+  pause();
+  $("info").showModal();
+};
+$("scrub").oninput = () => select(+$("scrub").value);
+$("cap").oninput = update;
+$("chunk").onchange = analyze;
+$("freq").onchange = update;
+$("overlay").onchange = draw;
+$("play").onclick = () => {
+  if (playing !== null) {
+    pause();
+    return;
+  }
+  $("play").textContent = "Ⅱ 暂停";
+  playing = setInterval(() => {
+    frame = (frame + 1) % frames.length;
+    draw();
+  }, 1000 / 12);
+};
+$("export").onclick = () =>
+  save(M.header(frames, plan), "ByteMarquee.h", "text/plain");
+$("report").onclick = () =>
+  save(
+    JSON.stringify(
+      { schema: 1, clockKHz: Number($("freq").value), source: mode, ...plan },
+      null,
+      2,
+    ),
+    "ByteMarquee.json",
+    "application/json",
+  );
+$("sprite").onclick = sprite;
+for (const k of ["idle", "move", "own"]) $(k).onclick = () => loadSource(k);
+loadSource("idle");
+
+    </script>
+  </body>
+</html>
